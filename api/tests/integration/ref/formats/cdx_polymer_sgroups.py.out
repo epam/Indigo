@@ -22,6 +22,16 @@ usage-on-graphic-cdxml.mol:SUCCEED
 *** Binary CDX of ChemDraw ***
 chemdraw-nested-units-cdx.mol:SUCCEED
 chemdraw-nested-units-head-to-head-cdx.mol:SUCCEED
+*** Export to CDXML ***
+formulation-words-v3000.cdxml:SUCCEED
+mixture-of-two-components-v3000.cdxml:SUCCEED
+sgroup-words-v3000.cdxml:SUCCEED
+bracket-styles-v3000.cdxml:SUCCEED
+copolymer-without-parent-ids.cdxml:SUCCEED
+formulation-over-two-fragments.cdxml:SUCCEED
+mixture-over-two-fragments.cdxml:SUCCEED
+sru-without-bonds.cdxml:SUCCEED
+unit-next-to-superatom-v3000.cdxml:SUCCEED
 *** Input that is rejected ***
 rejected-repeat-pattern.cdxml: CDXML loader: PolymerRepeatPattern: 'NoSuchPattern' is not a repeat pattern
 rejected-bracket-type.cdxml: CDXML loader: BracketType: 'NoSuchType' is not a bracket type

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000" LabelFont="3" CaptionFont="4">
+    <fonttable id="1">
+        <font id="2" charset="utf-8" name="Arial"/>
+        <font id="3" charset="utf-8" name="Times New Roman"/>
+    </fonttable>
+    <colortable>
+        <color r="1" g="1" b="1"/>
+        <color r="0" g="0" b="0"/>
+        <color r="1" g="0" b="0"/>
+        <color r="1" g="1" b="0"/>
+        <color r="0" g="1" b="0"/>
+        <color r="0" g="1" b="1"/>
+        <color r="0" g="0" b="1"/>
+        <color r="1" g="0" b="1"/>
+        <color r="0.5" g="0.5" b="0.5"/>
+    </colortable>
+    <page HeightPages="1" WidthPages="1" BoundingBox="0.000000 -0.000000 120.000000 -0.000000">
+        <fragment id="4">
+            <n id="5" p="0.000000 -0.000000"/>
+            <n id="6" p="30.000000 -0.000000"/>
+            <n id="7" Element="8" NumHydrogens="2" p="120.000000 -0.000000">
+                <t p="120.000000 -0.000000" LabelJustification="Left">
+                    <s font="3" size="10" face="96">OH</s>
+                    <s font="3" size="10" face="32">2</s>
+                </t>
+            </n>
+            <b id="8" B="5" E="6"/>
+        </fragment>
+        <graphic id="9" BoundingBox="-36.000000 26.400002 -36.000000 -26.400002" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="10" BoundingBox="139.199997 -26.400002 139.199997 26.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="MixtureUnordered">
+            <objecttag TagType="String" Name="bracketusage" Value="mix">
+                <t p="142.949997 28.600002">
+                    <s font="3" size="7.5" color="0">mix</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="11" BoundingBox="-24.000000 17.400002 -24.000000 -17.400002" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="12" BoundingBox="54.000004 -17.400002 54.000004 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="Component">
+            <objecttag TagType="String" Name="bracketusage" Value="c">
+                <t p="57.750004 19.600002">
+                    <s font="3" size="7.5" color="0">c</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="13" BoundingBox="96.000000 17.400002 96.000000 -17.400002" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="14" BoundingBox="127.199997 -17.400002 127.199997 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="Component">
+            <objecttag TagType="String" Name="bracketusage" Value="c">
+                <t p="130.949997 19.600002">
+                    <s font="3" size="7.5" color="0">c</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <bracketedgroup id="15" BracketedObjectIDs="5 6 7" BracketUsage="MixtureUnordered">
+            <bracketedgroup id="16" BracketedObjectIDs="5 6" BracketUsage="Component">
+                <bracketattachment id="17" GraphicID="11"/>
+                <bracketattachment id="18" GraphicID="12"/>
+            </bracketedgroup>
+            <bracketedgroup id="19" BracketedObjectIDs="7" BracketUsage="Component">
+                <bracketattachment id="20" GraphicID="13"/>
+                <bracketattachment id="21" GraphicID="14"/>
+            </bracketedgroup>
+            <bracketattachment id="22" GraphicID="9"/>
+            <bracketattachment id="23" GraphicID="10"/>
+        </bracketedgroup>
+    </page>
+</CDXML>

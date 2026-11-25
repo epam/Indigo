@@ -35,9 +35,18 @@ std::optional<int> CdxmlSGroupUsage::sgroupSubtype(int bracket_usage)
     return entry != nullptr ? entry->sgroup_subtype : std::nullopt;
 }
 
-const CdxmlSGroupUsage::Entry* CdxmlSGroupUsage::_find(int bracket_usage)
+int CdxmlSGroupUsage::bracketUsage(const SGroup& sgroup)
 {
-    static const Entry ENTRIES[] = {
+    const int subtype = sgroup.sgroup_subtype.value_or(0);
+    const Entry* entry = _find(sgroup.sgroup_type, subtype != 0 ? std::optional<int>(subtype) : std::nullopt);
+    if (entry == nullptr)
+        entry = _find(sgroup.sgroup_type, std::nullopt);
+    return entry->bracket_usage;
+}
+
+const std::vector<CdxmlSGroupUsage::Entry>& CdxmlSGroupUsage::_entries()
+{
+    static const std::vector<Entry> ENTRIES = {
         {kCDXBracketUsage_SRU, SGroup::SG_TYPE_SRU, std::nullopt},
         {kCDXBracketUsage_Copolymer, SGroup::SG_TYPE_COP, std::nullopt},
         {kCDXBracketUsage_CopolymerAlternating, SGroup::SG_TYPE_COP, SGroup::SG_SUBTYPE_ALT},
@@ -47,9 +56,21 @@ const CdxmlSGroupUsage::Entry* CdxmlSGroupUsage::_find(int bracket_usage)
         {kCDXBracketUsage_MixtureUnordered, SGroup::SG_TYPE_MIX, std::nullopt},
         {kCDXBracketUsage_MixtureOrdered, SGroup::SG_TYPE_FOR, std::nullopt},
     };
+    return ENTRIES;
+}
 
-    for (const Entry& entry : ENTRIES)
+const CdxmlSGroupUsage::Entry* CdxmlSGroupUsage::_find(int bracket_usage)
+{
+    for (const Entry& entry : _entries())
         if (entry.bracket_usage == bracket_usage)
+            return &entry;
+    return nullptr;
+}
+
+const CdxmlSGroupUsage::Entry* CdxmlSGroupUsage::_find(int sgroup_type, std::optional<int> sgroup_subtype)
+{
+    for (const Entry& entry : _entries())
+        if (entry.sgroup_type == sgroup_type && entry.sgroup_subtype == sgroup_subtype)
             return &entry;
     return nullptr;
 }

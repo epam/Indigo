@@ -24,6 +24,8 @@
 #include "molecule/molecule_cdxml_saver.h"
 #include "base_cpp/locale_guard.h"
 #include "base_cpp/output.h"
+#include "layout/sgroup_layout.h"
+#include "molecule/cdxml_bracketed_group_writer.h"
 #include "molecule/elements.h"
 #include "molecule/molecule.h"
 #include "molecule/molecule_cdxml_loader.h"
@@ -1192,6 +1194,7 @@ void MoleculeCdxmlSaver::addFragmentNodes(BaseMolecule& mol, tinyxml2::XMLElemen
                     if (outer_bond_it == outer_bond_ids.end())
                     {
                         bond_ordering.push_back(++_id);
+                        _bonds_ids[nei_edge_idx] = _id;
                         if (ex_atom_it != _superatoms_atoms.end() && ex_atom_it->second != kvp.first)
                             _out_connections.emplace_back(_id, _superatoms.at(ex_atom_it->second).id, fragment_node_id);
                         else
@@ -1323,6 +1326,7 @@ void MoleculeCdxmlSaver::saveMoleculeFragment(BaseMolecule& bmol, const Vec2f& o
     mol->clone(bmol);
     deleteNamelessSGroups(*mol);
     mol->transformTemplatesToSuperatoms();
+    SGroupLayout(*mol).update();
     _atoms_ids.clear();
     _bonds_ids.clear();
     _superatoms.clear();
@@ -1401,6 +1405,9 @@ void MoleculeCdxmlSaver::saveMoleculeFragment(BaseMolecule& bmol, const Vec2f& o
         addText(chiral_pos, "Chiral");
         _current = fragment;
     }
+
+    if (!_is_binary)
+        CdxmlBracketedGroupWriter(*mol, _atoms_ids, _bonds_ids, offset, _scale, _id).write(*parent);
 
     _current = parent;
     id = _id;
