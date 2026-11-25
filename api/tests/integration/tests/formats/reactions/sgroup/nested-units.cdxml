@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="100">
+            <n id="101" p="100.00 115.00"/>
+            <n id="102" p="125.98 100.00"/>
+            <n id="103" p="151.96 115.00"/>
+            <n id="104" p="177.94 100.00"/>
+            <n id="105" p="203.92 115.00"/>
+            <n id="106" p="229.90 100.00"/>
+            <b id="111" B="101" E="102"/>
+            <b id="112" B="102" E="103"/>
+            <b id="113" B="103" E="104"/>
+            <b id="114" B="104" E="105"/>
+            <b id="115" B="105" E="106"/>
+        </fragment>
+        <fragment id="200">
+            <n id="201" p="400.00 115.00"/>
+            <n id="202" p="425.98 100.00"/>
+            <n id="203" p="451.96 115.00"/>
+            <b id="211" B="201" E="202"/>
+            <b id="212" B="202" E="203"/>
+        </fragment>
+        <graphic id="161" BoundingBox="112.99 125.00 112.99 90.00" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="162" BoundingBox="216.91 90.00 216.91 125.00" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU"/>
+        <arrow id="300" ArrowheadHead="Full" ArrowheadType="Solid" HeadSize="1000" Head3D="370.00 107.50 0" Tail3D="260.00 107.50 0"/>
+        <bracketedgroup id="150" BracketedObjectIDs="102 103 104 105" BracketUsage="SRU">
+            <bracketattachment id="151" GraphicID="161">
+                <crossingbond id="152" BondID="111" InnerAtomID="102"/>
+            </bracketattachment>
+            <bracketattachment id="153" GraphicID="162">
+                <crossingbond id="154" BondID="115" InnerAtomID="105"/>
+            </bracketattachment>
+            <bracketedgroup id="170" BracketedObjectIDs="103 104" BracketUsage="SRU" SRULabel="m">
+                <bracketattachment id="171">
+                    <crossingbond id="172" BondID="112" InnerAtomID="103"/>
+                </bracketattachment>
+                <bracketattachment id="173">
+                    <crossingbond id="174" BondID="114" InnerAtomID="104"/>
+                </bracketattachment>
+            </bracketedgroup>
+        </bracketedgroup>
+        <scheme id="400">
+            <step id="401" ReactionStepReactants="100" ReactionStepProducts="200" ReactionStepArrows="300"/>
+        </scheme>
+    </page>
+</CDXML>

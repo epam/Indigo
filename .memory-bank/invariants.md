@@ -117,9 +117,9 @@ of these, should read the line first.
 running bottom to top, the closing one second, running top to bottom.**
 Since Indigo 1.51 nothing in Indigo reads that order: the renderer takes the closing bracket by position, the rightmost
 one, and turns the hooks of every bracket towards the atoms of the group
-(`core/render2d/src/render_sgroups.cpp#SGroupBrackets::closing`), so a pair written the other way round draws
+(`core/indigo-core/molecule/src/sgroup_brackets.cpp#SGroupBrackets::closing`), so a pair written the other way round draws
 the same. The order is the convention of the files Indigo writes, for the readers of those files; the one place
-that writes a pair is `core/indigo-core/layout/src/sgroup_layout.cpp#_setBrackets`.
+that writes a pair is `core/indigo-core/layout/src/sgroup_layout.cpp#setBrackets`.
 
 **A13 — Whatever moves the atoms of a molecule moves its S-group brackets and data values with them.**
 Brackets and the stored position of a data value are coordinates on the group; nothing ties them to the atoms.

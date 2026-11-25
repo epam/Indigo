@@ -501,6 +501,8 @@ M  SMT   3 3
 M  SAL   4  4  27  28  29  30
 M  SBL   4  2  27  23
 M  SMT   4 n
+M  SDI   4  4    2.3993   -3.3700    2.3993   -4.0900
+M  SDI   4  4    0.7367   -4.0900    0.7367   -3.3700
 M  END
 
 sodium_hydroxide.cdxml

@@ -311,6 +311,12 @@ std::string CDXProperty::parseCDXINT16(int16_t val) const
         return kCDXPropGraphicTypeIDToStr.at((CDXGraphicType)val);
     }
     break;
+    case kCDXProp_Bracket_Type: {
+        auto it = kCDXPropBracketTypeIDToStr.find(val);
+        if (it != kCDXPropBracketTypeIDToStr.end())
+            return it->second;
+    }
+    break;
     case kCDXProp_Symbol_Type: {
         return kCDXPropSymbolTypeIDToStr.at((CDXSymbolType)val);
     }
@@ -374,6 +380,12 @@ std::string CDXProperty::parseCDXINT8(int8_t val) const
     case kCDXProp_Bracket_Usage:
         return std::string{kBracketUsageIntToName.at(val)};
         break;
+    case kCDXProp_Polymer_RepeatPattern: {
+        auto it = kCDXPropPolymerRepeatPatternIDToStr.find(val);
+        if (it != kCDXPropPolymerRepeatPatternIDToStr.end())
+            return it->second;
+    }
+    break;
     case kCDXProp_Justification:
     case kCDXProp_LabelJustification:
     case kCDXProp_CaptionJustification:
@@ -783,19 +795,34 @@ void MoleculeCdxmlLoader::loadMoleculeFromFragment(BaseMolecule& mol, BaseCDXEle
     _parseCollections(mol);
 }
 
-void MoleculeCdxmlLoader::loadBracket(BaseMolecule& mol, BaseCDXElement& elem, const std::unordered_map<int, int>& idToAtomIndex)
+void MoleculeCdxmlLoader::loadBracket(BaseMolecule& mol, BaseCDXElement& elem, CdxmlMoleculeIds& ids)
 {
     brackets.clear();
-    _id_to_atom_idx.clear();
-    _id_to_edge_idx.clear();
-
-    _id_to_atom_idx = idToAtomIndex;
+    _id_to_atom_idx = ids.atom_idx_by_id;
+    _id_to_edge_idx = ids.edge_idx_by_bond_id;
     _pmol = &mol.asMolecule();
     CdxmlBracket bracket;
     _parseBracket(bracket, elem);
     brackets.push_back(bracket);
     for (auto& brk : brackets)
         _addBracketWithChildren(mol, brk, std::nullopt);
+    ids.edge_idx_by_bond_id = _id_to_edge_idx;
+}
+
+void MoleculeCdxmlLoader::parseBracketGraphics(BaseCDXElement& parent)
+{
+    for (auto child = parent.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
+    {
+        const std::string child_name = child->value();
+        if (child_name == "group" || child_name == "fragment")
+            parseBracketGraphics(*child);
+        else if (child_name == "graphic")
+        {
+            const auto graphic_type = child->findProperty("GraphicType");
+            if (graphic_type->hasContent() && graphic_type->value() == "Bracket")
+                _parseBracketGraphic(*child);
+        }
+    }
 }
 
 void MoleculeCdxmlLoader::parseCDXMLAttributes(BaseCDXProperty& prop)
@@ -1308,13 +1335,15 @@ void MoleculeCdxmlLoader::_addBracketWithChildren(BaseMolecule& mol, const Cdxml
 
 std::optional<int> MoleculeCdxmlLoader::_addBracket(BaseMolecule& mol, const CdxmlBracket& bracket)
 {
-    if (CdxmlBracketedGroupReader::reads(bracket))
-        return CdxmlBracketedGroupReader(mol, _id_to_atom_idx, _id_to_edge_idx).read(bracket);
+    CdxmlBracketedGroupReader reader(mol, _id_to_atom_idx, _id_to_edge_idx, _bracket_graphics);
+    if (reader.reads(bracket))
+        return reader.read(bracket);
 
     static const std::unordered_map<int, int> implemeted_brackets = {{kCDXBracketUsage_MultipleGroup, SGroup::SG_TYPE_MUL},
                                                                      {kCDXBracketUsage_Generic, SGroup::SG_TYPE_GEN}};
 
-    auto it = implemeted_brackets.find(bracket.usage);
+    const int usage = bracket.usage.value_or(kCDXBracketUsage_Generic);
+    auto it = implemeted_brackets.find(usage);
     if (it != implemeted_brackets.end())
     {
         int grp_idx = mol.sgroups.addSGroup(bracket.is_superatom ? SGroup::SG_TYPE_SUP : it->second);
@@ -1328,7 +1357,7 @@ std::optional<int> MoleculeCdxmlLoader::_addBracket(BaseMolecule& mol, const Cdx
                 int atom_idx = atomIt->second;
                 sgroup.atoms.push(atom_idx);
                 sgroup_atoms.insert(atom_idx);
-                if (bracket.usage == kCDXBracketUsage_MultipleGroup)
+                if (usage == kCDXBracketUsage_MultipleGroup)
                 {
                     MultipleGroup& mg = (MultipleGroup&)sgroup;
                     if (mg.multiplier != 0)
@@ -1352,7 +1381,7 @@ std::optional<int> MoleculeCdxmlLoader::_addBracket(BaseMolecule& mol, const Cdx
             sa.display_position.set(Vec3f(bracket.superatom_position.x, bracket.superatom_position.y, bracket.superatom_position.z));
         }
         else
-            switch (bracket.usage)
+            switch (usage)
             {
             case kCDXBracketUsage_MultipleGroup: {
                 MultipleGroup& mg = (MultipleGroup&)sgroup;
@@ -1742,9 +1771,9 @@ void MoleculeCdxmlLoader::_parseBond(CdxmlBond& bond, BaseCDXProperty& prop)
     applyDispatcher(prop, bond_dispatcher);
 }
 
-std::unordered_map<int, int> MoleculeCdxmlLoader::idToAtomIndexMap() const
+CdxmlMoleculeIds MoleculeCdxmlLoader::moleculeIds() const
 {
-    return _id_to_atom_idx;
+    return {_id_to_atom_idx, _id_to_edge_idx};
 }
 
 void MoleculeCdxmlLoader::_parseAltGroup(BaseCDXElement& elem)
@@ -1929,6 +1958,7 @@ void MoleculeCdxmlLoader::_parseGraphic(BaseCDXElement& elem)
     case kCDXGraphicType_Orbital:
         break;
     case kCDXGraphicType_Bracket:
+        _parseBracketGraphic(elem);
         break;
     case kCDXGraphicType_Symbol: {
         if (symbol_type == kCDXSymbolType_Plus)
@@ -2343,14 +2373,7 @@ void MoleculeCdxmlLoader::_parseBracket(CdxmlBracket& bracket, BaseCDXElement& e
     auto bracket_usage_lambda = [&bracket](const std::string& data) { bracket.usage = kBracketUsageNameToInt.at(data); };
 
     auto repeat_count_lambda = [&bracket](const std::string& data) { bracket.repeat_count = data; };
-    auto repeat_pattern_lambda = [&bracket](const std::string& data) {
-        static const std::unordered_map<std::string, int> rep_map = {
-            {"HeadToTail", RepeatingUnit::HEAD_TO_TAIL}, {"HeadToHead", RepeatingUnit::HEAD_TO_HEAD}, {"EitherUnknown", RepeatingUnit::EITHER}};
-        const auto pattern = rep_map.find(data);
-        if (pattern == rep_map.end())
-            throw Error("PolymerRepeatPattern: '%s' is not a repeat pattern", data.c_str());
-        bracket.repeat_pattern = pattern->second;
-    };
+    auto repeat_pattern_lambda = [&bracket](const std::string& data) { bracket.repeat_pattern = _repeatPattern(data); };
 
     auto sru_label_lambda = [&bracket](const std::string& data) { bracket.label = data; };
     auto component_order_lambda = intLambda(bracket.component_order);
@@ -2370,12 +2393,57 @@ void MoleculeCdxmlLoader::_parseBracket(CdxmlBracket& bracket, BaseCDXElement& e
             _parseBracket(bracket.children.back(), *child);
         }
         else if (child_name == "bracketattachment")
-            _parseCrossingBonds(bracket, *child);
+            _parseBracketAttachment(bracket, *child);
     }
 }
 
-void MoleculeCdxmlLoader::_parseCrossingBonds(CdxmlBracket& bracket, BaseCDXElement& attachment)
+int MoleculeCdxmlLoader::_repeatPattern(const std::string& name)
 {
+    static const std::unordered_map<std::string, int> PATTERNS = {
+        {"HeadToTail", RepeatingUnit::HEAD_TO_TAIL}, {"HeadToHead", RepeatingUnit::HEAD_TO_HEAD}, {"EitherUnknown", RepeatingUnit::EITHER}};
+    const auto pattern = PATTERNS.find(name);
+    if (pattern == PATTERNS.end())
+        throw Error("PolymerRepeatPattern: '%s' is not a repeat pattern", name.c_str());
+    return pattern->second;
+}
+
+CDXBracketType MoleculeCdxmlLoader::_bracketType(const std::string& name)
+{
+    const auto type = kCDXPropBracketTypeStrToID.find(name);
+    if (type == kCDXPropBracketTypeStrToID.end())
+        throw Error("BracketType: '%s' is not a bracket type", name.c_str());
+    return type->second;
+}
+
+void MoleculeCdxmlLoader::_parseBracketGraphic(BaseCDXElement& elem)
+{
+    AutoInt id;
+    CdxmlBracketGraphic graphic;
+
+    // A usage outside the table is skipped, not rejected: a bracket graphic that no group refers to is loaded too
+    auto usage_lambda = [&graphic](const std::string& data) {
+        const auto usage = kBracketUsageNameToInt.find(data);
+        if (usage != kBracketUsageNameToInt.end())
+            graphic.usage = usage->second;
+    };
+
+    const std::unordered_map<std::string, std::function<void(const std::string&)>> bracket_graphic_dispatcher = {
+        {"id", intLambda(id)},
+        {"BoundingBox", segLambda(graphic.first_end, graphic.second_end)},
+        {"BracketType", [&graphic](const std::string& data) { graphic.type = _bracketType(data); }},
+        {"BracketUsage", usage_lambda},
+        {"PolymerRepeatPattern", [&graphic](const std::string& data) { graphic.repeat_pattern = _repeatPattern(data); }}};
+    applyDispatcher(*elem.firstProperty(), bracket_graphic_dispatcher);
+
+    _bracket_graphics[id] = graphic;
+}
+
+void MoleculeCdxmlLoader::_parseBracketAttachment(CdxmlBracket& bracket, BaseCDXElement& attachment)
+{
+    const std::unordered_map<std::string, std::function<void(const std::string&)>> attachment_dispatcher = {
+        {"GraphicID", [&bracket](const std::string& data) { bracket.graphic_ids.push_back(std::stoi(data)); }}};
+    applyDispatcher(*attachment.firstProperty(), attachment_dispatcher);
+
     for (auto child = attachment.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
     {
         if (child->value() != "crossingbond")

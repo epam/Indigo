@@ -67,7 +67,7 @@ void SGroupLayout::_placeBrackets()
     if (to_place.empty() || _allAtomsAtOnePoint())
         return;
     for (int sgroup_idx : to_place)
-        _setBrackets(_molecule.sgroups.getSGroup(sgroup_idx), _bracketsBox(sgroup_idx));
+        setBrackets(_molecule.sgroups.getSGroup(sgroup_idx), _bracketsBox(sgroup_idx));
 }
 
 void SGroupLayout::_moveValues()
@@ -195,7 +195,7 @@ Rect2f SGroupLayout::_enlarged(const Rect2f& box, float horizontal, float vertic
 
 // The order and direction of the files Indigo writes: the opening bracket runs up and comes first, the closing one
 // runs down. The renderer depends on neither: it finds the closing bracket by position
-void SGroupLayout::_setBrackets(SGroup& sgroup, const Rect2f& box)
+void SGroupLayout::setBrackets(SGroup& sgroup, const Rect2f& box)
 {
     sgroup.brackets.clear();
     Vec2f* opening = sgroup.brackets.push();

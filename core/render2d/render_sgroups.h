@@ -24,45 +24,13 @@
 #include <string>
 #include <vector>
 
+#include "molecule/sgroup_brackets.h"
 #include "render_common.h"
 
 namespace indigo
 {
     class MoleculeRenderInternal;
     class SGroup;
-
-    // A bracket on the page: drawing coordinates, y down
-    struct BracketLine
-    {
-        Vec2f from, to;
-    };
-
-    // The brackets of one S-group and what the drawing rules read off them: the closing bracket, the ends of a
-    // bracket and the way its hooks turn
-    class SGroupBrackets
-    {
-    public:
-        explicit SGroupBrackets(std::vector<BracketLine> brackets);
-
-        bool empty() const;
-        const std::vector<BracketLine>& all() const;
-        // The rightmost bracket by its middle; of brackets one above the other, the lower one
-        const BracketLine& closing() const;
-        // Between the middles of a pair of brackets; none for another number of brackets or a pair in one place
-        std::optional<float> pairGap() const;
-        // The end lower on the page; of a horizontal bracket, the left end
-        static Vec2f lowerEnd(const BracketLine& bracket);
-        // The end higher on the page; of a horizontal bracket, the right end
-        static Vec2f upperEnd(const BracketLine& bracket);
-        // Unit normal to the bracket on the side of `towards`
-        static Vec2f hookDirection(const BracketLine& bracket, const Vec2f& towards);
-
-    private:
-        static bool _closesLaterThan(const BracketLine& bracket, const BracketLine& other);
-        static Vec2f _middle(const BracketLine& bracket);
-
-        std::vector<BracketLine> _brackets;
-    };
 
     // What a drawer of S-groups gets from the drawing of the molecule: where the atoms are on the page, and a place
     // for brackets and text. The items added belong to the S-group being drawn.

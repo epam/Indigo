@@ -21,6 +21,7 @@
 
 #include <charconv>
 #include <functional>
+#include <optional>
 #include <regex>
 #include <sstream>
 #include <string>
@@ -171,19 +172,37 @@ namespace indigo
 
     struct CdxmlBracket
     {
-        CdxmlBracket() : repeat_pattern(RepeatingUnit::HEAD_TO_TAIL), usage(kCDXBracketUsage_Generic), is_superatom(false)
+        CdxmlBracket() : is_superatom(false)
         {
         }
         std::vector<AutoInt> bracketed_list;
-        int usage;
+        std::optional<int> usage;
         AutoInt repeat_count;
-        int repeat_pattern;
+        std::optional<int> repeat_pattern;
         AutoInt component_order;
         std::string label;
         bool is_superatom;
         Vec3f superatom_position;
         std::vector<int> crossing_bond_ids;
+        std::vector<int> graphic_ids;
         std::vector<CdxmlBracket> children;
+    };
+
+    // A graphic of the type Bracket. A single bracket runs from one end to the other; a pair stands on the left and
+    // right sides of the rectangle that has the two ends as opposite corners. The ends are in molecule coordinates.
+    struct CdxmlBracketGraphic
+    {
+        std::optional<CDXBracketType> type;
+        Vec2f first_end;
+        Vec2f second_end;
+        std::optional<int> usage;
+        std::optional<int> repeat_pattern;
+    };
+
+    struct CdxmlMoleculeIds
+    {
+        std::unordered_map<int, int> atom_idx_by_id;
+        std::unordered_map<int, int> edge_idx_by_bond_id;
     };
 
     struct CdxmlText
@@ -813,7 +832,11 @@ namespace indigo
 
         void loadMolecule(BaseMolecule& mol, bool load_arrows = false);
         void loadMoleculeFromFragment(BaseMolecule& mol, BaseCDXElement& elem);
-        void loadBracket(BaseMolecule& mol, BaseCDXElement& elem, const std::unordered_map<int, int>& idToAtomIndex);
+        // Adds the S-groups of a bracketedgroup, the nested ones included, to a molecule loaded earlier. A multiple group
+        // makes its end bond anew, so the bond ids are updated.
+        void loadBracket(BaseMolecule& mol, BaseCDXElement& elem, CdxmlMoleculeIds& ids);
+        // The bracket graphics of a page, for the groups that loadBracket adds afterwards
+        void parseBracketGraphics(BaseCDXElement& parent);
 
         static void applyDispatcher(BaseCDXProperty& prop, const std::unordered_map<std::string, std::function<void(const std::string&)>>& dispatcher);
         void parseCDXMLAttributes(BaseCDXProperty& prop);
@@ -930,7 +953,7 @@ namespace indigo
         void parseColorTable(BaseCDXElement& elem);
         void parseFontTable(BaseCDXElement& elem);
 
-        std::unordered_map<int, int> idToAtomIndexMap() const;
+        CdxmlMoleculeIds moleculeIds() const;
 
         // Bulk options propagation. See LoaderOptions doc for the field set.
         void setOptions(const LoaderOptions& opts);
@@ -959,13 +982,16 @@ namespace indigo
         void _parseBond(CdxmlBond& bond, BaseCDXProperty& prop);
 
         void _parseBracket(CdxmlBracket& bracket, BaseCDXElement& elem);
-        void _parseCrossingBonds(CdxmlBracket& bracket, BaseCDXElement& attachment);
+        void _parseBracketAttachment(CdxmlBracket& bracket, BaseCDXElement& attachment);
+        static int _repeatPattern(const std::string& name);
+        static CDXBracketType _bracketType(const std::string& name);
         void _parseText(BaseCDXElement& elem, std::vector<CdxmlText>& text_parsed);
         void _parseTextToKetObject(BaseCDXElement& elem, std::vector<SimpleTextObject>& text_objects);
 
         void _parseLabel(BaseCDXElement& elem, std::string& label);
 
         void _parseGraphic(BaseCDXElement& elem);
+        void _parseBracketGraphic(BaseCDXElement& elem);
         void _parseArrow(BaseCDXElement& elem);
         void _parseAltGroup(BaseCDXElement& elem);
         void _parseEmbeddedObject(BaseCDXElement& elem);
@@ -1009,6 +1035,8 @@ namespace indigo
         std::unordered_set<int> _retro_arrows_graph_id;
         std::vector<ImageDescriptor> _images;
         std::vector<std::pair<std::pair<Vec2f, Vec2f>, int>> _primitives;
+        // Of the whole file, not of one molecule: a reaction is loaded molecule by molecule with the same loader
+        std::unordered_map<int, CdxmlBracketGraphic> _bracket_graphics;
 
         std::vector<EnhancedStereoCenter> _stereo_centers;
         Scanner& _scanner;

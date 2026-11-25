@@ -87,7 +87,10 @@
                 ],
                 "subscript": "n",
                 "connectivity": "HT",
-                "parentId": 1
+                "parentId": 1,
+                "bonds": [
+                    0
+                ]
             }
         ]
     },

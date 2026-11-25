@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="100">
+            <n id="101" p="100.00 115.00"/>
+            <n id="102" p="125.98 100.00"/>
+            <n id="103" p="151.96 115.00"/>
+            <n id="104" p="177.94 100.00"/>
+            <b id="111" B="101" E="102"/>
+            <b id="112" B="102" E="103"/>
+            <b id="113" B="103" E="104"/>
+        </fragment>
+        <fragment id="200">
+            <n id="201" p="100.00 175.00"/>
+            <n id="202" p="125.98 160.00"/>
+            <n id="203" p="151.96 175.00"/>
+            <n id="204" p="177.94 160.00"/>
+            <b id="211" B="201" E="202"/>
+            <b id="212" B="202" E="203"/>
+            <b id="213" B="203" E="204"/>
+        </fragment>
+        <fragment id="300">
+            <n id="301" p="100.00 235.00"/>
+            <n id="302" p="125.98 220.00"/>
+            <n id="303" p="151.96 235.00"/>
+            <n id="304" p="177.94 220.00"/>
+            <b id="311" B="301" E="302"/>
+            <b id="312" B="302" E="303"/>
+            <b id="313" B="303" E="304"/>
+        </fragment>
+        <graphic id="161" BoundingBox="112.99 125.00 112.99 90.00" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="162" BoundingBox="164.95 90.00 164.95 125.00" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToHead"/>
+        <graphic id="261" BoundingBox="112.99 185.00 112.99 150.00" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="262" BoundingBox="164.95 150.00 164.95 185.00" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="EitherUnknown"/>
+        <graphic id="361" BoundingBox="112.99 245.00 112.99 210.00" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="362" BoundingBox="164.95 210.00 164.95 245.00" GraphicType="Bracket" BracketType="Square" BracketUsage="CopolymerBlock"/>
+        <bracketedgroup id="150" BracketedObjectIDs="102 103">
+            <bracketattachment id="151" GraphicID="161">
+                <crossingbond id="152" BondID="111" InnerAtomID="102"/>
+            </bracketattachment>
+            <bracketattachment id="154" GraphicID="162">
+                <crossingbond id="155" BondID="113" InnerAtomID="103"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="250" BracketedObjectIDs="202 203" BracketUsage="SRU">
+            <bracketattachment id="251" GraphicID="261">
+                <crossingbond id="252" BondID="211" InnerAtomID="202"/>
+            </bracketattachment>
+            <bracketattachment id="254" GraphicID="262">
+                <crossingbond id="255" BondID="213" InnerAtomID="203"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="350" BracketedObjectIDs="302 303">
+            <bracketattachment id="351" GraphicID="361">
+                <crossingbond id="352" BondID="311" InnerAtomID="302"/>
+            </bracketattachment>
+            <bracketattachment id="354" GraphicID="362">
+                <crossingbond id="355" BondID="313" InnerAtomID="303"/>
+            </bracketattachment>
+        </bracketedgroup>
+    </page>
+</CDXML>

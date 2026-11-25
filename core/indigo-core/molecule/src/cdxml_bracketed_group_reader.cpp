@@ -18,43 +18,88 @@
 
 #include "molecule/cdxml_bracketed_group_reader.h"
 
+#include <algorithm>
+
+#include "layout/sgroup_layout.h"
 #include "molecule/base_molecule.h"
 #include "molecule/cdxml_sgroup_usage.h"
 #include "molecule/molecule_cdxml_loader.h"
 #include "molecule/molecule_sgroups.h"
+#include "molecule/sgroup_bracket_label.h"
 
 using namespace indigo;
 
 namespace
 {
-    const char* const REPEATING_UNIT_LABEL_WHEN_ABSENT = "n";
+    const CDXBracketType BRACKET_TYPE_WHEN_ABSENT = kCDXBracketType_RoundPair;
+    const int SQUARE_BRACKET_STYLE = 0;
+    const int ROUND_BRACKET_STYLE = 1;
 }
 
 CdxmlBracketedGroupReader::CdxmlBracketedGroupReader(BaseMolecule& molecule, const std::unordered_map<int, int>& atom_idx_by_id,
-                                                     const std::unordered_map<int, int>& edge_idx_by_bond_id)
-    : _molecule(molecule), _atom_idx_by_id(atom_idx_by_id), _edge_idx_by_bond_id(edge_idx_by_bond_id)
+                                                     const std::unordered_map<int, int>& edge_idx_by_bond_id,
+                                                     const std::unordered_map<int, CdxmlBracketGraphic>& graphic_by_id)
+    : _molecule(molecule), _atom_idx_by_id(atom_idx_by_id), _edge_idx_by_bond_id(edge_idx_by_bond_id), _graphic_by_id(graphic_by_id)
 {
 }
 
-bool CdxmlBracketedGroupReader::reads(const CdxmlBracket& group)
+bool CdxmlBracketedGroupReader::reads(const CdxmlBracket& group) const
 {
-    return CdxmlSGroupUsage::sgroupType(group.usage).has_value();
+    const std::optional<int> usage = _usage(group);
+    return usage.has_value() && CdxmlSGroupUsage::sgroupType(usage.value()).has_value();
 }
 
 int CdxmlBracketedGroupReader::read(const CdxmlBracket& group)
 {
-    const int sgroup_idx = _molecule.sgroups.addSGroup(CdxmlSGroupUsage::sgroupType(group.usage).value());
+    const int usage = _usage(group).value();
+    const int sgroup_idx = _molecule.sgroups.addSGroup(CdxmlSGroupUsage::sgroupType(usage).value());
     SGroup& sgroup = _molecule.sgroups.getSGroup(sgroup_idx);
 
-    const std::optional<int> subtype = CdxmlSGroupUsage::sgroupSubtype(group.usage);
+    const std::optional<int> subtype = CdxmlSGroupUsage::sgroupSubtype(usage);
     if (subtype.has_value())
         sgroup.sgroup_subtype = subtype.value();
 
     _addAtoms(sgroup, group);
     _addCrossingBonds(sgroup, group);
-    _addBracketPlaceholders(sgroup);
+    _addBrackets(sgroup, group);
     _setProperties(sgroup, group);
     return sgroup_idx;
+}
+
+std::vector<const CdxmlBracketGraphic*> CdxmlBracketedGroupReader::_graphics(const CdxmlBracket& group) const
+{
+    std::vector<const CdxmlBracketGraphic*> graphics;
+    for (int graphic_id : group.graphic_ids)
+    {
+        const auto graphic = _graphic_by_id.find(graphic_id);
+        if (graphic != _graphic_by_id.end() && std::find(graphics.begin(), graphics.end(), &graphic->second) == graphics.end())
+            graphics.push_back(&graphic->second);
+    }
+    return graphics;
+}
+
+std::optional<int> CdxmlBracketedGroupReader::_usage(const CdxmlBracket& group) const
+{
+    if (group.usage.has_value())
+        return group.usage;
+    for (const CdxmlBracketGraphic* graphic : _graphics(group))
+    {
+        if (graphic->usage.has_value())
+            return graphic->usage;
+    }
+    return std::nullopt;
+}
+
+int CdxmlBracketedGroupReader::_repeatPattern(const CdxmlBracket& group) const
+{
+    if (group.repeat_pattern.has_value())
+        return group.repeat_pattern.value();
+    for (const CdxmlBracketGraphic* graphic : _graphics(group))
+    {
+        if (graphic->repeat_pattern.has_value())
+            return graphic->repeat_pattern.value();
+    }
+    return RepeatingUnit::HEAD_TO_TAIL;
 }
 
 void CdxmlBracketedGroupReader::_addAtoms(SGroup& sgroup, const CdxmlBracket& group) const
@@ -77,6 +122,29 @@ void CdxmlBracketedGroupReader::_addCrossingBonds(SGroup& sgroup, const CdxmlBra
     }
 }
 
+void CdxmlBracketedGroupReader::_addBrackets(SGroup& sgroup, const CdxmlBracket& group) const
+{
+    const std::vector<const CdxmlBracketGraphic*> graphics = _graphics(group);
+    if (graphics.empty())
+    {
+        _addBracketPlaceholders(sgroup);
+        return;
+    }
+
+    for (const CdxmlBracketGraphic* graphic : graphics)
+    {
+        if (_isPair(*graphic))
+            SGroupLayout::setBrackets(sgroup, Rect2f(graphic->first_end, graphic->second_end));
+        else
+        {
+            Vec2f* bracket = sgroup.brackets.push();
+            bracket[0] = graphic->first_end;
+            bracket[1] = graphic->second_end;
+        }
+    }
+    sgroup.brk_style = _style(*graphics.front());
+}
+
 void CdxmlBracketedGroupReader::_addBracketPlaceholders(SGroup& sgroup)
 {
     for (int i = 0; i < 2; ++i)
@@ -87,14 +155,26 @@ void CdxmlBracketedGroupReader::_addBracketPlaceholders(SGroup& sgroup)
     }
 }
 
-void CdxmlBracketedGroupReader::_setProperties(SGroup& sgroup, const CdxmlBracket& group)
+void CdxmlBracketedGroupReader::_setProperties(SGroup& sgroup, const CdxmlBracket& group) const
 {
     if (sgroup.sgroup_type == SGroup::SG_TYPE_SRU)
-        sgroup.label.readString(group.label.empty() ? REPEATING_UNIT_LABEL_WHEN_ABSENT : group.label.c_str(), true);
+        sgroup.label.readString(group.label.empty() ? SGroupBracketLabel::REPEATING_UNIT_WITHOUT_LABEL : group.label.c_str(), true);
 
     if (SGroup::typeHasConnectivity(sgroup.sgroup_type))
-        sgroup.connectivity = group.repeat_pattern;
+        sgroup.connectivity = _repeatPattern(group);
 
     if (sgroup.sgroup_type == SGroup::SG_TYPE_COM && group.component_order > 0)
         sgroup.component_order = group.component_order;
+}
+
+bool CdxmlBracketedGroupReader::_isPair(const CdxmlBracketGraphic& graphic)
+{
+    const CDXBracketType type = graphic.type.value_or(BRACKET_TYPE_WHEN_ABSENT);
+    return type == kCDXBracketType_RoundPair || type == kCDXBracketType_SquarePair || type == kCDXBracketType_CurlyPair;
+}
+
+int CdxmlBracketedGroupReader::_style(const CdxmlBracketGraphic& graphic)
+{
+    const CDXBracketType type = graphic.type.value_or(BRACKET_TYPE_WHEN_ABSENT);
+    return type == kCDXBracketType_Round || type == kCDXBracketType_RoundPair ? ROUND_BRACKET_STYLE : SQUARE_BRACKET_STYLE;
 }

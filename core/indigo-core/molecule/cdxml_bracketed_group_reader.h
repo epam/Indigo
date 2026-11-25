@@ -19,34 +19,47 @@
 #ifndef __cdxml_bracketed_group_reader_h__
 #define __cdxml_bracketed_group_reader_h__
 
+#include <optional>
 #include <unordered_map>
+#include <vector>
 
 namespace indigo
 {
     class BaseMolecule;
     class SGroup;
     struct CdxmlBracket;
+    struct CdxmlBracketGraphic;
 
     // Makes the S-group of a bracketedgroup of CDX or CDXML that is a repeating unit, a copolymer, a component,
-    // a mixture or a formulation
+    // a mixture or a formulation. Its brackets and their style come from the bracket graphics of the group, and so do
+    // the usage and the repeat pattern when the group itself has none.
     class CdxmlBracketedGroupReader
     {
     public:
         CdxmlBracketedGroupReader(BaseMolecule& molecule, const std::unordered_map<int, int>& atom_idx_by_id,
-                                  const std::unordered_map<int, int>& edge_idx_by_bond_id);
+                                  const std::unordered_map<int, int>& edge_idx_by_bond_id, const std::unordered_map<int, CdxmlBracketGraphic>& graphic_by_id);
 
-        static bool reads(const CdxmlBracket& group);
+        bool reads(const CdxmlBracket& group) const;
         int read(const CdxmlBracket& group);
 
     private:
+        std::vector<const CdxmlBracketGraphic*> _graphics(const CdxmlBracket& group) const;
+        std::optional<int> _usage(const CdxmlBracket& group) const;
+        int _repeatPattern(const CdxmlBracket& group) const;
+
         void _addAtoms(SGroup& sgroup, const CdxmlBracket& group) const;
         void _addCrossingBonds(SGroup& sgroup, const CdxmlBracket& group) const;
+        void _addBrackets(SGroup& sgroup, const CdxmlBracket& group) const;
         static void _addBracketPlaceholders(SGroup& sgroup);
-        static void _setProperties(SGroup& sgroup, const CdxmlBracket& group);
+        void _setProperties(SGroup& sgroup, const CdxmlBracket& group) const;
+
+        static bool _isPair(const CdxmlBracketGraphic& graphic);
+        static int _style(const CdxmlBracketGraphic& graphic);
 
         BaseMolecule& _molecule;
         const std::unordered_map<int, int>& _atom_idx_by_id;
         const std::unordered_map<int, int>& _edge_idx_by_bond_id;
+        const std::unordered_map<int, CdxmlBracketGraphic>& _graphic_by_id;
     };
 } // namespace indigo
 

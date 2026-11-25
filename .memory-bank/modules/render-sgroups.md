@@ -16,7 +16,8 @@ it runs the same layout class on the renderer's private copy of the molecule.
 
 ## Public interface
 
-Three classes in `core/render2d/render_sgroups.h`, used by `MoleculeRenderInternal::_initSGroups` only:
+Two classes in `core/render2d/render_sgroups.h`, used by `MoleculeRenderInternal::_initSGroups` only, and two in
+the core that the drawers call:
 
 - `SGroupRenderer::create(sgroup)` gives the drawer of a type, `nullptr` for a type that is not drawn (MON,
   MER, CRO, MOD, GRA, ANY). `draw(sgroup, frame, canvas)` adds the items of the group; `frameForChildren` is
@@ -25,8 +26,11 @@ Three classes in `core/render2d/render_sgroups.h`, used by `MoleculeRenderIntern
   structure-to-page transform, the line width, and adding a bracket or a measured text to the group being
   drawn. It is a friend of `MoleculeRenderInternal` and calls its transform and its text bookkeeping, so
   neither exists twice.
-- `SGroupBrackets`: the rules read off brackets already on the page: the closing bracket, the lower and the
-  upper end, the side of the hooks, the gap of a pair.
+- `SGroupBrackets` (`core/indigo-core/molecule/sgroup_brackets.h`): the rules read off brackets already on the
+  page: the closing bracket, the lower and the upper end, the side of the hooks, the gap of a pair.
+- `SGroupBracketLabel::text(sgroup)` (`core/indigo-core/molecule/sgroup_bracket_label.h`): the label of a
+  repeating unit, a copolymer, a component, a mixture and a formulation; the drawers of these types return it
+  from `_label`.
 
 To draw a type differently: a subclass that overrides what differs (`_brackets`, `_hookLength`, `_labelOffset`,
 `_placeLabel`, `_label`, `_repeatPattern`, `frameForChildren`, or `draw` itself as `DataSGroupRenderer` does)

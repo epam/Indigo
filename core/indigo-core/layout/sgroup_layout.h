@@ -64,6 +64,10 @@ namespace indigo
         // Moves the values whose reference atoms moved since construction, unless a whole-molecule move has carried them.
         void update();
 
+        // Replaces the brackets of the group with a pair on the left and right sides of the box: the opening one
+        // first, bottom to top, the closing one second, top to bottom.
+        static void setBrackets(SGroup& sgroup, const Rect2f& box);
+
     private:
         void _placeBrackets();
         void _moveValues();
@@ -82,7 +86,6 @@ namespace indigo
 
         static std::optional<Rect2f> _spannedByBrackets(const SGroup& sgroup);
         static Rect2f _enlarged(const Rect2f& box, float horizontal, float vertical);
-        static void _setBrackets(SGroup& sgroup, const Rect2f& box);
 
         BaseMolecule& _molecule;
         SGroupNesting _nesting;
