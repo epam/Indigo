@@ -178,9 +178,12 @@ namespace indigo
         int usage;
         AutoInt repeat_count;
         int repeat_pattern;
+        AutoInt component_order;
         std::string label;
         bool is_superatom;
         Vec3f superatom_position;
+        std::vector<int> crossing_bond_ids;
+        std::vector<CdxmlBracket> children;
     };
 
     struct CdxmlText
@@ -955,7 +958,8 @@ namespace indigo
 
         void _parseBond(CdxmlBond& bond, BaseCDXProperty& prop);
 
-        void _parseBracket(CdxmlBracket& bracket, BaseCDXProperty& prop);
+        void _parseBracket(CdxmlBracket& bracket, BaseCDXElement& elem);
+        void _parseCrossingBonds(CdxmlBracket& bracket, BaseCDXElement& attachment);
         void _parseText(BaseCDXElement& elem, std::vector<CdxmlText>& text_parsed);
         void _parseTextToKetObject(BaseCDXElement& elem, std::vector<SimpleTextObject>& text_objects);
 
@@ -974,8 +978,10 @@ namespace indigo
         HapticBond::Endpoint _hapticEndpoint(int node_id, int bond_id) const;
         // False when neither end of the bond is an attachment node.
         bool _addHapticBond(BaseMolecule& mol, const CdxmlBond& bond);
-        void _addBracket(BaseMolecule& mol, const CdxmlBracket& bracket);
+        void _addBracketWithChildren(BaseMolecule& mol, const CdxmlBracket& bracket, std::optional<int> parent_sgroup_idx);
+        std::optional<int> _addBracket(BaseMolecule& mol, const CdxmlBracket& bracket);
         void _handleSGroup(SGroup& sgroup, const std::unordered_set<int>& atoms, BaseMolecule& bmol);
+        void _forgetEdge(int edge_idx);
         void _processEnhancedStereo(BaseMolecule& mol);
 
         void _parseCDXMLPage(BaseCDXElement& elem);
@@ -990,6 +996,7 @@ namespace indigo
         Molecule* _pmol;
         QueryMolecule* _pqmol;
         std::unordered_map<int, int> _id_to_atom_idx;
+        std::unordered_map<int, int> _id_to_edge_idx;
         std::unordered_map<int, std::size_t> _id_to_node_index;
         std::unordered_map<int, std::size_t> _id_to_bond_index;
         std::vector<int> _fragment_nodes;

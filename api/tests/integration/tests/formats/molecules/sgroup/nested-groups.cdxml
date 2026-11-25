@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="100">
+            <n id="101" p="100.00 115.00"/>
+            <n id="102" p="125.98 100.00"/>
+            <n id="103" p="151.96 115.00"/>
+            <n id="104" p="177.94 100.00"/>
+            <n id="105" p="203.92 115.00"/>
+            <n id="106" p="229.90 100.00"/>
+            <b id="111" B="101" E="102"/>
+            <b id="112" B="102" E="103"/>
+            <b id="113" B="103" E="104"/>
+            <b id="114" B="104" E="105"/>
+            <b id="115" B="105" E="106"/>
+        </fragment>
+        <fragment id="200">
+            <n id="201" p="100.00 175.00"/>
+            <n id="202" p="125.98 160.00"/>
+            <n id="203" p="151.96 175.00"/>
+            <n id="204" p="177.94 160.00"/>
+            <n id="205" p="203.92 175.00"/>
+            <n id="206" p="229.90 160.00"/>
+            <b id="211" B="201" E="202"/>
+            <b id="212" B="202" E="203"/>
+            <b id="213" B="203" E="204"/>
+            <b id="214" B="204" E="205"/>
+            <b id="215" B="205" E="206"/>
+        </fragment>
+        <fragment id="300">
+            <n id="301" p="100.00 235.00"/>
+            <n id="302" p="125.98 220.00"/>
+            <n id="303" p="151.96 235.00" Element="8"/>
+            <b id="311" B="301" E="302"/>
+            <b id="312" B="302" E="303"/>
+        </fragment>
+        <fragment id="320">
+            <n id="304" p="220.00 235.00"/>
+            <n id="305" p="245.98 220.00"/>
+            <n id="306" p="271.96 235.00" Element="8"/>
+            <b id="313" B="304" E="305"/>
+            <b id="314" B="305" E="306"/>
+        </fragment>
+        <fragment id="400">
+            <n id="401" p="100.00 295.00"/>
+            <n id="402" p="125.98 280.00"/>
+            <n id="403" p="151.96 295.00" Element="8"/>
+            <b id="411" B="401" E="402"/>
+            <b id="412" B="402" E="403"/>
+        </fragment>
+        <fragment id="420">
+            <n id="404" p="220.00 295.00"/>
+            <n id="405" p="245.98 280.00"/>
+            <n id="406" p="271.96 295.00" Element="8"/>
+            <b id="413" B="404" E="405"/>
+            <b id="414" B="405" E="406"/>
+        </fragment>
+        <bracketedgroup id="150" BracketedObjectIDs="102 103 104 105" BracketUsage="Copolymer">
+            <bracketedgroup id="151" BracketedObjectIDs="102 103" BracketUsage="SRU"/>
+            <bracketedgroup id="152" BracketedObjectIDs="104 105" BracketUsage="SRU"/>
+        </bracketedgroup>
+        <bracketedgroup id="250" BracketedObjectIDs="202 203 204 205" BracketUsage="SRU" SRULabel="m">
+            <bracketedgroup id="251" BracketedObjectIDs="203 204" BracketUsage="SRU"/>
+        </bracketedgroup>
+        <bracketedgroup id="350" BracketedObjectIDs="301 302 303 304 305 306" BracketUsage="MixtureUnordered">
+            <bracketedgroup id="351" BracketedObjectIDs="301 302 303" BracketUsage="Component"/>
+            <bracketedgroup id="352" BracketedObjectIDs="304 305 306" BracketUsage="Component"/>
+        </bracketedgroup>
+        <bracketedgroup id="450" BracketedObjectIDs="401 402 403 404 405 406" BracketUsage="MixtureOrdered">
+            <bracketedgroup id="451" BracketedObjectIDs="401 402 403" BracketUsage="Component" ComponentOrder="1"/>
+            <bracketedgroup id="452" BracketedObjectIDs="404 405 406" BracketUsage="Component" ComponentOrder="2"/>
+        </bracketedgroup>
+    </page>
+</CDXML>

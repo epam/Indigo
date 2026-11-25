@@ -1,0 +1,9 @@
+*** Type, subtype, label, repeat pattern, component order ***
+bracket-usages-cdxml.mol:SUCCEED
+unit-labels-and-patterns-cdxml.mol:SUCCEED
+component-orders-cdxml.mol:SUCCEED
+*** Crossing bonds, nested groups ***
+unit-crossing-bonds-cdxml.mol:SUCCEED
+nested-groups-cdxml.mol:SUCCEED
+*** Input that is rejected ***
+rejected-repeat-pattern: CDXML loader: PolymerRepeatPattern: 'NoSuchPattern' is not a repeat pattern
