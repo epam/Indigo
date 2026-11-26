@@ -97,6 +97,15 @@ never with its parent. An `index` of 0 numbers no group: a group without one is 
 **A8 — Bond orders and query flags are named constants, tests included.**
 `BOND_SINGLE`, `BOND_ZERO`, `_BOND_COORDINATION` and friends — never the underlying integers.
 
+**A20 — A field of an S-group reaches a copy of the molecule only if the merge copies it.**
+`clone()`, adding a molecule to a reaction and `merge` build the S-groups of the copy field by field
+(`core/indigo-core/molecule/src/base_molecule.cpp#mergeSGroupsWithSubmolecule`,
+`core/indigo-core/molecule/src/base_molecule_templates.cpp#_mergeSGroupWithSubmolecule`). A field left out is lost
+without an error, and a file saved from the molecule it was loaded into still shows it, so no loader or saver test
+fails: only a path that works on a copy does. The bracket style (`brk_style`) was lost that way until 1.51 and showed
+only in the CDXML export, which saves a copy
+(`core/indigo-core/molecule/src/molecule_cdxml_saver.cpp#mol->clone(bmol)`).
+
 ## Formats
 
 **A11 — A V2000 S-group property line is read whole before it is parsed.**
@@ -115,11 +124,14 @@ of these, should read the line first.
 
 **A12 — The two brackets of a bracketed S-group are written in one order and direction: the opening one first,
 running bottom to top, the closing one second, running top to bottom.**
-Since Indigo 1.51 nothing in Indigo reads that order: the renderer takes the closing bracket by position, the rightmost
-one, and turns the hooks of every bracket towards the atoms of the group
-(`core/indigo-core/molecule/src/sgroup_brackets.cpp#SGroupBrackets::closing`), so a pair written the other way round draws
-the same. The order is the convention of the files Indigo writes, for the readers of those files; the one place
-that writes a pair is `core/indigo-core/layout/src/sgroup_layout.cpp#setBrackets`.
+Since Indigo 1.51 nothing in Indigo reads that order: the renderer and the CDXML export take the closing bracket by
+position, the rightmost one, and the renderer turns the hooks of every bracket towards the atoms of the group
+(`core/indigo-core/molecule/src/sgroup_brackets.cpp#SGroupBrackets::closing`), so a pair written the other way round
+draws and exports the same. The order is the convention of the files Indigo writes, for the readers of those files;
+the one place that writes a pair is `core/indigo-core/layout/src/sgroup_layout.cpp#setBrackets`. A group read from CDX
+or CDXML is the exception: a single bracket graphic is kept with its ends as in the file, in the order of the file
+(`core/indigo-core/molecule/src/cdxml_bracketed_group_reader.cpp#_addBrackets`), so its closing bracket may come
+first, and a MOL saved from it carries that order.
 
 **A13 — Whatever moves the atoms of a molecule moves its S-group brackets and data values with them.**
 Brackets and the stored position of a data value are coordinates on the group; nothing ties them to the atoms.
@@ -138,7 +150,8 @@ either call.
 
 **A14 — A zero-length bracket is a placeholder, not a bracket.**
 The KET loader writes a `(0,0)-(0,0)` pair for every group, because the format carries no bracket coordinates,
-and the CDXML and CXSMILES loaders leave such pairs too. `SGroup::hasBrackets()` is the test for a group
+and the CXSMILES loader leaves such pairs too, as the CDXML loader does for a group without bracket graphics.
+`SGroup::hasBrackets()` is the test for a group
 (`core/indigo-core/molecule/molecule_sgroups.h#hasBrackets`): one zero-length bracket means the group has none,
 and the layout replaces them. The MOL savers skip each zero-length bracket and keep the real ones next to it
 (`core/indigo-core/molecule/src/molfile_saver.cpp#isZeroLengthBracket`); `transformPositions` moves the real

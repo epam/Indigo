@@ -40,14 +40,15 @@ namespace indigo
                                   const std::unordered_map<int, int>& edge_idx_by_bond_id, const std::unordered_map<int, CdxmlBracketGraphic>& graphic_by_id);
 
         bool reads(const CdxmlBracket& group) const;
-        int read(const CdxmlBracket& group);
+        // The index of the new S-group; none for a group that names no atom of the molecule
+        std::optional<int> read(const CdxmlBracket& group);
 
     private:
         std::vector<const CdxmlBracketGraphic*> _graphics(const CdxmlBracket& group) const;
         std::optional<int> _usage(const CdxmlBracket& group) const;
         int _repeatPattern(const CdxmlBracket& group) const;
 
-        void _addAtoms(SGroup& sgroup, const CdxmlBracket& group) const;
+        std::vector<int> _atoms(const CdxmlBracket& group) const;
         void _addCrossingBonds(SGroup& sgroup, const CdxmlBracket& group) const;
         void _addBrackets(SGroup& sgroup, const CdxmlBracket& group) const;
         static void _addBracketPlaceholders(SGroup& sgroup);

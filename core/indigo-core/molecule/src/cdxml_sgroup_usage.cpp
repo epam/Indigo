@@ -18,7 +18,8 @@
 
 #include "molecule/cdxml_sgroup_usage.h"
 
-#include "molecule/molecule_cdxml_loader.h"
+#include "base_c/defs.h"
+#include "molecule/CDXConstants.h"
 #include "molecule/molecule_sgroups.h"
 
 using namespace indigo;
@@ -35,13 +36,13 @@ std::optional<int> CdxmlSGroupUsage::sgroupSubtype(int bracket_usage)
     return entry != nullptr ? entry->sgroup_subtype : std::nullopt;
 }
 
-int CdxmlSGroupUsage::bracketUsage(const SGroup& sgroup)
+std::optional<int> CdxmlSGroupUsage::bracketUsage(const SGroup& sgroup)
 {
     const int subtype = sgroup.sgroup_subtype.value_or(0);
     const Entry* entry = _find(sgroup.sgroup_type, subtype != 0 ? std::optional<int>(subtype) : std::nullopt);
     if (entry == nullptr)
         entry = _find(sgroup.sgroup_type, std::nullopt);
-    return entry->bracket_usage;
+    return entry != nullptr ? std::optional<int>(entry->bracket_usage) : std::nullopt;
 }
 
 const std::vector<CdxmlSGroupUsage::Entry>& CdxmlSGroupUsage::_entries()

@@ -62,6 +62,7 @@ namespace indigo
         void _initReaction(BaseReaction& rxn);
         void _parseStep(BaseCDXProperty& prop);
         static std::optional<int> _moleculeWithAtomOf(BaseCDXElement& bracketed_group, const std::map<int, CdxmlMoleculeIds>& ids_by_molecule);
+        static std::vector<int> _objectIdsOf(BaseCDXElement& bracketed_group);
         // The id of the first bracketattachment of the group that holds a crossingbond, -1 when it has no id
         static std::optional<int> _crossedBracketId(BaseCDXElement& bracketed_group);
         Reaction* _prxn;

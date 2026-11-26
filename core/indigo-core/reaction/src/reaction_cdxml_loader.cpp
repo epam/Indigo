@@ -138,18 +138,44 @@ void ReactionCdxmlLoader::_parseStep(BaseCDXProperty& prop)
 
 std::optional<int> ReactionCdxmlLoader::_moleculeWithAtomOf(BaseCDXElement& bracketed_group, const std::map<int, CdxmlMoleculeIds>& ids_by_molecule)
 {
-    const auto bracketed_ids = bracketed_group.findProperty("BracketedObjectIDs");
-    if (!bracketed_ids->hasContent())
-        return std::nullopt;
-    for (const auto& object_id : split(bracketed_ids->value(), ' '))
+    for (int object_id : _objectIdsOf(bracketed_group))
     {
         for (const auto& [molecule, ids] : ids_by_molecule)
         {
-            if (ids.atom_idx_by_id.count(std::stoi(object_id)))
+            if (ids.atom_idx_by_id.count(object_id))
                 return molecule;
         }
     }
     return std::nullopt;
+}
+
+std::vector<int> ReactionCdxmlLoader::_objectIdsOf(BaseCDXElement& bracketed_group)
+{
+    std::vector<int> object_ids;
+    const auto bracketed_ids = bracketed_group.findProperty("BracketedObjectIDs");
+    if (bracketed_ids->hasContent())
+    {
+        for (const auto& object_id : split(bracketed_ids->value(), ' '))
+            object_ids.push_back(std::stoi(object_id));
+    }
+    for (auto child = bracketed_group.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
+    {
+        if (child->value() == "bracketedgroup")
+        {
+            const std::vector<int> nested_ids = _objectIdsOf(*child);
+            object_ids.insert(object_ids.end(), nested_ids.begin(), nested_ids.end());
+        }
+        else if (child->value() == "bracketattachment")
+        {
+            for (auto crossing_bond = child->firstChildElement(); crossing_bond->hasContent(); crossing_bond = crossing_bond->nextSiblingElement())
+            {
+                const auto inner_atom_id = crossing_bond->findProperty("InnerAtomID");
+                if (inner_atom_id->hasContent())
+                    object_ids.push_back(std::stoi(inner_atom_id->value()));
+            }
+        }
+    }
+    return object_ids;
 }
 
 std::optional<int> ReactionCdxmlLoader::_crossedBracketId(BaseCDXElement& bracketed_group)

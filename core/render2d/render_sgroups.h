@@ -22,7 +22,6 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <vector>
 
 #include "molecule/sgroup_brackets.h"
 #include "render_common.h"

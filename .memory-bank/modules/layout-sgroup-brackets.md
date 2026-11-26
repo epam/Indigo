@@ -18,7 +18,7 @@ at the labels of nested groups.
 
 ## Public interface
 
-One class, two calls, shared with the values of data S-groups
+One class, two calls and a static helper, shared with the values of data S-groups
 ([layout-sgroup-data.md](./layout-sgroup-data.md)). `SGroupLayout layout(molecule, font_size, label_mode, bond_length)` remembers
 where the atoms stand; `layout.update()` places brackets for the groups that have none (`SGroup::hasBrackets()` is false) and
 for those whose own atoms moved since construction
@@ -35,6 +35,12 @@ Callers:
 | `MolfileLoader::_postLoad` | at once | at once: only groups without `SDI` / `BRKXYZ` change | default |
 | `ReactionLayout::make`, `PathwayLayout::make`: the metalayout's move and scale of whole molecules | before `Metalayout::process()` / `buildLayoutTree()` | after `process()` / `applyLayout()` | the same options |
 | `MoleculeRenderInternal::_placeMissingBrackets`: a drawing of a bracketed group without a pair of brackets | at once, on the renderer's copy of the molecule | at once | the font and the bond length of the drawing, its `render-label-mode` |
+| `MoleculeCdxmlSaver::saveMoleculeFragment`: the export to CDX and CDXML | at once, on the saver's copy of the molecule | at once: only groups without brackets change | default |
+
+`SGroupLayout::setBrackets(sgroup, box)` (`core/indigo-core/layout/sgroup_layout.h#setBrackets`) replaces the
+brackets of a group with the pair on the left and right sides of a box, in the order of invariant A12. `update()`
+places every pair through it, and the CDXML reader calls it for a pair bracket graphic
+([cdxml-sgroups.md](./cdxml-sgroups.md)).
 
 `Metalayout::adjustMol`, `BaseMolecule::scale` and `BaseMolecule::offsetCoordinates` carry every group's real
 brackets along through `core/indigo-core/molecule/molecule_sgroups.h#transformPositions` (invariant A13), with the

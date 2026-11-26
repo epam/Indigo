@@ -64,8 +64,7 @@ namespace indigo
         // Moves the values whose reference atoms moved since construction, unless a whole-molecule move has carried them.
         void update();
 
-        // Replaces the brackets of the group with a pair on the left and right sides of the box: the opening one
-        // first, bottom to top, the closing one second, top to bottom.
+        // Replaces the brackets of the group with a pair on the left and right sides of the box.
         static void setBrackets(SGroup& sgroup, const Rect2f& box);
 
     private:

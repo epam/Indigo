@@ -1,11 +1,12 @@
 # S-groups in the renderer
 
-> **Read when:** you touch `core/render2d/render_sgroups.*` or the way `MoleculeRenderInternal` draws S-groups,
-> or you add the drawing of an S-group type.
+> **Read when:** you touch `core/render2d/render_sgroups.*`, `core/indigo-core/molecule/sgroup_brackets.*` or
+> `sgroup_bracket_label.*`, or the way `MoleculeRenderInternal` draws S-groups, or you add the drawing of an
+> S-group type.
 > **Skip when:** you only need the promised picture: that is
 > [../features/sgroup-rendering.md](../features/sgroup-rendering.md).
 
-Verified on 2026-11-13. Since Indigo 1.51.
+Verified on 2026-11-13; the two classes in the core and their second caller on 2026-11-26. Since Indigo 1.51.
 
 ## Responsibility
 
@@ -45,6 +46,10 @@ change did not touch.
 
 ## Constraints & traps
 
+- **The two classes in the core have a second caller.** The export to CDX and CDXML takes the closing bracket
+  from `SGroupBrackets` and writes the text of `SGroupBracketLabel` next to it
+  ([cdxml-sgroups.md](./cdxml-sgroups.md)). A change of the label text or of the closing-bracket rule changes those
+  files and their references (`api/tests/integration/tests/formats/ref/sgroup/`), not only pictures.
 - **Page coordinates have y down.** The rules are stated with y up; `SGroupBrackets` is the one place
   where "lower" means the greater y and "upper" the smaller. A label position computed anywhere else must go
   through its functions, or it lands on the wrong end of a swapped or turned bracket.

@@ -1008,6 +1008,9 @@ namespace indigo
         std::optional<int> _addBracket(BaseMolecule& mol, const CdxmlBracket& bracket);
         void _handleSGroup(SGroup& sgroup, const std::unordered_set<int>& atoms, BaseMolecule& bmol);
         void _forgetEdge(int edge_idx);
+        // None for a group that names an atom of the molecule itself
+        MoleculeCdxmlLoader* _rgroupFragmentLoaderWithAtomOf(const CdxmlBracket& bracket);
+        BaseMolecule& _loadedMolecule();
         void _processEnhancedStereo(BaseMolecule& mol);
 
         void _parseCDXMLPage(BaseCDXElement& elem);
@@ -1037,6 +1040,9 @@ namespace indigo
         std::vector<std::pair<std::pair<Vec2f, Vec2f>, int>> _primitives;
         // Of the whole file, not of one molecule: a reaction is loaded molecule by molecule with the same loader
         std::unordered_map<int, CdxmlBracketGraphic> _bracket_graphics;
+        // The loader of an R-group fragment stays to add the bracketed groups of the page that name the atoms of the fragment
+        std::vector<std::unique_ptr<MoleculeCdxmlLoader>> _rgroup_fragment_loaders;
+        BaseCDXElement* _page_being_parsed = nullptr;
 
         std::vector<EnhancedStereoCenter> _stereo_centers;
         Scanner& _scanner;

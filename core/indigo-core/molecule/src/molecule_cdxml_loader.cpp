@@ -377,9 +377,12 @@ std::string CDXProperty::parseCDXINT8(int8_t val) const
     case kCDXProp_Atom_CIPStereochemistry:
         return std::string{kCIPStereochemistryIndexToChar[val]};
         break;
-    case kCDXProp_Bracket_Usage:
-        return std::string{kBracketUsageIntToName.at(val)};
-        break;
+    case kCDXProp_Bracket_Usage: {
+        auto it = kBracketUsageIntToName.find(val);
+        if (it != kBracketUsageIntToName.end())
+            return it->second;
+    }
+    break;
     case kCDXProp_Polymer_RepeatPattern: {
         auto it = kCDXPropPolymerRepeatPatternIDToStr.find(val);
         if (it != kCDXPropPolymerRepeatPatternIDToStr.end())
@@ -512,6 +515,8 @@ void MoleculeCdxmlLoader::_initMolecule(BaseMolecule& mol)
     ket_text_objects.clear();
     _pluses.clear();
     brackets.clear();
+    _rgroup_fragment_loaders.clear();
+    _page_being_parsed = nullptr;
     _pmol = NULL;
     _pqmol = NULL;
     if (mol.isQueryMolecule())
@@ -667,7 +672,13 @@ void MoleculeCdxmlLoader::_parseCollections(BaseMolecule& mol)
     _processEnhancedStereo(mol);
 
     for (auto& brk : brackets)
-        _addBracketWithChildren(mol, brk, std::nullopt);
+    {
+        MoleculeCdxmlLoader* fragment_loader = _rgroupFragmentLoaderWithAtomOf(brk);
+        if (fragment_loader == nullptr)
+            _addBracketWithChildren(mol, brk, std::nullopt);
+        else
+            fragment_loader->_addBracketWithChildren(fragment_loader->_loadedMolecule(), brk, std::nullopt);
+    }
 
     for (const auto& kto : ket_text_objects)
         mol.meta().addMetaObject(new SimpleTextObject(kto));
@@ -904,8 +915,10 @@ void MoleculeCdxmlLoader::_parseCDXMLPage(BaseCDXElement& elem)
     {
         if (page_elem->value() == "page")
         {
+            _page_being_parsed = page_elem.get();
             auto cdxml_elem = page_elem->firstChildElement();
             _parseCDXMLElements(*cdxml_elem);
+            _page_being_parsed = nullptr;
             for (; cdxml_elem->hasContent(); cdxml_elem = cdxml_elem->nextSiblingElement())
             {
                 if (cdxml_elem->value() == "scheme")
@@ -1809,13 +1822,17 @@ void MoleculeCdxmlLoader::_parseAltGroup(BaseCDXElement& elem)
         // TODO: check if there are some fragments inside of group_frame_lambda and put them into r_fragments
         if (r_fragments.size())
         {
-            MoleculeCdxmlLoader alt_loader(_scanner, _is_binary);
+            auto alt_loader = std::make_unique<MoleculeCdxmlLoader>(_scanner, _is_binary);
             BaseMolecule& mol = _pmol ? *(BaseMolecule*)_pmol : *(BaseMolecule*)_pqmol;
             MoleculeRGroups& rgroups = mol.rgroups;
             RGroup& rgroup = rgroups.getRGroup(r_labels.front());
             BaseMolecule& fragment = rgroup.fragments.push_t(BaseMolecule::poolFactoryLike(mol));
-            alt_loader.setOptions(getOptions());
-            alt_loader.loadMoleculeFromFragment(fragment, *r_fragments.front());
+            alt_loader->setOptions(getOptions());
+            alt_loader->loadMoleculeFromFragment(fragment, *r_fragments.front());
+            // The fragment is read without the BoundingBox of the document, so its loader reads the bracket graphics of the page itself
+            if (_page_being_parsed != nullptr)
+                alt_loader->parseBracketGraphics(*_page_being_parsed);
+            _rgroup_fragment_loaders.push_back(std::move(alt_loader));
         }
     }
 }
@@ -2362,6 +2379,29 @@ void MoleculeCdxmlLoader::_forgetEdge(int edge_idx)
         std::find_if(_id_to_edge_idx.begin(), _id_to_edge_idx.end(), [edge_idx](const auto& id_and_edge) { return id_and_edge.second == edge_idx; });
     if (bond != _id_to_edge_idx.end())
         _id_to_edge_idx.erase(bond);
+}
+
+MoleculeCdxmlLoader* MoleculeCdxmlLoader::_rgroupFragmentLoaderWithAtomOf(const CdxmlBracket& bracket)
+{
+    for (const AutoInt& object_id : bracket.bracketed_list)
+    {
+        if (_id_to_atom_idx.count(object_id) > 0)
+            return nullptr;
+    }
+    for (const AutoInt& object_id : bracket.bracketed_list)
+    {
+        for (const auto& loader : _rgroup_fragment_loaders)
+        {
+            if (loader->_id_to_atom_idx.count(object_id) > 0)
+                return loader.get();
+        }
+    }
+    return nullptr;
+}
+
+BaseMolecule& MoleculeCdxmlLoader::_loadedMolecule()
+{
+    return _pmol != nullptr ? static_cast<BaseMolecule&>(*_pmol) : *_pqmol;
 }
 
 void MoleculeCdxmlLoader::_parseBracket(CdxmlBracket& bracket, BaseCDXElement& elem)

@@ -47,8 +47,12 @@ bool CdxmlBracketedGroupReader::reads(const CdxmlBracket& group) const
     return usage.has_value() && CdxmlSGroupUsage::sgroupType(usage.value()).has_value();
 }
 
-int CdxmlBracketedGroupReader::read(const CdxmlBracket& group)
+std::optional<int> CdxmlBracketedGroupReader::read(const CdxmlBracket& group)
 {
+    const std::vector<int> atoms = _atoms(group);
+    if (atoms.empty())
+        return std::nullopt;
+
     const int usage = _usage(group).value();
     const int sgroup_idx = _molecule.sgroups.addSGroup(CdxmlSGroupUsage::sgroupType(usage).value());
     SGroup& sgroup = _molecule.sgroups.getSGroup(sgroup_idx);
@@ -57,7 +61,8 @@ int CdxmlBracketedGroupReader::read(const CdxmlBracket& group)
     if (subtype.has_value())
         sgroup.sgroup_subtype = subtype.value();
 
-    _addAtoms(sgroup, group);
+    for (int atom_idx : atoms)
+        sgroup.atoms.push(atom_idx);
     _addCrossingBonds(sgroup, group);
     _addBrackets(sgroup, group);
     _setProperties(sgroup, group);
@@ -100,14 +105,16 @@ int CdxmlBracketedGroupReader::_repeatPattern(const CdxmlBracket& group) const
     return RepeatingUnit::HEAD_TO_TAIL;
 }
 
-void CdxmlBracketedGroupReader::_addAtoms(SGroup& sgroup, const CdxmlBracket& group) const
+std::vector<int> CdxmlBracketedGroupReader::_atoms(const CdxmlBracket& group) const
 {
+    std::vector<int> atoms;
     for (const AutoInt& object_id : group.bracketed_list)
     {
         const auto atom = _atom_idx_by_id.find(object_id);
         if (atom != _atom_idx_by_id.end())
-            sgroup.atoms.push(atom->second);
+            atoms.push_back(atom->second);
     }
+    return atoms;
 }
 
 void CdxmlBracketedGroupReader::_addCrossingBonds(SGroup& sgroup, const CdxmlBracket& group) const

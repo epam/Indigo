@@ -24,7 +24,9 @@ document that restates the header file saves nothing and should not be written.
 - [layout-sgroup-brackets.md](./layout-sgroup-brackets.md) — brackets of polymer S-groups: who places them
   and when, the fixed margins, nesting, the constant-unit and font traps
 - [render-sgroups.md](./render-sgroups.md) — `render2d/render_sgroups.*`: one drawer class per S-group type,
-  the canvas they draw on, the bracket geometry in page coordinates, how to add a type
+  the canvas they draw on, the bracket rules and the label text it shares with the CDXML export, how to add a type
+- [cdxml-sgroups.md](./cdxml-sgroups.md) — bracketed groups of CDX and CDXML: the usage table, the reader and the
+  writer, who hands them groups (molecule, reaction, R-group fragment), the id and coordinate-frame traps
 - [layout-sgroup-data.md](./layout-sgroup-data.md) — values of data S-groups: when they move, the fit of their atoms
   and its line and single-atom cases, what a whole-molecule move leaves to it
 - [atom-labels.md](./atom-labels.md) — the side of an atom's implicit hydrogens: the one class that decides

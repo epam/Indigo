@@ -1418,7 +1418,7 @@ void MoleculeCdxmlSaver::saveMoleculeFragment(BaseMolecule& bmol, const Vec2f& o
         _current = fragment;
     }
 
-    CdxmlBracketedGroupWriter(*mol, _atoms_ids, _bonds_ids, offset, _scale, _id).write(*parent);
+    CdxmlBracketedGroupWriter(*mol, _atoms_ids, _bonds_ids, offset, _scale, _id).write(*_page);
 
     _current = parent;
     id = _id;

@@ -57,7 +57,6 @@ namespace indigo
             int graphic_id;
         };
 
-        // For every group that is written, the group it is written in: its parent when that one is written too
         static const int ON_THE_PAGE = -1;
         void _findHolders();
         std::vector<int> _heldBy(int holder) const;
@@ -83,6 +82,7 @@ namespace indigo
         Vec2f _offset;
         float _scale;
         int& _last_id;
+        // For every group that is written, the group it is written in: its parent when that one is written too
         std::map<int, int> _holder_by_sgroup;
         std::map<int, std::vector<Bracket>> _brackets_by_sgroup;
     };

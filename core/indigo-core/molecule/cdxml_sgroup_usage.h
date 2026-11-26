@@ -33,8 +33,7 @@ namespace indigo
     public:
         static std::optional<int> sgroupType(int bracket_usage);
         static std::optional<int> sgroupSubtype(int bracket_usage);
-        // Of a repeating unit, a copolymer, a component, a mixture or a formulation
-        static int bracketUsage(const SGroup& sgroup);
+        static std::optional<int> bracketUsage(const SGroup& sgroup);
 
     private:
         struct Entry

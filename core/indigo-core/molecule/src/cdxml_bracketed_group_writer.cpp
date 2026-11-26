@@ -20,7 +20,6 @@
 
 #include <tinyxml2.h>
 
-#include "layout/sgroup_nesting.h"
 #include "molecule/CDXCommons.h"
 #include "molecule/base_molecule.h"
 #include "molecule/cdxml_sgroup_usage.h"
@@ -32,8 +31,7 @@ using namespace tinyxml2;
 
 namespace
 {
-    // The label as ChemDraw writes it in api/tests/integration/tests/formats/molecules/cdxml2/sgroups.cdxml: a text
-    // of 7.5 points that starts 3.75 points to the right of the lower end of the closing bracket and 2.2 below it
+    // The label as ChemDraw writes it in api/tests/integration/tests/formats/molecules/cdxml2/sgroups.cdxml
     const char* const LABEL_TAG_NAME = "bracketusage";
     const float LABEL_FONT_SIZE = 7.5f;
     const Vec2f LABEL_FROM_LOWER_END(3.75f, 2.2f);
@@ -63,7 +61,7 @@ void CdxmlBracketedGroupWriter::_findHolders()
     for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
     {
         const SGroup& sgroup = sgroups.getSGroup(i);
-        if (SGroupNesting::isBracketed(sgroup.sgroup_type) && sgroup.atoms.size() > 0)
+        if (CdxmlSGroupUsage::bracketUsage(sgroup).has_value() && sgroup.atoms.size() > 0)
             _holder_by_sgroup[i] = ON_THE_PAGE;
     }
 
@@ -196,13 +194,10 @@ void CdxmlBracketedGroupWriter::_writeAttachments(XMLElement& group, const SGrou
 
 void CdxmlBracketedGroupWriter::_writeCrossingBond(XMLElement& attachment, const SGroup& sgroup, int edge_idx)
 {
-    const auto bond_id = _bond_ids.find(edge_idx);
-    if (bond_id == _bond_ids.end())
-        return;
     const Edge& edge = _molecule.getEdge(edge_idx);
     const int inner_atom = sgroup.atoms.find(edge.beg) >= 0 ? edge.beg : edge.end;
     XMLElement& crossing_bond = _addElement(attachment, "crossingbond");
-    crossing_bond.SetAttribute("BondID", bond_id->second);
+    crossing_bond.SetAttribute("BondID", _bond_ids.at(edge_idx));
     crossing_bond.SetAttribute("InnerAtomID", _atom_ids.at(inner_atom));
 }
 
@@ -230,7 +225,7 @@ size_t CdxmlBracketedGroupWriter::_bracketOf(int edge_idx, const std::vector<Bra
 
 void CdxmlBracketedGroupWriter::_setUsageAndRepeatPattern(XMLElement& element, const SGroup& sgroup)
 {
-    element.SetAttribute("BracketUsage", kBracketUsageIntToName.at(CdxmlSGroupUsage::bracketUsage(sgroup)).c_str());
+    element.SetAttribute("BracketUsage", kBracketUsageIntToName.at(CdxmlSGroupUsage::bracketUsage(sgroup).value()).c_str());
     if (!SGroup::typeHasConnectivity(sgroup.sgroup_type))
         return;
     CDXPolymerRepeatPattern pattern = kCDXPolymerRepeatPattern_EitherUnknown;
