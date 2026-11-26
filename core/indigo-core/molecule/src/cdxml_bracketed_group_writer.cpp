@@ -32,12 +32,9 @@ using namespace tinyxml2;
 
 namespace
 {
-    const int SQUARE_BRACKET_STYLE = 0;
-
     // The label as ChemDraw writes it in api/tests/integration/tests/formats/molecules/cdxml2/sgroups.cdxml: a text
     // of 7.5 points that starts 3.75 points to the right of the lower end of the closing bracket and 2.2 below it
     const char* const LABEL_TAG_NAME = "bracketusage";
-    const char* const LABEL_TAG_TYPE = "String";
     const float LABEL_FONT_SIZE = 7.5f;
     const Vec2f LABEL_FROM_LOWER_END(3.75f, 2.2f);
     const int LABEL_FONT = 3;
@@ -139,7 +136,7 @@ void CdxmlBracketedGroupWriter::_writeLabel(XMLElement& graphic, const SGroup& s
     const std::string label = SGroupBracketLabel::text(sgroup);
     XMLElement* tag = graphic.GetDocument()->NewElement("objecttag");
     graphic.LinkEndChild(tag);
-    tag->SetAttribute("TagType", LABEL_TAG_TYPE);
+    tag->SetAttribute("TagType", kCDXPropObjectTagTypeIDToStr.at(kCDXObjectTagType_String).c_str());
     tag->SetAttribute("Name", LABEL_TAG_NAME);
     tag->SetAttribute("Value", label.c_str());
 
@@ -246,7 +243,8 @@ void CdxmlBracketedGroupWriter::_setUsageAndRepeatPattern(XMLElement& element, c
 
 const char* CdxmlBracketedGroupWriter::_bracketType(const SGroup& sgroup)
 {
-    const CDXBracketType type = sgroup.brk_style.value_or(SQUARE_BRACKET_STYLE) == SQUARE_BRACKET_STYLE ? kCDXBracketType_Square : kCDXBracketType_Round;
+    const CDXBracketType type =
+        sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE) == SGroup::BRACKET_STYLE_SQUARE ? kCDXBracketType_Square : kCDXBracketType_Round;
     return kCDXPropBracketTypeIDToStr.at(type).c_str();
 }
 

@@ -32,42 +32,42 @@
             <b id="11" B="6" E="7"/>
             <b id="12" B="7" E="8"/>
         </fragment>
-        <graphic id="13" BoundingBox="-36.000000 44.400002 -36.000000 -44.400002" GraphicType="Bracket" BracketType="Square"/>
-        <graphic id="14" BoundingBox="244.199982 -44.400002 244.199982 44.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="MixtureOrdered">
+        <graphic id="13" BoundingBox="-36.000000 44.400002 -36.000000 -52.799999" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="14" BoundingBox="244.199982 -52.799999 244.199982 44.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="MixtureOrdered">
             <objecttag TagType="String" Name="bracketusage" Value="f">
                 <t p="247.949982 46.600002">
                     <s font="3" size="7.5" color="0">f</s>
                 </t>
             </objecttag>
         </graphic>
-        <graphic id="15" BoundingBox="-24.000000 35.400002 -24.000000 -35.400002" GraphicType="Bracket" BracketType="Square"/>
-        <graphic id="16" BoundingBox="158.999985 -35.400002 158.999985 35.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="Component">
+        <graphic id="15" BoundingBox="-24.000000 35.400002 -24.000000 -43.800003" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="16" BoundingBox="158.999985 -43.800003 158.999985 35.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="Component">
             <objecttag TagType="String" Name="bracketusage" Value="c2">
                 <t p="162.749985 37.600002">
                     <s font="3" size="7.5" color="0">c2</s>
                 </t>
             </objecttag>
         </graphic>
-        <graphic id="17" BoundingBox="25.800001 26.400002 25.800001 -26.400002" GraphicType="Bracket" BracketType="Square"/>
-        <graphic id="18" BoundingBox="125.999992 -26.400002 125.999992 26.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="CopolymerAlternating" PolymerRepeatPattern="EitherUnknown">
+        <graphic id="17" BoundingBox="25.800001 26.400002 25.800001 -34.800003" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="18" BoundingBox="117.600006 -34.800003 117.600006 26.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="CopolymerAlternating" PolymerRepeatPattern="EitherUnknown">
             <objecttag TagType="String" Name="bracketusage" Value="alt">
-                <t p="129.750000 28.600002">
+                <t p="121.350006 28.600002">
                     <s font="3" size="7.5" color="0">alt</s>
                 </t>
             </objecttag>
         </graphic>
-        <graphic id="19" BoundingBox="37.799999 17.400002 37.799999 -17.400002" GraphicType="Bracket" BracketType="Square"/>
-        <graphic id="20" BoundingBox="69.000000 -17.400002 69.000000 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+        <graphic id="19" BoundingBox="37.799999 17.400002 37.799999 -25.800001" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="20" BoundingBox="60.599998 -25.800001 60.599998 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
             <objecttag TagType="String" Name="bracketusage" Value="n">
-                <t p="72.750000 19.600002">
+                <t p="64.349998 19.600002">
                     <s font="3" size="7.5" color="0">n</s>
                 </t>
             </objecttag>
         </graphic>
-        <graphic id="21" BoundingBox="82.800003 17.400002 82.800003 -17.400002" GraphicType="Bracket" BracketType="Square"/>
-        <graphic id="22" BoundingBox="114.000000 -17.400002 114.000000 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="EitherUnknown">
+        <graphic id="21" BoundingBox="82.800003 17.400002 82.800003 -25.800001" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="22" BoundingBox="105.599998 -25.800001 105.599998 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="EitherUnknown">
             <objecttag TagType="String" Name="bracketusage" Value="n">
-                <t p="117.750000 19.600002">
+                <t p="109.349998 19.600002">
                     <s font="3" size="7.5" color="0">n</s>
                 </t>
             </objecttag>

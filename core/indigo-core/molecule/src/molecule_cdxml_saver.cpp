@@ -180,6 +180,12 @@ void MoleculeCdxmlSaver::writeBinaryValue(const XMLAttribute* pAttr, int16_t tag
         case kCDXProp_Atom_EnhancedStereoType:
             val = static_cast<int8_t>(kCDXEnhancedStereoStrToID.at(pAttr->Value()));
             break;
+        case kCDXProp_Bracket_Usage:
+            val = static_cast<int8_t>(kBracketUsageNameToInt.at(pAttr->Value()));
+            break;
+        case kCDXProp_Polymer_RepeatPattern:
+            val = static_cast<int8_t>(kCDXPropPolymerRepeatPatternStrToID.at(pAttr->Value()));
+            break;
         default:
             val = static_cast<int8_t>(pAttr->IntValue());
             break;
@@ -199,6 +205,12 @@ void MoleculeCdxmlSaver::writeBinaryValue(const XMLAttribute* pAttr, int16_t tag
             break;
         case kCDXProp_Graphic_Type:
             val = static_cast<int16_t>(kCDXPropGraphicTypeStrToID.at(pAttr->Value()));
+            break;
+        case kCDXProp_Bracket_Type:
+            val = static_cast<int16_t>(kCDXPropBracketTypeStrToID.at(pAttr->Value()));
+            break;
+        case kCDXProp_ObjectTag_Type:
+            val = static_cast<int16_t>(kCDXPropObjectTagTypeStrToID.at(pAttr->Value()));
             break;
         case kCDXProp_Rectangle_Type: {
             auto vecs = split(pAttr->Value(), ' ');
@@ -1406,8 +1418,7 @@ void MoleculeCdxmlSaver::saveMoleculeFragment(BaseMolecule& bmol, const Vec2f& o
         _current = fragment;
     }
 
-    if (!_is_binary)
-        CdxmlBracketedGroupWriter(*mol, _atoms_ids, _bonds_ids, offset, _scale, _id).write(*parent);
+    CdxmlBracketedGroupWriter(*mol, _atoms_ids, _bonds_ids, offset, _scale, _id).write(*parent);
 
     _current = parent;
     id = _id;
@@ -2014,7 +2025,10 @@ void MoleculeCdxmlSaver::writeBinaryAttributes(tinyxml2::XMLElement* pElement)
         auto prop_it = KCDXNameToProp.find(pAttr->Name());
         if (prop_it != KCDXNameToProp.end())
         {
-            writeBinaryValue(pAttr, prop_it->second.first, prop_it->second.second);
+            if (_isUnformattedString(*pElement, prop_it->second.first))
+                _writeUnformattedString(*pAttr, prop_it->second.first);
+            else
+                writeBinaryValue(pAttr, prop_it->second.first, prop_it->second.second);
         }
         else
         {
@@ -2024,6 +2038,22 @@ void MoleculeCdxmlSaver::writeBinaryAttributes(tinyxml2::XMLElement* pElement)
             }
         }
     }
+}
+
+bool MoleculeCdxmlSaver::_isUnformattedString(const tinyxml2::XMLElement& element, int16_t tag)
+{
+    if (KCDXObjToName.at(kCDXObj_ObjectTag) != element.Name())
+        return false;
+    const char* const string_tag = kCDXPropObjectTagTypeIDToStr.at(kCDXObjectTagType_String).c_str();
+    return tag == kCDXProp_Name || (tag == kCDXProp_ObjectTag_Value && element.Attribute("TagType", string_tag) != nullptr);
+}
+
+void MoleculeCdxmlSaver::_writeUnformattedString(const tinyxml2::XMLAttribute& attribute, int16_t tag)
+{
+    const std::string text = attribute.Value();
+    _output.writeBinaryUInt16(tag);
+    _output.writeBinaryUInt16(static_cast<uint16_t>(text.size()));
+    _output.write(text.data(), static_cast<int>(text.size()));
 }
 
 void MoleculeCdxmlSaver::writeIrregularElement(tinyxml2::XMLElement* pElement, int16_t tag)

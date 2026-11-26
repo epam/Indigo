@@ -121,8 +121,7 @@ for filename in [
         ref_path, filename + "-cdx.mol", load(filename, ".cdx").molfile()
     )
 
-print("*** Export to CDXML ***")
-for filename in [
+EXPORTED = [
     # a formulation of two numbered components, in one of them a copolymer
     # of two repeating units with crossing bonds
     "formulation-words-v3000.mol",
@@ -143,10 +142,19 @@ for filename in [
     "sru-without-bonds.ket",
     # a repeating unit with a crossing bond to an atom of a superatom
     "unit-next-to-superatom-v3000.mol",
-]:
+]
+
+print("*** Export to CDXML ***")
+for filename in EXPORTED:
     molecule = indigo.loadMoleculeFromFile(os.path.join(root, filename))
     reference = os.path.splitext(filename)[0] + ".cdxml"
     compare_diff(ref_path, reference, molecule.cdxml())
+
+print("*** Export to binary CDX ***")
+for filename in EXPORTED:
+    molecule = indigo.loadMoleculeFromFile(os.path.join(root, filename))
+    reference = os.path.splitext(filename)[0] + ".b64cdx"
+    compare_diff(ref_path, reference, molecule.b64cdx())
 
 print("*** Input that is rejected ***")
 REJECTED = ["rejected-repeat-pattern", "rejected-bracket-type"]

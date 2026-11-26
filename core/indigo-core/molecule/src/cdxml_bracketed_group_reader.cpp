@@ -32,8 +32,6 @@ using namespace indigo;
 namespace
 {
     const CDXBracketType BRACKET_TYPE_WHEN_ABSENT = kCDXBracketType_RoundPair;
-    const int SQUARE_BRACKET_STYLE = 0;
-    const int ROUND_BRACKET_STYLE = 1;
 }
 
 CdxmlBracketedGroupReader::CdxmlBracketedGroupReader(BaseMolecule& molecule, const std::unordered_map<int, int>& atom_idx_by_id,
@@ -176,5 +174,5 @@ bool CdxmlBracketedGroupReader::_isPair(const CdxmlBracketGraphic& graphic)
 int CdxmlBracketedGroupReader::_style(const CdxmlBracketGraphic& graphic)
 {
     const CDXBracketType type = graphic.type.value_or(BRACKET_TYPE_WHEN_ABSENT);
-    return type == kCDXBracketType_Round || type == kCDXBracketType_RoundPair ? ROUND_BRACKET_STYLE : SQUARE_BRACKET_STYLE;
+    return type == kCDXBracketType_Round || type == kCDXBracketType_RoundPair ? SGroup::BRACKET_STYLE_ROUND : SGroup::BRACKET_STYLE_SQUARE;
 }
