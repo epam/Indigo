@@ -14,6 +14,9 @@ SUBFOLDER = "sgroup"
 indigo = Indigo()
 indigo.setOption("molfile-saving-mode", "3000")
 indigo.setOption("molfile-saving-skip-date", True)
+indigo.setOption("json-saving-pretty", True)
+indigo.setOption("json-use-native-precision", True)
+indigo.setOption("json-set-native-precision", 3)
 
 root = joinPathPy("molecules/" + SUBFOLDER, __file__)
 reactions_root = joinPathPy("reactions/" + SUBFOLDER, __file__)
@@ -155,6 +158,20 @@ for filename in EXPORTED:
     molecule = indigo.loadMoleculeFromFile(os.path.join(root, filename))
     reference = os.path.splitext(filename)[0] + ".b64cdx"
     compare_diff(ref_path, reference, molecule.b64cdx())
+
+print("*** Round trips through CDXML and binary CDX ***")
+for filename in EXPORTED:
+    molecule = indigo.loadMoleculeFromFile(os.path.join(root, filename))
+    name, extension = os.path.splitext(filename)
+    for suffix, exported in [
+        ("-from-cdxml", molecule.cdxml()),
+        ("-from-cdx", molecule.b64cdx()),
+    ]:
+        returned = indigo.loadMolecule(exported)
+        if extension == ".mol":
+            compare_diff(ref_path, name + suffix + ".mol", returned.molfile())
+        else:
+            compare_diff(ref_path, name + suffix + ".ket", returned.json())
 
 print("*** Input that is rejected ***")
 REJECTED = ["rejected-repeat-pattern", "rejected-bracket-type"]

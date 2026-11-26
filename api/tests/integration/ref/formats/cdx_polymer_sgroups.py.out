@@ -42,6 +42,25 @@ formulation-over-two-fragments.b64cdx:SUCCEED
 mixture-over-two-fragments.b64cdx:SUCCEED
 sru-without-bonds.b64cdx:SUCCEED
 unit-next-to-superatom-v3000.b64cdx:SUCCEED
+*** Round trips through CDXML and binary CDX ***
+formulation-words-v3000-from-cdxml.mol:SUCCEED
+formulation-words-v3000-from-cdx.mol:SUCCEED
+mixture-of-two-components-v3000-from-cdxml.mol:SUCCEED
+mixture-of-two-components-v3000-from-cdx.mol:SUCCEED
+sgroup-words-v3000-from-cdxml.mol:SUCCEED
+sgroup-words-v3000-from-cdx.mol:SUCCEED
+bracket-styles-v3000-from-cdxml.mol:SUCCEED
+bracket-styles-v3000-from-cdx.mol:SUCCEED
+copolymer-without-parent-ids-from-cdxml.ket:SUCCEED
+copolymer-without-parent-ids-from-cdx.ket:SUCCEED
+formulation-over-two-fragments-from-cdxml.ket:SUCCEED
+formulation-over-two-fragments-from-cdx.ket:SUCCEED
+mixture-over-two-fragments-from-cdxml.ket:SUCCEED
+mixture-over-two-fragments-from-cdx.ket:SUCCEED
+sru-without-bonds-from-cdxml.ket:SUCCEED
+sru-without-bonds-from-cdx.ket:SUCCEED
+unit-next-to-superatom-v3000-from-cdxml.mol:SUCCEED
+unit-next-to-superatom-v3000-from-cdx.mol:SUCCEED
 *** Input that is rejected ***
 rejected-repeat-pattern.cdxml: CDXML loader: PolymerRepeatPattern: 'NoSuchPattern' is not a repeat pattern
 rejected-bracket-type.cdxml: CDXML loader: BracketType: 'NoSuchType' is not a bracket type
