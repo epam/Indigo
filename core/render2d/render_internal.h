@@ -54,6 +54,16 @@ namespace indigo
         DECL_ERROR;
 
     private:
+        static constexpr float LABEL_RIGHT_PREFERENCE = 0.3f;
+        static constexpr float LABEL_LEFT_PREFERENCE = 0.2f;
+        static constexpr float LABEL_UP_PREFERENCE = 0.1f;
+        static constexpr float LABEL_DOWN_PREFERENCE = 0.0f;
+
+        // A radical dot stands above the symbol, and at its upper right when a bond points up. The sector ends
+        // between the usual bond angles, which are 18 and 30 degrees from the vertical
+        static constexpr float STRAIGHT_UP = 90.f;
+        static constexpr float RADICAL_ABOVE_HALF_SECTOR = 24.f;
+
         bool _idle = false;
 
         enum STEREOGROUPS_MODE
@@ -92,11 +102,7 @@ namespace indigo
         bool _vertexIsHighlighted(int aid);
         bool _edgeIsHighlighted(int bid);
         bool _hasQueryModifiers(int aid);
-        void _findNearbyAtoms();
-        void _initHydroPos(int aid);
-        int _hydroPosFindConflict(int i);
-        bool _hydroPosCorrectGreedy();
-        void _hydroPosCorrectRepulse();
+        bool _labelExtendsLeft(int aid);
         void _initAtomData();
         void _initRGroups();
         void _prepareSGroups(bool collapseAtLeastOneSuperatom = false);
@@ -124,6 +130,16 @@ namespace indigo
         // for a group, which draws no label.
         bool _hapticEndpointPos(const HapticBond::Endpoint& endpoint, Vec2f& pos, int& label_atom);
         void _clipHapticEndToLabel(int label_atom, Vec2f& pos, const Vec2f& other);
+        // The line of a haptic bond, clipped to the label of its atom end; false when nothing is drawn.
+        bool _hapticLine(const HapticBond& bond, Vec2f& begin, Vec2f& end);
+        // The charge and the radical of each attachment group with a haptic bond, beside the line of its first haptic
+        // bond, moved along the line only as far as the drawn bonds and labels require. Prepared after everything
+        // else is drawn, which they never move.
+        void _prepareAttachmentGroupLabels();
+        // `obstacles`: the convex outlines, a margin wider than drawn, of everything the label must not touch;
+        // `own_line`: the index in it of the line of `bond`, or none.
+        void _prepareAttachmentGroupLabel(const HapticBond& bond, std::vector<std::vector<Vec2f>>& obstacles, size_t own_line);
+        void _renderAttachmentGroupLabels();
         void _applyBondOffset();
         void _setBondCenter();
         float _getBondOffset(int aid, const Vec2f& pos, const Vec2f& dir, const float bondWidth);
@@ -144,7 +160,27 @@ namespace indigo
         int _findClosestCircle(Vec2f& p, int aid, float radius, int skip = -1);
         int _findClosestBox(Vec2f& p, int aid, const Vec2f& sz, float mrg, int skip = -1);
         void _preparePseudoAtom(int aid, int color, bool highlighted);
+        bool _hasBondWithin(int aid, float axisDegrees, float halfSectorDegrees);
         void _prepareChargeLabel(int aid, int color, bool highlighted);
+        // A charge is written as its magnitude, unless that is 1, followed by the sign; `value` is -1 when the
+        // magnitude is not written. Sized `size_factor` times an atom's, positioned by the caller.
+        struct ChargeItems
+        {
+            int value = -1;
+            int sign = -1;
+        };
+        template <class Owner>
+        ChargeItems _pushChargeItems(Owner& owner, int charge, float size_factor, int color, bool highlighted);
+        // A radical is one dot for a doublet, two dots for a singlet, two carets for a triplet, `spacing` apart;
+        // `second` is -1 for a doublet. Sized `size_factor` times an atom's, positioned by the caller.
+        struct RadicalItems
+        {
+            int first = -1;
+            int second = -1;
+            float spacing = 0;
+        };
+        template <class Owner>
+        RadicalItems _pushRadicalItems(Owner& owner, int radical, float size_factor, int color, bool highlighted);
         void _prepareCIPLabel(const int aid, int& skip);
         void _prepareLabelText(int aid);
         void _reverseLabelText(const int aid);
@@ -153,9 +189,11 @@ namespace indigo
         int _pushTextItem(RenderItem::TYPE type, int color, bool highlighted);
         int _pushTextItem(AtomDesc& ad, RenderItem::TYPE type, int color, bool highlighted);
         int _pushTextItem(Sgroup& sg, RenderItem::TYPE ritype, int color = CWC_BASE);
+        int _pushTextItem(AttachmentGroupLabel& label, RenderItem::TYPE type, int color, bool highlighted);
         int _pushGraphItem(RenderItem::TYPE type, int color, bool highlighted);
         int _pushGraphItem(AtomDesc& ad, RenderItem::TYPE type, int color, bool highlighted);
         int _pushGraphItem(Sgroup& ad, RenderItem::TYPE type, int color = CWC_BASE);
+        int _pushGraphItem(AttachmentGroupLabel& label, RenderItem::TYPE type, int color, bool highlighted);
         const char* _valenceText(const int valence);
         float _ctghalf(float cs);
         void _drawBond(int b);
