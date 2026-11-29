@@ -1,11 +1,14 @@
-# Bracketed groups of CDX and CDXML
-
 > **Read when:** you touch `core/indigo-core/molecule/cdxml_bracketed_group_*` or `cdxml_sgroup_usage.*`, or the way
 > the CDXML loaders and the saver handle `bracketedgroup`, bracket graphics and crossing bonds.
 > **Skip when:** you only need the promised behaviour: that is
 > [../features/cdx-sgroups.md](../features/cdx-sgroups.md).
 
-Verified on 2026-11-26. Since Indigo 1.51.
+<!-- STUB: covers the three classes for the five bracketed types and the traps around them. The older path of the
+loader for multiple groups, generic groups and superatoms is named here, not described. -->
+
+# Bracketed groups of CDX and CDXML
+
+Verified on 2026-11-27 at `66361479e`. Since Indigo 1.51.
 
 ## Responsibility
 
@@ -17,20 +20,22 @@ nor bracket graphics; every other usage gives no S-group.
 ## Public interface
 
 - `CdxmlSGroupUsage` (`core/indigo-core/molecule/cdxml_sgroup_usage.h`): the one table between a `BracketUsage` and
-  an S-group type with its subtype, in both directions. A type is read and written exactly when it has a row.
+  an S-group type with its subtype, in both directions. A type is read and written by these classes exactly when it has a row.
 - `CdxmlBracketedGroupReader` (`core/indigo-core/molecule/cdxml_bracketed_group_reader.h`): `reads(group)` says
   whether the usage of the group, its own or that of its bracket graphics, is in the table; `read(group)` adds the
   S-group and returns its index, or nothing for a group that names no atom of the molecule.
 - `CdxmlBracketedGroupWriter` (`core/indigo-core/molecule/cdxml_bracketed_group_writer.h`): `write(page)` adds the
   bracket graphics and the groups of one molecule.
 
-All three see CDXML names only. Binary CDX goes through the same code: the binary reader turns the number of an
-enumerated property into its CDXML name (`core/indigo-core/molecule/src/molecule_cdxml_loader.cpp#parseCDXINT8`,
+None of the three knows the binary form. The loader gives the reader what it parsed from CDXML attributes, the usage
+and the bracket type already as the numbers of `CDXConstants.h`, and the writer produces CDXML attributes. Binary
+CDX goes through the same code: the binary reader turns the number of an enumerated property into its CDXML name
+(`core/indigo-core/molecule/src/molecule_cdxml_loader.cpp#parseCDXINT8`,
 `core/indigo-core/molecule/src/molecule_cdxml_loader.cpp#parseCDXINT16`), the binary writer turns the name back
-(`core/indigo-core/molecule/src/molecule_cdxml_saver.cpp#writeBinaryValue`). A new enumerated property needs its
-two tables in `core/indigo-core/molecule/CDXCommons.h` and a case in each of the two: without the case in the
-reader the code gets the number as text instead of the name. The CDXML tests stay green either way; only the
-binary ones show it.
+(`core/indigo-core/molecule/src/molecule_cdxml_saver.cpp#writeBinaryValue`). A new enumerated property needs its two
+tables in `core/indigo-core/molecule/CDXCommons.h` and a case in each of the two: without the case in the reader the
+code gets the number as text instead of the name. The CDXML tests stay green either way; only the binary ones show
+it.
 
 ## Dependencies / Dependents
 
@@ -38,7 +43,7 @@ binary ones show it.
 | --- | --- |
 | `MoleculeCdxmlLoader::_addBracket` | every group of a molecule: the reader first, the older code for what it does not read |
 | `MoleculeCdxmlLoader::_parseCollections` | a group of the page that names an atom of an R-group fragment and none of the molecule itself goes to the loader of that fragment (`core/indigo-core/molecule/src/molecule_cdxml_loader.cpp#_rgroupFragmentLoaderWithAtomOf`) |
-| `ReactionCdxmlLoader::loadReaction` | each group once, to the molecule that has an atom it names or, failing that, the inner atom of one of its crossing bonds or an atom a group nested in it names (`core/indigo-core/reaction/src/reaction_cdxml_loader.cpp#_objectIdsOf`) |
+| `ReactionCdxmlLoader::loadReaction` | each group once, to the reactant, product or intermediate (an agent takes no group) that has an atom it names or, failing that, the inner atom of one of its crossing bonds or an atom a group nested in it names (`core/indigo-core/reaction/src/reaction_cdxml_loader.cpp#_objectIdsOf`) |
 | `MoleculeCdxmlSaver::saveMoleculeFragment` | the saver's copy of the molecule, after `SGroupLayout(*mol).update()` has given brackets to the groups without them |
 
 The reader calls `SGroupLayout::setBrackets` for a pair graphic; the writer takes the closing bracket from
@@ -60,8 +65,8 @@ The reader calls `SGroupLayout::setBrackets` for a pair graphic; the writer take
   every point it parses; the loader of an R-group fragment never sees that attribute. A bracket graphic parsed by
   one must not be given to the other: the loader of a fragment parses the bracket graphics of the page itself
   (`core/indigo-core/molecule/src/molecule_cdxml_loader.cpp#_page_being_parsed`).
-- **A bond to a superatom is written under a second id.** The saver numbers every bond, then writes the bond of a
-  contracted superatom to the outside under a new id and records it
+- **A bond to a superatom is written under a second id.** The saver numbers every bond, then writes a bond of a
+  superatom to the outside, contracted or not, under a new id and records it
   (`core/indigo-core/molecule/src/molecule_cdxml_saver.cpp#_bonds_ids[nei_edge_idx] = _id`). A `crossingbond` must
   take its `BondID` from that map.
 - **Groups go on the page, not where the fragment went.** The specification lets only a page or another

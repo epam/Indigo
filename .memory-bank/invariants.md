@@ -102,9 +102,10 @@ never with its parent. An `index` of 0 numbers no group: a group without one is 
 (`core/indigo-core/molecule/src/base_molecule.cpp#mergeSGroupsWithSubmolecule`,
 `core/indigo-core/molecule/src/base_molecule_templates.cpp#_mergeSGroupWithSubmolecule`). A field left out is lost
 without an error, and a file saved from the molecule it was loaded into still shows it, so no loader or saver test
-fails: only a path that works on a copy does. The bracket style (`brk_style`) was lost that way until 1.51 and showed
-only in the CDXML export, which saves a copy
-(`core/indigo-core/molecule/src/molecule_cdxml_saver.cpp#mol->clone(bmol)`).
+fails: only a path that works on a copy does. The bracket style (`brk_style`) was lost that way until 1.51: in
+`clone()`, in a reaction the molecule was added to, and in the CDXML export, which saves a copy
+(`core/indigo-core/molecule/src/molecule_cdxml_saver.cpp#mol->clone(bmol)`); no test saved a bracket style through
+any of them.
 
 ## Formats
 
@@ -127,11 +128,12 @@ running bottom to top, the closing one second, running top to bottom.**
 Since Indigo 1.51 nothing in Indigo reads that order: the renderer and the CDXML export take the closing bracket by
 position, the rightmost one, and the renderer turns the hooks of every bracket towards the atoms of the group
 (`core/indigo-core/molecule/src/sgroup_brackets.cpp#SGroupBrackets::closing`), so a pair written the other way round
-draws and exports the same. The order is the convention of the files Indigo writes, for the readers of those files;
-the one place that writes a pair is `core/indigo-core/layout/src/sgroup_layout.cpp#setBrackets`. A group read from CDX
-or CDXML is the exception: a single bracket graphic is kept with its ends as in the file, in the order of the file
-(`core/indigo-core/molecule/src/cdxml_bracketed_group_reader.cpp#_addBrackets`), so its closing bracket may come
-first, and a MOL saved from it carries that order.
+draws the same and gets its label on the same bracket in CDXML. The order is the convention of the pairs Indigo
+places, for the readers of its files; the one place that places a pair is
+`core/indigo-core/layout/src/sgroup_layout.cpp#setBrackets`. Brackets read from a file stay as they are there, from
+MOL as from the single bracket graphics of CDX and CDXML
+(`core/indigo-core/molecule/src/cdxml_bracketed_group_reader.cpp#_addBrackets`), and every saver writes them in the
+stored order: a file that had its closing bracket first keeps it first.
 
 **A13 — Whatever moves the atoms of a molecule moves its S-group brackets and data values with them.**
 Brackets and the stored position of a data value are coordinates on the group; nothing ties them to the atoms.
