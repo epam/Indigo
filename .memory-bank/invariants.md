@@ -34,6 +34,14 @@ The touch points are `clear()`, `_mergeWithSubmolecule_Sub()`, the `SKIP_*` copy
 (`core/indigo-core/molecule/base_molecule.h#void removeAtoms(`), and both load and save paths.
 Missing any one of them produces data that is correct on a freshly parsed molecule and wrong after
 a copy, a merge, or an edit.
+The reaction arrays — `reaction_atom_mapping`, `reaction_atom_inversion`, `reaction_atom_exact_change`,
+`reaction_bond_reacting_center` — are such data on the molecule, and `_mergeWithSubmolecule_Sub` copies them;
+the reaction-level copy hook (`core/indigo-core/reaction/base_reaction.h#_clone`) does not copy them again.
+The two arrays `clone` hands back run in opposite directions
+(`core/indigo-core/molecule/base_molecule.h#void clone(`): `mapping` lists the source atom of each copied atom,
+`inv_mapping` the copied atom of each source atom. Read one as the other and the copy is right as long as the
+source has no removed atoms, and throws or reads a neighbour once it has: `QueryReaction::_clone` did that and
+failed every clone after `foldHydrogens()` (#1505).
 
 **A5 — A side table keyed by atom or bond index must be cleared in `removeAtoms` / `removeBonds`.**
 The index pools reuse freed indices. A side table that is not cleared silently re-attaches its stale
