@@ -1,4 +1,9 @@
 #!/bin/bash
+# `sh version.sh` ignores the shebang, and a POSIX shell runs [[ ]] as a missing
+# command instead of evaluating it.
+if [ -z "${BASH_VERSION:-}" ]; then
+  exec bash "${0}" "$@"
+fi
 set -eux
 
 if [ "${1:-}" == "" ]; then
@@ -6,7 +11,9 @@ if [ "${1:-}" == "" ]; then
   exit 1
 fi 
 
-root=$(realpath "$(dirname ${0})/..")
+root=$(realpath "$(dirname "${0}")/..")
+# The git queries below are about this repository, not about the caller's directory.
+cd "${root}"
 
 if [[ $(git branch --show-current) != release* && $(git branch --show-current) != master ]]; then
   echo "Version update should be done only on master or release/* branches!"
@@ -14,11 +21,16 @@ if [[ $(git branch --show-current) != release* && $(git branch --show-current) !
 fi
 
 
-old_base_version=$(sed -n 1p ${root}/.ci/version.txt)
-old_suffix=$(sed -n 2p ${root}/.ci/version.txt)
-old_revision=$(sed -n 3p ${root}/.ci/version.txt)
-old_java_snapshot=$(sed -n 4p ${root}/.ci/version.txt)
-old_hash_sum=$(sed -n 5p ${root}/.ci/version.txt)
+# A checkout made with core.autocrlf=true ends every line with CR; kept, it would
+# fail the hash check and end up in every sed pattern below.
+mapfile -t version_lines < "${root}/.ci/version.txt"
+version_lines=("${version_lines[@]%$'\r'}")
+
+old_base_version=${version_lines[0]:-}
+old_suffix=${version_lines[1]:-}
+old_revision=${version_lines[2]:-}
+old_java_snapshot=${version_lines[3]:-}
+old_hash_sum=${version_lines[4]:-}
 
 check_hash_sum=$(echo "${old_base_version}${old_suffix}${old_revision}${old_java_snapshot}" | sha256sum | awk '{print $1}')
 if [ "${check_hash_sum}" != "${old_hash_sum}" ]; then
@@ -41,7 +53,7 @@ else
 fi 
 
 
-if ! [[ ${1} =~ ^[0-9]+\.[0-9]+\.[0-9]+[\.0-9]*$ ]]; then
+if ! [[ ${1} =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
   echo "First argument (version) should be in MAJOR.MINOR.PATCH[.BUILD] format!"
   exit 4
 fi
@@ -60,7 +72,7 @@ new_java_snapshot=""
 if [ "${new_suffix}" != "" ]; then
   
   if [ "${3-unset}" == "unset" ]; then
-    new_revision=${3:-$(git rev-list "$(git describe --tags --match indigo-* --abbrev=0)"..HEAD | wc -l)}
+    new_revision=${3:-$(git rev-list "$(git describe --tags --match 'indigo-*' --abbrev=0)"..HEAD | wc -l)}
     new_java_snapshot="-SNAPSHOT"
   else
     new_revision="${3}"
