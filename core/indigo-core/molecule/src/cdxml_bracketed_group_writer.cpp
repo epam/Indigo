@@ -18,6 +18,7 @@
 
 #include "molecule/cdxml_bracketed_group_writer.h"
 
+#include <algorithm>
 #include <tinyxml2.h>
 
 #include "molecule/CDXCommons.h"
@@ -48,50 +49,93 @@ CdxmlBracketedGroupWriter::CdxmlBracketedGroupWriter(BaseMolecule& molecule, con
 void CdxmlBracketedGroupWriter::write(XMLElement& parent)
 {
     _findHolders();
-    const std::vector<int> on_the_page = _heldBy(ON_THE_PAGE);
+    const std::vector<int>& on_the_page = _heldBy(ON_THE_PAGE);
     for (int sgroup_idx : on_the_page)
         _writeGraphics(parent, sgroup_idx);
     for (int sgroup_idx : on_the_page)
         _writeGroup(parent, sgroup_idx);
 }
 
-void CdxmlBracketedGroupWriter::_findHolders()
+bool CdxmlBracketedGroupWriter::hasGroupWithoutBrackets(BaseMolecule& molecule)
 {
-    MoleculeSGroups& sgroups = _molecule.sgroups;
+    MoleculeSGroups& sgroups = molecule.sgroups;
     for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
     {
         const SGroup& sgroup = sgroups.getSGroup(i);
-        if (CdxmlSGroupUsage::bracketUsage(sgroup).has_value() && sgroup.atoms.size() > 0)
+        if (_isWritten(sgroup) && !sgroup.hasBrackets())
+            return true;
+    }
+    return false;
+}
+
+bool CdxmlBracketedGroupWriter::_isWritten(const SGroup& sgroup)
+{
+    return CdxmlSGroupUsage::bracketUsage(sgroup).has_value() && sgroup.atoms.size() > 0;
+}
+
+void CdxmlBracketedGroupWriter::_findHolders()
+{
+    MoleculeSGroups& sgroups = _molecule.sgroups;
+    std::vector<int> written;
+    for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
+    {
+        const SGroup& sgroup = sgroups.getSGroup(i);
+        if (_isWritten(sgroup))
+        {
             _holder_by_sgroup[i] = ON_THE_PAGE;
+            written.push_back(i);
+        }
     }
 
     const std::vector<int> parents = sgroups.resolveParents();
-    for (auto& [sgroup_idx, holder] : _holder_by_sgroup)
+    for (int sgroup_idx : written)
     {
         if (_holder_by_sgroup.count(parents[sgroup_idx]) > 0)
-            holder = parents[sgroup_idx];
+            _holder_by_sgroup[sgroup_idx] = parents[sgroup_idx];
     }
+    _cutLoops(written, parents);
 
-    // Parents read from a file can form a loop: a group in one is written on the page
-    for (auto& [sgroup_idx, holder] : _holder_by_sgroup)
+    for (int sgroup_idx : written)
+        _held_by_holder[_holder_by_sgroup.at(sgroup_idx)].push_back(sgroup_idx);
+}
+
+void CdxmlBracketedGroupWriter::_cutLoops(const std::vector<int>& written, const std::vector<int>& parents)
+{
+    enum class Walk
     {
-        size_t depth = 0;
-        for (int up = holder; up != ON_THE_PAGE && depth <= _holder_by_sgroup.size(); up = _holder_by_sgroup.at(up))
-            ++depth;
-        if (depth > _holder_by_sgroup.size())
-            holder = ON_THE_PAGE;
+        NotYet,
+        Walking,
+        Done
+    };
+    std::unordered_map<int, Walk> walk;
+    for (int start : written)
+    {
+        std::vector<int> path;
+        int up = start;
+        while (up >= 0 && walk[up] == Walk::NotYet)
+        {
+            walk[up] = Walk::Walking;
+            path.push_back(up);
+            up = parents[up];
+        }
+        if (up >= 0 && walk[up] == Walk::Walking)
+        {
+            for (auto member = std::find(path.begin(), path.end(), up); member != path.end(); ++member)
+            {
+                if (_holder_by_sgroup.count(*member) > 0)
+                    _holder_by_sgroup[*member] = ON_THE_PAGE;
+            }
+        }
+        for (int sgroup_idx : path)
+            walk[sgroup_idx] = Walk::Done;
     }
 }
 
-std::vector<int> CdxmlBracketedGroupWriter::_heldBy(int holder) const
+const std::vector<int>& CdxmlBracketedGroupWriter::_heldBy(int holder) const
 {
-    std::vector<int> held;
-    for (const auto& [sgroup_idx, held_by] : _holder_by_sgroup)
-    {
-        if (held_by == holder)
-            held.push_back(sgroup_idx);
-    }
-    return held;
+    static const std::vector<int> nothing;
+    const auto held = _held_by_holder.find(holder);
+    return held != _held_by_holder.end() ? held->second : nothing;
 }
 
 void CdxmlBracketedGroupWriter::_writeGraphics(XMLElement& parent, int sgroup_idx)
@@ -103,6 +147,7 @@ void CdxmlBracketedGroupWriter::_writeGraphics(XMLElement& parent, int sgroup_id
         if (!sgroup.isZeroLengthBracket(i))
             lines.push_back({_onPage(sgroup.brackets[i][0]), _onPage(sgroup.brackets[i][1])});
     }
+    _faceInside(lines);
 
     if (!lines.empty())
     {
@@ -272,4 +317,20 @@ Vec2f CdxmlBracketedGroupWriter::_atomOnPage(int atom_idx) const
 {
     const Vec3f& position = _molecule.getAtomXyz(atom_idx);
     return _onPage(Vec2f(position.x, position.y));
+}
+
+void CdxmlBracketedGroupWriter::_faceInside(std::vector<BracketLine>& brackets)
+{
+    Vec2f inside;
+    for (const BracketLine& bracket : brackets)
+        inside += (bracket.from + bracket.to) / (2.f * static_cast<float>(brackets.size()));
+    for (BracketLine& bracket : brackets)
+    {
+        Vec2f along, middle_to_inside;
+        along.diff(bracket.to, bracket.from);
+        middle_to_inside.diff(inside, (bracket.from + bracket.to) / 2.f);
+        // The page is y down, so the right of `along` is where the cross product is positive
+        if (Vec2f::cross(along, middle_to_inside) < 0)
+            std::swap(bracket.from, bracket.to);
+    }
 }

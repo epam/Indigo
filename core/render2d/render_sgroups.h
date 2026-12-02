@@ -92,39 +92,39 @@ namespace indigo
         static SGroupBrackets _storedOrPairAroundAtoms(const SGroup& sgroup, const SGroupCanvas& canvas);
     };
 
-    class RepeatingUnitRenderer : public SGroupRenderer
+    // SGroupRenderer keeps its own empty label: an empty std::string made by the core and destroyed here aborts the
+    // process on Linux (invariant A21)
+    class BracketedGroupRenderer : public SGroupRenderer
+    {
+    protected:
+        std::string _label(const SGroup& sgroup) const override;
+    };
+
+    class RepeatingUnitRenderer : public BracketedGroupRenderer
     {
     public:
         std::optional<Rect2f> frameForChildren(const SGroup& sgroup, const std::optional<Rect2f>& frame, const SGroupCanvas& canvas) const override;
 
     protected:
-        std::string _label(const SGroup& sgroup) const override;
         std::string _repeatPattern(const SGroup& sgroup) const override;
     };
 
-    class CopolymerRenderer : public SGroupRenderer
+    class CopolymerRenderer : public BracketedGroupRenderer
     {
     protected:
-        std::string _label(const SGroup& sgroup) const override;
         std::string _repeatPattern(const SGroup& sgroup) const override;
     };
 
-    class ComponentRenderer : public SGroupRenderer
+    class ComponentRenderer : public BracketedGroupRenderer
     {
-    protected:
-        std::string _label(const SGroup& sgroup) const override;
     };
 
-    class MixtureRenderer : public SGroupRenderer
+    class MixtureRenderer : public BracketedGroupRenderer
     {
-    protected:
-        std::string _label(const SGroup& sgroup) const override;
     };
 
-    class FormulationRenderer : public SGroupRenderer
+    class FormulationRenderer : public BracketedGroupRenderer
     {
-    protected:
-        std::string _label(const SGroup& sgroup) const override;
     };
 
     class MultipleGroupRenderer : public SGroupRenderer

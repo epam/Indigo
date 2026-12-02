@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000" LabelFont="3" CaptionFont="4">
+    <fonttable id="1">
+        <font id="2" charset="utf-8" name="Arial"/>
+        <font id="3" charset="utf-8" name="Times New Roman"/>
+    </fonttable>
+    <colortable>
+        <color r="1" g="1" b="1"/>
+        <color r="0" g="0" b="0"/>
+        <color r="1" g="0" b="0"/>
+        <color r="1" g="1" b="0"/>
+        <color r="0" g="1" b="0"/>
+        <color r="0" g="1" b="1"/>
+        <color r="0" g="0" b="1"/>
+        <color r="1" g="0" b="1"/>
+        <color r="0.5" g="0.5" b="0.5"/>
+    </colortable>
+    <page HeightPages="1" WidthPages="1" BoundingBox="0.000000 -0.000000 150.000000 -15.000000">
+        <fragment id="4">
+            <n id="5" p="0.000000 15.000000"/>
+            <n id="6" p="30.000000 -0.000000"/>
+            <n id="7" p="60.000000 15.000000"/>
+            <n id="8" p="90.000000 -0.000000"/>
+            <n id="9" p="120.000000 15.000000"/>
+            <n id="10" p="150.000000 -0.000000"/>
+            <b id="11" B="5" E="6"/>
+            <b id="12" B="6" E="7"/>
+            <b id="13" B="7" E="8"/>
+            <b id="14" B="8" E="9"/>
+            <b id="15" B="9" E="10"/>
+        </fragment>
+        <graphic id="16" BoundingBox="57.000000 24.000000 57.000000 6.000000" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="17" BoundingBox="62.999996 6.000000 62.999996 24.000000" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+            <objecttag TagType="String" Name="bracketusage" Value="a">
+                <t p="66.750000 26.200001">
+                    <s font="3" size="7.5" color="0">a</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="18" BoundingBox="27.000000 33.000000 27.000000 -9.000000" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="19" BoundingBox="123.000000 -9.000000 123.000000 33.000000" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+            <objecttag TagType="String" Name="bracketusage" Value="b">
+                <t p="126.750000 35.200001">
+                    <s font="3" size="7.5" color="0">b</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <bracketedgroup id="20" BracketedObjectIDs="7" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail" SRULabel="a">
+            <bracketattachment id="21" GraphicID="16">
+                <crossingbond id="22" BondID="12" InnerAtomID="7"/>
+            </bracketattachment>
+            <bracketattachment id="23" GraphicID="17">
+                <crossingbond id="24" BondID="13" InnerAtomID="7"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="25" BracketedObjectIDs="6 7 8 9" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail" SRULabel="b">
+            <bracketattachment id="26" GraphicID="18">
+                <crossingbond id="27" BondID="11" InnerAtomID="6"/>
+            </bracketattachment>
+            <bracketattachment id="28" GraphicID="19">
+                <crossingbond id="29" BondID="15" InnerAtomID="9"/>
+            </bracketattachment>
+        </bracketedgroup>
+    </page>
+</CDXML>

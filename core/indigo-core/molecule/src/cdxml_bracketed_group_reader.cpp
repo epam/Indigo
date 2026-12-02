@@ -19,6 +19,7 @@
 #include "molecule/cdxml_bracketed_group_reader.h"
 
 #include <algorithm>
+#include <unordered_set>
 
 #include "layout/sgroup_layout.h"
 #include "molecule/base_molecule.h"
@@ -35,9 +36,11 @@ namespace
 }
 
 CdxmlBracketedGroupReader::CdxmlBracketedGroupReader(BaseMolecule& molecule, const std::unordered_map<int, int>& atom_idx_by_id,
+                                                     const std::unordered_map<int, std::vector<int>>& atoms_by_abbreviation_id,
                                                      const std::unordered_map<int, int>& edge_idx_by_bond_id,
                                                      const std::unordered_map<int, CdxmlBracketGraphic>& graphic_by_id)
-    : _molecule(molecule), _atom_idx_by_id(atom_idx_by_id), _edge_idx_by_bond_id(edge_idx_by_bond_id), _graphic_by_id(graphic_by_id)
+    : _molecule(molecule), _atom_idx_by_id(atom_idx_by_id), _atoms_by_abbreviation_id(atoms_by_abbreviation_id), _edge_idx_by_bond_id(edge_idx_by_bond_id),
+      _graphic_by_id(graphic_by_id)
 {
 }
 
@@ -108,11 +111,20 @@ int CdxmlBracketedGroupReader::_repeatPattern(const CdxmlBracket& group) const
 std::vector<int> CdxmlBracketedGroupReader::_atoms(const CdxmlBracket& group) const
 {
     std::vector<int> atoms;
+    std::unordered_set<int> added;
+    auto add = [&atoms, &added](int atom_idx) {
+        if (added.insert(atom_idx).second)
+            atoms.push_back(atom_idx);
+    };
     for (const AutoInt& object_id : group.bracketed_list)
     {
-        const auto atom = _atom_idx_by_id.find(object_id);
-        if (atom != _atom_idx_by_id.end())
-            atoms.push_back(atom->second);
+        if (const auto atom = _atom_idx_by_id.find(object_id); atom != _atom_idx_by_id.end())
+            add(atom->second);
+        else if (const auto abbreviation = _atoms_by_abbreviation_id.find(object_id); abbreviation != _atoms_by_abbreviation_id.end())
+        {
+            for (int atom_idx : abbreviation->second)
+                add(atom_idx);
+        }
     }
     return atoms;
 }

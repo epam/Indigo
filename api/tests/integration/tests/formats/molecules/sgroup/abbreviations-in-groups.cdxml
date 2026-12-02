@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="100">
+            <n id="101" p="100.00 115.00"/>
+            <n id="102" p="125.98 100.00"/>
+            <n id="103" p="151.96 115.00"/>
+            <n id="104" p="177.94 100.00"/>
+            <n id="105" p="151.96 145.00" NodeType="Nickname">
+                <fragment id="500">
+                    <n id="501" p="151.96 145.00"/>
+                    <n id="502" p="177.94 160.00"/>
+                    <n id="503" p="177.94 190.00"/>
+                    <n id="504" p="151.96 205.00"/>
+                    <n id="505" p="125.98 190.00"/>
+                    <n id="506" p="125.98 160.00"/>
+                    <n id="507" p="151.96 115.00" NodeType="ExternalConnectionPoint"/>
+                    <b id="511" B="501" E="502" Order="2"/>
+                    <b id="512" B="502" E="503"/>
+                    <b id="513" B="503" E="504" Order="2"/>
+                    <b id="514" B="504" E="505"/>
+                    <b id="515" B="505" E="506" Order="2"/>
+                    <b id="516" B="506" E="501"/>
+                    <b id="517" B="507" E="501"/>
+                </fragment>
+                <t p="148.00 149.00"><s font="3" size="10" face="96">Ph</s></t>
+            </n>
+            <n id="106" p="203.92 115.00" NodeType="Nickname">
+                <fragment id="600">
+                    <n id="601" p="203.92 115.00" Element="8"/>
+                    <n id="602" p="229.90 100.00"/>
+                    <n id="603" p="177.94 100.00" NodeType="ExternalConnectionPoint"/>
+                    <b id="611" B="601" E="602"/>
+                    <b id="612" B="603" E="601"/>
+                </fragment>
+                <t p="200.00 119.00"><s font="3" size="10" face="96">OMe</s></t>
+            </n>
+            <b id="111" B="101" E="102"/>
+            <b id="112" B="102" E="103"/>
+            <b id="113" B="103" E="104"/>
+            <b id="114" B="103" E="105"/>
+            <b id="115" B="104" E="106"/>
+        </fragment>
+        <bracketedgroup id="150" BracketedObjectIDs="102 103 105" BracketUsage="SRU">
+            <bracketattachment id="151">
+                <crossingbond id="152" BondID="111" InnerAtomID="102"/>
+            </bracketattachment>
+            <bracketattachment id="153">
+                <crossingbond id="154" BondID="113" InnerAtomID="103"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="160" BracketedObjectIDs="106" BracketUsage="Component" ComponentOrder="1"/>
+        <bracketedgroup id="170" BracketedObjectIDs="105 501 502" BracketUsage="MixtureUnordered"/>
+    </page>
+</CDXML>

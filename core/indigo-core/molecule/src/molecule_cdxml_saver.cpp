@@ -1338,7 +1338,8 @@ void MoleculeCdxmlSaver::saveMoleculeFragment(BaseMolecule& bmol, const Vec2f& o
     mol->clone(bmol);
     deleteNamelessSGroups(*mol);
     mol->transformTemplatesToSuperatoms();
-    SGroupLayout(*mol).update();
+    if (CdxmlBracketedGroupWriter::hasGroupWithoutBrackets(*mol))
+        SGroupLayout(*mol).update();
     _atoms_ids.clear();
     _bonds_ids.clear();
     _superatoms.clear();

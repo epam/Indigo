@@ -263,7 +263,7 @@ std::optional<Rect2f> RepeatingUnitRenderer::frameForChildren(const SGroup& sgro
     return canvas.positionsBox(sgroup.atoms);
 }
 
-std::string RepeatingUnitRenderer::_label(const SGroup& sgroup) const
+std::string BracketedGroupRenderer::_label(const SGroup& sgroup) const
 {
     return SGroupBracketLabel::text(sgroup);
 }
@@ -273,29 +273,9 @@ std::string RepeatingUnitRenderer::_repeatPattern(const SGroup& sgroup) const
     return _connectivityText(sgroup);
 }
 
-std::string CopolymerRenderer::_label(const SGroup& sgroup) const
-{
-    return SGroupBracketLabel::text(sgroup);
-}
-
 std::string CopolymerRenderer::_repeatPattern(const SGroup& sgroup) const
 {
     return _connectivityText(sgroup);
-}
-
-std::string ComponentRenderer::_label(const SGroup& sgroup) const
-{
-    return SGroupBracketLabel::text(sgroup);
-}
-
-std::string MixtureRenderer::_label(const SGroup& sgroup) const
-{
-    return SGroupBracketLabel::text(sgroup);
-}
-
-std::string FormulationRenderer::_label(const SGroup& sgroup) const
-{
-    return SGroupBracketLabel::text(sgroup);
 }
 
 // ---- Multiple groups, generic groups, superatoms -------------------------------------------------------------------

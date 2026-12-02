@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="10">
+            <n id="30" p="100.00 100.00"/>
+            <n id="31" p="130.00 100.00"/>
+            <n id="32" p="160.00 100.00"/>
+            <n id="33" p="190.00 100.00"/>
+            <n id="34" p="220.00 100.00"/>
+            <n id="35" p="250.00 100.00"/>
+            <b id="41" B="30" E="31"/>
+            <b id="42" B="31" E="32"/>
+            <b id="43" B="32" E="33"/>
+            <b id="44" B="33" E="34"/>
+            <b id="45" B="34" E="35"/>
+        </fragment>
+        <bracketedgroup id="60" BracketedObjectIDs="33" BracketUsage="SRU" SRULabel="a">
+            <bracketattachment id="61">
+                <crossingbond id="62" BondID="43" InnerAtomID="33"/>
+            </bracketattachment>
+            <bracketattachment id="63">
+                <crossingbond id="64" BondID="44" InnerAtomID="33"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="65" BracketedObjectIDs="32" BracketUsage="Component" ComponentOrder="1"/>
+        <bracketedgroup id="80" BracketedObjectIDs="32" BracketUsage="MultipleGroup" RepeatCount="3">
+            <bracketedgroup id="90" BracketedObjectIDs="32" BracketUsage="SRU" SRULabel="b">
+                <bracketattachment id="91">
+                    <crossingbond id="92" BondID="42" InnerAtomID="32"/>
+                </bracketattachment>
+                <bracketattachment id="93">
+                    <crossingbond id="94" BondID="43" InnerAtomID="32"/>
+                </bracketattachment>
+            </bracketedgroup>
+        </bracketedgroup>
+        <bracketedgroup id="70" BracketedObjectIDs="33 34" BracketUsage="SRU" SRULabel="c">
+            <bracketattachment id="71">
+                <crossingbond id="72" BondID="43" InnerAtomID="33"/>
+            </bracketattachment>
+            <bracketattachment id="73">
+                <crossingbond id="74" BondID="45" InnerAtomID="34"/>
+            </bracketattachment>
+        </bracketedgroup>
+    </page>
+</CDXML>

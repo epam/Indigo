@@ -2,19 +2,40 @@
 bracket-usages-cdxml.mol:SUCCEED
 unit-labels-and-patterns-cdxml.mol:SUCCEED
 component-orders-cdxml.mol:SUCCEED
+component-order-on-other-types-cdxml.mol:SUCCEED
 *** Crossing bonds, nested groups ***
 unit-crossing-bonds-cdxml.mol:SUCCEED
 nested-groups-cdxml.mol:SUCCEED
 *** Brackets and their style from bracket graphics ***
 bracket-graphics-cdxml.mol:SUCCEED
 usage-on-graphic-cdxml.mol:SUCCEED
+bracket-graphics-mixed-and-shared-cdxml.mol:SUCCEED
+*** Placeholder brackets of groups without bracket graphics ***
+component-orders-cdxml.cml:SUCCEED
+*** Groups next to a multiple group ***
+units-next-to-multiple-group-cdxml.mol:SUCCEED
+multiple-group-on-first-bond-cdxml.mol:SUCCEED
+groups-over-a-repeated-atom-cdxml.mol:SUCCEED
+unit-around-multiple-group-cdxml.mol:SUCCEED
+unit-and-multiple-group-on-one-atom-cdxml.mol:SUCCEED
+*** Abbreviations inside brackets ***
+abbreviations-in-groups-cdxml.mol:SUCCEED
+*** Ids that are not numbers are skipped ***
+malformed-ids-cdxml.mol:SUCCEED
 *** Groups in the fragments of R-groups ***
 units-in-rgroup-fragments-cdxml.mol:SUCCEED
+multiple-group-in-rgroup-fragment-cdxml.mol:SUCCEED
+abbreviation-in-rgroup-fragment-cdxml.mol:SUCCEED
 *** A reaction: one S-group for every bracketedgroup ***
 unit-two-crossing-bonds-cdxml.rxn:SUCCEED
 nested-units-cdxml.rxn:SUCCEED
 unit-brackets-in-groups-cdxml.rxn:SUCCEED
 groups-without-object-ids-cdxml.rxn:SUCCEED
+unit-on-agent-cdxml.rxn:SUCCEED
+mixture-over-two-reactants-cdxml.rxn:SUCCEED
+malformed-ids-cdxml.rxn:SUCCEED
+unit-in-group-outside-the-step-cdxml.rxn:SUCCEED
+abbreviation-in-component-cdxml.rxn:SUCCEED
 *** Binary CDX: the same content as the CDXML file ***
 bracket-usages-cdxml.mol:SUCCEED
 unit-labels-and-patterns-cdxml.mol:SUCCEED
@@ -31,6 +52,11 @@ formulation-words-v3000.cdxml:SUCCEED
 mixture-of-two-components-v3000.cdxml:SUCCEED
 sgroup-words-v3000.cdxml:SUCCEED
 bracket-styles-v3000.cdxml:SUCCEED
+reversed-brackets-v3000.cdxml:SUCCEED
+parent-loop-v3000.cdxml:SUCCEED
+parent-loop-through-generic-v3000.cdxml:SUCCEED
+crossing-bond-nearer-the-other-bracket-v3000.cdxml:SUCCEED
+unit-without-coordinates-v3000.cdxml:SUCCEED
 copolymer-without-parent-ids.cdxml:SUCCEED
 formulation-over-two-fragments.cdxml:SUCCEED
 mixture-over-two-fragments.cdxml:SUCCEED
@@ -43,6 +69,11 @@ formulation-words-v3000.b64cdx:SUCCEED
 mixture-of-two-components-v3000.b64cdx:SUCCEED
 sgroup-words-v3000.b64cdx:SUCCEED
 bracket-styles-v3000.b64cdx:SUCCEED
+reversed-brackets-v3000.b64cdx:SUCCEED
+parent-loop-v3000.b64cdx:SUCCEED
+parent-loop-through-generic-v3000.b64cdx:SUCCEED
+crossing-bond-nearer-the-other-bracket-v3000.b64cdx:SUCCEED
+unit-without-coordinates-v3000.b64cdx:SUCCEED
 copolymer-without-parent-ids.b64cdx:SUCCEED
 formulation-over-two-fragments.b64cdx:SUCCEED
 mixture-over-two-fragments.b64cdx:SUCCEED
@@ -59,6 +90,16 @@ sgroup-words-v3000-from-cdxml.mol:SUCCEED
 sgroup-words-v3000-from-cdx.mol:SUCCEED
 bracket-styles-v3000-from-cdxml.mol:SUCCEED
 bracket-styles-v3000-from-cdx.mol:SUCCEED
+reversed-brackets-v3000-from-cdxml.mol:SUCCEED
+reversed-brackets-v3000-from-cdx.mol:SUCCEED
+parent-loop-v3000-from-cdxml.mol:SUCCEED
+parent-loop-v3000-from-cdx.mol:SUCCEED
+parent-loop-through-generic-v3000-from-cdxml.mol:SUCCEED
+parent-loop-through-generic-v3000-from-cdx.mol:SUCCEED
+crossing-bond-nearer-the-other-bracket-v3000-from-cdxml.mol:SUCCEED
+crossing-bond-nearer-the-other-bracket-v3000-from-cdx.mol:SUCCEED
+unit-without-coordinates-v3000-from-cdxml.mol:SUCCEED
+unit-without-coordinates-v3000-from-cdx.mol:SUCCEED
 copolymer-without-parent-ids-from-cdxml.ket:SUCCEED
 copolymer-without-parent-ids-from-cdx.ket:SUCCEED
 formulation-over-two-fragments-from-cdxml.ket:SUCCEED
@@ -76,9 +117,12 @@ rgroup-fragment-without-parent-ids-from-cdx.ket:SUCCEED
 *** Round trips of a reaction through CDXML and binary CDX ***
 nested-units-from-cdxml.rxn:SUCCEED
 nested-units-from-cdx.rxn:SUCCEED
+unit-on-agent-from-cdxml.rxn:SUCCEED
+unit-on-agent-from-cdx.rxn:SUCCEED
 *** Input that is rejected ***
 rejected-repeat-pattern.cdxml: CDXML loader: PolymerRepeatPattern: 'NoSuchPattern' is not a repeat pattern
 rejected-bracket-type.cdxml: CDXML loader: BracketType: 'NoSuchType' is not a bracket type
 rejected-repeat-pattern.cdx: CDXML loader: PolymerRepeatPattern: '9' is not a repeat pattern
 rejected-bracket-type.cdx: CDXML loader: BracketType: '9' is not a bracket type
 rejected-unit-outside-the-step.cdxml: reaction CDXML loader: Couldn't find the molecule with atoms matching the bracket 151
+rejected-unit-with-malformed-attachment-id.cdxml: reaction CDXML loader: Couldn't find the molecule with atoms matching the bracket x

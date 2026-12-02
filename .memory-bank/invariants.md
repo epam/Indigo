@@ -133,7 +133,9 @@ places, for the readers of its files; the one place that places a pair is
 `core/indigo-core/layout/src/sgroup_layout.cpp#setBrackets`. Brackets read from a file stay as they are there, from
 MOL as from the single bracket graphics of CDX and CDXML
 (`core/indigo-core/molecule/src/cdxml_bracketed_group_reader.cpp#_addBrackets`), and every saver writes them in the
-stored order: a file that had its closing bracket first keeps it first.
+stored order: a file that had its closing bracket first keeps it first. The CDXML writer also turns each bracket on
+its own so that the inside of the group lies on its right, as ChemDraw writes them
+(`core/indigo-core/molecule/src/cdxml_bracketed_group_writer.cpp#_faceInside`).
 
 **A13 — Whatever moves the atoms of a molecule moves its S-group brackets and data values with them.**
 Brackets and the stored position of a data value are coordinates on the group; nothing ties them to the atoms.
@@ -225,6 +227,15 @@ of their formulas compiled into the test. The square root is left alone: IEEE 75
 exactly. Widening the layout energy to double does not help and was measured not to. The guarantee covers x86-64 only: a compiler that fuses `a * b + c`
 into one FMA instruction — the default on ARM, including macOS — still produces other bits, so a
 macOS reference may still be needed.
+
+**A21 — A `std::string` the core returns to `indigo-renderer` must not be empty on Linux.**
+`libindigo-renderer` links its own copy of the core, and the Python wrapper loads both libraries with `RTLD_GLOBAL`,
+so the renderer may call the core of `libindigo.so`. The Linux libraries are built in the CentOS devtoolset image with
+the old copy-on-write `std::string`: an empty string points at a static representation in the library that made it,
+and when the other library destroys it, that static memory is freed and the process aborts with
+`free(): invalid size`. A non-empty string lives on the heap and crosses safely, and so does a `const char*`
+(`DataSGroup::textOf`). The Mac build shows nothing; the rendering tests on Linux abort. Hence
+`core/render2d/render_sgroups.h#BracketedGroupRenderer`.
 
 ## Bingo
 

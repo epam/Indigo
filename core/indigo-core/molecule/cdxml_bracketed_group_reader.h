@@ -37,6 +37,7 @@ namespace indigo
     {
     public:
         CdxmlBracketedGroupReader(BaseMolecule& molecule, const std::unordered_map<int, int>& atom_idx_by_id,
+                                  const std::unordered_map<int, std::vector<int>>& atoms_by_abbreviation_id,
                                   const std::unordered_map<int, int>& edge_idx_by_bond_id, const std::unordered_map<int, CdxmlBracketGraphic>& graphic_by_id);
 
         bool reads(const CdxmlBracket& group) const;
@@ -59,6 +60,7 @@ namespace indigo
 
         BaseMolecule& _molecule;
         const std::unordered_map<int, int>& _atom_idx_by_id;
+        const std::unordered_map<int, std::vector<int>>& _atoms_by_abbreviation_id;
         const std::unordered_map<int, int>& _edge_idx_by_bond_id;
         const std::unordered_map<int, CdxmlBracketGraphic>& _graphic_by_id;
     };

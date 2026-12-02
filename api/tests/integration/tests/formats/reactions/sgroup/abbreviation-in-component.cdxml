@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="100">
+            <n id="102" p="125.98 100.00"/>
+            <n id="103" p="151.96 115.00"/>
+            <n id="105" p="151.96 145.00" NodeType="Nickname">
+                <fragment id="500">
+                    <n id="501" p="151.96 145.00"/>
+                    <n id="502" p="177.94 160.00"/>
+                    <n id="503" p="177.94 190.00"/>
+                    <n id="504" p="151.96 205.00"/>
+                    <n id="505" p="125.98 190.00"/>
+                    <n id="506" p="125.98 160.00"/>
+                    <n id="507" p="151.96 115.00" NodeType="ExternalConnectionPoint"/>
+                    <b id="511" B="501" E="502" Order="2"/>
+                    <b id="512" B="502" E="503"/>
+                    <b id="513" B="503" E="504" Order="2"/>
+                    <b id="514" B="504" E="505"/>
+                    <b id="515" B="505" E="506" Order="2"/>
+                    <b id="516" B="506" E="501"/>
+                    <b id="517" B="507" E="501"/>
+                </fragment>
+                <t p="148.00 149.00"><s font="3" size="10" face="96">Ph</s></t>
+            </n>
+            <b id="112" B="102" E="103"/>
+            <b id="114" B="103" E="105"/>
+        </fragment>
+        <fragment id="200">
+            <n id="201" p="400.00 115.00"/>
+            <n id="202" p="425.98 100.00"/>
+            <n id="203" p="451.96 115.00"/>
+            <b id="211" B="201" E="202"/>
+            <b id="212" B="202" E="203"/>
+        </fragment>
+        <arrow id="300" ArrowheadHead="Full" ArrowheadType="Solid" HeadSize="1000" Head3D="370.00 107.50 0" Tail3D="260.00 107.50 0"/>
+        <bracketedgroup id="160" BracketedObjectIDs="105" BracketUsage="Component" ComponentOrder="1"/>
+        <scheme id="400">
+            <step id="401" ReactionStepReactants="100" ReactionStepProducts="200" ReactionStepArrows="300"/>
+        </scheme>
+    </page>
+</CDXML>

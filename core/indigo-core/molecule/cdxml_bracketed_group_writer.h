@@ -21,6 +21,7 @@
 
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "math/algebra.h"
@@ -50,6 +51,8 @@ namespace indigo
 
         void write(tinyxml2::XMLElement& parent);
 
+        static bool hasGroupWithoutBrackets(BaseMolecule& molecule);
+
     private:
         struct Bracket
         {
@@ -58,8 +61,12 @@ namespace indigo
         };
 
         static const int ON_THE_PAGE = -1;
+        static bool _isWritten(const SGroup& sgroup);
         void _findHolders();
-        std::vector<int> _heldBy(int holder) const;
+        // Parents read from a file can form a loop, also through groups that are not written: the groups in it are
+        // written on the page, the groups under it stay where they are
+        void _cutLoops(const std::vector<int>& written, const std::vector<int>& parents);
+        const std::vector<int>& _heldBy(int holder) const;
 
         void _writeGraphics(tinyxml2::XMLElement& parent, int sgroup_idx);
         void _writeLabel(tinyxml2::XMLElement& graphic, const SGroup& sgroup, const Vec2f& lower_end);
@@ -75,6 +82,9 @@ namespace indigo
         std::string _atomIds(const SGroup& sgroup) const;
         Vec2f _onPage(const Vec2f& point) const;
         Vec2f _atomOnPage(int atom_idx) const;
+        // ChemDraw writes a bracket so that the inside of the group lies on the right of the way from the first end to
+        // the second
+        static void _faceInside(std::vector<BracketLine>& brackets);
 
         BaseMolecule& _molecule;
         const std::map<int, int>& _atom_ids;
@@ -83,8 +93,10 @@ namespace indigo
         float _scale;
         int& _last_id;
         // For every group that is written, the group it is written in: its parent when that one is written too
-        std::map<int, int> _holder_by_sgroup;
-        std::map<int, std::vector<Bracket>> _brackets_by_sgroup;
+        std::unordered_map<int, int> _holder_by_sgroup;
+        // The groups written in each holder, the page included, in the order of their indices
+        std::unordered_map<int, std::vector<int>> _held_by_holder;
+        std::unordered_map<int, std::vector<Bracket>> _brackets_by_sgroup;
     };
 } // namespace indigo
 

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cml>
+    <molecule>
+        <atomArray>
+            <atom id="a0" elementType="C" x2="3.33333" y2="-3.83333"/>
+            <atom id="a1" elementType="C" x2="4.19933" y2="-3.33333"/>
+            <atom id="a2" elementType="O" x2="5.06533" y2="-3.83333"/>
+            <atom id="a3" elementType="C" x2="3.33333" y2="-5.83333"/>
+            <atom id="a4" elementType="C" x2="4.19933" y2="-5.33333"/>
+            <atom id="a5" elementType="O" x2="5.06533" y2="-5.83333"/>
+            <atom id="a6" elementType="C" x2="3.33333" y2="-7.83333"/>
+            <atom id="a7" elementType="C" x2="4.19933" y2="-7.33333"/>
+            <atom id="a8" elementType="O" x2="5.06533" y2="-7.83333"/>
+        </atomArray>
+        <bondArray>
+            <bond atomRefs2="a0 a1" order="1"/>
+            <bond atomRefs2="a1 a2" order="1"/>
+            <bond atomRefs2="a3 a4" order="1"/>
+            <bond atomRefs2="a4 a5" order="1"/>
+            <bond atomRefs2="a6 a7" order="1"/>
+            <bond atomRefs2="a7 a8" order="1"/>
+        </bondArray>
+        <molecule id="sg1" atomRefs="a0 a1 a2">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg2" atomRefs="a3 a4 a5">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg3" atomRefs="a6 a7 a8">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+    </molecule>
+</cml>

@@ -203,6 +203,8 @@ namespace indigo
     {
         std::unordered_map<int, int> atom_idx_by_id;
         std::unordered_map<int, int> edge_idx_by_bond_id;
+        // The atoms of the fragment that a node drawn as an abbreviation (Ph, OMe) stands for
+        std::unordered_map<int, std::vector<int>> atoms_by_abbreviation_id;
     };
 
     struct CdxmlText
@@ -832,11 +834,17 @@ namespace indigo
 
         void loadMolecule(BaseMolecule& mol, bool load_arrows = false);
         void loadMoleculeFromFragment(BaseMolecule& mol, BaseCDXElement& elem);
-        // Adds the S-groups of a bracketedgroup, the nested ones included, to a molecule loaded earlier. A multiple group
-        // makes its end bond anew, so the bond ids are updated.
-        void loadBracket(BaseMolecule& mol, BaseCDXElement& elem, CdxmlMoleculeIds& ids);
-        // The bracket graphics of a page, for the groups that loadBracket adds afterwards
+        // Adds the S-group of a bracketedgroup, without the groups nested in it, to a molecule loaded earlier. None for a
+        // group that names no atom of the molecule. The ids are lent to the loader for the call and come back unchanged
+        std::optional<int> loadBracketedGroup(BaseMolecule& mol, BaseCDXElement& elem, CdxmlMoleculeIds& ids, std::optional<int> parent_sgroup_idx);
+        // Repeats the atoms of the multiple groups added since the last call. It runs after all the groups of a molecule
+        // are read, so that a group next to a multiple group keeps the crossing bond the repetition replaces
+        void expandMultipleGroups();
+        // The bracket graphics of a page, for the groups that loadBracketedGroup adds afterwards
         void parseBracketGraphics(BaseCDXElement& parent);
+
+        // None for anything but a non-negative whole number within the range of int, such as the id "g1" or an empty value
+        static std::optional<int> parseNumber(const std::string& text);
 
         static void applyDispatcher(BaseCDXProperty& prop, const std::unordered_map<std::string, std::function<void(const std::string&)>>& dispatcher);
         void parseCDXMLAttributes(BaseCDXProperty& prop);
@@ -982,6 +990,7 @@ namespace indigo
         void _parseBond(CdxmlBond& bond, BaseCDXProperty& prop);
 
         void _parseBracket(CdxmlBracket& bracket, BaseCDXElement& elem);
+        void _parseBracketWithoutNested(CdxmlBracket& bracket, BaseCDXElement& elem);
         void _parseBracketAttachment(CdxmlBracket& bracket, BaseCDXElement& attachment);
         static int _repeatPattern(const std::string& name);
         static CDXBracketType _bracketType(const std::string& name);
@@ -998,6 +1007,7 @@ namespace indigo
 
         int _addBond(Molecule& mol, const CdxmlBond& bond, int begin, int end);
         void _addAtomsAndBonds(BaseMolecule& mol, const std::vector<int>& atoms, const std::vector<CdxmlBond>& new_bonds);
+        void _mapAbbreviationsToAtoms();
         // Resolves the member ids, so it runs after the atoms have been added.
         void _addAttachmentGroups(BaseMolecule& mol);
         // Throws when the node is neither an atom nor an attachment group.
@@ -1005,11 +1015,23 @@ namespace indigo
         // False when neither end of the bond is an attachment node.
         bool _addHapticBond(BaseMolecule& mol, const CdxmlBond& bond);
         void _addBracketWithChildren(BaseMolecule& mol, const CdxmlBracket& bracket, std::optional<int> parent_sgroup_idx);
+        std::optional<int> _addBracketUnder(BaseMolecule& mol, const CdxmlBracket& bracket, std::optional<int> parent_sgroup_idx);
         std::optional<int> _addBracket(BaseMolecule& mol, const CdxmlBracket& bracket);
         void _handleSGroup(SGroup& sgroup, const std::unordered_set<int>& atoms, BaseMolecule& bmol);
-        void _forgetEdge(int edge_idx);
+        static std::vector<int> _sgroupsWithCrossingBond(BaseMolecule& bmol, int edge_idx, const SGroup& except);
+        // The groups of the five bracketed types that hold all the atoms of the multiple group and more, or the same atoms
+        // when the multiple group is nested in them: its copies join them
+        static std::vector<int> _bracketedGroupsAround(BaseMolecule& bmol, const SGroup& multiple_group);
+        static std::unordered_set<int> _ancestorsOf(BaseMolecule& bmol, const SGroup& sgroup);
+        static void _addFirstCrossingBond(BaseMolecule& bmol, const std::vector<int>& sgroups, const std::vector<int>& bonds);
+        void _swapIds(CdxmlMoleculeIds& ids);
         // None for a group that names an atom of the molecule itself
-        MoleculeCdxmlLoader* _rgroupFragmentLoaderWithAtomOf(const CdxmlBracket& bracket);
+        MoleculeCdxmlLoader* _rgroupFragmentLoaderWithAtomOf(const CdxmlBracket& bracket,
+                                                             const std::unordered_map<int, MoleculeCdxmlLoader*>& fragment_loader_by_object_id) const;
+        std::unordered_map<int, MoleculeCdxmlLoader*> _rgroupFragmentLoaderByObjectId() const;
+        bool _hasAtomOrAbbreviation(int object_id) const;
+        // The fragment of an R-group is read without the BoundingBox of the document, so its graphics are shifted back
+        void _lendBracketGraphics(MoleculeCdxmlLoader& fragment_loader, const CdxmlBracket& bracket) const;
         BaseMolecule& _loadedMolecule();
         void _processEnhancedStereo(BaseMolecule& mol);
 
@@ -1026,6 +1048,8 @@ namespace indigo
         QueryMolecule* _pqmol;
         std::unordered_map<int, int> _id_to_atom_idx;
         std::unordered_map<int, int> _id_to_edge_idx;
+        std::unordered_map<int, std::vector<int>> _atoms_by_abbreviation_id;
+        std::vector<std::pair<BaseMolecule*, int>> _multiple_groups_to_expand;
         std::unordered_map<int, std::size_t> _id_to_node_index;
         std::unordered_map<int, std::size_t> _id_to_bond_index;
         std::vector<int> _fragment_nodes;
@@ -1042,7 +1066,6 @@ namespace indigo
         std::unordered_map<int, CdxmlBracketGraphic> _bracket_graphics;
         // The loader of an R-group fragment stays to add the bracketed groups of the page that name the atoms of the fragment
         std::vector<std::unique_ptr<MoleculeCdxmlLoader>> _rgroup_fragment_loaders;
-        BaseCDXElement* _page_being_parsed = nullptr;
 
         std::vector<EnhancedStereoCenter> _stereo_centers;
         Scanner& _scanner;

@@ -6,7 +6,7 @@
 > **Skip when:** you only need the promised picture: that is
 > [../features/sgroup-rendering.md](../features/sgroup-rendering.md).
 
-Verified on 2026-11-13; the two classes in the core and their second caller on 2026-11-26. Since Indigo 1.51.
+Since Indigo 1.51.
 
 ## Responsibility
 
@@ -30,8 +30,8 @@ the core that the drawers call:
 - `SGroupBrackets` (`core/indigo-core/molecule/sgroup_brackets.h`): the rules read off brackets already on the
   page: the closing bracket, the lower and the upper end, the side of the hooks, the gap of a pair.
 - `SGroupBracketLabel::text(sgroup)` (`core/indigo-core/molecule/sgroup_bracket_label.h`): the label of a
-  repeating unit, a copolymer, a component, a mixture and a formulation; the drawers of these types return it
-  from `_label`.
+  repeating unit, a copolymer, a component, a mixture and a formulation; `BracketedGroupRenderer`, the base of the
+  drawers of these five types, returns it from `_label`. `SGroupRenderer` itself does not: invariant A21.
 
 To draw a type differently: a subclass that overrides what differs (`_brackets`, `_hookLength`, `_labelOffset`,
 `_placeLabel`, `_label`, `_repeatPattern`, `frameForChildren`, or `draw` itself as `DataSGroupRenderer` does)

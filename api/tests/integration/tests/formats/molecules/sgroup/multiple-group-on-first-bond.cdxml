@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="10">
+            <n id="30" p="100.00 100.00"/>
+            <n id="31" p="130.00 100.00"/>
+            <n id="32" p="160.00 100.00"/>
+            <b id="41" B="30" E="31"/>
+            <b id="42" B="31" E="32"/>
+        </fragment>
+        <bracketedgroup id="80" BracketedObjectIDs="31" BracketUsage="MultipleGroup" RepeatCount="2"/>
+    </page>
+</CDXML>

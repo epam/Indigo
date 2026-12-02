@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="10">
+            <n id="30" p="100.00 100.00"/>
+            <n id="31" p="130.00 100.00"/>
+            <n id="32" p="160.00 100.00"/>
+            <b id="41" B="30" E="31"/>
+            <b id="42" B="31" E="32"/>
+        </fragment>
+        <fragment id="25">
+            <n id="90" p="100.00 300.00"/>
+            <n id="91" p="130.00 300.00"/>
+            <n id="92" p="160.00 300.00"/>
+            <b id="93" B="90" E="91"/>
+            <b id="94" B="91" E="92"/>
+        </fragment>
+        <fragment id="20">
+            <n id="50" p="100.00 200.00"/>
+            <n id="51" p="130.00 200.00"/>
+            <n id="52" p="160.00 200.00"/>
+            <b id="61" B="50" E="51"/>
+            <b id="62" B="51" E="52"/>
+        </fragment>
+        <bracketedgroup id="70" BracketedObjectIDs="31" BracketUsage="SRU" SRULabel="a">
+            <bracketedgroup id="71" BracketedObjectIDs="31" BracketUsage="MultipleGroup" RepeatCount="3"/>
+            <bracketattachment id="72">
+                <crossingbond id="73" BondID="41" InnerAtomID="31"/>
+            </bracketattachment>
+            <bracketattachment id="74">
+                <crossingbond id="75" BondID="42" InnerAtomID="31"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="80" BracketedObjectIDs="51" BracketUsage="MultipleGroup" RepeatCount="3">
+            <bracketedgroup id="81" BracketedObjectIDs="51" BracketUsage="SRU" SRULabel="b">
+                <bracketattachment id="82">
+                    <crossingbond id="83" BondID="61" InnerAtomID="51"/>
+                </bracketattachment>
+                <bracketattachment id="84">
+                    <crossingbond id="85" BondID="62" InnerAtomID="51"/>
+                </bracketattachment>
+            </bracketedgroup>
+        </bracketedgroup>
+        <bracketedgroup id="100" BracketedObjectIDs="91" BracketUsage="CopolymerRandom">
+            <bracketedgroup id="101" BracketedObjectIDs="91" BracketUsage="SRU" SRULabel="c">
+                <bracketedgroup id="102" BracketedObjectIDs="91" BracketUsage="MultipleGroup" RepeatCount="3"/>
+                <bracketattachment id="103">
+                    <crossingbond id="104" BondID="93" InnerAtomID="91"/>
+                </bracketattachment>
+                <bracketattachment id="105">
+                    <crossingbond id="106" BondID="94" InnerAtomID="91"/>
+                </bracketattachment>
+            </bracketedgroup>
+        </bracketedgroup>
+    </page>
+</CDXML>

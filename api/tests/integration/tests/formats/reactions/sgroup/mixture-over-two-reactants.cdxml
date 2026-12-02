@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="100">
+            <n id="101" p="100.00 115.00"/>
+            <n id="102" p="125.98 100.00"/>
+            <n id="103" p="151.96 115.00"/>
+            <b id="111" B="101" E="102"/>
+            <b id="112" B="102" E="103"/>
+        </fragment>
+        <fragment id="120">
+            <n id="121" p="190.00 115.00"/>
+            <n id="122" p="215.98 100.00"/>
+            <b id="131" B="121" E="122"/>
+        </fragment>
+        <fragment id="200">
+            <n id="201" p="400.00 115.00"/>
+            <n id="202" p="425.98 100.00"/>
+            <n id="203" p="451.96 115.00"/>
+            <b id="211" B="201" E="202"/>
+            <b id="212" B="202" E="203"/>
+        </fragment>
+        <arrow id="300" ArrowheadHead="Full" ArrowheadType="Solid" HeadSize="1000" Head3D="370.00 107.50 0" Tail3D="260.00 107.50 0"/>
+        <bracketedgroup id="180" BracketedObjectIDs="101 102 103 121 122" BracketUsage="MixtureUnordered">
+            <bracketedgroup id="181" BracketedObjectIDs="101 102 103" BracketUsage="Component" ComponentOrder="1"/>
+            <bracketedgroup id="182" BracketedObjectIDs="121 122" BracketUsage="Component" ComponentOrder="2"/>
+        </bracketedgroup>
+        <scheme id="400">
+            <step id="401" ReactionStepReactants="100 120" ReactionStepProducts="200" ReactionStepArrows="300"/>
+        </scheme>
+    </page>
+</CDXML>

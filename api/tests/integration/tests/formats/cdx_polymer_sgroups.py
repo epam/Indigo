@@ -63,6 +63,9 @@ compare_molfiles(
         "unit-labels-and-patterns",
         # components with ComponentOrder 2, 0 and without the property
         "component-orders",
+        # ComponentOrder 3 on a repeating unit, a mixture and a copolymer,
+        # which take none, and -2 on a component
+        "component-order-on-other-types",
     ]
 )
 
@@ -88,6 +91,62 @@ compare_molfiles(
         # on the group and on the graphic, where those of the group are taken;
         # a BracketUsage outside the list on the graphic, which is skipped
         "usage-on-graphic",
+        # a repeating unit with a Square and a Round graphic, which takes the
+        # style of the first; one whose two attachments name one graphic
+        "bracket-graphics-mixed-and-shared",
+    ]
+)
+
+print("*** Placeholder brackets of groups without bracket graphics ***")
+# CML is the format that writes the zero-length brackets
+compare_diff(
+    ref_path, "component-orders-cdxml.cml", load("component-orders").cml()
+)
+
+print("*** Groups next to a multiple group ***")
+compare_molfiles(
+    [
+        # a multiple group of three over one atom of a chain: a repeating
+        # unit next to it before it in the file, one nested in it and one
+        # next to it after it keep both crossing bonds; a component over the
+        # same atom is not repeated
+        "units-next-to-multiple-group",
+        # a multiple group whose first crossing bond is the first bond of the
+        # file
+        "multiple-group-on-first-bond",
+        # a generic group, a formulation, a mixture and a copolymer over the
+        # atom of a multiple group of three, before it, in it and after it:
+        # each stays one S-group
+        "groups-over-a-repeated-atom",
+        # a repeating unit over CH2 and O with a multiple group of three over
+        # the O in it: the copies join the unit, whose second crossing bond is
+        # the one from the last copy
+        "unit-around-multiple-group",
+        # a multiple group of three in a repeating unit over the same atom,
+        # whose copies join the unit; a repeating unit in a multiple group over
+        # the same atom, which stays with the first one; a multiple group in a
+        # unit in a copolymer, all over one atom, whose copies join both
+        "unit-and-multiple-group-on-one-atom",
+    ]
+)
+
+print("*** Abbreviations inside brackets ***")
+compare_molfiles(
+    [
+        # polystyrene with the phenyl drawn as the abbreviation Ph inside the
+        # repeating unit; a component over the abbreviation OMe alone; a
+        # mixture that names the Ph node and two of its atoms
+        "abbreviations-in-groups",
+    ]
+)
+
+print("*** Ids that are not numbers are skipped ***")
+compare_molfiles(
+    [
+        # a bracket graphic with the id "g1" and an attachment naming it; a
+        # BondID "x", "99999999999", "114x" and empty next to a valid one; a
+        # ComponentOrder "abc"
+        "malformed-ids",
     ]
 )
 
@@ -100,6 +159,14 @@ compare_molfiles(
         # which gives no S-group; a mixture that names an atom of a fragment
         # and atoms of the molecule, which keeps it
         "units-in-rgroup-fragments",
+        # a multiple group of two with a repeating unit nested in it, both
+        # over an atom of the fragment of an R-group, the brackets of the unit
+        # on the page
+        "multiple-group-in-rgroup-fragment",
+        # a component over the abbreviation Ph alone in the fragment of an
+        # R-group; a mixture over the abbreviation OMe of the molecule and an
+        # atom of the fragment, which stays with the molecule
+        "abbreviation-in-rgroup-fragment",
     ]
 )
 
@@ -118,6 +185,20 @@ for filename in [
     # of a repeating unit is found by the inner atoms of its crossing bonds,
     # the one of a mixture by the atom of the component nested in it
     "groups-without-object-ids",
+    # a repeating unit with two crossing bonds on the agent above the arrow
+    "unit-on-agent",
+    # a mixture over the atoms of two reactants with a component on each:
+    # the mixture stays with the first reactant, the component of the second
+    # goes to the second without a parent
+    "mixture-over-two-reactants",
+    # an attachment with the id "x", an InnerAtomID "x", a BondID "x" and a
+    # GraphicID "g1"
+    "malformed-ids",
+    # a repeating unit with crossing bonds in a formulation without them, on
+    # a fragment that is not in the step: the reaction loads without them
+    "unit-in-group-outside-the-step",
+    # a component over the abbreviation Ph alone in the reactant
+    "abbreviation-in-component",
 ]:
     reaction = load_reaction(filename)
     compare_diff(ref_path, filename + "-cdxml.rxn", reaction.rxnfile())
@@ -161,6 +242,21 @@ EXPORTED = [
     # a repeating unit with round brackets and a copolymer with square ones,
     # both with brackets of their own
     "bracket-styles-v3000.mol",
+    # a repeating unit whose two brackets run the other way round, and a
+    # copolymer whose opening bracket does
+    "reversed-brackets-v3000.mol",
+    # a repeating unit and a copolymer, each the parent of the other, and a
+    # unit whose parent is in that loop
+    "parent-loop-v3000.mol",
+    # two repeating units in a loop of parents through a generic group
+    "parent-loop-through-generic-v3000.mol",
+    # a crossing bond that crosses one bracket and has its middle nearer the
+    # other
+    "crossing-bond-nearer-the-other-bracket-v3000.mol",
+    # a repeating unit whose atoms all stand at one point and whose brackets
+    # are zero-length placeholders, so it is written without bracket graphics,
+    # and a component without crossing bonds next to it
+    "unit-without-coordinates-v3000.mol",
     # a copolymer and two repeating units, nested by their atoms
     "copolymer-without-parent-ids.ket",
     # groups over the atoms of two fragments
@@ -206,20 +302,27 @@ for filename in EXPORTED:
             compare_diff(ref_path, name + suffix + ".ket", returned.json())
 
 print("*** Round trips of a reaction through CDXML and binary CDX ***")
-reaction = load_reaction("nested-units")
-for suffix, exported in [
-    ("-from-cdxml", reaction.cdxml()),
-    ("-from-cdx", reaction.b64cdx()),
-]:
-    returned = indigo.loadReaction(exported)
-    compare_diff(
-        ref_path, "nested-units" + suffix + ".rxn", returned.rxnfile()
-    )
+for filename in ["nested-units", "unit-on-agent"]:
+    reaction = load_reaction(filename)
+    for suffix, exported in [
+        ("-from-cdxml", reaction.cdxml()),
+        ("-from-cdx", reaction.b64cdx()),
+    ]:
+        returned = indigo.loadReaction(exported)
+        compare_diff(ref_path, filename + suffix + ".rxn", returned.rxnfile())
 
 print("*** Input that is rejected ***")
 REJECTED = ["rejected-repeat-pattern", "rejected-bracket-type"]
 print_load_errors(REJECTED, ".cdxml")
 # the same files in binary, where the value outside the list is the number 9
 print_load_errors(REJECTED, ".cdx")
-# a repeating unit with crossing bonds on a fragment that is not in the step
-print_load_errors(["rejected-unit-outside-the-step"], ".cdxml", load_reaction)
+# a repeating unit with crossing bonds on a fragment that is not in the step,
+# and the same with the id "x" on its first bracketattachment
+print_load_errors(
+    [
+        "rejected-unit-outside-the-step",
+        "rejected-unit-with-malformed-attachment-id",
+    ],
+    ".cdxml",
+    load_reaction,
+)
