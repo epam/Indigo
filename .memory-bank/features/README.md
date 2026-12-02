@@ -22,6 +22,8 @@ feature file must stay true across a refactor.
   today (KET, rendering) and what does not (V3000, the C API, layout)
 - [ket-sgroups.md](./ket-sgroups.md) — S-groups in KET: component, mixture and formulation, nesting by `parentId`
   or by atom containment, the field and display objects of a data S-group, what makes a document fail to load
+- [cdx-sgroups.md](./cdx-sgroups.md) — polymer S-groups in CDX and CDXML: which bracketed groups are read and
+  written, where brackets, style and labels come from, what a round trip keeps and what it does not
 - [molfile-data-sgroups.md](./molfile-data-sgroups.md) — data S-groups in molfiles: what the reader rejects and
   the writer refuses, when `auto` writes V3000, the V3000 field type, quoting and coordinate precision
 - [sgroup-brackets.md](./sgroup-brackets.md) — brackets of polymer S-groups: when they are computed, where

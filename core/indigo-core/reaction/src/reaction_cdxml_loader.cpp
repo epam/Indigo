@@ -65,7 +65,6 @@ void ReactionCdxmlLoader::_initReaction(BaseReaction& rxn)
     intermediates_ids.clear();
     arrows_ids.clear();
     agents_ids.clear();
-    bracket_ids.clear();
 
     if (rxn.isQueryReaction())
         _pqrxn = &rxn.asQueryReaction();
@@ -137,6 +136,94 @@ void ReactionCdxmlLoader::_parseStep(BaseCDXProperty& prop)
     MoleculeCdxmlLoader::applyDispatcher(prop, cdxml_dispatcher);
 }
 
+bool ReactionCdxmlLoader::_loadBracketedGroup(BaseReaction& rxn, MoleculeCdxmlLoader& loader, BaseCDXElement& bracketed_group,
+                                              std::map<int, CdxmlMoleculeIds>& ids_by_molecule, const std::unordered_map<int, int>& molecule_by_atom_id,
+                                              std::optional<SGroupOfMolecule> parent)
+{
+    std::optional<SGroupOfMolecule> loaded;
+    const std::optional<int> molecule = _moleculeWithAtomOf(bracketed_group, molecule_by_atom_id);
+    bool names_an_atom = molecule.has_value();
+    if (molecule.has_value())
+    {
+        const std::optional<int> parent_sgroup = parent.has_value() && parent->molecule == molecule.value() ? std::optional<int>(parent->sgroup) : std::nullopt;
+        const std::optional<int> sgroup =
+            loader.loadBracketedGroup(rxn.getBaseMolecule(molecule.value()), bracketed_group, ids_by_molecule.at(molecule.value()), parent_sgroup);
+        if (sgroup.has_value())
+            loaded = SGroupOfMolecule{molecule.value(), sgroup.value()};
+    }
+
+    for (auto child = bracketed_group.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
+    {
+        if (child->value() == "bracketedgroup" && _loadBracketedGroup(rxn, loader, *child, ids_by_molecule, molecule_by_atom_id, loaded))
+            names_an_atom = true;
+    }
+    return names_an_atom;
+}
+
+std::unordered_map<int, int> ReactionCdxmlLoader::_moleculeByAtomId(const std::map<int, CdxmlMoleculeIds>& ids_by_molecule)
+{
+    std::unordered_map<int, int> molecule_by_atom_id;
+    for (const auto& [molecule, ids] : ids_by_molecule)
+    {
+        for (const auto& id_and_atom : ids.atom_idx_by_id)
+            molecule_by_atom_id.emplace(id_and_atom.first, molecule);
+        for (const auto& id_and_atoms : ids.atoms_by_abbreviation_id)
+            molecule_by_atom_id.emplace(id_and_atoms.first, molecule);
+    }
+    return molecule_by_atom_id;
+}
+
+std::optional<int> ReactionCdxmlLoader::_moleculeWithAtomOf(BaseCDXElement& bracketed_group, const std::unordered_map<int, int>& molecule_by_atom_id)
+{
+    for (int object_id : _ownObjectIdsOf(bracketed_group))
+    {
+        const auto molecule = molecule_by_atom_id.find(object_id);
+        if (molecule != molecule_by_atom_id.end())
+            return molecule->second;
+    }
+    return std::nullopt;
+}
+
+std::vector<int> ReactionCdxmlLoader::_ownObjectIdsOf(BaseCDXElement& bracketed_group)
+{
+    std::vector<int> object_ids;
+    auto add = [&object_ids](const std::string& text) {
+        if (const std::optional<int> id = MoleculeCdxmlLoader::parseNumber(text); id.has_value())
+            object_ids.push_back(id.value());
+    };
+    const auto bracketed_ids = bracketed_group.findProperty("BracketedObjectIDs");
+    if (bracketed_ids->hasContent())
+    {
+        for (const auto& object_id : split(bracketed_ids->value(), ' '))
+            add(object_id);
+    }
+    for (auto child = bracketed_group.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
+    {
+        if (child->value() != "bracketattachment")
+            continue;
+        for (auto crossing_bond = child->firstChildElement(); crossing_bond->hasContent(); crossing_bond = crossing_bond->nextSiblingElement())
+        {
+            const auto inner_atom_id = crossing_bond->findProperty("InnerAtomID");
+            if (inner_atom_id->hasContent())
+                add(inner_atom_id->value());
+        }
+    }
+    return object_ids;
+}
+
+std::optional<std::string> ReactionCdxmlLoader::_crossedBracketId(BaseCDXElement& bracketed_group)
+{
+    for (auto child = bracketed_group.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
+    {
+        if (child->value() == "bracketattachment" && child->firstChildElement()->hasContent())
+        {
+            const auto id = child->findProperty("id");
+            return id->hasContent() ? std::string(id->value()) : std::string("-1");
+        }
+    }
+    return std::nullopt;
+}
+
 void ReactionCdxmlLoader::loadReaction(BaseReaction& rxn)
 {
     _initReaction(rxn);
@@ -145,12 +232,13 @@ void ReactionCdxmlLoader::loadReaction(BaseReaction& rxn)
     MoleculeCdxmlLoader loader(_scanner, _is_binary);
     loader.setOptions(getOptions());
     loader.parseCDXMLAttributes(*cdx_reader->rootElement()->firstProperty());
-    std::vector<std::unique_ptr<BaseCDXElement>> brackets_without_crossing_bonds;
+    std::vector<std::unique_ptr<BaseCDXElement>> bracketed_groups;
 
     for (auto page_elem = cdx_reader->rootElement()->firstChildElement(); page_elem->hasContent(); page_elem = page_elem->nextSiblingElement())
     {
         if (page_elem->value() == "page")
         {
+            loader.parseBracketGraphics(*page_elem);
             for (auto cdxml_elem = page_elem->firstChildElement(); cdxml_elem->hasContent(); cdxml_elem = cdxml_elem->nextSiblingElement())
             {
                 if (cdxml_elem->value() == "scheme")
@@ -161,25 +249,7 @@ void ReactionCdxmlLoader::loadReaction(BaseReaction& rxn)
                             _parseStep(*scheme_element->firstProperty());
                 }
                 else if (cdxml_elem->value() == "bracketedgroup")
-                {
-                    bool has_crossing_bond = false;
-                    for (auto brackets = cdxml_elem->firstChildElement(); brackets->hasContent(); brackets = brackets->nextSiblingElement())
-                    {
-                        // The subobjects of a bracketedgroup are bracketattachments, which link it to objects outside it,
-                        // and nested bracketedgroups, which are brackets of their own and not attachments of this one.
-                        if (brackets->value() != "bracketattachment")
-                            continue;
-                        auto id = brackets->findProperty("id");
-                        bracket_ids.insert(std::stoi(id->value()));
-                        if (id->hasContent())
-                            _cdxml_elements.emplace(std::stoi(id->value()), cdxml_elem->copy());
-                        if (brackets->firstChildElement()->hasContent())
-                            has_crossing_bond = true;
-                    }
-                    // A bracket attachment may contain no crossing bonds, and then nothing names an atom of the bracket.
-                    if (!has_crossing_bond)
-                        brackets_without_crossing_bonds.push_back(cdxml_elem->copy());
-                }
+                    bracketed_groups.push_back(cdxml_elem->copy());
                 else
                 {
                     auto id = cdxml_elem->findProperty("id");
@@ -198,7 +268,7 @@ void ReactionCdxmlLoader::loadReaction(BaseReaction& rxn)
             std::cout << "Unknown element: " << page_elem->value() << std::endl;
     }
 
-    std::map<int, std::unordered_map<int, int>> moleculeToAtomIDs;
+    std::map<int, CdxmlMoleculeIds> ids_by_molecule;
 
     // The lists of a step (ReactionStepReactants and the others) are CDXObjectIDArrays: they name page objects by id,
     // not fragments. A participant can be a group that holds a caption, or a fragment that holds only graphics, so it
@@ -215,15 +285,15 @@ void ReactionCdxmlLoader::loadReaction(BaseReaction& rxn)
 
     for (auto id : reactants_ids)
         if (loadParticipant(id) && _pmol->vertexCount())
-            moleculeToAtomIDs.emplace(rxn.addReactantCopy(*_pmol, 0, 0), loader.idToAtomIndexMap());
+            ids_by_molecule.emplace(rxn.addReactantCopy(*_pmol, 0, 0), loader.moleculeIds());
 
     for (auto id : products_ids)
         if (loadParticipant(id) && _pmol->vertexCount())
-            moleculeToAtomIDs.emplace(rxn.addProductCopy(*_pmol, 0, 0), loader.idToAtomIndexMap());
+            ids_by_molecule.emplace(rxn.addProductCopy(*_pmol, 0, 0), loader.moleculeIds());
 
     for (auto id : intermediates_ids)
         if (loadParticipant(id) && _pmol->vertexCount())
-            moleculeToAtomIDs.emplace(rxn.addIntermediateCopy(*_pmol, 0, 0), loader.idToAtomIndexMap());
+            ids_by_molecule.emplace(rxn.addIntermediateCopy(*_pmol, 0, 0), loader.moleculeIds());
 
     for (auto id : agents_ids)
     {
@@ -231,7 +301,7 @@ void ReactionCdxmlLoader::loadReaction(BaseReaction& rxn)
         if (!loadParticipant(id))
             continue;
         if (_pmol->vertexCount())
-            rxn.addCatalystCopy(*_pmol, 0, 0);
+            ids_by_molecule.emplace(rxn.addCatalystCopy(*_pmol, 0, 0), loader.moleculeIds());
         else
         {
             // the texts of an agent without atoms are the reaction conditions
@@ -259,99 +329,15 @@ void ReactionCdxmlLoader::loadReaction(BaseReaction& rxn)
         }
     }
 
-    for (const auto& bracketID : bracket_ids)
+    const std::unordered_map<int, int> molecule_by_atom_id = _moleculeByAtomId(ids_by_molecule);
+    for (const auto& group : bracketed_groups)
     {
-        auto bracketIt = _cdxml_elements.find(bracketID);
-        if (bracketIt != _cdxml_elements.end())
-        {
-            for (auto bracketAttachment = bracketIt->second->firstChildElement(); bracketAttachment->hasContent();
-                 bracketAttachment = bracketAttachment->nextSiblingElement())
-            {
-                int id = -1;
-                auto idProperty = bracketAttachment->findProperty("id");
-                if (idProperty->hasContent())
-                    id = std::stoi(idProperty->value());
-
-                if (id == bracketID)
-                {
-                    for (auto crossingBond = bracketAttachment->firstChildElement(); crossingBond->hasContent();
-                         crossingBond = crossingBond->nextSiblingElement())
-                    {
-                        int atom = -1;
-                        auto atomID = crossingBond->findProperty("InnerAtomID");
-                        if (atomID->hasContent())
-                            atom = std::stoi(atomID->value());
-
-                        int bond = -1;
-                        auto bondID = crossingBond->findProperty("BondID");
-                        if (bondID->hasContent())
-                            bond = std::stoi(bondID->value());
-
-                        if (bond < 0 && atom < 0)
-                            throw Error("No atoms or bonds within the bracket %i", id);
-
-                        int molecule = -1;
-                        for (const auto& [moleculeIndex, atomMap] : moleculeToAtomIDs)
-                        {
-                            for (const auto& [id, index] : atomMap)
-                            {
-                                if (id == atom)
-                                {
-                                    molecule = moleculeIndex;
-                                    break;
-                                }
-                            }
-                            if (molecule >= 0)
-                                break;
-                        }
-
-                        if (molecule >= 0)
-                        {
-                            auto& mol = rxn.getBaseMolecule(molecule);
-                            loader.loadBracket(mol, *bracketIt->second, moleculeToAtomIDs[molecule]);
-                        }
-                        else
-                        {
-                            throw Error("Couldn't find the molecule with atoms matching the bracket %i", id);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // Without a crossing bond, the molecule of a bracket is the one that holds its bracketed atoms.
-    for (const auto& bracket : brackets_without_crossing_bonds)
-    {
-        auto bracketed_ids = bracket->findProperty("BracketedObjectIDs");
-        if (!bracketed_ids->hasContent())
+        if (_loadBracketedGroup(rxn, loader, *group, ids_by_molecule, molecule_by_atom_id, std::nullopt))
             continue;
-        int molecule = -1;
-        for (const auto& object_id : split(bracketed_ids->value(), ' '))
-        {
-            for (const auto& [moleculeIndex, atomMap] : moleculeToAtomIDs)
-            {
-                if (atomMap.count(std::stoi(object_id)))
-                {
-                    molecule = moleculeIndex;
-                    break;
-                }
-            }
-            if (molecule >= 0)
-                break;
-        }
-        if (molecule >= 0)
-            loader.loadBracket(rxn.getBaseMolecule(molecule), *bracket, moleculeToAtomIDs[molecule]);
+        if (const std::optional<std::string> bracket_id = _crossedBracketId(*group); bracket_id.has_value())
+            throw Error("Couldn't find the molecule with atoms matching the bracket %s", bracket_id->c_str());
     }
-
-    for (const auto& bracketID : bracket_ids)
-    {
-        auto bracketIt = _cdxml_elements.find(bracketID);
-        if (bracketIt != _cdxml_elements.end())
-        {
-            _cdxml_elements.erase(bracketIt);
-        }
-    }
+    loader.expandMultipleGroups();
 
     for (const auto& kvp : _cdxml_elements)
     {

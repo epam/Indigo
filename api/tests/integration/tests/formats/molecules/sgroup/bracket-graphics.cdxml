@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="100">
+            <n id="101" p="100.00 115.00"/>
+            <n id="102" p="125.98 100.00"/>
+            <n id="103" p="151.96 115.00"/>
+            <n id="104" p="177.94 100.00"/>
+            <b id="111" B="101" E="102"/>
+            <b id="112" B="102" E="103"/>
+            <b id="113" B="103" E="104"/>
+        </fragment>
+        <fragment id="200">
+            <n id="201" p="100.00 175.00"/>
+            <n id="202" p="125.98 160.00"/>
+            <n id="203" p="151.96 175.00"/>
+            <n id="204" p="177.94 160.00"/>
+            <b id="211" B="201" E="202"/>
+            <b id="212" B="202" E="203"/>
+            <b id="213" B="203" E="204"/>
+        </fragment>
+        <fragment id="300">
+            <n id="301" p="100.00 235.00"/>
+            <n id="302" p="125.98 220.00"/>
+            <n id="303" p="151.96 235.00"/>
+            <n id="304" p="177.94 220.00"/>
+            <b id="311" B="301" E="302"/>
+            <b id="312" B="302" E="303"/>
+            <b id="313" B="303" E="304"/>
+        </fragment>
+        <fragment id="400">
+            <n id="401" p="100.00 295.00"/>
+            <n id="402" p="125.98 280.00"/>
+            <n id="403" p="151.96 295.00"/>
+            <n id="404" p="177.94 280.00"/>
+            <b id="411" B="401" E="402"/>
+            <b id="412" B="402" E="403"/>
+            <b id="413" B="403" E="404"/>
+        </fragment>
+        <fragment id="500">
+            <n id="501" p="100.00 355.00"/>
+            <n id="502" p="125.98 340.00"/>
+            <n id="503" p="151.96 355.00"/>
+            <n id="504" p="177.94 340.00"/>
+            <b id="511" B="501" E="502"/>
+            <b id="512" B="502" E="503"/>
+            <b id="513" B="503" E="504"/>
+        </fragment>
+        <fragment id="600">
+            <n id="601" p="100.00 415.00"/>
+            <n id="602" p="125.98 400.00"/>
+            <n id="603" p="151.96 415.00"/>
+            <n id="604" p="177.94 400.00"/>
+            <b id="611" B="601" E="602"/>
+            <b id="612" B="602" E="603"/>
+            <b id="613" B="603" E="604"/>
+        </fragment>
+        <fragment id="700">
+            <n id="701" p="100.00 475.00"/>
+            <n id="702" p="125.98 460.00"/>
+            <n id="703" p="151.96 475.00"/>
+            <n id="704" p="177.94 460.00"/>
+            <b id="711" B="701" E="702"/>
+            <b id="712" B="702" E="703"/>
+            <b id="713" B="703" E="704"/>
+        </fragment>
+        <fragment id="800">
+            <n id="801" p="100.00 535.00"/>
+            <n id="802" p="125.98 520.00"/>
+            <n id="803" p="151.96 535.00"/>
+            <n id="804" p="177.94 520.00"/>
+            <b id="811" B="801" E="802"/>
+            <b id="812" B="802" E="803"/>
+            <b id="813" B="803" E="804"/>
+        </fragment>
+        <graphic id="161" BoundingBox="112.99 125.00 112.99 90.00" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="162" BoundingBox="164.95 90.00 164.95 125.00" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="261" BoundingBox="112.99 185.00 112.99 150.00" GraphicType="Bracket" BracketType="Round"/>
+        <graphic id="262" BoundingBox="164.95 150.00 164.95 185.00" GraphicType="Bracket" BracketType="Round"/>
+        <graphic id="361" BoundingBox="112.99 245.00 112.99 210.00" GraphicType="Bracket" BracketType="Curly"/>
+        <graphic id="362" BoundingBox="164.95 210.00 164.95 245.00" GraphicType="Bracket" BracketType="Curly"/>
+        <graphic id="461" BoundingBox="112.99 270.00 164.95 305.00" GraphicType="Bracket" BracketType="SquarePair"/>
+        <graphic id="561" BoundingBox="164.95 365.00 112.99 330.00" GraphicType="Bracket" BracketType="RoundPair"/>
+        <graphic id="661" BoundingBox="112.99 390.00 164.95 425.00" GraphicType="Bracket" BracketType="CurlyPair"/>
+        <graphic id="761" BoundingBox="112.99 450.00 164.95 485.00" GraphicType="Bracket"/>
+        <graphic id="861" BoundingBox="112.99 545.00 112.99 510.00" GraphicType="Bracket" BracketType="Square"/>
+        <bracketedgroup id="150" BracketedObjectIDs="102 103" BracketUsage="SRU">
+            <bracketattachment id="151" GraphicID="161">
+                <crossingbond id="152" BondID="111" InnerAtomID="102"/>
+            </bracketattachment>
+            <bracketattachment id="154" GraphicID="162">
+                <crossingbond id="155" BondID="113" InnerAtomID="103"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="250" BracketedObjectIDs="202 203" BracketUsage="SRU">
+            <bracketattachment id="251" GraphicID="261">
+                <crossingbond id="252" BondID="211" InnerAtomID="202"/>
+            </bracketattachment>
+            <bracketattachment id="254" GraphicID="262">
+                <crossingbond id="255" BondID="213" InnerAtomID="203"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="350" BracketedObjectIDs="302 303" BracketUsage="SRU">
+            <bracketattachment id="351" GraphicID="361">
+                <crossingbond id="352" BondID="311" InnerAtomID="302"/>
+            </bracketattachment>
+            <bracketattachment id="354" GraphicID="362">
+                <crossingbond id="355" BondID="313" InnerAtomID="303"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="450" BracketedObjectIDs="402 403" BracketUsage="SRU">
+            <bracketattachment id="451" GraphicID="461">
+                <crossingbond id="452" BondID="411" InnerAtomID="402"/>
+            </bracketattachment>
+            <bracketattachment id="454" GraphicID="461">
+                <crossingbond id="455" BondID="413" InnerAtomID="403"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="550" BracketedObjectIDs="502 503" BracketUsage="SRU">
+            <bracketattachment id="551" GraphicID="561">
+                <crossingbond id="552" BondID="511" InnerAtomID="502"/>
+                <crossingbond id="553" BondID="513" InnerAtomID="503"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="650" BracketedObjectIDs="602 603" BracketUsage="SRU">
+            <bracketattachment id="651" GraphicID="661">
+                <crossingbond id="652" BondID="611" InnerAtomID="602"/>
+            </bracketattachment>
+            <bracketattachment id="654" GraphicID="661">
+                <crossingbond id="655" BondID="613" InnerAtomID="603"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="750" BracketedObjectIDs="702 703" BracketUsage="SRU">
+            <bracketattachment id="751" GraphicID="761">
+                <crossingbond id="752" BondID="711" InnerAtomID="702"/>
+            </bracketattachment>
+            <bracketattachment id="754" GraphicID="761">
+                <crossingbond id="755" BondID="713" InnerAtomID="703"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="850" BracketedObjectIDs="802 803" BracketUsage="SRU">
+            <bracketattachment id="851" GraphicID="861">
+                <crossingbond id="852" BondID="811" InnerAtomID="802"/>
+            </bracketattachment>
+            <bracketattachment id="854">
+                <crossingbond id="855" BondID="813" InnerAtomID="803"/>
+            </bracketattachment>
+        </bracketedgroup>
+    </page>
+</CDXML>

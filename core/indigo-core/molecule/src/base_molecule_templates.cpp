@@ -1305,6 +1305,7 @@ bool BaseMolecule::_mergeSGroupWithSubmolecule(SGroup& sgroup, SGroup& super, Ba
     else
         sgroup.sgroup_subtype.reset();
     sgroup.brackets.copy(super.brackets);
+    sgroup.brk_style = super.brk_style;
 
     for (i = 0; i < super.atoms.size(); i++)
     {

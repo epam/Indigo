@@ -24,8 +24,8 @@ Nothing to call: every rendering of a molecule or a reaction, in every output fo
 **When** a bracketed S-group (repeating unit, copolymer, component, mixture, formulation) has two or more
 brackets, none of zero length, **then** they are drawn where they are, in any direction.
 
-**When** such a group has no brackets, a single one, or a zero-length one among them (CDX, CDXML, CXSMILES, a
-structure built through the API), **then** it is drawn with a pair placed by the rules of
+**When** such a group has no brackets, a single one, or a zero-length one among them (CXSMILES, CDX or CDXML
+without bracket graphics, a structure built through the API), **then** it is drawn with a pair placed by the rules of
 [sgroup-brackets.md](./sgroup-brackets.md), at the font and in the label mode of the rendering; the structure
 itself is not changed. The margins of those rules are measured in the bond length of the drawing, so the pair
 does not depend on the bond length of the input.

@@ -20,7 +20,8 @@ the structure arrived.
 
 Nothing to call. Brackets are computed when a structure is loaded from MOL or KET, after `layout()` and after
 `clean2d()` of a molecule, a selection, a reaction or a pathway. They are saved to MOL V2000 (`M  SDI`) and
-V3000 (`BRKXYZ`). `layout()` measures atom labels at the session's `render-font-size` (with
+V3000 (`BRKXYZ`), and to CDX and CDXML as bracket graphics, where a group that has none gets them computed on the
+way out ([cdx-sgroups.md](./cdx-sgroups.md)). `layout()` measures atom labels at the session's `render-font-size` (with
 `render-font-size-unit`) and `render-label-mode`.
 
 ## Expected behaviour
@@ -70,8 +71,8 @@ mock-ups are pinned to four decimals.
 - Two groups with the same atoms and no parent link in the file get coinciding brackets.
 - A parent-link loop in a MOL file loads, but saving and cloning the structure still crash (pre-existing).
 - Rigid moves outside the layout (aligning atoms, the standardizer's centering, unfolding hydrogens) leave
-  brackets behind. CDX, CDXML and CXSMILES load their groups without brackets, so a MOL converted from them has no
-  `M  SDI` at all.
+  brackets behind. CXSMILES loads its groups without brackets, and so do CDX and CDXML for a group that has no
+  bracket graphics: a MOL converted from them has no `M  SDI` for such a group.
 - The layout of a reaction can put the components of a mixture so close that their brackets overlap.
 - A multiple group inside a bracketed group is not re-placed by `clean2d()`, so its parent may stretch to its
   old brackets.

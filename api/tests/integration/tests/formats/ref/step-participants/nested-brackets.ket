@@ -77,7 +77,20 @@
                 "atoms": [
                     1
                 ],
-                "mul": 2
+                "mul": 2,
+                "id": 1
+            },
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "subscript": "n",
+                "connectivity": "HT",
+                "parentId": 1,
+                "bonds": [
+                    0
+                ]
             }
         ]
     },

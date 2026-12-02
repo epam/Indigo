@@ -128,6 +128,9 @@ namespace indigo
         void endDocument();
         void writeBinaryElement(tinyxml2::XMLElement* element);
         void writeBinaryAttributes(tinyxml2::XMLElement* pElement);
+        // The Name of an objecttag and the Value of one of the type String are bytes without the style runs of a CDXString
+        static bool _isUnformattedString(const tinyxml2::XMLElement& element, int16_t tag);
+        void _writeUnformattedString(const tinyxml2::XMLAttribute& attribute, int16_t tag);
         void writeIrregularElement(tinyxml2::XMLElement* pElement, int16_t tag);
 
         void writeBinaryValue(const tinyxml2::XMLAttribute* pAttr, int16_t tag, ECDXType cdx_type);

@@ -1,0 +1,136 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            },
+            {
+                "$ref": "rg1"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "N",
+                "location": [
+                    0.000,
+                    0.000,
+                    0.000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    1.000,
+                    0.000,
+                    0.000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "COP",
+                "atoms": [
+                    0,
+                    1
+                ],
+                "connectivity": "EU",
+                "id": 1
+            },
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "subscript": "n",
+                "connectivity": "EU",
+                "parentId": 1,
+                "bonds": [
+                    0
+                ]
+            }
+        ]
+    },
+    "rg1": {
+        "rlogic": {
+            "number": 1
+        },
+        "type": "rgroup",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.000,
+                    -3.000,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.000,
+                    -3.000,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    2.000,
+                    -3.000,
+                    0.000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "COP",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "connectivity": "EU"
+            },
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "subscript": "n",
+                "connectivity": "EU",
+                "bonds": [
+                    0,
+                    1
+                ]
+            }
+        ]
+    }
+}

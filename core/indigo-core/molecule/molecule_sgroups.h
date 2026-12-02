@@ -85,6 +85,12 @@ namespace indigo
 
         enum
         {
+            BRACKET_STYLE_SQUARE = 0,
+            BRACKET_STYLE_ROUND
+        };
+
+        enum
+        {
             SG_TYPE = 1,
             SG_CLASS,
             SG_LABEL,

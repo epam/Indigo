@@ -56,12 +56,27 @@ namespace indigo
         std::set<int> intermediates_ids;
         std::set<int> arrows_ids;
         std::set<int> agents_ids;
-        std::set<int> bracket_ids;
 
     private:
         ReactionCdxmlLoader(const ReactionCdxmlLoader&); // no implicit copy
         void _initReaction(BaseReaction& rxn);
         void _parseStep(BaseCDXProperty& prop);
+        struct SGroupOfMolecule
+        {
+            int molecule;
+            int sgroup;
+        };
+
+        // Each group goes to the molecule of the atoms it names itself; a nested group in another molecule than its
+        // parent gets no parent. False when neither the group nor a group nested in it names an atom of a molecule
+        bool _loadBracketedGroup(BaseReaction& rxn, MoleculeCdxmlLoader& loader, BaseCDXElement& bracketed_group,
+                                 std::map<int, CdxmlMoleculeIds>& ids_by_molecule, const std::unordered_map<int, int>& molecule_by_atom_id,
+                                 std::optional<SGroupOfMolecule> parent);
+        static std::unordered_map<int, int> _moleculeByAtomId(const std::map<int, CdxmlMoleculeIds>& ids_by_molecule);
+        static std::optional<int> _moleculeWithAtomOf(BaseCDXElement& bracketed_group, const std::unordered_map<int, int>& molecule_by_atom_id);
+        static std::vector<int> _ownObjectIdsOf(BaseCDXElement& bracketed_group);
+        // The id, as the file writes it, of the first bracketattachment of the group that holds a crossingbond; -1 when it has none
+        static std::optional<std::string> _crossedBracketId(BaseCDXElement& bracketed_group);
         Reaction* _prxn;
         QueryReaction* _pqrxn;
         Molecule _mol;

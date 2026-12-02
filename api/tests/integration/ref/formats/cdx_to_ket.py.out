@@ -1532,7 +1532,11 @@ US06837803-20050104-C00001.CDX
                     1
                 ],
                 "subscript": "n+2",
-                "connectivity": "HT"
+                "connectivity": "HT",
+                "bonds": [
+                    3,
+                    2
+                ]
             }
         ]
     },

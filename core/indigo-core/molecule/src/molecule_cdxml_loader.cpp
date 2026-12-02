@@ -25,6 +25,8 @@
 #include <rapidjson/writer.h>
 
 #include "base_cpp/scanner.h"
+#include "molecule/cdxml_bracketed_group_reader.h"
+#include "molecule/cdxml_sgroup_usage.h"
 #include "molecule/elements.h"
 #include "molecule/molecule.h"
 #include "molecule/molecule_cdxml_loader.h"
@@ -310,6 +312,12 @@ std::string CDXProperty::parseCDXINT16(int16_t val) const
         return kCDXPropGraphicTypeIDToStr.at((CDXGraphicType)val);
     }
     break;
+    case kCDXProp_Bracket_Type: {
+        auto it = kCDXPropBracketTypeIDToStr.find(val);
+        if (it != kCDXPropBracketTypeIDToStr.end())
+            return it->second;
+    }
+    break;
     case kCDXProp_Symbol_Type: {
         return kCDXPropSymbolTypeIDToStr.at((CDXSymbolType)val);
     }
@@ -370,9 +378,18 @@ std::string CDXProperty::parseCDXINT8(int8_t val) const
     case kCDXProp_Atom_CIPStereochemistry:
         return std::string{kCIPStereochemistryIndexToChar[val]};
         break;
-    case kCDXProp_Bracket_Usage:
-        return std::string{kBracketUsageIntToName.at(val)};
-        break;
+    case kCDXProp_Bracket_Usage: {
+        auto it = kBracketUsageIntToName.find(val);
+        if (it != kBracketUsageIntToName.end())
+            return it->second;
+    }
+    break;
+    case kCDXProp_Polymer_RepeatPattern: {
+        auto it = kCDXPropPolymerRepeatPatternIDToStr.find(val);
+        if (it != kCDXPropPolymerRepeatPatternIDToStr.end())
+            return it->second;
+    }
+    break;
     case kCDXProp_Justification:
     case kCDXProp_LabelJustification:
     case kCDXProp_CaptionJustification:
@@ -489,6 +506,7 @@ void MoleculeCdxmlLoader::_initMolecule(BaseMolecule& mol)
     _graphic_arrows.clear();
     _primitives.clear();
     _id_to_atom_idx.clear();
+    _id_to_edge_idx.clear();
     _id_to_node_index.clear();
     _id_to_bond_index.clear();
     _fragment_nodes.clear();
@@ -498,6 +516,7 @@ void MoleculeCdxmlLoader::_initMolecule(BaseMolecule& mol)
     ket_text_objects.clear();
     _pluses.clear();
     brackets.clear();
+    _rgroup_fragment_loaders.clear();
     _pmol = NULL;
     _pqmol = NULL;
     if (mol.isQueryMolecule())
@@ -654,8 +673,21 @@ void MoleculeCdxmlLoader::_parseCollections(BaseMolecule& mol)
 
     _processEnhancedStereo(mol);
 
+    const std::unordered_map<int, MoleculeCdxmlLoader*> fragment_loader_by_object_id = _rgroupFragmentLoaderByObjectId();
     for (auto& brk : brackets)
-        _addBracket(mol, brk);
+    {
+        MoleculeCdxmlLoader* fragment_loader = _rgroupFragmentLoaderWithAtomOf(brk, fragment_loader_by_object_id);
+        if (fragment_loader == nullptr)
+            _addBracketWithChildren(mol, brk, std::nullopt);
+        else
+        {
+            _lendBracketGraphics(*fragment_loader, brk);
+            fragment_loader->_addBracketWithChildren(fragment_loader->_loadedMolecule(), brk, std::nullopt);
+        }
+    }
+    expandMultipleGroups();
+    for (const auto& fragment_loader : _rgroup_fragment_loaders)
+        fragment_loader->expandMultipleGroups();
 
     for (const auto& kto : ket_text_objects)
         mol.meta().addMetaObject(new SimpleTextObject(kto));
@@ -783,18 +815,58 @@ void MoleculeCdxmlLoader::loadMoleculeFromFragment(BaseMolecule& mol, BaseCDXEle
     _parseCollections(mol);
 }
 
-void MoleculeCdxmlLoader::loadBracket(BaseMolecule& mol, BaseCDXElement& elem, const std::unordered_map<int, int>& idToAtomIndex)
+std::optional<int> MoleculeCdxmlLoader::loadBracketedGroup(BaseMolecule& mol, BaseCDXElement& elem, CdxmlMoleculeIds& ids, std::optional<int> parent_sgroup_idx)
 {
-    brackets.clear();
-    _id_to_atom_idx.clear();
-
-    _id_to_atom_idx = idToAtomIndex;
-    _pmol = &mol.asMolecule();
+    _swapIds(ids);
     CdxmlBracket bracket;
-    _parseBracket(bracket, *elem.firstProperty());
-    brackets.push_back(bracket);
-    for (auto& brk : brackets)
-        _addBracket(mol, brk);
+    _parseBracketWithoutNested(bracket, elem);
+    const std::optional<int> sgroup_idx = _addBracketUnder(mol, bracket, parent_sgroup_idx);
+    _swapIds(ids);
+    return sgroup_idx;
+}
+
+void MoleculeCdxmlLoader::_swapIds(CdxmlMoleculeIds& ids)
+{
+    _id_to_atom_idx.swap(ids.atom_idx_by_id);
+    _id_to_edge_idx.swap(ids.edge_idx_by_bond_id);
+    _atoms_by_abbreviation_id.swap(ids.atoms_by_abbreviation_id);
+}
+
+void MoleculeCdxmlLoader::expandMultipleGroups()
+{
+    for (const auto& [mol, sgroup_idx] : _multiple_groups_to_expand)
+    {
+        SGroup& sgroup = mol->sgroups.getSGroup(sgroup_idx);
+        const std::unordered_set<int> atoms(sgroup.atoms.begin(), sgroup.atoms.end());
+        _handleSGroup(sgroup, atoms, *mol);
+    }
+    _multiple_groups_to_expand.clear();
+}
+
+std::optional<int> MoleculeCdxmlLoader::parseNumber(const std::string& text)
+{
+    int value = 0;
+    const char* const end = text.data() + text.size();
+    const auto result = std::from_chars(text.data(), end, value);
+    if (result.ec != std::errc{} || result.ptr != end || value < 0)
+        return std::nullopt;
+    return value;
+}
+
+void MoleculeCdxmlLoader::parseBracketGraphics(BaseCDXElement& parent)
+{
+    for (auto child = parent.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
+    {
+        const std::string child_name = child->value();
+        if (child_name == "group" || child_name == "fragment")
+            parseBracketGraphics(*child);
+        else if (child_name == "graphic")
+        {
+            const auto graphic_type = child->findProperty("GraphicType");
+            if (graphic_type->hasContent() && graphic_type->value() == kCDXPropGraphicTypeIDToStr.at(kCDXGraphicType_Bracket))
+                _parseBracketGraphic(*child);
+        }
+    }
 }
 
 void MoleculeCdxmlLoader::parseCDXMLAttributes(BaseCDXProperty& prop)
@@ -933,7 +1005,7 @@ void MoleculeCdxmlLoader::_parseCDXMLElements(BaseCDXElement& first_elem, bool n
 
     auto bracketed_lambda = [this](BaseCDXElement& elem) {
         CdxmlBracket bracket;
-        _parseBracket(bracket, *elem.firstProperty());
+        _parseBracket(bracket, elem);
         brackets.push_back(bracket);
     };
 
@@ -1017,6 +1089,23 @@ void MoleculeCdxmlLoader::_updateConnection(const CdxmlNode& node, int atom_idx)
     }
 }
 
+void MoleculeCdxmlLoader::_mapAbbreviationsToAtoms()
+{
+    _atoms_by_abbreviation_id.clear();
+    for (const CdxmlNode& node : nodes)
+    {
+        std::vector<int> atoms;
+        for (int inner_id : node.inner_nodes)
+        {
+            const auto atom = _id_to_atom_idx.find(inner_id);
+            if (atom != _id_to_atom_idx.end())
+                atoms.push_back(atom->second);
+        }
+        if (!atoms.empty())
+            _atoms_by_abbreviation_id.emplace(node.id, std::move(atoms));
+    }
+}
+
 int MoleculeCdxmlLoader::_addBond(Molecule& mol, const CdxmlBond& bond, int begin, int end)
 {
     // bond topology is allowed only for queries but queries not supported for now
@@ -1039,12 +1128,14 @@ int MoleculeCdxmlLoader::_addBond(Molecule& mol, const CdxmlBond& bond, int begi
     if (bond.reaction_center > 0)
         mol.reaction_bond_reacting_center[bond_idx] = bond.reaction_center;
 
+    _id_to_edge_idx[bond.id] = bond_idx;
     return bond_idx;
 }
 
 void MoleculeCdxmlLoader::_addAtomsAndBonds(BaseMolecule& mol, const std::vector<int>& atoms, const std::vector<CdxmlBond>& new_bonds)
 {
     _id_to_atom_idx.clear();
+    _id_to_edge_idx.clear();
     mol.reaction_atom_mapping.clear_resize(static_cast<int>(atoms.size()));
     mol.reaction_atom_mapping.zerofill();
     mol.reaction_atom_inversion.clear_resize(static_cast<int>(atoms.size()));
@@ -1113,6 +1204,7 @@ void MoleculeCdxmlLoader::_addAtomsAndBonds(BaseMolecule& mol, const std::vector
             throw Error("Queries not supported");
         }
     }
+    _mapAbbreviationsToAtoms();
 
     _addAttachmentGroups(mol);
 
@@ -1293,12 +1385,32 @@ bool MoleculeCdxmlLoader::_addHapticBond(BaseMolecule& mol, const CdxmlBond& bon
     return true;
 }
 
-void MoleculeCdxmlLoader::_addBracket(BaseMolecule& mol, const CdxmlBracket& bracket)
+void MoleculeCdxmlLoader::_addBracketWithChildren(BaseMolecule& mol, const CdxmlBracket& bracket, std::optional<int> parent_sgroup_idx)
 {
-    static const std::unordered_map<int, int> implemeted_brackets = {
-        {kCDXBracketUsage_SRU, SGroup::SG_TYPE_SRU}, {kCDXBracketUsage_MultipleGroup, SGroup::SG_TYPE_MUL}, {kCDXBracketUsage_Generic, SGroup::SG_TYPE_GEN}};
+    const std::optional<int> sgroup_idx = _addBracketUnder(mol, bracket, parent_sgroup_idx);
+    for (const CdxmlBracket& child : bracket.children)
+        _addBracketWithChildren(mol, child, sgroup_idx);
+}
 
-    auto it = implemeted_brackets.find(bracket.usage);
+std::optional<int> MoleculeCdxmlLoader::_addBracketUnder(BaseMolecule& mol, const CdxmlBracket& bracket, std::optional<int> parent_sgroup_idx)
+{
+    const std::optional<int> sgroup_idx = _addBracket(mol, bracket);
+    if (sgroup_idx.has_value() && parent_sgroup_idx.has_value())
+        mol.sgroups.setParent(sgroup_idx.value(), parent_sgroup_idx.value());
+    return sgroup_idx;
+}
+
+std::optional<int> MoleculeCdxmlLoader::_addBracket(BaseMolecule& mol, const CdxmlBracket& bracket)
+{
+    CdxmlBracketedGroupReader reader(mol, _id_to_atom_idx, _atoms_by_abbreviation_id, _id_to_edge_idx, _bracket_graphics);
+    if (reader.reads(bracket))
+        return reader.read(bracket);
+
+    static const std::unordered_map<int, int> implemeted_brackets = {{kCDXBracketUsage_MultipleGroup, SGroup::SG_TYPE_MUL},
+                                                                     {kCDXBracketUsage_Generic, SGroup::SG_TYPE_GEN}};
+
+    const int usage = bracket.usage.value_or(kCDXBracketUsage_Generic);
+    auto it = implemeted_brackets.find(usage);
     if (it != implemeted_brackets.end())
     {
         int grp_idx = mol.sgroups.addSGroup(bracket.is_superatom ? SGroup::SG_TYPE_SUP : it->second);
@@ -1312,7 +1424,7 @@ void MoleculeCdxmlLoader::_addBracket(BaseMolecule& mol, const CdxmlBracket& bra
                 int atom_idx = atomIt->second;
                 sgroup.atoms.push(atom_idx);
                 sgroup_atoms.insert(atom_idx);
-                if (bracket.usage == kCDXBracketUsage_MultipleGroup)
+                if (usage == kCDXBracketUsage_MultipleGroup)
                 {
                     MultipleGroup& mg = (MultipleGroup&)sgroup;
                     if (mg.multiplier != 0)
@@ -1336,14 +1448,8 @@ void MoleculeCdxmlLoader::_addBracket(BaseMolecule& mol, const CdxmlBracket& bra
             sa.display_position.set(Vec3f(bracket.superatom_position.x, bracket.superatom_position.y, bracket.superatom_position.z));
         }
         else
-            switch (bracket.usage)
+            switch (usage)
             {
-            case kCDXBracketUsage_SRU: {
-                RepeatingUnit& ru = (RepeatingUnit&)sgroup;
-                ru.connectivity = bracket.repeat_pattern;
-                ru.label.readString(bracket.label.c_str(), true);
-            }
-            break;
             case kCDXBracketUsage_MultipleGroup: {
                 MultipleGroup& mg = (MultipleGroup&)sgroup;
                 if (bracket.repeat_count)
@@ -1357,8 +1463,13 @@ void MoleculeCdxmlLoader::_addBracket(BaseMolecule& mol, const CdxmlBracket& bra
             default:
                 break;
             }
-        _handleSGroup(sgroup, sgroup_atoms, mol);
+        if (sgroup.sgroup_type == SGroup::SG_TYPE_MUL)
+            _multiple_groups_to_expand.emplace_back(&mol, grp_idx);
+        else
+            _handleSGroup(sgroup, sgroup_atoms, mol);
+        return grp_idx;
     }
+    return std::nullopt;
 }
 
 void MoleculeCdxmlLoader::_handleSGroup(SGroup& sgroup, const std::unordered_set<int>& atoms, BaseMolecule& bmol)
@@ -1413,8 +1524,9 @@ void MoleculeCdxmlLoader::_handleSGroup(SGroup& sgroup, const std::unordered_set
         std::unique_ptr<BaseMolecule> rep(bmol.neu());
         rep->makeSubmolecule(bmol, sgroup.atoms, &mapping, 0);
 
-        rep->sgroups.clear(SGroup::SG_TYPE_SRU);
-        rep->sgroups.clear(SGroup::SG_TYPE_MUL);
+        for (int repeated_once : {SGroup::SG_TYPE_SRU, SGroup::SG_TYPE_MUL, SGroup::SG_TYPE_GEN, SGroup::SG_TYPE_COP, SGroup::SG_TYPE_COM, SGroup::SG_TYPE_MIX,
+                                  SGroup::SG_TYPE_FOR})
+            rep->sgroups.clear(repeated_once);
 
         int rep_start = mapping[start];
         int rep_end = mapping[end];
@@ -1422,30 +1534,107 @@ void MoleculeCdxmlLoader::_handleSGroup(SGroup& sgroup, const std::unordered_set
         const int multiplier = mg.multiplier.value_or(0);
         if (multiplier > 1)
         {
-            int start_order = start_bond > 0 ? bmol.getBondOrder(start_bond) : -1;
-            int end_order = end_bond > 0 ? bmol.getBondOrder(end_bond) : -1;
+            int start_order = start_bond >= 0 ? bmol.getBondOrder(start_bond) : -1;
+            int end_order = end_bond >= 0 ? bmol.getBondOrder(end_bond) : -1;
+            const std::vector<int> groups_crossed_by_end_bond = end_bond >= 0 ? _sgroupsWithCrossingBond(bmol, end_bond, sgroup) : std::vector<int>();
+            const std::vector<int> groups_around = _bracketedGroupsAround(bmol, sgroup);
+            int first_join = -1;
             for (int j = 0; j < multiplier - 1; j++)
             {
                 bmol.mergeWithMolecule(*rep, &mapping, 0);
                 int k;
                 for (k = rep->vertexBegin(); k != rep->vertexEnd(); k = rep->vertexNext(k))
+                {
                     sgroup.atoms.push(mapping[k]);
+                    for (int around : groups_around)
+                        bmol.sgroups.getSGroup(around).atoms.push(mapping[k]);
+                }
                 if (rep_end >= 0 && end_bond >= 0)
                 {
                     int external = bmol.getEdge(end_bond).findOtherEnd(end);
                     bmol.removeBond(end_bond);
-                    if (_pmol != 0)
+                    int join;
+                    if (!bmol.isQueryMolecule())
                     {
-                        _pmol->addBond(end, mapping[rep_start], start_order);
-                        end_bond = _pmol->addBond(mapping[rep_end], external, end_order);
+                        join = bmol.asMolecule().addBond(end, mapping[rep_start], start_order);
+                        end_bond = bmol.asMolecule().addBond(mapping[rep_end], external, end_order);
                     }
                     else
                     {
-                        _pqmol->addBond(end, mapping[rep_start], new QueryMolecule::Bond(QueryMolecule::BOND_ORDER, start_order));
-                        end_bond = _pqmol->addBond(mapping[rep_end], external, new QueryMolecule::Bond(QueryMolecule::BOND_ORDER, end_order));
+                        join = bmol.asQueryMolecule().addBond(end, mapping[rep_start], new QueryMolecule::Bond(QueryMolecule::BOND_ORDER, start_order));
+                        end_bond = bmol.asQueryMolecule().addBond(mapping[rep_end], external, new QueryMolecule::Bond(QueryMolecule::BOND_ORDER, end_order));
                     }
+                    if (first_join < 0)
+                        first_join = join;
                     end = mapping[rep_end];
                 }
+            }
+            if (first_join >= 0)
+                _addFirstCrossingBond(bmol, groups_crossed_by_end_bond, {first_join, end_bond});
+        }
+    }
+}
+
+std::vector<int> MoleculeCdxmlLoader::_sgroupsWithCrossingBond(BaseMolecule& bmol, int edge_idx, const SGroup& except)
+{
+    std::vector<int> found;
+    for (int i = bmol.sgroups.begin(); i != bmol.sgroups.end(); i = bmol.sgroups.next(i))
+    {
+        const SGroup& sgroup = bmol.sgroups.getSGroup(i);
+        if (&sgroup != &except && sgroup.xbonds.find(edge_idx) >= 0)
+            found.push_back(i);
+    }
+    return found;
+}
+
+std::vector<int> MoleculeCdxmlLoader::_bracketedGroupsAround(BaseMolecule& bmol, const SGroup& multiple_group)
+{
+    const std::unordered_set<int> ancestors = _ancestorsOf(bmol, multiple_group);
+    const std::unordered_set<int> repeated(multiple_group.atoms.begin(), multiple_group.atoms.end());
+    std::vector<int> around;
+    for (int i = bmol.sgroups.begin(); i != bmol.sgroups.end(); i = bmol.sgroups.next(i))
+    {
+        const SGroup& group = bmol.sgroups.getSGroup(i);
+        if (group.atoms.size() < multiple_group.atoms.size() || (group.atoms.size() == multiple_group.atoms.size() && ancestors.count(i) == 0))
+            continue;
+        if (!CdxmlSGroupUsage::bracketUsage(group).has_value())
+            continue;
+        size_t held = 0;
+        for (int atom : group.atoms)
+            held += repeated.count(atom);
+        if (held == repeated.size())
+            around.push_back(i);
+    }
+    return around;
+}
+
+std::unordered_set<int> MoleculeCdxmlLoader::_ancestorsOf(BaseMolecule& bmol, const SGroup& sgroup)
+{
+    const std::vector<int> parents = bmol.sgroups.resolveParents();
+    std::unordered_set<int> ancestors;
+    for (int i = bmol.sgroups.begin(); i != bmol.sgroups.end(); i = bmol.sgroups.next(i))
+    {
+        if (&bmol.sgroups.getSGroup(i) != &sgroup)
+            continue;
+        for (int up = parents[i]; up >= 0 && ancestors.insert(up).second; up = parents[up])
+            ;
+        break;
+    }
+    return ancestors;
+}
+
+void MoleculeCdxmlLoader::_addFirstCrossingBond(BaseMolecule& bmol, const std::vector<int>& sgroups, const std::vector<int>& bonds)
+{
+    for (int sgroup_idx : sgroups)
+    {
+        SGroup& sgroup = bmol.sgroups.getSGroup(sgroup_idx);
+        for (int edge_idx : bonds)
+        {
+            const Edge& edge = bmol.getEdge(edge_idx);
+            if ((sgroup.atoms.find(edge.beg) >= 0) != (sgroup.atoms.find(edge.end) >= 0))
+            {
+                sgroup.xbonds.push(edge_idx);
+                break;
             }
         }
     }
@@ -1729,9 +1918,9 @@ void MoleculeCdxmlLoader::_parseBond(CdxmlBond& bond, BaseCDXProperty& prop)
     applyDispatcher(prop, bond_dispatcher);
 }
 
-std::unordered_map<int, int> MoleculeCdxmlLoader::idToAtomIndexMap() const
+CdxmlMoleculeIds MoleculeCdxmlLoader::moleculeIds() const
 {
-    return _id_to_atom_idx;
+    return {_id_to_atom_idx, _id_to_edge_idx, _atoms_by_abbreviation_id};
 }
 
 void MoleculeCdxmlLoader::_parseAltGroup(BaseCDXElement& elem)
@@ -1767,13 +1956,14 @@ void MoleculeCdxmlLoader::_parseAltGroup(BaseCDXElement& elem)
         // TODO: check if there are some fragments inside of group_frame_lambda and put them into r_fragments
         if (r_fragments.size())
         {
-            MoleculeCdxmlLoader alt_loader(_scanner, _is_binary);
+            auto alt_loader = std::make_unique<MoleculeCdxmlLoader>(_scanner, _is_binary);
             BaseMolecule& mol = _pmol ? *(BaseMolecule*)_pmol : *(BaseMolecule*)_pqmol;
             MoleculeRGroups& rgroups = mol.rgroups;
             RGroup& rgroup = rgroups.getRGroup(r_labels.front());
             BaseMolecule& fragment = rgroup.fragments.push_t(BaseMolecule::poolFactoryLike(mol));
-            alt_loader.setOptions(getOptions());
-            alt_loader.loadMoleculeFromFragment(fragment, *r_fragments.front());
+            alt_loader->setOptions(getOptions());
+            alt_loader->loadMoleculeFromFragment(fragment, *r_fragments.front());
+            _rgroup_fragment_loaders.push_back(std::move(alt_loader));
         }
     }
 }
@@ -1916,6 +2106,7 @@ void MoleculeCdxmlLoader::_parseGraphic(BaseCDXElement& elem)
     case kCDXGraphicType_Orbital:
         break;
     case kCDXGraphicType_Bracket:
+        _parseBracketGraphic(elem);
         break;
     case kCDXGraphicType_Symbol: {
         if (symbol_type == kCDXSymbolType_Plus)
@@ -2313,7 +2504,79 @@ void MoleculeCdxmlLoader::_parseText(BaseCDXElement& elem, std::vector<CdxmlText
     text_parsed.emplace_back(text_bbox, txt.c_str());
 }
 
-void MoleculeCdxmlLoader::_parseBracket(CdxmlBracket& bracket, BaseCDXProperty& prop)
+MoleculeCdxmlLoader* MoleculeCdxmlLoader::_rgroupFragmentLoaderWithAtomOf(
+    const CdxmlBracket& bracket, const std::unordered_map<int, MoleculeCdxmlLoader*>& fragment_loader_by_object_id) const
+{
+    for (const AutoInt& object_id : bracket.bracketed_list)
+    {
+        if (_hasAtomOrAbbreviation(object_id))
+            return nullptr;
+    }
+    for (const AutoInt& object_id : bracket.bracketed_list)
+    {
+        const auto fragment_loader = fragment_loader_by_object_id.find(object_id);
+        if (fragment_loader != fragment_loader_by_object_id.end())
+            return fragment_loader->second;
+    }
+    return nullptr;
+}
+
+std::unordered_map<int, MoleculeCdxmlLoader*> MoleculeCdxmlLoader::_rgroupFragmentLoaderByObjectId() const
+{
+    std::unordered_map<int, MoleculeCdxmlLoader*> fragment_loader_by_object_id;
+    for (const auto& fragment_loader : _rgroup_fragment_loaders)
+    {
+        for (const auto& id_and_atom : fragment_loader->_id_to_atom_idx)
+            fragment_loader_by_object_id.emplace(id_and_atom.first, fragment_loader.get());
+        for (const auto& id_and_atoms : fragment_loader->_atoms_by_abbreviation_id)
+            fragment_loader_by_object_id.emplace(id_and_atoms.first, fragment_loader.get());
+    }
+    return fragment_loader_by_object_id;
+}
+
+void MoleculeCdxmlLoader::_lendBracketGraphics(MoleculeCdxmlLoader& fragment_loader, const CdxmlBracket& bracket) const
+{
+    Vec2f shift;
+    if (_has_bounding_box)
+        shift.set(cdxml_bbox.leftBottom().x / SCALE, cdxml_bbox.leftBottom().y / -SCALE);
+    for (int graphic_id : bracket.graphic_ids)
+    {
+        const auto graphic = _bracket_graphics.find(graphic_id);
+        if (graphic == _bracket_graphics.end())
+            continue;
+        CdxmlBracketGraphic shifted = graphic->second;
+        shifted.first_end.add(shift);
+        shifted.second_end.add(shift);
+        fragment_loader._bracket_graphics.emplace(graphic_id, shifted);
+    }
+    for (const CdxmlBracket& child : bracket.children)
+        _lendBracketGraphics(fragment_loader, child);
+}
+
+bool MoleculeCdxmlLoader::_hasAtomOrAbbreviation(int object_id) const
+{
+    return _id_to_atom_idx.count(object_id) > 0 || _atoms_by_abbreviation_id.count(object_id) > 0;
+}
+
+BaseMolecule& MoleculeCdxmlLoader::_loadedMolecule()
+{
+    return _pmol != nullptr ? static_cast<BaseMolecule&>(*_pmol) : *_pqmol;
+}
+
+void MoleculeCdxmlLoader::_parseBracket(CdxmlBracket& bracket, BaseCDXElement& elem)
+{
+    _parseBracketWithoutNested(bracket, elem);
+    for (auto child = elem.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
+    {
+        if (child->value() == "bracketedgroup")
+        {
+            bracket.children.emplace_back();
+            _parseBracket(bracket.children.back(), *child);
+        }
+    }
+}
+
+void MoleculeCdxmlLoader::_parseBracketWithoutNested(CdxmlBracket& bracket, BaseCDXElement& elem)
 {
     auto bracketed_ids_lambda = [&bracket](const std::string& data) {
         std::vector<std::string> vec_str = split(data, ' ');
@@ -2322,21 +2585,86 @@ void MoleculeCdxmlLoader::_parseBracket(CdxmlBracket& bracket, BaseCDXProperty& 
     auto bracket_usage_lambda = [&bracket](const std::string& data) { bracket.usage = kBracketUsageNameToInt.at(data); };
 
     auto repeat_count_lambda = [&bracket](const std::string& data) { bracket.repeat_count = data; };
-    auto repeat_pattern_lambda = [&bracket](const std::string& data) {
-        static const std::unordered_map<std::string, int> rep_map = {
-            {"HeadToTail", RepeatingUnit::HEAD_TO_TAIL}, {"HeadToHead", RepeatingUnit::HEAD_TO_HEAD}, {"EitherUnknown", RepeatingUnit::EITHER}};
-        bracket.repeat_pattern = rep_map.at(data);
-    };
+    auto repeat_pattern_lambda = [&bracket](const std::string& data) { bracket.repeat_pattern = _repeatPattern(data); };
 
     auto sru_label_lambda = [&bracket](const std::string& data) { bracket.label = data; };
+    auto component_order_lambda = [&bracket](const std::string& data) { bracket.component_order = parseNumber(data).value_or(0); };
 
-    std::unordered_map<std::string, std::function<void(const std::string&)>> bracket_dispatcher = {{"BracketedObjectIDs", bracketed_ids_lambda},
-                                                                                                   {"BracketUsage", bracket_usage_lambda},
-                                                                                                   {"RepeatCount", repeat_count_lambda},
-                                                                                                   {"PolymerRepeatPattern", repeat_pattern_lambda},
-                                                                                                   {"SRULabel", sru_label_lambda}};
+    std::unordered_map<std::string, std::function<void(const std::string&)>> bracket_dispatcher = {
+        {"BracketedObjectIDs", bracketed_ids_lambda},    {"BracketUsage", bracket_usage_lambda}, {"RepeatCount", repeat_count_lambda},
+        {"PolymerRepeatPattern", repeat_pattern_lambda}, {"SRULabel", sru_label_lambda},         {"ComponentOrder", component_order_lambda}};
 
-    applyDispatcher(prop, bracket_dispatcher);
+    applyDispatcher(*elem.firstProperty(), bracket_dispatcher);
+
+    for (auto child = elem.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
+    {
+        if (child->value() == "bracketattachment")
+            _parseBracketAttachment(bracket, *child);
+    }
+}
+
+int MoleculeCdxmlLoader::_repeatPattern(const std::string& name)
+{
+    static const std::unordered_map<std::string, int> PATTERNS = {
+        {"HeadToTail", RepeatingUnit::HEAD_TO_TAIL}, {"HeadToHead", RepeatingUnit::HEAD_TO_HEAD}, {"EitherUnknown", RepeatingUnit::EITHER}};
+    const auto pattern = PATTERNS.find(name);
+    if (pattern == PATTERNS.end())
+        throw Error("PolymerRepeatPattern: '%s' is not a repeat pattern", name.c_str());
+    return pattern->second;
+}
+
+CDXBracketType MoleculeCdxmlLoader::_bracketType(const std::string& name)
+{
+    const auto type = kCDXPropBracketTypeStrToID.find(name);
+    if (type == kCDXPropBracketTypeStrToID.end())
+        throw Error("BracketType: '%s' is not a bracket type", name.c_str());
+    return type->second;
+}
+
+void MoleculeCdxmlLoader::_parseBracketGraphic(BaseCDXElement& elem)
+{
+    std::optional<int> id;
+    CdxmlBracketGraphic graphic;
+
+    // A usage outside the table is skipped, not rejected: a bracket graphic that no group refers to is loaded too
+    auto usage_lambda = [&graphic](const std::string& data) {
+        const auto usage = kBracketUsageNameToInt.find(data);
+        if (usage != kBracketUsageNameToInt.end())
+            graphic.usage = usage->second;
+    };
+
+    const std::unordered_map<std::string, std::function<void(const std::string&)>> bracket_graphic_dispatcher = {
+        {"id", [&id](const std::string& data) { id = parseNumber(data); }},
+        {"BoundingBox", segLambda(graphic.first_end, graphic.second_end)},
+        {"BracketType", [&graphic](const std::string& data) { graphic.type = _bracketType(data); }},
+        {"BracketUsage", usage_lambda},
+        {"PolymerRepeatPattern", [&graphic](const std::string& data) { graphic.repeat_pattern = _repeatPattern(data); }}};
+    applyDispatcher(*elem.firstProperty(), bracket_graphic_dispatcher);
+
+    if (id.has_value())
+        _bracket_graphics[id.value()] = graphic;
+}
+
+void MoleculeCdxmlLoader::_parseBracketAttachment(CdxmlBracket& bracket, BaseCDXElement& attachment)
+{
+    const std::unordered_map<std::string, std::function<void(const std::string&)>> attachment_dispatcher = {
+        {"GraphicID", [&bracket](const std::string& data) {
+             if (const std::optional<int> graphic_id = parseNumber(data); graphic_id.has_value())
+                 bracket.graphic_ids.push_back(graphic_id.value());
+         }}};
+    applyDispatcher(*attachment.firstProperty(), attachment_dispatcher);
+
+    for (auto child = attachment.firstChildElement(); child->hasContent(); child = child->nextSiblingElement())
+    {
+        if (child->value() != "crossingbond")
+            continue;
+        const std::unordered_map<std::string, std::function<void(const std::string&)>> crossing_bond_dispatcher = {
+            {"BondID", [&bracket](const std::string& data) {
+                 if (const std::optional<int> bond_id = parseNumber(data); bond_id.has_value())
+                     bracket.crossing_bond_ids.push_back(bond_id.value());
+             }}};
+        applyDispatcher(*child->firstProperty(), crossing_bond_dispatcher);
+    }
 }
 
 void MoleculeCdxmlLoader::_appendQueryAtom(const char* atom_label, std::unique_ptr<QueryMolecule::Atom>& atom)

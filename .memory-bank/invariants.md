@@ -97,6 +97,16 @@ never with its parent. An `index` of 0 numbers no group: a group without one is 
 **A8 — Bond orders and query flags are named constants, tests included.**
 `BOND_SINGLE`, `BOND_ZERO`, `_BOND_COORDINATION` and friends — never the underlying integers.
 
+**A20 — A field of an S-group reaches a copy of the molecule only if the merge copies it.**
+`clone()`, adding a molecule to a reaction and `merge` build the S-groups of the copy field by field
+(`core/indigo-core/molecule/src/base_molecule.cpp#mergeSGroupsWithSubmolecule`,
+`core/indigo-core/molecule/src/base_molecule_templates.cpp#_mergeSGroupWithSubmolecule`). A field left out is lost
+without an error, and a file saved from the molecule it was loaded into still shows it, so no loader or saver test
+fails: only a path that works on a copy does. The bracket style (`brk_style`) was lost that way until 1.51: in
+`clone()`, in a reaction the molecule was added to, and in the CDXML export, which saves a copy
+(`core/indigo-core/molecule/src/molecule_cdxml_saver.cpp#mol->clone(bmol)`); no test saved a bracket style through
+any of them.
+
 ## Formats
 
 **A11 — A V2000 S-group property line is read whole before it is parsed.**
@@ -115,11 +125,17 @@ of these, should read the line first.
 
 **A12 — The two brackets of a bracketed S-group are written in one order and direction: the opening one first,
 running bottom to top, the closing one second, running top to bottom.**
-Since Indigo 1.51 nothing in Indigo reads that order: the renderer takes the closing bracket by position, the rightmost
-one, and turns the hooks of every bracket towards the atoms of the group
-(`core/render2d/src/render_sgroups.cpp#SGroupBrackets::closing`), so a pair written the other way round draws
-the same. The order is the convention of the files Indigo writes, for the readers of those files; the one place
-that writes a pair is `core/indigo-core/layout/src/sgroup_layout.cpp#_setBrackets`.
+Since Indigo 1.51 nothing in Indigo reads that order: the renderer and the CDXML export take the closing bracket by
+position, the rightmost one, and the renderer turns the hooks of every bracket towards the atoms of the group
+(`core/indigo-core/molecule/src/sgroup_brackets.cpp#SGroupBrackets::closing`), so a pair written the other way round
+draws the same and gets its label on the same bracket in CDXML. The order is the convention of the pairs Indigo
+places, for the readers of its files; the one place that places a pair is
+`core/indigo-core/layout/src/sgroup_layout.cpp#setBrackets`. Brackets read from a file stay as they are there, from
+MOL as from the single bracket graphics of CDX and CDXML
+(`core/indigo-core/molecule/src/cdxml_bracketed_group_reader.cpp#_addBrackets`), and every saver writes them in the
+stored order: a file that had its closing bracket first keeps it first. The CDXML writer also turns each bracket on
+its own so that the inside of the group lies on its right, as ChemDraw writes them
+(`core/indigo-core/molecule/src/cdxml_bracketed_group_writer.cpp#_faceInside`).
 
 **A13 — Whatever moves the atoms of a molecule moves its S-group brackets and data values with them.**
 Brackets and the stored position of a data value are coordinates on the group; nothing ties them to the atoms.
@@ -138,7 +154,8 @@ either call.
 
 **A14 — A zero-length bracket is a placeholder, not a bracket.**
 The KET loader writes a `(0,0)-(0,0)` pair for every group, because the format carries no bracket coordinates,
-and the CDXML and CXSMILES loaders leave such pairs too. `SGroup::hasBrackets()` is the test for a group
+and the CXSMILES loader leaves such pairs too, as the CDXML loader does for a group without bracket graphics.
+`SGroup::hasBrackets()` is the test for a group
 (`core/indigo-core/molecule/molecule_sgroups.h#hasBrackets`): one zero-length bracket means the group has none,
 and the layout replaces them. The MOL savers skip each zero-length bracket and keep the real ones next to it
 (`core/indigo-core/molecule/src/molfile_saver.cpp#isZeroLengthBracket`); `transformPositions` moves the real
@@ -210,6 +227,15 @@ of their formulas compiled into the test. The square root is left alone: IEEE 75
 exactly. Widening the layout energy to double does not help and was measured not to. The guarantee covers x86-64 only: a compiler that fuses `a * b + c`
 into one FMA instruction — the default on ARM, including macOS — still produces other bits, so a
 macOS reference may still be needed.
+
+**A21 — A `std::string` the core returns to `indigo-renderer` must not be empty on Linux.**
+`libindigo-renderer` links its own copy of the core, and the Python wrapper loads both libraries with `RTLD_GLOBAL`,
+so the renderer may call the core of `libindigo.so`. The Linux libraries are built in the CentOS devtoolset image with
+the old copy-on-write `std::string`: an empty string points at a static representation in the library that made it,
+and when the other library destroys it, that static memory is freed and the process aborts with
+`free(): invalid size`. A non-empty string lives on the heap and crosses safely, and so does a `const char*`
+(`DataSGroup::textOf`). The Mac build shows nothing; the rendering tests on Linux abort. Hence
+`core/render2d/render_sgroups.h#BracketedGroupRenderer`.
 
 ## Bingo
 

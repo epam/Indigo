@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="4">
+            <n id="5" p="100.00 100.00" Element="7"/>
+            <n id="6" p="130.00 100.00" Element="8"/>
+            <b id="7" B="5" E="6"/>
+        </fragment>
+        <altgroup id="19" Valence="0">
+            <fragment id="20">
+                <n id="21" p="100.00 190.00"/>
+                <n id="22" p="130.00 190.00" Element="16"/>
+                <n id="23" p="160.00 190.00" Element="15"/>
+                <b id="24" B="21" E="22"/>
+                <b id="25" B="22" E="23"/>
+            </fragment>
+            <t p="100.00 220.00" InterpretChemically="no"><s font="3" size="10" face="96">R1</s></t>
+        </altgroup>
+        <graphic id="28" BoundingBox="115.00 205.00 115.00 175.00" GraphicType="Bracket" BracketType="Round"/>
+        <graphic id="29" BoundingBox="145.00 175.00 145.00 205.00" GraphicType="Bracket" BracketType="Round"/>
+        <bracketedgroup id="80" BracketedObjectIDs="22" BracketUsage="MultipleGroup" RepeatCount="2">
+            <bracketedgroup id="33" BracketedObjectIDs="22" BracketUsage="SRU" SRULabel="k">
+                <bracketattachment id="34" GraphicID="28">
+                    <crossingbond id="35" BondID="24" InnerAtomID="22"/>
+                </bracketattachment>
+                <bracketattachment id="36" GraphicID="29">
+                    <crossingbond id="37" BondID="25" InnerAtomID="22"/>
+                </bracketattachment>
+            </bracketedgroup>
+        </bracketedgroup>
+    </page>
+</CDXML>

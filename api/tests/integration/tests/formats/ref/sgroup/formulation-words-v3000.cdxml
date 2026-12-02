@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000" LabelFont="3" CaptionFont="4">
+    <fonttable id="1">
+        <font id="2" charset="utf-8" name="Arial"/>
+        <font id="3" charset="utf-8" name="Times New Roman"/>
+    </fonttable>
+    <colortable>
+        <color r="1" g="1" b="1"/>
+        <color r="0" g="0" b="0"/>
+        <color r="1" g="0" b="0"/>
+        <color r="1" g="1" b="0"/>
+        <color r="0" g="1" b="0"/>
+        <color r="0" g="1" b="1"/>
+        <color r="0" g="0" b="1"/>
+        <color r="1" g="0" b="1"/>
+        <color r="0.5" g="0.5" b="0.5"/>
+    </colortable>
+    <page HeightPages="1" WidthPages="1" BoundingBox="0.000000 -0.000000 225.000000 -0.000000">
+        <fragment id="4">
+            <n id="5" p="0.000000 -0.000000"/>
+            <n id="6" p="45.000000 -0.000000"/>
+            <n id="7" p="90.000000 -0.000000"/>
+            <n id="8" p="135.000000 -0.000000"/>
+            <n id="9" Element="8" NumHydrogens="2" p="225.000000 -0.000000">
+                <t p="225.000000 -0.000000" LabelJustification="Left">
+                    <s font="3" size="10" face="96">OH</s>
+                    <s font="3" size="10" face="32">2</s>
+                </t>
+            </n>
+            <b id="10" B="5" E="6"/>
+            <b id="11" B="6" E="7"/>
+            <b id="12" B="7" E="8"/>
+        </fragment>
+        <graphic id="13" BoundingBox="-36.000000 44.400002 -36.000000 -52.799999" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="14" BoundingBox="244.199982 -52.799999 244.199982 44.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="MixtureOrdered">
+            <objecttag TagType="String" Name="bracketusage" Value="f">
+                <t p="247.949982 46.600002">
+                    <s font="3" size="7.5" color="0">f</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="15" BoundingBox="-24.000000 35.400002 -24.000000 -43.800003" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="16" BoundingBox="158.999985 -43.800003 158.999985 35.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="Component">
+            <objecttag TagType="String" Name="bracketusage" Value="c2">
+                <t p="162.749985 37.600002">
+                    <s font="3" size="7.5" color="0">c2</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="17" BoundingBox="25.800001 26.400002 25.800001 -34.800003" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="18" BoundingBox="117.600006 -34.800003 117.600006 26.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="CopolymerAlternating" PolymerRepeatPattern="EitherUnknown">
+            <objecttag TagType="String" Name="bracketusage" Value="alt">
+                <t p="121.350006 28.600002">
+                    <s font="3" size="7.5" color="0">alt</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="19" BoundingBox="37.799999 17.400002 37.799999 -25.800001" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="20" BoundingBox="60.599998 -25.800001 60.599998 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+            <objecttag TagType="String" Name="bracketusage" Value="n">
+                <t p="64.349998 19.600002">
+                    <s font="3" size="7.5" color="0">n</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="21" BoundingBox="82.800003 17.400002 82.800003 -25.800001" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="22" BoundingBox="105.599998 -25.800001 105.599998 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="EitherUnknown">
+            <objecttag TagType="String" Name="bracketusage" Value="n">
+                <t p="109.349998 19.600002">
+                    <s font="3" size="7.5" color="0">n</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="23" BoundingBox="201.000015 17.400002 201.000015 -17.400002" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="24" BoundingBox="232.199997 -17.400002 232.199997 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="Component">
+            <objecttag TagType="String" Name="bracketusage" Value="c1">
+                <t p="235.949997 19.600002">
+                    <s font="3" size="7.5" color="0">c1</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <bracketedgroup id="25" BracketedObjectIDs="5 6 7 8 9" BracketUsage="MixtureOrdered">
+            <bracketedgroup id="26" BracketedObjectIDs="5 6 7 8" BracketUsage="Component" ComponentOrder="2">
+                <bracketedgroup id="27" BracketedObjectIDs="6 7" BracketUsage="CopolymerAlternating" PolymerRepeatPattern="EitherUnknown">
+                    <bracketedgroup id="28" BracketedObjectIDs="6" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail" SRULabel="n">
+                        <bracketattachment id="29" GraphicID="19">
+                            <crossingbond id="30" BondID="10" InnerAtomID="6"/>
+                        </bracketattachment>
+                        <bracketattachment id="31" GraphicID="20">
+                            <crossingbond id="32" BondID="11" InnerAtomID="6"/>
+                        </bracketattachment>
+                    </bracketedgroup>
+                    <bracketedgroup id="33" BracketedObjectIDs="7" BracketUsage="SRU" PolymerRepeatPattern="EitherUnknown" SRULabel="n">
+                        <bracketattachment id="34" GraphicID="21">
+                            <crossingbond id="35" BondID="11" InnerAtomID="7"/>
+                        </bracketattachment>
+                        <bracketattachment id="36" GraphicID="22">
+                            <crossingbond id="37" BondID="12" InnerAtomID="7"/>
+                        </bracketattachment>
+                    </bracketedgroup>
+                    <bracketattachment id="38" GraphicID="17"/>
+                    <bracketattachment id="39" GraphicID="18"/>
+                </bracketedgroup>
+                <bracketattachment id="40" GraphicID="15"/>
+                <bracketattachment id="41" GraphicID="16"/>
+            </bracketedgroup>
+            <bracketedgroup id="42" BracketedObjectIDs="9" BracketUsage="Component" ComponentOrder="1">
+                <bracketattachment id="43" GraphicID="23"/>
+                <bracketattachment id="44" GraphicID="24"/>
+            </bracketedgroup>
+            <bracketattachment id="45" GraphicID="13"/>
+            <bracketattachment id="46" GraphicID="14"/>
+        </bracketedgroup>
+    </page>
+</CDXML>

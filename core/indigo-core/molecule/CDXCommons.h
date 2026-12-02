@@ -427,6 +427,29 @@ namespace indigo
                                                                              {kCDXGraphicType_Oval, "Oval"},           {kCDXGraphicType_Orbital, "Orbital"},
                                                                              {kCDXGraphicType_Bracket, "Bracket"},     {kCDXGraphicType_Symbol, "Symbol"}};
 
+    const std::unordered_map<std::string, CDXBracketType> kCDXPropBracketTypeStrToID = {
+        {"RoundPair", kCDXBracketType_RoundPair}, {"SquarePair", kCDXBracketType_SquarePair}, {"CurlyPair", kCDXBracketType_CurlyPair},
+        {"Square", kCDXBracketType_Square},       {"Curly", kCDXBracketType_Curly},           {"Round", kCDXBracketType_Round}};
+
+    const std::unordered_map<int, std::string> kCDXPropBracketTypeIDToStr = {
+        {kCDXBracketType_RoundPair, "RoundPair"}, {kCDXBracketType_SquarePair, "SquarePair"}, {kCDXBracketType_CurlyPair, "CurlyPair"},
+        {kCDXBracketType_Square, "Square"},       {kCDXBracketType_Curly, "Curly"},           {kCDXBracketType_Round, "Round"}};
+
+    const std::unordered_map<std::string, CDXPolymerRepeatPattern> kCDXPropPolymerRepeatPatternStrToID = {
+        {"HeadToTail", kCDXPolymerRepeatPattern_HeadToTail},
+        {"HeadToHead", kCDXPolymerRepeatPattern_HeadToHead},
+        {"EitherUnknown", kCDXPolymerRepeatPattern_EitherUnknown}};
+
+    const std::unordered_map<int, std::string> kCDXPropPolymerRepeatPatternIDToStr = {{kCDXPolymerRepeatPattern_HeadToTail, "HeadToTail"},
+                                                                                      {kCDXPolymerRepeatPattern_HeadToHead, "HeadToHead"},
+                                                                                      {kCDXPolymerRepeatPattern_EitherUnknown, "EitherUnknown"}};
+
+    const std::unordered_map<std::string, CDXObjectTagType> kCDXPropObjectTagTypeStrToID = {
+        {"Unknown", kCDXObjectTagType_Undefined}, {"Double", kCDXObjectTagType_Double}, {"Long", kCDXObjectTagType_Long}, {"String", kCDXObjectTagType_String}};
+
+    const std::unordered_map<int, std::string> kCDXPropObjectTagTypeIDToStr = {
+        {kCDXObjectTagType_Undefined, "Unknown"}, {kCDXObjectTagType_Double, "Double"}, {kCDXObjectTagType_Long, "Long"}, {kCDXObjectTagType_String, "String"}};
+
     const std::unordered_map<std::string, int> kCDXProp_Bond_DisplayStrToID = {{"Solid", kCDXBondDisplay_Solid},
                                                                                {"Dash", kCDXBondDisplay_Dash},
                                                                                {"Hash", kCDXBondDisplay_Hash},

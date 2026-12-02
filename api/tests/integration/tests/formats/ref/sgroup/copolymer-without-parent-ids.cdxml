@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000" LabelFont="3" CaptionFont="4">
+    <fonttable id="1">
+        <font id="2" charset="utf-8" name="Arial"/>
+        <font id="3" charset="utf-8" name="Times New Roman"/>
+    </fonttable>
+    <colortable>
+        <color r="1" g="1" b="1"/>
+        <color r="0" g="0" b="0"/>
+        <color r="1" g="0" b="0"/>
+        <color r="1" g="1" b="0"/>
+        <color r="0" g="1" b="0"/>
+        <color r="0" g="1" b="1"/>
+        <color r="0" g="0" b="1"/>
+        <color r="1" g="0" b="1"/>
+        <color r="0.5" g="0.5" b="0.5"/>
+    </colortable>
+    <page HeightPages="1" WidthPages="1" BoundingBox="0.000000 -0.000000 150.000000 -0.000000">
+        <fragment id="4">
+            <n id="5" NodeType="GenericNickname" GenericNickname="*" p="0.000000 -0.000000">
+                <t p="0.000000 -0.000000" LabelJustification="Left">
+                    <s font="3" size="10" face="96">*</s>
+                </t>
+            </n>
+            <n id="6" p="30.000000 -0.000000"/>
+            <n id="7" p="60.000000 -0.000000"/>
+            <n id="8" p="90.000000 -0.000000"/>
+            <n id="9" p="120.000000 -0.000000"/>
+            <n id="10" NodeType="GenericNickname" GenericNickname="*" p="150.000000 -0.000000">
+                <t p="150.000000 -0.000000" LabelJustification="Left">
+                    <s font="3" size="10" face="96">*</s>
+                </t>
+            </n>
+            <b id="11" B="5" E="6"/>
+            <b id="12" B="6" E="7"/>
+            <b id="13" B="7" E="8"/>
+            <b id="14" B="8" E="9"/>
+            <b id="15" B="9" E="10"/>
+        </fragment>
+        <graphic id="16" BoundingBox="10.799999 26.400002 10.799999 -34.800003" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="17" BoundingBox="147.600006 -34.800003 147.600006 26.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="CopolymerBlock" PolymerRepeatPattern="EitherUnknown">
+            <objecttag TagType="String" Name="bracketusage" Value="blk">
+                <t p="151.350006 28.600002">
+                    <s font="3" size="7.5" color="0">blk</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="18" BoundingBox="22.799999 17.400002 22.799999 -25.800001" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="19" BoundingBox="75.599998 -25.800001 75.599998 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+            <objecttag TagType="String" Name="bracketusage" Value="n">
+                <t p="79.349998 19.600002">
+                    <s font="3" size="7.5" color="0">n</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="20" BoundingBox="82.800003 17.400002 82.800003 -25.800001" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="21" BoundingBox="135.600006 -25.800001 135.600006 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToHead">
+            <objecttag TagType="String" Name="bracketusage" Value="n">
+                <t p="139.350006 19.600002">
+                    <s font="3" size="7.5" color="0">n</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <bracketedgroup id="22" BracketedObjectIDs="6 7 8 9" BracketUsage="CopolymerBlock" PolymerRepeatPattern="EitherUnknown">
+            <bracketedgroup id="23" BracketedObjectIDs="6 7" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail" SRULabel="n">
+                <bracketattachment id="24" GraphicID="18">
+                    <crossingbond id="25" BondID="11" InnerAtomID="6"/>
+                </bracketattachment>
+                <bracketattachment id="26" GraphicID="19">
+                    <crossingbond id="27" BondID="13" InnerAtomID="7"/>
+                </bracketattachment>
+            </bracketedgroup>
+            <bracketedgroup id="28" BracketedObjectIDs="8 9" BracketUsage="SRU" PolymerRepeatPattern="HeadToHead" SRULabel="n">
+                <bracketattachment id="29" GraphicID="20">
+                    <crossingbond id="30" BondID="13" InnerAtomID="8"/>
+                </bracketattachment>
+                <bracketattachment id="31" GraphicID="21">
+                    <crossingbond id="32" BondID="15" InnerAtomID="9"/>
+                </bracketattachment>
+            </bracketedgroup>
+            <bracketattachment id="33" GraphicID="16">
+                <crossingbond id="34" BondID="11" InnerAtomID="6"/>
+            </bracketattachment>
+            <bracketattachment id="35" GraphicID="17">
+                <crossingbond id="36" BondID="15" InnerAtomID="9"/>
+            </bracketattachment>
+        </bracketedgroup>
+    </page>
+</CDXML>

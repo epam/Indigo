@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="100">
+            <n id="101" p="100.00 115.00"/>
+            <n id="102" p="125.98 100.00"/>
+            <n id="103" p="151.96 115.00" Element="8"/>
+            <b id="111" B="101" E="102"/>
+            <b id="112" B="102" E="103"/>
+        </fragment>
+        <fragment id="200">
+            <n id="201" p="100.00 175.00"/>
+            <n id="202" p="125.98 160.00"/>
+            <n id="203" p="151.96 175.00" Element="8"/>
+            <b id="211" B="201" E="202"/>
+            <b id="212" B="202" E="203"/>
+        </fragment>
+        <fragment id="300">
+            <n id="301" p="100.00 235.00"/>
+            <n id="302" p="125.98 220.00"/>
+            <n id="303" p="151.96 235.00" Element="8"/>
+            <b id="311" B="301" E="302"/>
+            <b id="312" B="302" E="303"/>
+        </fragment>
+        <bracketedgroup id="150" BracketedObjectIDs="101 102 103" BracketUsage="Component" ComponentOrder="2"/>
+        <bracketedgroup id="250" BracketedObjectIDs="201 202 203" BracketUsage="Component" ComponentOrder="0"/>
+        <bracketedgroup id="350" BracketedObjectIDs="301 302 303" BracketUsage="Component"/>
+    </page>
+</CDXML>

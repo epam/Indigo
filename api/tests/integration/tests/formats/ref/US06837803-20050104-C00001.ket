@@ -135,7 +135,11 @@
                     1
                 ],
                 "subscript": "n+2",
-                "connectivity": "HT"
+                "connectivity": "HT",
+                "bonds": [
+                    3,
+                    2
+                ]
             }
         ]
     },
