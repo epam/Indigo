@@ -184,15 +184,15 @@ TEST_F(IndigoCoreTest, MonomerExpansionPlacesRingAttachmentsClockwise)
 TEST_F(IndigoCoreTest, MonomerExpansionFacesHydrogenPairedBranchesTowardEachOther)
 {
     constexpr const char* json = R"({
-      "root":{"nodes":[{"$ref":"bottom"},{"$ref":"top"},{"$ref":"b"},{"$ref":"a"}],
+      "root":{"nodes":[{"$ref":"b"},{"$ref":"top"},{"$ref":"bottom"},{"$ref":"a"}],
               "templates":[{"$ref":"monomerTemplate-T"}],"connections":[
         {"connectionType":"single","endpoint1":{"monomerId":"top","attachmentPointId":"R3"},"endpoint2":{"monomerId":"a","attachmentPointId":"R1"}},
         {"connectionType":"single","endpoint1":{"monomerId":"bottom","attachmentPointId":"R3"},"endpoint2":{"monomerId":"b","attachmentPointId":"R1"}},
         {"connectionType":"hydrogen","endpoint1":{"monomerId":"b"},"endpoint2":{"monomerId":"a"}}]},
-      "top":{"type":"monomer","id":"1","alias":"T","templateId":"T","position":{"x":0,"y":4}},
-      "bottom":{"type":"monomer","id":"2","alias":"T","templateId":"T","position":{"x":0,"y":-4}},
-      "a":{"type":"monomer","id":"3","alias":"T","templateId":"T","position":{"x":0,"y":2}},
-      "b":{"type":"monomer","id":"4","alias":"T","templateId":"T","position":{"x":0,"y":-2}},
+      "top":{"type":"monomer","id":"1","alias":"T","templateId":"T","position":{"x":0,"y":1}},
+      "bottom":{"type":"monomer","id":"2","alias":"T","templateId":"T","position":{"x":0,"y":-1}},
+      "a":{"type":"monomer","id":"3","alias":"T","templateId":"T","position":{"x":0,"y":0.5}},
+      "b":{"type":"monomer","id":"4","alias":"T","templateId":"T","position":{"x":0,"y":-0.5}},
       "monomerTemplate-T":{"type":"monomerTemplate","id":"T","class":"CHEM","alias":"T",
         "atoms":[{"label":"C","location":[3,4,0]},{"label":"C","location":[3,2,0]}],
         "bonds":[{"type":1,"atoms":[0,1]}],
@@ -209,6 +209,7 @@ TEST_F(IndigoCoreTest, MonomerExpansionFacesHydrogenPairedBranchesTowardEachOthe
     };
     for (int attempt = 0; attempt < 2; ++attempt)
     {
+        SCOPED_TRACE(attempt);
         indigoExpand(document);
         EXPECT_GT(point("3", 0).y, point("3", 1).y);
         EXPECT_GT(point("3", 1).y, point("4", 1).y);

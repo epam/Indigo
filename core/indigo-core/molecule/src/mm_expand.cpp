@@ -1,6 +1,7 @@
 #include "molecule/mm_expand.h"
 
 #include "graph/graph.h"
+#include "math/algebra.h"
 #include "molecule/ket_document.h"
 #include "molecule/molecule.h"
 
@@ -61,6 +62,17 @@ namespace indigo
             bool movable = false;
             bool centered_without_transform = false;
         };
+
+        Vec2f inputPosition(const Occurrence& item)
+        {
+            auto position = item.monomer->position().value_or(Vec2f(0, 0));
+            if (item.geometry && isKetBoolPropTrue(*item.monomer, expanded))
+            {
+                const auto& transform = item.monomer->getTransformation();
+                position += transform.hasTransformation() ? transform.shift : item.geometry->center;
+            }
+            return position;
+        }
 
         Geometry readGeometry(const MonomerTemplate& tmpl)
         {
@@ -126,7 +138,7 @@ namespace indigo
         {
             const auto& occurrence = occurrences[index];
             const bool backbone = !in_ring && std::any_of(occurrence.neighbors.begin(), occurrence.neighbors.end(),
-                                                          [](const Neighbor& edge) { return edge.directed && edge.direction.y == 0; });
+                                                          [](const Neighbor& edge) { return edge.directed && is_zero(edge.direction.y); });
             const bool branch = !in_ring && !backbone && std::any_of(occurrence.neighbors.begin(), occurrence.neighbors.end(), [](const Neighbor& edge) {
                 return edge.directed && edge.direction.y > 0;
             });
@@ -168,7 +180,7 @@ namespace indigo
                     {
                         axis = r2->anchor - r1->anchor;
                         Vec2f leaving_axis = r2->leaving.value_or(r2->anchor) - r1->leaving.value_or(r1->anchor);
-                        if (axis.lengthSqr() <= EPSILON)
+                        if (is_zero(axis.lengthSqr()))
                             axis = leaving_axis;
                         fit(leaving_axis, Vec2f(1, 0), 2.f);
                     }
@@ -326,7 +338,7 @@ namespace indigo
                         {
                             // Reflect the parent across its attachment chord without moving R1 or R2.
                             float chord_angle = ATAN2(right.y - left.y, right.x - left.x);
-                            if ((right - left).lengthSqr() <= EPSILON)
+                            if (is_zero((right - left).lengthSqr()))
                                 chord_angle = ATAN2(-radial.x, radial.y);
                             parent.transform.rotate = 2 * chord_angle - saved_transform.rotate;
                             parent.transform.flip =
@@ -335,10 +347,10 @@ namespace indigo
                             anchor = parent.position + portOffset(parent, r3);
                         }
                         Vec2f facing = edge.opposite->outward;
-                        if (facing.lengthSqr() <= EPSILON)
+                        if (is_zero(facing.lengthSqr()))
                             facing = edge.opposite->anchor - branch.geometry->center;
                         branch.transform = {};
-                        if (facing.lengthSqr() > EPSILON)
+                        if (!is_zero(facing.lengthSqr()))
                             branch.transform.rotate = ATAN2(-direction.y, -direction.x) - ATAN2(facing.y, facing.x);
                         auto endpoint = anchor + direction * CONNECTION_LENGTH;
                         setDisplayedPose(branch, endpoint, edge.opposite);
@@ -401,7 +413,7 @@ namespace indigo
                 {
                     if (!members.count(edge.index))
                         continue;
-                    if (!edge.directed || edge.direction.y != 0)
+                    if (!edge.directed || !is_zero(edge.direction.y))
                         return false;
                     if (edge.port == r2 && edge.direction.x > 0 && next < 0)
                         next = edge.index;
@@ -481,7 +493,7 @@ namespace indigo
                     angle -= arc(bond, radius);
 
                     Vec2f axis = r2->anchor - r1->anchor;
-                    if (spans[i] == 0)
+                    if (is_zero(spans[i]))
                         axis = r2->leaving.value_or(r2->anchor) - r1->leaving.value_or(r1->anchor);
                     // For clockwise traversal the exterior is on the left of the R1-to-R2 chord.
                     Vec2f side = item.geometry->center - (r1->anchor + r2->anchor) * 0.5f;
@@ -493,7 +505,7 @@ namespace indigo
                         item.transform.flip = Transformation::FlipType::vertical;
                     }
                     Vec2f tangent(outward.y, -outward.x);
-                    if (axis.lengthSqr() > 0)
+                    if (!is_zero(axis.length()))
                         item.transform.rotate = ATAN2(tangent.y, tangent.x) - ATAN2(axis.y, axis.x);
                     item.displayed = item.geometry->group->fragment->applyTransformation(item.transform, Vec2f(0, 0));
                     item.centered_without_transform = !item.transform.hasTransformation();
@@ -504,7 +516,7 @@ namespace indigo
                 Vec2f translation = center - mean * (1.f / order.size());
                 for (int v : order)
                     occurrences[v].position += translation;
-                if (branches.empty() || placeRingBranches(order, translation, radius, occurrences, placed, in_ring) || spacing == 4.f)
+                if (branches.empty() || placeRingBranches(order, translation, radius, occurrences, placed, in_ring) || is_equal(spacing, 4.f))
                     break;
                 for (int v : branches)
                 {
@@ -559,10 +571,11 @@ namespace indigo
                 };
                 if (!eligible(upper) || !eligible(lower))
                     continue;
-                float separation = 0;
+                // The covalent walk can shift a branch relative to its input row, depending on which vertex seeded the strand.
+                double separation = 0;
                 for (auto [a, b] : group.second)
-                    separation += occurrences[a].position.y - occurrences[b].position.y;
-                if (separation < 0)
+                    separation += static_cast<double>(inputPosition(occurrences[a]).y) - inputPosition(occurrences[b]).y;
+                if (is_zero(separation) ? strands[lower].front() < strands[upper].front() : separation < 0)
                     std::swap(upper, lower);
 
                 // Turn the entire lower strand so its covalent geometry is unchanged and its bases face up.
@@ -708,11 +721,8 @@ namespace indigo
                 if (found == geometries.end())
                     found = geometries.emplace(item.monomer->templateId(), readGeometry(tmpl)).first;
                 item.geometry = &found->second;
-                if (item.movable && isKetBoolPropTrue(*item.monomer, expanded))
-                {
-                    const auto& transform = item.monomer->getTransformation();
-                    item.position += transform.hasTransformation() ? transform.shift : item.geometry->center;
-                }
+                if (item.movable)
+                    item.position = inputPosition(item);
             }
         }
 
@@ -836,7 +846,7 @@ namespace indigo
                     {
                         auto offset = portOffset(item, edge.port) - portOffset(next, edge.opposite);
                         float length = CONNECTION_LENGTH;
-                        if (edge.direction.y == 0 && item.movable && !in_ring[current] && !in_ring[edge.index])
+                        if (is_zero(edge.direction.y) && item.movable && !in_ring[current] && !in_ring[edge.index])
                             length = std::max(length, EPSILON * 2 - Vec2f::dot(offset, edge.direction));
                         next.position = item.position + offset + edge.direction * length;
                     }

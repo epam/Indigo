@@ -229,6 +229,8 @@ either backbone attachment. Try the opposite side and, if needed, retry with mor
 Hydrogen links between terminal R1 branches of two movable acyclic strands do not enter the
 covalent graph used for ring detection. Turn the lower strand as a rigid unit to face the upper
 strand, align the paired R1 atoms, and pack the strands together without changing covalent geometry.
+Choose the upper strand from the paired branches' input positions, not their positions after the
+covalent walk, which depend on its seed vertices. Break ties by document order.
 For branches attached through R1 to another monomer's R3, prefer R1 at the top of the branch.
 `core/indigo-core/molecule/src/base_molecule_properties.cpp#BaseMolecule::getAtomBoundingBox` measures
 the displayed geometry of a resolved expanded monomer, not the bounds of its collapsed alias.
