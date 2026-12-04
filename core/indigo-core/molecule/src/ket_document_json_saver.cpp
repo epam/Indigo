@@ -320,9 +320,15 @@ void KetDocumentJsonSaver::saveMonomer(JsonWriter& writer, const KetMonomer& mon
         writer.Key("position");
         writer.StartObject();
         writer.Key("x");
-        saveNativeFloat(writer, pos.value().x + transform.shift.x);
+        if (transform.hasShift())
+            saveNativeFloat(writer, pos.value().x + transform.shift.x);
+        else
+            saveNativeFloat(writer, pos.value().x);
         writer.Key("y");
-        saveNativeFloat(writer, pos.value().y + transform.shift.y);
+        if (transform.hasShift())
+            saveNativeFloat(writer, pos.value().y + transform.shift.y);
+        else
+            saveNativeFloat(writer, pos.value().y);
         writer.EndObject();
     }
     saveStr(writer, "alias", monomer.alias());

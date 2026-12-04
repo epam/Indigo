@@ -1928,9 +1928,15 @@ void MoleculeJsonSaver::saveMolecule(BaseMolecule& bmol, JsonWriter& writer)
                 const auto& pos = mol->getAtomXyz(i);
                 writer.StartObject();
                 writer.Key("x");
-                writeFloat(writer, pos.x + transform.shift.x);
+                if (transform.hasShift())
+                    writeFloat(writer, pos.x + transform.shift.x);
+                else
+                    writeFloat(writer, pos.x);
                 writer.Key("y");
-                writeFloat(writer, pos.y + transform.shift.y);
+                if (transform.hasShift())
+                    writeFloat(writer, pos.y + transform.shift.y);
+                else
+                    writeFloat(writer, pos.y);
                 writer.EndObject(); // pos
 
                 auto display = mol->getTemplateAtomDisplayOption(i);
