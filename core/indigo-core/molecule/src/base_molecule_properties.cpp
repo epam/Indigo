@@ -54,6 +54,22 @@ void BaseMolecule::offsetCoordinates(const Vec3f& offset)
 
 void BaseMolecule::getAtomBoundingBox(int atom_idx, float font_size, LABEL_MODE label_mode, Vec2f& bottom_left, Vec2f& top_right)
 {
+    if (isTemplateAtom(atom_idx) && getTemplateAtomDisplayOption(atom_idx) == DisplayOption::Expanded)
+    {
+        int template_index = getTemplateAtomTemplateIndex(atom_idx);
+        if (template_index < 0)
+            template_index = tgroups.findTGroup(getTemplateAtom(atom_idx));
+        if (template_index >= 0)
+        {
+            auto& group = tgroups.getTGroup(template_index);
+            if (!group.unresolved && !group.ambiguous && group.fragment && group.fragment->vertexCount())
+            {
+                auto displayed = group.fragment->applyTransformation(getTemplateAtomTransform(atom_idx), getAtomXyz(atom_idx));
+                displayed->getBoundingBox(font_size, label_mode, bottom_left, top_right);
+                return;
+            }
+        }
+    }
     Vec2f vec = _xyz[atom_idx].projectZ();
     bottom_left = top_right = vec;
     if (font_size <= EPSILON)

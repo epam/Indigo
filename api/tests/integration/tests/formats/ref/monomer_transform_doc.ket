@@ -63,17 +63,13 @@
         "id": "1",
         "expanded": true,
         "position": {
-            "x": 4.482000,
-            "y": -1.250000
+            "x": 3.482000,
+            "y": -0.250000
         },
         "alias": "D",
         "templateId": "D___Aspartic acid",
         "transformation": {
-            "rotate": -1.000000,
-            "shift": {
-                "x": -1.000000,
-                "y": 1.000000
-            }
+            "rotate": -1.000000
         }
     },
     "monomer2": {

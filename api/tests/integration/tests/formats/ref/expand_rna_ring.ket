@@ -1,0 +1,2963 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "monomer0"
+            },
+            {
+                "$ref": "monomer1"
+            },
+            {
+                "$ref": "monomer2"
+            },
+            {
+                "$ref": "monomer3"
+            },
+            {
+                "$ref": "monomer4"
+            },
+            {
+                "$ref": "monomer5"
+            },
+            {
+                "$ref": "monomer6"
+            },
+            {
+                "$ref": "monomer7"
+            },
+            {
+                "$ref": "monomer8"
+            },
+            {
+                "$ref": "monomer9"
+            },
+            {
+                "$ref": "monomer10"
+            },
+            {
+                "$ref": "monomer11"
+            },
+            {
+                "$ref": "monomer12"
+            },
+            {
+                "$ref": "monomer13"
+            },
+            {
+                "$ref": "monomer14"
+            },
+            {
+                "$ref": "monomer15"
+            },
+            {
+                "$ref": "monomer16"
+            },
+            {
+                "$ref": "monomer17"
+            },
+            {
+                "$ref": "monomer18"
+            },
+            {
+                "$ref": "monomer19"
+            },
+            {
+                "$ref": "monomer20"
+            },
+            {
+                "$ref": "monomer21"
+            },
+            {
+                "$ref": "monomer22"
+            },
+            {
+                "$ref": "monomer23"
+            },
+            {
+                "$ref": "monomer24"
+            },
+            {
+                "$ref": "monomer25"
+            },
+            {
+                "$ref": "monomer26"
+            },
+            {
+                "$ref": "monomer27"
+            },
+            {
+                "$ref": "monomer28"
+            },
+            {
+                "$ref": "monomer29"
+            },
+            {
+                "$ref": "monomer30"
+            },
+            {
+                "$ref": "monomer31"
+            },
+            {
+                "$ref": "monomer32"
+            },
+            {
+                "$ref": "monomer33"
+            },
+            {
+                "$ref": "monomer34"
+            },
+            {
+                "$ref": "monomer35"
+            },
+            {
+                "$ref": "monomer36"
+            },
+            {
+                "$ref": "monomer37"
+            },
+            {
+                "$ref": "monomer38"
+            },
+            {
+                "$ref": "monomer39"
+            },
+            {
+                "$ref": "monomer40"
+            },
+            {
+                "$ref": "monomer41"
+            },
+            {
+                "$ref": "monomer42"
+            },
+            {
+                "$ref": "monomer43"
+            },
+            {
+                "$ref": "monomer44"
+            },
+            {
+                "$ref": "monomer45"
+            },
+            {
+                "$ref": "monomer46"
+            },
+            {
+                "$ref": "monomer47"
+            },
+            {
+                "$ref": "monomer48"
+            },
+            {
+                "$ref": "monomer49"
+            },
+            {
+                "$ref": "monomer50"
+            },
+            {
+                "$ref": "monomer51"
+            },
+            {
+                "$ref": "monomer52"
+            },
+            {
+                "$ref": "monomer53"
+            },
+            {
+                "$ref": "monomer54"
+            },
+            {
+                "$ref": "monomer55"
+            },
+            {
+                "$ref": "monomer56"
+            },
+            {
+                "$ref": "monomer57"
+            },
+            {
+                "$ref": "monomer58"
+            },
+            {
+                "$ref": "monomer59"
+            }
+        ],
+        "connections": [
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer0",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer1",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer2",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer3",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer0",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer4",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer4",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer2",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer5",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer6",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer2",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer7",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer7",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer5",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer8",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer9",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer5",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer10",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer10",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer8",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer11",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer12",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer8",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer13",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer13",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer11",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer14",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer15",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer11",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer16",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer16",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer14",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer17",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer18",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer14",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer19",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer19",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer17",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer20",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer21",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer17",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer22",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer22",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer20",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer23",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer24",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer20",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer25",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer25",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer23",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer26",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer27",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer23",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer28",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer28",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer26",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer29",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer30",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer26",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer31",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer31",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer29",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer32",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer33",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer29",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer34",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer34",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer32",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer35",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer36",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer32",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer37",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer37",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer35",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer38",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer39",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer35",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer40",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer40",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer38",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer41",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer42",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer38",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer43",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer43",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer41",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer44",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer45",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer41",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer46",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer46",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer44",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer47",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer48",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer44",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer49",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer49",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer47",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer50",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer51",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer47",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer52",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer52",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer50",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer53",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer54",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer50",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer55",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer55",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer53",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer56",
+                    "attachmentPointId": "R3"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer57",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer53",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer58",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer58",
+                    "attachmentPointId": "R2"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer56",
+                    "attachmentPointId": "R1"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer59",
+                    "attachmentPointId": "R1"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer56",
+                    "attachmentPointId": "R2"
+                }
+            },
+            {
+                "connectionType": "single",
+                "endpoint1": {
+                    "monomerId": "monomer0",
+                    "attachmentPointId": "R1"
+                },
+                "endpoint2": {
+                    "monomerId": "monomer59",
+                    "attachmentPointId": "R2"
+                }
+            }
+        ],
+        "templates": [
+            {
+                "$ref": "monomerTemplate-R___Ribose"
+            },
+            {
+                "$ref": "monomerTemplate-A___Adenine"
+            },
+            {
+                "$ref": "monomerTemplate-C___Cytosine"
+            },
+            {
+                "$ref": "monomerTemplate-P___Phosphate"
+            },
+            {
+                "$ref": "monomerTemplate-T___Thymine"
+            },
+            {
+                "$ref": "monomerTemplate-G___Guanine"
+            },
+            {
+                "$ref": "monomerTemplate-U___Uracil"
+            }
+        ]
+    },
+    "monomer0": {
+        "type": "monomer",
+        "id": "0",
+        "expanded": true,
+        "position": {
+            "x": 10.096814,
+            "y": 10.669939
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 0.722237
+        }
+    },
+    "monomer1": {
+        "type": "monomer",
+        "id": "1",
+        "expanded": true,
+        "position": {
+            "x": 9.782917,
+            "y": 14.642139
+        },
+        "alias": "A",
+        "templateId": "A___Adenine",
+        "transformation": {
+            "rotate": -4.599218
+        }
+    },
+    "monomer2": {
+        "type": "monomer",
+        "id": "2",
+        "expanded": true,
+        "position": {
+            "x": 14.840122,
+            "y": 8.516551
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": -1.229168,
+            "flip": "vertical"
+        }
+    },
+    "monomer3": {
+        "type": "monomer",
+        "id": "3",
+        "expanded": true,
+        "position": {
+            "x": 13.039043,
+            "y": 5.049199
+        },
+        "alias": "C",
+        "templateId": "C___Cytosine",
+        "transformation": {
+            "rotate": -1.981342
+        }
+    },
+    "monomer4": {
+        "type": "monomer",
+        "id": "4",
+        "expanded": true,
+        "position": {
+            "x": 12.357201,
+            "y": 9.909682
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -0.253466
+        }
+    },
+    "monomer5": {
+        "type": "monomer",
+        "id": "5",
+        "expanded": true,
+        "position": {
+            "x": 19.562656,
+            "y": 6.377924
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 0.093918
+        }
+    },
+    "monomer6": {
+        "type": "monomer",
+        "id": "6",
+        "expanded": true,
+        "position": {
+            "x": 22.270594,
+            "y": 9.186708
+        },
+        "alias": "T",
+        "templateId": "T___Thymine",
+        "transformation": {
+            "rotate": -5.437094
+        }
+    },
+    "monomer7": {
+        "type": "monomer",
+        "id": "7",
+        "expanded": true,
+        "position": {
+            "x": 17.084454,
+            "y": 7.852007
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -0.567625
+        }
+    },
+    "monomer8": {
+        "type": "monomer",
+        "id": "8",
+        "expanded": true,
+        "position": {
+            "x": 22.134342,
+            "y": 1.847750
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": -1.857487,
+            "flip": "vertical"
+        }
+    },
+    "monomer9": {
+        "type": "monomer",
+        "id": "9",
+        "expanded": true,
+        "position": {
+            "x": 19.610781,
+            "y": -1.394886
+        },
+        "alias": "G",
+        "templateId": "G___Guanine",
+        "transformation": {
+            "rotate": -2.400104
+        }
+    },
+    "monomer10": {
+        "type": "monomer",
+        "id": "10",
+        "expanded": true,
+        "position": {
+            "x": 20.944479,
+            "y": 4.434239
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -0.881784
+        }
+    },
+    "monomer11": {
+        "type": "monomer",
+        "id": "11",
+        "expanded": true,
+        "position": {
+            "x": 24.697897,
+            "y": -2.658273
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": -0.534400
+        }
+    },
+    "monomer12": {
+        "type": "monomer",
+        "id": "12",
+        "expanded": true,
+        "position": {
+            "x": 28.446075,
+            "y": -1.554832
+        },
+        "alias": "U",
+        "templateId": "U___Uracil",
+        "transformation": {
+            "rotate": -6.065412
+        }
+    },
+    "monomer13": {
+        "type": "monomer",
+        "id": "13",
+        "expanded": true,
+        "position": {
+            "x": 23.559435,
+            "y": -0.009064
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -1.195943
+        }
+    },
+    "monomer14": {
+        "type": "monomer",
+        "id": "14",
+        "expanded": true,
+        "position": {
+            "x": 24.115667,
+            "y": -7.834861
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": -2.485806,
+            "flip": "vertical"
+        }
+    },
+    "monomer15": {
+        "type": "monomer",
+        "id": "15",
+        "expanded": true,
+        "position": {
+            "x": 20.111626,
+            "y": -8.478093
+        },
+        "alias": "A",
+        "templateId": "A___Adenine",
+        "transformation": {
+            "rotate": -3.028422
+        }
+    },
+    "monomer16": {
+        "type": "monomer",
+        "id": "16",
+        "expanded": true,
+        "position": {
+            "x": 24.673349,
+            "y": -5.042962
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -1.510103
+        }
+    },
+    "monomer17": {
+        "type": "monomer",
+        "id": "17",
+        "expanded": true,
+        "position": {
+            "x": 23.541054,
+            "y": -12.987130
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": -1.162719
+        }
+    },
+    "monomer18": {
+        "type": "monomer",
+        "id": "18",
+        "expanded": true,
+        "position": {
+            "x": 26.876350,
+            "y": -15.091587
+        },
+        "alias": "C",
+        "templateId": "C___Cytosine",
+        "transformation": {
+            "rotate": -0.410545
+        }
+    },
+    "monomer19": {
+        "type": "monomer",
+        "id": "19",
+        "expanded": true,
+        "position": {
+            "x": 24.177185,
+            "y": -10.174702
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -1.824262
+        }
+    },
+    "monomer20": {
+        "type": "monomer",
+        "id": "20",
+        "expanded": true,
+        "position": {
+            "x": 20.027298,
+            "y": -16.832853
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": -3.114123,
+            "flip": "vertical"
+        }
+    },
+    "monomer21": {
+        "type": "monomer",
+        "id": "21",
+        "expanded": true,
+        "position": {
+            "x": 16.999172,
+            "y": -14.372641
+        },
+        "alias": "T",
+        "templateId": "T___Thymine",
+        "transformation": {
+            "rotate": -3.866297
+        }
+    },
+    "monomer22": {
+        "type": "monomer",
+        "id": "22",
+        "expanded": true,
+        "position": {
+            "x": 22.119509,
+            "y": -14.901954
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -2.138421
+        }
+    },
+    "monomer23": {
+        "type": "monomer",
+        "id": "23",
+        "expanded": true,
+        "position": {
+            "x": 16.533998,
+            "y": -20.663376
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": -1.791037
+        }
+    },
+    "monomer24": {
+        "type": "monomer",
+        "id": "24",
+        "expanded": true,
+        "position": {
+            "x": 19.491480,
+            "y": -23.354755
+        },
+        "alias": "G",
+        "templateId": "G___Guanine",
+        "transformation": {
+            "rotate": -0.829307
+        }
+    },
+    "monomer25": {
+        "type": "monomer",
+        "id": "25",
+        "expanded": true,
+        "position": {
+            "x": 18.701740,
+            "y": -18.761980
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -2.452580
+        }
+    },
+    "monomer26": {
+        "type": "monomer",
+        "id": "26",
+        "expanded": true,
+        "position": {
+            "x": 11.430851,
+            "y": -21.709291
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": -3.742442,
+            "flip": "vertical"
+        }
+    },
+    "monomer27": {
+        "type": "monomer",
+        "id": "27",
+        "expanded": true,
+        "position": {
+            "x": 10.004352,
+            "y": -18.032602
+        },
+        "alias": "U",
+        "templateId": "U___Uracil",
+        "transformation": {
+            "rotate": -4.494616
+        }
+    },
+    "monomer28": {
+        "type": "monomer",
+        "id": "28",
+        "expanded": true,
+        "position": {
+            "x": 14.258438,
+            "y": -21.376936
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -2.766740
+        }
+    },
+    "monomer29": {
+        "type": "monomer",
+        "id": "29",
+        "expanded": true,
+        "position": {
+            "x": 6.353187,
+            "y": -22.754942
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 3.863829
+        }
+    },
+    "monomer30": {
+        "type": "monomer",
+        "id": "30",
+        "expanded": true,
+        "position": {
+            "x": 6.667084,
+            "y": -26.727142
+        },
+        "alias": "A",
+        "templateId": "A___Adenine",
+        "transformation": {
+            "rotate": -1.457626
+        }
+    },
+    "monomer31": {
+        "type": "monomer",
+        "id": "31",
+        "expanded": true,
+        "position": {
+            "x": 9.224540,
+            "y": -22.490850
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": -3.080899
+        }
+    },
+    "monomer32": {
+        "type": "monomer",
+        "id": "32",
+        "expanded": true,
+        "position": {
+            "x": 1.609879,
+            "y": -20.601555
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 1.912424,
+            "flip": "vertical"
+        }
+    },
+    "monomer33": {
+        "type": "monomer",
+        "id": "33",
+        "expanded": true,
+        "position": {
+            "x": 3.410959,
+            "y": -17.134205
+        },
+        "alias": "C",
+        "templateId": "C___Cytosine",
+        "transformation": {
+            "rotate": -5.122934
+        }
+    },
+    "monomer34": {
+        "type": "monomer",
+        "id": "34",
+        "expanded": true,
+        "position": {
+            "x": 4.092800,
+            "y": -21.994686
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 2.888127
+        }
+    },
+    "monomer35": {
+        "type": "monomer",
+        "id": "35",
+        "expanded": true,
+        "position": {
+            "x": -3.112655,
+            "y": -18.462927
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 3.235511
+        }
+    },
+    "monomer36": {
+        "type": "monomer",
+        "id": "36",
+        "expanded": true,
+        "position": {
+            "x": -5.820591,
+            "y": -21.271711
+        },
+        "alias": "T",
+        "templateId": "T___Thymine",
+        "transformation": {
+            "rotate": -2.295501
+        }
+    },
+    "monomer37": {
+        "type": "monomer",
+        "id": "37",
+        "expanded": true,
+        "position": {
+            "x": -0.634452,
+            "y": -19.937010
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 2.573968
+        }
+    },
+    "monomer38": {
+        "type": "monomer",
+        "id": "38",
+        "expanded": true,
+        "position": {
+            "x": -5.684342,
+            "y": -13.932753
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 1.284106,
+            "flip": "vertical"
+        }
+    },
+    "monomer39": {
+        "type": "monomer",
+        "id": "39",
+        "expanded": true,
+        "position": {
+            "x": -3.160781,
+            "y": -10.690116
+        },
+        "alias": "G",
+        "templateId": "G___Guanine",
+        "transformation": {
+            "rotate": -5.541696
+        }
+    },
+    "monomer40": {
+        "type": "monomer",
+        "id": "40",
+        "expanded": true,
+        "position": {
+            "x": -4.494478,
+            "y": -16.519241
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 2.259809
+        }
+    },
+    "monomer41": {
+        "type": "monomer",
+        "id": "41",
+        "expanded": true,
+        "position": {
+            "x": -8.247896,
+            "y": -9.426729
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 2.607192
+        }
+    },
+    "monomer42": {
+        "type": "monomer",
+        "id": "42",
+        "expanded": true,
+        "position": {
+            "x": -11.996074,
+            "y": -10.530171
+        },
+        "alias": "U",
+        "templateId": "U___Uracil",
+        "transformation": {
+            "rotate": -2.923819
+        }
+    },
+    "monomer43": {
+        "type": "monomer",
+        "id": "43",
+        "expanded": true,
+        "position": {
+            "x": -7.109434,
+            "y": -12.075939
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 1.945649
+        }
+    },
+    "monomer44": {
+        "type": "monomer",
+        "id": "44",
+        "expanded": true,
+        "position": {
+            "x": -7.665667,
+            "y": -4.250141
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 0.655788,
+            "flip": "vertical"
+        }
+    },
+    "monomer45": {
+        "type": "monomer",
+        "id": "45",
+        "expanded": true,
+        "position": {
+            "x": -3.661624,
+            "y": -3.606907
+        },
+        "alias": "A",
+        "templateId": "A___Adenine",
+        "transformation": {
+            "rotate": 0.113171
+        }
+    },
+    "monomer46": {
+        "type": "monomer",
+        "id": "46",
+        "expanded": true,
+        "position": {
+            "x": -8.223349,
+            "y": -7.042041
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 1.631490
+        }
+    },
+    "monomer47": {
+        "type": "monomer",
+        "id": "47",
+        "expanded": true,
+        "position": {
+            "x": -7.091052,
+            "y": 0.902127
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 1.978874
+        }
+    },
+    "monomer48": {
+        "type": "monomer",
+        "id": "48",
+        "expanded": true,
+        "position": {
+            "x": -10.426349,
+            "y": 3.006585
+        },
+        "alias": "C",
+        "templateId": "C___Cytosine",
+        "transformation": {
+            "rotate": -3.552138
+        }
+    },
+    "monomer49": {
+        "type": "monomer",
+        "id": "49",
+        "expanded": true,
+        "position": {
+            "x": -7.727183,
+            "y": -1.910301
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 1.317331
+        }
+    },
+    "monomer50": {
+        "type": "monomer",
+        "id": "50",
+        "expanded": true,
+        "position": {
+            "x": -3.577298,
+            "y": 4.747848
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 0.027469,
+            "flip": "vertical"
+        }
+    },
+    "monomer51": {
+        "type": "monomer",
+        "id": "51",
+        "expanded": true,
+        "position": {
+            "x": -0.549173,
+            "y": 2.287634
+        },
+        "alias": "T",
+        "templateId": "T___Thymine",
+        "transformation": {
+            "rotate": -0.724705
+        }
+    },
+    "monomer52": {
+        "type": "monomer",
+        "id": "52",
+        "expanded": true,
+        "position": {
+            "x": -5.669508,
+            "y": 2.816951
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 1.003172
+        }
+    },
+    "monomer53": {
+        "type": "monomer",
+        "id": "53",
+        "expanded": true,
+        "position": {
+            "x": -0.083998,
+            "y": 8.578371
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": 1.350555
+        }
+    },
+    "monomer54": {
+        "type": "monomer",
+        "id": "54",
+        "expanded": true,
+        "position": {
+            "x": -3.041478,
+            "y": 11.269751
+        },
+        "alias": "G",
+        "templateId": "G___Guanine",
+        "transformation": {
+            "rotate": -3.970900
+        }
+    },
+    "monomer55": {
+        "type": "monomer",
+        "id": "55",
+        "expanded": true,
+        "position": {
+            "x": -2.251740,
+            "y": 6.676977
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 0.689012
+        }
+    },
+    "monomer56": {
+        "type": "monomer",
+        "id": "56",
+        "expanded": true,
+        "position": {
+            "x": 5.019150,
+            "y": 9.624290
+        },
+        "alias": "R",
+        "templateId": "R___Ribose",
+        "transformation": {
+            "rotate": -0.600849,
+            "flip": "vertical"
+        }
+    },
+    "monomer57": {
+        "type": "monomer",
+        "id": "57",
+        "expanded": true,
+        "position": {
+            "x": 6.445650,
+            "y": 5.947601
+        },
+        "alias": "U",
+        "templateId": "U___Uracil",
+        "transformation": {
+            "rotate": -1.353023
+        }
+    },
+    "monomer58": {
+        "type": "monomer",
+        "id": "58",
+        "expanded": true,
+        "position": {
+            "x": 2.191563,
+            "y": 9.291933
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 0.374853
+        }
+    },
+    "monomer59": {
+        "type": "monomer",
+        "id": "59",
+        "expanded": true,
+        "position": {
+            "x": 7.225461,
+            "y": 10.405848
+        },
+        "alias": "P",
+        "templateId": "P___Phosphate",
+        "transformation": {
+            "rotate": 0.060694
+        }
+    },
+    "monomerTemplate-R___Ribose": {
+        "type": "monomerTemplate",
+        "id": "R___Ribose",
+        "class": "Sugar",
+        "classHELM": "RNA",
+        "fullName": "Ribose",
+        "alias": "R",
+        "naturalAnalogShort": "R",
+        "aliasHELM": "R",
+        "attachmentPoints": [
+            {
+                "attachmentAtom": 10,
+                "type": "left",
+                "leavingGroup": {
+                    "atoms": [
+                        11
+                    ]
+                }
+            },
+            {
+                "attachmentAtom": 6,
+                "type": "right",
+                "leavingGroup": {
+                    "atoms": [
+                        8
+                    ]
+                }
+            },
+            {
+                "attachmentAtom": 0,
+                "type": "side",
+                "leavingGroup": {
+                    "atoms": [
+                        5
+                    ]
+                }
+            }
+        ],
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    1.499000,
+                    1.176000,
+                    0.000000
+                ],
+                "stereoParity": 1,
+                "stereoLabel": "abs"
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.656000,
+                    0.188000,
+                    0.000000
+                ],
+                "stereoParity": 2,
+                "stereoLabel": "abs"
+            },
+            {
+                "label": "C",
+                "location": [
+                    0.765000,
+                    -0.266000,
+                    0.000000
+                ],
+                "stereoParity": 2,
+                "stereoLabel": "abs"
+            },
+            {
+                "label": "C",
+                "location": [
+                    0.058000,
+                    0.441000,
+                    0.000000
+                ],
+                "stereoParity": 1,
+                "stereoLabel": "abs"
+            },
+            {
+                "label": "O",
+                "location": [
+                    0.512000,
+                    1.332000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    2.207000,
+                    1.883000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    0.608000,
+                    -1.254000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    2.547000,
+                    -0.266000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "H",
+                "location": [
+                    1.386000,
+                    -1.883000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    -0.930000,
+                    0.285000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    -1.559000,
+                    1.062000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "H",
+                "location": [
+                    -2.547000,
+                    0.905000,
+                    0.000000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    4
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    4,
+                    3
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    3,
+                    2
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    0
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    5
+                ],
+                "stereo": 1
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    6
+                ],
+                "stereo": 6
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    7
+                ],
+                "stereo": 6
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    6,
+                    8
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    3,
+                    9
+                ],
+                "stereo": 1
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    9,
+                    10
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    10,
+                    11
+                ]
+            }
+        ]
+    },
+    "monomerTemplate-A___Adenine": {
+        "type": "monomerTemplate",
+        "id": "A___Adenine",
+        "class": "Base",
+        "classHELM": "RNA",
+        "fullName": "Adenine",
+        "alias": "A",
+        "naturalAnalogShort": "A",
+        "aliasHELM": "A",
+        "attachmentPoints": [
+            {
+                "attachmentAtom": 8,
+                "type": "left",
+                "leavingGroup": {
+                    "atoms": [
+                        10
+                    ]
+                }
+            }
+        ],
+        "atoms": [
+            {
+                "label": "N",
+                "location": [
+                    -0.438000,
+                    1.041000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    -0.438000,
+                    0.041000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    0.428000,
+                    -0.459000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.294000,
+                    0.041000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    1.294000,
+                    1.041000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    0.428000,
+                    1.541000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    0.220000,
+                    -1.437000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    -0.775000,
+                    -1.541000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    -1.182000,
+                    -0.628000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    2.160000,
+                    -0.459000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "H",
+                "location": [
+                    -2.160000,
+                    -0.420000,
+                    0.000000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 2,
+                "atoms": [
+                    5,
+                    0
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    1,
+                    2
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    3
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    3,
+                    4
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    4,
+                    5
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    8
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    8,
+                    7
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    7,
+                    6
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    6,
+                    2
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    3,
+                    9
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    8,
+                    10
+                ]
+            }
+        ]
+    },
+    "monomerTemplate-C___Cytosine": {
+        "type": "monomerTemplate",
+        "id": "C___Cytosine",
+        "class": "Base",
+        "classHELM": "RNA",
+        "fullName": "Cytosine",
+        "alias": "C",
+        "naturalAnalogShort": "C",
+        "aliasHELM": "C",
+        "attachmentPoints": [
+            {
+                "attachmentAtom": 5,
+                "type": "left",
+                "leavingGroup": {
+                    "atoms": [
+                        8
+                    ]
+                }
+            }
+        ],
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    -0.500000,
+                    -0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    0.500000,
+                    -0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.000000,
+                    0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    0.500000,
+                    1.299000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    -0.500000,
+                    1.299000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    -1.000000,
+                    0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    2.000000,
+                    0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    -1.000000,
+                    -1.299000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "H",
+                "location": [
+                    -2.000000,
+                    0.433000,
+                    0.000000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    5,
+                    0
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    1,
+                    2
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    3
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    3,
+                    4
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    4,
+                    5
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    6
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    0,
+                    7
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    5,
+                    8
+                ]
+            }
+        ]
+    },
+    "monomerTemplate-P___Phosphate": {
+        "type": "monomerTemplate",
+        "id": "P___Phosphate",
+        "class": "Phosphate",
+        "classHELM": "RNA",
+        "fullName": "Phosphate",
+        "alias": "P",
+        "naturalAnalogShort": "P",
+        "aliasHELM": "P",
+        "aliasAxoLabs": "p",
+        "attachmentPoints": [
+            {
+                "attachmentAtom": 0,
+                "type": "left",
+                "leavingGroup": {
+                    "atoms": [
+                        3
+                    ]
+                }
+            },
+            {
+                "attachmentAtom": 0,
+                "type": "right",
+                "leavingGroup": {
+                    "atoms": [
+                        4
+                    ]
+                }
+            }
+        ],
+        "atoms": [
+            {
+                "label": "P",
+                "location": [
+                    0.000000,
+                    0.000000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    0.500000,
+                    -0.866000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    0.500000,
+                    0.866000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    -1.000000,
+                    0.000000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    1.000000,
+                    0.000000,
+                    0.000000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 2,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    2
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    3
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    4
+                ]
+            }
+        ]
+    },
+    "monomerTemplate-T___Thymine": {
+        "type": "monomerTemplate",
+        "id": "T___Thymine",
+        "class": "Base",
+        "classHELM": "RNA",
+        "fullName": "Thymine",
+        "alias": "T",
+        "naturalAnalogShort": "T",
+        "aliasHELM": "T",
+        "attachmentPoints": [
+            {
+                "attachmentAtom": 5,
+                "type": "left",
+                "leavingGroup": {
+                    "atoms": [
+                        7
+                    ]
+                }
+            }
+        ],
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    -0.500000,
+                    -0.866000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    0.500000,
+                    -0.866000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.000000,
+                    0.000000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    0.500000,
+                    0.866000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    -0.500000,
+                    0.866000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    -1.000000,
+                    0.000000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    2.000000,
+                    0.000000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "H",
+                "location": [
+                    -2.000000,
+                    0.000000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.000000,
+                    -1.732000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    -1.000000,
+                    1.732000,
+                    0.000000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    5,
+                    0
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    3
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    3,
+                    4
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    4,
+                    5
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    2,
+                    6
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    5,
+                    7
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    8
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    4,
+                    9
+                ]
+            }
+        ]
+    },
+    "monomerTemplate-G___Guanine": {
+        "type": "monomerTemplate",
+        "id": "G___Guanine",
+        "class": "Base",
+        "classHELM": "RNA",
+        "fullName": "Guanine",
+        "alias": "G",
+        "naturalAnalogShort": "G",
+        "aliasHELM": "G",
+        "attachmentPoints": [
+            {
+                "attachmentAtom": 8,
+                "type": "left",
+                "leavingGroup": {
+                    "atoms": [
+                        10
+                    ]
+                }
+            }
+        ],
+        "atoms": [
+            {
+                "label": "N",
+                "location": [
+                    -0.438000,
+                    0.541000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    -0.438000,
+                    -0.459000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    0.428000,
+                    -0.959000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.294000,
+                    -0.459000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    1.294000,
+                    0.541000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    0.428000,
+                    1.041000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    0.220000,
+                    -1.937000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    -0.775000,
+                    -2.041000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    -1.182000,
+                    -1.128000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    2.160000,
+                    -0.959000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "H",
+                "location": [
+                    -2.160000,
+                    -0.920000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    0.428000,
+                    2.041000,
+                    0.000000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 2,
+                "atoms": [
+                    5,
+                    0
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    1,
+                    2
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    3
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    3,
+                    4
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    4,
+                    5
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    8
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    8,
+                    7
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    7,
+                    6
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    6,
+                    2
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    3,
+                    9
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    8,
+                    10
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    5,
+                    11
+                ]
+            }
+        ]
+    },
+    "monomerTemplate-U___Uracil": {
+        "type": "monomerTemplate",
+        "id": "U___Uracil",
+        "class": "Base",
+        "classHELM": "RNA",
+        "fullName": "Uracil",
+        "alias": "U",
+        "naturalAnalogShort": "U",
+        "aliasHELM": "U",
+        "attachmentPoints": [
+            {
+                "attachmentAtom": 5,
+                "type": "left",
+                "leavingGroup": {
+                    "atoms": [
+                        7
+                    ]
+                }
+            }
+        ],
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    -0.500000,
+                    -1.299000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    0.500000,
+                    -1.299000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.000000,
+                    -0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    0.500000,
+                    0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    -0.500000,
+                    0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "N",
+                "location": [
+                    -1.000000,
+                    -0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    2.000000,
+                    -0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "H",
+                "location": [
+                    -2.000000,
+                    -0.433000,
+                    0.000000
+                ]
+            },
+            {
+                "label": "O",
+                "location": [
+                    -1.000000,
+                    1.299000,
+                    0.000000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    5,
+                    0
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    3
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    3,
+                    4
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    4,
+                    5
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    2,
+                    6
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    5,
+                    7
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    4,
+                    8
+                ]
+            }
+        ]
+    }
+}

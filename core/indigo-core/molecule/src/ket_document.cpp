@@ -151,6 +151,11 @@ void KetDocument::setOptions(const LoaderOptions& opts)
     _cached_molecule.reset(); // a stale conversion would keep the old model
 }
 
+void KetDocument::invalidateMoleculeCache()
+{
+    _cached_molecule.reset();
+}
+
 BaseMolecule& KetDocument::getBaseMolecule()
 {
     if (!_cached_molecule)
@@ -171,6 +176,46 @@ BaseMolecule& KetDocument::getBaseMolecule()
         loader.loadMolecule(*_cached_molecule);
     }
     return *_cached_molecule;
+}
+
+void KetDocument::updateLayout()
+{
+    if (!_cached_molecule)
+        return;
+    auto id = _monomers_ids.begin();
+    std::vector<int> atoms;
+    for (int v : _cached_molecule->vertices())
+    {
+        if (!_cached_molecule->isTemplateAtom(v))
+        {
+            atoms.push_back(v);
+            continue;
+        }
+        if (id == _monomers_ids.end())
+            throw Error("Cannot update layout: monomer count changed");
+        auto& monomer = *_monomers.at(*id++);
+        monomer.setPosition(_cached_molecule->getAtomXyz(v));
+        if (monomer.monomerType() == KetBaseMonomer::MonomerType::Monomer)
+            static_cast<KetMonomer&>(monomer).setTransformation(_cached_molecule->getTemplateAtomTransform(v));
+    }
+    if (id != _monomers_ids.end())
+        throw Error("Cannot update layout: monomer count changed");
+    size_t atom_index = 0;
+    for (auto& molecule : _json_molecules.GetArray())
+        for (auto& atom : molecule["atoms"].GetArray())
+        {
+            if (atom_index == atoms.size())
+                throw Error("Cannot update layout: atom count changed");
+            const auto& pos = _cached_molecule->getAtomXyz(atoms[atom_index++]);
+            rapidjson::Value location(rapidjson::kArrayType);
+            location.PushBack(pos.x, _json_document.GetAllocator());
+            location.PushBack(pos.y, _json_document.GetAllocator());
+            location.PushBack(pos.z, _json_document.GetAllocator());
+            if (atom.HasMember("location"))
+                atom["location"] = std::move(location);
+            else
+                atom.AddMember("location", location, _json_document.GetAllocator());
+        }
 }
 
 KetConnection& KetDocument::addConnection(const std::string& conn_type, KetConnectionEndPoint ep1, KetConnectionEndPoint ep2)
