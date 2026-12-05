@@ -8,7 +8,6 @@
                 "$ref": "monomer1"
             }
         ],
-        "connections": [],
         "templates": [
             {
                 "$ref": "monomerTemplate-A___Alanine"
@@ -21,11 +20,11 @@
     "monomer0": {
         "type": "monomer",
         "id": "0",
-        "position": {
-            "x": 0.0,
-            "y": 0.0
-        },
         "expanded": true,
+        "position": {
+            "x": 0.000000,
+            "y": 0.000000
+        },
         "alias": "A",
         "templateId": "A___Alanine"
     },
@@ -33,8 +32,8 @@
         "type": "monomer",
         "id": "1",
         "position": {
-            "x": 3.0,
-            "y": 0.0
+            "x": 3.000000,
+            "y": 0.000000
         },
         "alias": "C",
         "templateId": "C___Cysteine"
@@ -44,11 +43,10 @@
         "id": "A___Alanine",
         "class": "AminoAcid",
         "classHELM": "PEPTIDE",
-        "alias": "A",
-        "name": "Ala",
         "fullName": "Alanine",
-        "naturalAnalogShort": "A",
+        "alias": "A",
         "naturalAnalog": "Ala",
+        "naturalAnalogShort": "A",
         "attachmentPoints": [
             {
                 "attachmentAtom": 0,
@@ -71,58 +69,58 @@
             {
                 "label": "N",
                 "location": [
-                    -0.8659999966621399,
-                    -0.25,
-                    0.0
+                    -0.866000,
+                    -0.250000,
+                    0.000000
                 ]
             },
             {
                 "label": "C",
                 "location": [
-                    0.0,
-                    0.25,
-                    0.0
+                    0.000000,
+                    0.250000,
+                    0.000000
                 ],
                 "stereoLabel": "abs"
             },
             {
                 "label": "H",
                 "location": [
-                    -1.7319999933242798,
-                    0.25,
-                    0.0
+                    -1.732000,
+                    0.250000,
+                    0.000000
                 ]
             },
             {
                 "label": "C",
                 "location": [
-                    0.8659999966621399,
-                    -0.25,
-                    0.0
+                    0.866000,
+                    -0.250000,
+                    0.000000
                 ]
             },
             {
                 "label": "O",
                 "location": [
-                    1.7319999933242798,
-                    0.25,
-                    0.0
+                    1.732000,
+                    0.250000,
+                    0.000000
                 ]
             },
             {
                 "label": "O",
                 "location": [
-                    0.8659999966621399,
-                    -1.25,
-                    0.0
+                    0.866000,
+                    -1.250000,
+                    0.000000
                 ]
             },
             {
                 "label": "C",
                 "location": [
-                    0.0,
-                    1.25,
-                    0.0
+                    0.000000,
+                    1.250000,
+                    0.000000
                 ]
             }
         ],
@@ -177,11 +175,10 @@
         "id": "C___Cysteine",
         "class": "AminoAcid",
         "classHELM": "PEPTIDE",
-        "alias": "C",
-        "name": "Cys",
         "fullName": "Cysteine",
-        "naturalAnalogShort": "C",
+        "alias": "C",
         "naturalAnalog": "Cys",
+        "naturalAnalogShort": "C",
         "attachmentPoints": [
             {
                 "attachmentAtom": 0,
@@ -212,74 +209,74 @@
             {
                 "label": "N",
                 "location": [
-                    -0.8659999966621399,
-                    -1.0,
-                    0.0
+                    -0.866000,
+                    -1.000000,
+                    0.000000
                 ]
             },
             {
                 "label": "C",
                 "location": [
-                    0.0,
-                    -0.5,
-                    0.0
+                    0.000000,
+                    -0.500000,
+                    0.000000
                 ],
                 "stereoLabel": "abs"
             },
             {
                 "label": "H",
                 "location": [
-                    -1.7319999933242798,
-                    -0.5,
-                    0.0
+                    -1.732000,
+                    -0.500000,
+                    0.000000
                 ]
             },
             {
                 "label": "C",
                 "location": [
-                    0.8659999966621399,
-                    -1.0,
-                    0.0
+                    0.866000,
+                    -1.000000,
+                    0.000000
                 ]
             },
             {
                 "label": "O",
                 "location": [
-                    1.7319999933242798,
-                    -0.5,
-                    0.0
+                    1.732000,
+                    -0.500000,
+                    0.000000
                 ]
             },
             {
                 "label": "O",
                 "location": [
-                    0.8659999966621399,
-                    -2.0,
-                    0.0
+                    0.866000,
+                    -2.000000,
+                    0.000000
                 ]
             },
             {
                 "label": "C",
                 "location": [
-                    0.0,
-                    0.5,
-                    0.0
+                    0.000000,
+                    0.500000,
+                    0.000000
                 ]
             },
             {
                 "label": "S",
                 "location": [
-                    -0.8659999966621399,
-                    1.0,
-                    0.0
+                    -0.866000,
+                    1.000000,
+                    0.000000
                 ]
             },
             {
                 "label": "H",
                 "location": [
-                    -0.8659999966621399,
-                    2.0,
-                    0.0
+                    -0.866000,
+                    2.000000,
+                    0.000000
                 ]
             }
         ],
