@@ -150,6 +150,9 @@ namespace indigo
         };
 
         BaseMolecule& getBaseMolecule();
+        void invalidateMoleculeCache();
+
+        void updateLayout();
 
         // getBaseMolecule() converts lazily, long after the Indigo session is
         // reachable, so the options have to travel with the document.

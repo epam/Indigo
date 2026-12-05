@@ -22,8 +22,8 @@
         "id": "0",
         "expanded": true,
         "position": {
-            "x": 13.975000,
-            "y": -7.075000
+            "x": 0.000000,
+            "y": 0.000000
         },
         "alias": "A",
         "templateId": "A___Alanine"
@@ -32,8 +32,8 @@
         "type": "monomer",
         "id": "1",
         "position": {
-            "x": 16.525000,
-            "y": -6.875000
+            "x": 3.000000,
+            "y": 0.000000
         },
         "alias": "C",
         "templateId": "C___Cysteine"
@@ -45,11 +45,11 @@
         "classHELM": "PEPTIDE",
         "fullName": "Alanine",
         "alias": "A",
+        "naturalAnalog": "Ala",
         "naturalAnalogShort": "A",
         "attachmentPoints": [
             {
                 "attachmentAtom": 0,
-                "type": "left",
                 "leavingGroup": {
                     "atoms": [
                         2
@@ -58,7 +58,6 @@
             },
             {
                 "attachmentAtom": 3,
-                "type": "right",
                 "leavingGroup": {
                     "atoms": [
                         4
@@ -178,11 +177,11 @@
         "classHELM": "PEPTIDE",
         "fullName": "Cysteine",
         "alias": "C",
+        "naturalAnalog": "Cys",
         "naturalAnalogShort": "C",
         "attachmentPoints": [
             {
                 "attachmentAtom": 0,
-                "type": "left",
                 "leavingGroup": {
                     "atoms": [
                         2
@@ -191,7 +190,6 @@
             },
             {
                 "attachmentAtom": 3,
-                "type": "right",
                 "leavingGroup": {
                     "atoms": [
                         4
@@ -200,7 +198,6 @@
             },
             {
                 "attachmentAtom": 7,
-                "type": "side",
                 "leavingGroup": {
                     "atoms": [
                         8

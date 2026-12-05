@@ -313,21 +313,28 @@ void KetDocumentJsonSaver::saveMonomer(JsonWriter& writer, const KetMonomer& mon
     saveStr(writer, "type", "monomer");
     saveStr(writer, "id", monomer.id());
     monomer.saveOptsToKet(writer);
+    const auto& transform = monomer.getTransformation();
     auto& pos = monomer.position();
     if (pos.has_value())
     {
         writer.Key("position");
         writer.StartObject();
         writer.Key("x");
-        saveNativeFloat(writer, pos.value().x);
+        if (transform.hasShift())
+            saveNativeFloat(writer, pos.value().x + transform.shift.x);
+        else
+            saveNativeFloat(writer, pos.value().x);
         writer.Key("y");
-        saveNativeFloat(writer, pos.value().y);
+        if (transform.hasShift())
+            saveNativeFloat(writer, pos.value().y + transform.shift.y);
+        else
+            saveNativeFloat(writer, pos.value().y);
         writer.EndObject();
     }
     saveStr(writer, "alias", monomer.alias());
     saveStr(writer, "templateId", monomer.templateId());
-    const auto& transform = monomer.getTransformation();
-    if (transform.rotate != 0 || transform.shift.x != 0 || transform.shift.y != 0)
+    // if (transform.hasTransformation())
+    if (transform.hasRotationOrFlip())
     {
         writer.Key("transformation");
         writer.StartObject();
@@ -336,6 +343,7 @@ void KetDocumentJsonSaver::saveMonomer(JsonWriter& writer, const KetMonomer& mon
             writer.Key("rotate");
             saveNativeFloat(writer, transform.rotate);
         }
+        /* Temporary add shift to monomer position, until ketcher support shift
         if (transform.shift.x != 0 || transform.shift.y != 0)
         {
             writer.Key("shift");
@@ -346,9 +354,10 @@ void KetDocumentJsonSaver::saveMonomer(JsonWriter& writer, const KetMonomer& mon
             saveNativeFloat(writer, transform.shift.y);
             writer.EndObject(); // shift
         }
+        // */
         if (transform.flip != Transformation::FlipType::none)
         {
-            writer.Key("shift");
+            writer.Key("flip");
             writer.String(transform.getFlip());
         }
         writer.EndObject(); // transform

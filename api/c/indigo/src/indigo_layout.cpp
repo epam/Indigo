@@ -99,6 +99,9 @@ CEXPORT int indigoLayout(int object)
 
             ml.make();
 
+            if (IndigoKetDocument::is(obj))
+                IndigoKetDocument::get(obj).updateLayout();
+
             if (obj.type != IndigoObject::SUBMOLECULE)
             {
                 mol->clearBondDirections();
