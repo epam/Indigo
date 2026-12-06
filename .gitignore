@@ -104,3 +104,5 @@ indigo.kdev4
 
 .claude/settings.local.json
 .claude/.cache/
+
+.venv
