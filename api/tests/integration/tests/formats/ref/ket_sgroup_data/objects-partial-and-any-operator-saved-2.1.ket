@@ -62,6 +62,8 @@
                 "fieldName": "OPERATOR_WITHOUT_QUERY",
                 "fieldData": "1",
                 "queryOp": "LIKE",
+                "x": 0.0,
+                "y": 0.0,
                 "dataFieldDescription": {
                     "fieldName": "OPERATOR_WITHOUT_QUERY",
                     "fieldValueType": "TEXT",

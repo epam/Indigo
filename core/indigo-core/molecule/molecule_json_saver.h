@@ -108,6 +108,7 @@ namespace indigo
         void saveSGroup(BaseMolecule& mol, const SGroupInfo& info, JsonWriter& writer, int id);
         // position: the point of the value as dataDisplayInformation counts it, a relative one from the centre of
         // the atoms. The objects are written from KET 2.1, the keys of KET 2.0 always, until KET 3.0
+        bool writesDataObjects() const;
         void saveDataFieldDescription(const DataSGroup& dsg, JsonWriter& writer);
         void saveDataDisplayInformation(const DataSGroup& dsg, const Vec2f& position, JsonWriter& writer);
         void saveDataSGroupKeysV2_0(const DataSGroup& dsg, JsonWriter& writer);

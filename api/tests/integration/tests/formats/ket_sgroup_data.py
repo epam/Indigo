@@ -175,13 +175,17 @@ compare_diff(
     filename + "-from-molfile-2.1.ket",
     indigo.loadMolecule(molfile).json(),
 )
-# a 2.0 document written as 2.1: the objects with every default filled in
-filename = "data-placement-and-display"
-compare_diff(
-    ref_path,
-    filename + "-saved-2.1.ket",
-    indigo.loadMoleculeFromFile(path(filename)).json(),
-)
+# a 2.0 document written as 2.1: the objects with every default filled in,
+# and fieldName, x and y next to them also for an empty name and for no
+# position; what is written loads back to the same
+for filename in ("data-placement-and-display", "data-keys-of-any-value"):
+    saved = indigo.loadMoleculeFromFile(path(filename)).json()
+    compare_diff(ref_path, filename + "-saved-2.1.ket", saved)
+    compare_diff(
+        ref_path,
+        filename + "-saved-2.1.ket",
+        indigo.loadMolecule(saved).json(),
+    )
 
 # a kind of the value or a query type outside the names is kept as it is, in 2.1 as in 2.0,
 # and read back as it is; a molfile refuses it
