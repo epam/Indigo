@@ -11,6 +11,7 @@ gen-sup-zero-next-to-real
   3  4  1  0  0  0  0
 M  STY  2   1 GEN   2 SUP
 M  SLB  2   1   1   2   2
+M  SCN  1   1 EU 
 M  SAL   1  2   1   2
 M  SDI   1  4   -0.5000   -1.5000   -0.5000    1.0000
 M  SAL   2  1   4

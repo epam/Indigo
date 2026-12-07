@@ -23,6 +23,7 @@
  10  5  1  0  0  0  0
 M  STY  2   1 MUL   2 GEN
 M  SLB  2   1   1   2   2
+M  SCN  1   2 EU 
 M  SAL   1  6   3   4   7   8   9  10
 M  SBL   1  2   2   9
 M  SPA   1  2   3   4

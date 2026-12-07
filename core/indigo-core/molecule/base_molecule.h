@@ -705,6 +705,9 @@ namespace indigo
         void mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping);
 
         void mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping);
+        // Copies the data S-groups of the whole source molecule (SGroup::holdsMoleculeData). A clone copies them; a merge
+        // leaves them to its caller, since it may add a part of another molecule
+        void copyMoleculeDataSGroups(BaseMolecule& source);
         void clearSGroups();
 
         // From the origin of a relative position of data in the model and a molfile to its origin in KET, over the atoms
@@ -835,7 +838,8 @@ namespace indigo
         void _removeBondsFromSGroup(SGroup& sgroup, Array<int>& mapping);
         void _removeBondsFromSuperatom(Superatom& sa, Array<int>& mapping);
         bool _mergeSGroupWithSubmolecule(SGroup& sgroup, SGroup& super, BaseMolecule& supermol, Array<int>& mapping, Array<int>& edge_mapping,
-                                         bool goes_with_ancestor);
+                                         bool goes_without_atoms);
+        void _mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping, bool molecule_data_only);
 
         int _transformTGroupToSGroup(int idx, int t_idx);
         int _transformSGroupToTGroup(int idx, int& tg_id);

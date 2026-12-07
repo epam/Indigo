@@ -60,6 +60,9 @@ they may overlap the bracket of a parent or of a neighbouring group.
 without atoms of its own, whose parents give it no frame, is not drawn; before this change it had no position
 and was not visible either.
 
+**When** a data S-group holds data of the whole molecule ([molfile-data-sgroups.md](molfile-data-sgroups.md)),
+**then** it is not drawn, wherever its position says, as before Indigo 1.52.
+
 ## Guarantees
 
 Deterministic for given coordinates; the same drawing in PNG, SVG, PDF and EMF. The structures of the

@@ -596,11 +596,14 @@ bool MoleculeRenderInternal::_colorAtomsFrom(const SGroup& sgroup)
     return true;
 }
 
-void MoleculeRenderInternal::_initSGroups(Tree& sgroups, std::optional<Rect2f> frame)
+void MoleculeRenderInternal::_initSGroups(Tree& sgroups, const std::vector<int>& parents, std::optional<Rect2f> frame)
 {
     if (sgroups.label != -1)
     {
         const SGroup& sgroup = _mol->sgroups.getSGroup(sgroups.label);
+        // The data of the whole molecule has no place on the picture
+        if (sgroup.holdsMoleculeData(parents[sgroups.label]))
+            return;
         if (_colorAtomsFrom(sgroup))
             return;
         if (const std::unique_ptr<SGroupRenderer> renderer = SGroupRenderer::create(sgroup))
@@ -614,7 +617,7 @@ void MoleculeRenderInternal::_initSGroups(Tree& sgroups, std::optional<Rect2f> f
     PtrArray<Tree>& children = sgroups.children();
     for (int i = 0; i < children.size(); i++)
     {
-        _initSGroups(children[i], frame);
+        _initSGroups(children[i], parents, frame);
     }
 }
 
@@ -622,7 +625,7 @@ void MoleculeRenderInternal::_initSGroups()
 {
     Tree sgroups;
     _mol->sgroups.buildTree(sgroups);
-    _initSGroups(sgroups, Rect2f(_min, _max));
+    _initSGroups(sgroups, _mol->sgroups.resolveParents(), Rect2f(_min, _max));
 }
 
 void MoleculeRenderInternal::_cloneAndFillMappings()

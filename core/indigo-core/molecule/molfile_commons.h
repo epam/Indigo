@@ -30,6 +30,7 @@ namespace indigo
     const auto MOLFILE_SGROUP_EXT_INDEX_TAG = "SLB";
     const auto MOLFILE_SGROUP_CONNECTIVITY_TAG = "SCN";
     const auto MOLFILE_SGROUP_COMPONENT_ORDER_TAG = "SNC";
+    const auto MOLFILE_SGROUP_BRACKET_STYLE_TAG = "SBT";
 
     // V3000: the key of an S-group property, "<key>=<value>".
     const auto MOLFILE_SGROUP_SUBTYPE_KEY = "SUBTYPE";
@@ -41,6 +42,13 @@ namespace indigo
     const auto MOLFILE_SGROUP_QUERY_TYPE_KEY = "QUERYTYPE";
     const auto MOLFILE_SGROUP_QUERY_OPERATOR_KEY = "QUERYOP";
     const auto MOLFILE_SGROUP_FIELD_DISPLAY_KEY = "FIELDDISP";
+    const auto MOLFILE_SGROUP_BRACKET_STYLE_KEY = "BRKTYP";
+    const auto MOLFILE_SGROUP_LABEL_KEY = "LABEL";
+
+    // M  SBT and BRKTYP: the value of round brackets; any other value is the square default, and the format has no
+    // curly brackets
+    constexpr int MOLFILE_V2000_ROUND_BRACKETS = 1;
+    const auto MOLFILE_V3000_ROUND_BRACKETS = "PAREN";
 
     // M  SDD and FIELDDISP: the number of characters to display when it is every character
     const auto MOLFILE_DATA_ALL_CHARACTERS = "ALL";

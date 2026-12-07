@@ -188,44 +188,84 @@ void BaseMolecule::mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& ma
     mergeSGroupsWithSubmolecule(mol, mapping, edge_mapping);
 }
 
-// A group without atoms of its own goes with its parent: true when it has no atoms and an atom of one of its ancestors is
-// mapped. A group with atoms goes with its atoms only. A malformed hierarchy can be cyclic, and no chain is longer than
-// the number of groups.
-static bool goesWithAncestor(MoleculeSGroups& sgroups, const std::vector<int>& parents, int idx, const Array<int>& mapping)
+static bool holdsAtomsOrBonds(const SGroup& sgroup)
 {
-    if (sgroups.getSGroup(idx).atoms.size() > 0)
+    return sgroup.atoms.size() > 0 || sgroup.getBonds().size() > 0;
+}
+
+// A group with atoms or bonds goes with them only; one with neither goes with its ancestors when one of them is kept. A
+// malformed hierarchy can be cyclic: no chain is longer than the number of groups, and a cyclic one keeps nothing.
+template <typename KeepsAncestor>
+static bool goesWithAncestor(MoleculeSGroups& sgroups, const std::vector<int>& parents, int idx, KeepsAncestor keeps)
+{
+    if (holdsAtomsOrBonds(sgroups.getSGroup(idx)))
         return false;
-    int steps = sgroups.getSGroupCount();
-    for (int parent = parents[idx]; parent >= 0 && steps > 0; parent = parents[parent], --steps)
+    bool kept = false;
+    int parent = parents[idx];
+    for (int steps = sgroups.getSGroupCount(); parent >= 0 && steps > 0; parent = parents[parent], --steps)
+        kept = kept || keeps(sgroups.getSGroup(parent));
+    return kept && parent < 0;
+}
+
+// A group with atoms is kept by them: its crossing bonds lie outside it, and the contained bonds of a data S-group lie
+// between its atoms. A group without atoms is kept by its bonds
+static bool keepsAtomOrBond(const SGroup& sgroup, const Array<int>& mapping, const Array<int>& edge_mapping)
+{
+    for (int atom : sgroup.atoms)
     {
-        for (int atom : sgroups.getSGroup(parent).atoms)
-        {
-            if (mapping[atom] >= 0)
-                return true;
-        }
+        if (mapping[atom] >= 0)
+            return true;
+    }
+    if (sgroup.atoms.size() > 0)
+        return false;
+    for (int bond : sgroup.getBonds())
+    {
+        if (edge_mapping[bond] >= 0)
+            return true;
     }
     return false;
 }
 
 void BaseMolecule::mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping)
 {
+    _mergeSGroupsWithSubmolecule(mol, mapping, edge_mapping, false);
+}
+
+void BaseMolecule::copyMoleculeDataSGroups(BaseMolecule& source)
+{
+    if (source.sgroups.getSGroupCount() == 0)
+        return;
+    QS_DEF(Array<int>, mapping);
+    QS_DEF(Array<int>, edge_mapping);
+    mapping.clear_resize(source.vertexEnd());
+    mapping.fffill();
+    edge_mapping.clear_resize(source.edgeEnd());
+    edge_mapping.fffill();
+    _mergeSGroupsWithSubmolecule(source, mapping, edge_mapping, true);
+}
+
+void BaseMolecule::_mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping, bool molecule_data_only)
+{
     // Parents are resolved in the source, before the copies take their own pool positions
     const std::vector<int> source_parents = mol.sgroups.resolveParents();
     std::unordered_map<int, int> copy_of_source;
+    const auto keeps = [&mapping, &edge_mapping](const SGroup& ancestor) { return keepsAtomOrBond(ancestor, mapping, edge_mapping); };
 
     for (int i = mol.sgroups.begin(); i != mol.sgroups.end(); i = mol.sgroups.next(i))
     {
         SGroup& supersg = mol.sgroups.getSGroup(i);
+        if (supersg.holdsMoleculeData(source_parents[i]) != molecule_data_only)
+            continue;
         int idx = sgroups.addSGroup(supersg.sgroup_type);
         SGroup& sg = sgroups.getSGroup(idx);
         sg.index = supersg.index;
         sg.ext_index = supersg.ext_index;
-        sg.parent_group = supersg.parent_group;
         sg.label.copy(supersg.label);
         sg.connectivity = supersg.connectivity;
         sg.component_order = supersg.component_order;
 
-        if (_mergeSGroupWithSubmolecule(sg, supersg, mol, mapping, edge_mapping, goesWithAncestor(mol.sgroups, source_parents, i, mapping)))
+        const bool goes_without_atoms = molecule_data_only || goesWithAncestor(mol.sgroups, source_parents, i, keeps);
+        if (_mergeSGroupWithSubmolecule(sg, supersg, mol, mapping, edge_mapping, goes_without_atoms))
         {
             copy_of_source.emplace(i, idx);
 
@@ -311,8 +351,17 @@ void BaseMolecule::mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& ma
 
     for (const auto& [source_idx, copy_idx] : copy_of_source)
     {
-        // A parent left behind is no parent, and a link by number left as it was would name a group of this molecule
-        const auto parent_copy = copy_of_source.find(source_parents[source_idx]);
+        // A parent left behind is no parent, and a link by number left as it was would name a group of this molecule. A
+        // group with neither atoms nor bonds goes with its ancestors, and its link passes to the nearest copied one. The
+        // links are written here only: removing a group the loop did not take clears the link of a copy that names it
+        sgroups.getSGroup(copy_idx).parent_group = mol.sgroups.getSGroup(source_idx).parent_group;
+        int parent = source_parents[source_idx];
+        if (!holdsAtomsOrBonds(mol.sgroups.getSGroup(source_idx)))
+        {
+            for (int steps = mol.sgroups.getSGroupCount(); parent >= 0 && copy_of_source.count(parent) == 0 && steps > 0; --steps)
+                parent = source_parents[parent];
+        }
+        const auto parent_copy = copy_of_source.find(parent);
         sgroups.setParent(copy_idx, parent_copy != copy_of_source.end() ? parent_copy->second : -1);
     }
 }
@@ -925,6 +974,7 @@ void BaseMolecule::clone(BaseMolecule& other, Array<int>* mapping, Array<int>* i
         mapping->push(i);
 
     makeSubmolecule(other, *mapping, inv_mapping, skip_flags);
+    copyMoleculeDataSGroups(other);
     _meta.clone(other._meta);
     name.copy(other.name);
     original_format = other.original_format;
@@ -974,6 +1024,7 @@ void BaseMolecule::clone_KeepIndices(BaseMolecule& other, int skip_flags)
 
     _meta.clone(other._meta);
     _mergeWithSubmolecule_Sub(other, vertices, 0, mapping, edge_mapping, skip_flags);
+    copyMoleculeDataSGroups(other);
     name.copy(other.name);
     original_format = other.original_format;
     copyProperties(other, mapping);
@@ -1021,18 +1072,47 @@ void BaseMolecule::removeAtoms(const Array<int>& indices)
     for (i = 0; i < indices.size(); i++)
         mapping[indices[i]] = -1;
 
-    // sgroups
+    // sgroups: a group goes with the last of its atoms, or of its bonds when it held no atoms. One that holds neither
+    // goes with its ancestors, as a copy takes it, unless it holds the data of the whole molecule
+    std::vector<int> parents;
+    QS_DEF(Array<int>, edge_mapping);
+    const auto keeps = [&mapping, &edge_mapping](const SGroup& ancestor) { return keepsAtomOrBond(ancestor, mapping, edge_mapping); };
+    std::vector<int> sgroups_to_remove;
+    for (j = sgroups.begin(); j != sgroups.end(); j = sgroups.next(j))
+    {
+        const SGroup& sg = sgroups.getSGroup(j);
+        if (holdsAtomsOrBonds(sg))
+            continue;
+        if (parents.empty())
+        {
+            parents = sgroups.resolveParents();
+            edge_mapping.clear_resize(edgeEnd());
+            edge_mapping.fffill();
+            for (i = edgeBegin(); i != edgeEnd(); i = edgeNext(i))
+            {
+                const Edge& edge = getEdge(i);
+                if (mapping[edge.beg] >= 0 && mapping[edge.end] >= 0)
+                    edge_mapping[i] = i;
+            }
+        }
+        if (!sg.holdsMoleculeData(parents[j]) && !goesWithAncestor(sgroups, parents, j, keeps))
+            sgroups_to_remove.push_back(j);
+    }
     for (j = sgroups.begin(); j != sgroups.end(); j = sgroups.next(j))
     {
         SGroup& sg = sgroups.getSGroup(j);
+        const bool held_atoms = sg.atoms.size() > 0;
+        const bool held_bonds_only = !held_atoms && sg.getBonds().size() > 0;
         _removeAtomsFromSGroup(sg, mapping);
         if (sg.sgroup_type == SGroup::SG_TYPE_SUP)
             _removeAtomsFromSuperatom((Superatom&)sg, mapping);
         else if (sg.sgroup_type == SGroup::SG_TYPE_MUL)
             _removeAtomsFromMultipleGroup((MultipleGroup&)sg, mapping);
-        if (sg.atoms.size() < 1)
-            removeSGroup(j);
+        if ((held_atoms && sg.atoms.size() == 0) || (held_bonds_only && sg.getBonds().size() == 0))
+            sgroups_to_remove.push_back(j);
     }
+    for (int sgroup_idx : sgroups_to_remove)
+        removeSGroup(sgroup_idx);
 
     // haptic bonds and attachment groups, in this order: a bond addresses atoms
     // directly, and the groups dropped below take their bonds with them
@@ -1111,14 +1191,44 @@ void BaseMolecule::removeBonds(const Array<int>& indices)
     for (i = 0; i < indices.size(); i++)
         mapping[indices[i]] = -1;
 
-    // sgroups
+    // sgroups: a group goes with the last of its bonds when it held no atoms, and one that holds neither atoms nor bonds
+    // goes with the ancestors that held them; without a parent, a data S-group on crossing bonds goes with the last of
+    // them, since it holds no data of the whole molecule
+    std::vector<int> parents;
+    const auto keeps = [&mapping](const SGroup& ancestor) {
+        if (ancestor.atoms.size() > 0)
+            return true;
+        for (int bond : ancestor.getBonds())
+        {
+            if (mapping[bond] >= 0)
+                return true;
+        }
+        return false;
+    };
+    std::vector<int> sgroups_to_remove;
+    for (j = sgroups.begin(); j != sgroups.end(); j = sgroups.next(j))
+    {
+        const SGroup& sg = sgroups.getSGroup(j);
+        if (holdsAtomsOrBonds(sg))
+            continue;
+        if (parents.empty())
+            parents = sgroups.resolveParents();
+        if (goesWithAncestor(sgroups, parents, j, holdsAtomsOrBonds) && !goesWithAncestor(sgroups, parents, j, keeps))
+            sgroups_to_remove.push_back(j);
+    }
     for (j = sgroups.begin(); j != sgroups.end(); j = sgroups.next(j))
     {
         SGroup& sg = sgroups.getSGroup(j);
+        const bool held_bonds_only = sg.atoms.size() == 0 && sg.getBonds().size() > 0;
+        const bool held_crossing_bonds_only = !holdsAtomsOrBonds(sg) && sg.xbonds.size() > 0 && parents[j] < 0;
         _removeBondsFromSGroup(sg, mapping);
         if (sg.sgroup_type == SGroup::SG_TYPE_SUP)
             _removeBondsFromSuperatom((Superatom&)sg, mapping);
+        if ((held_bonds_only && sg.getBonds().size() == 0) || (held_crossing_bonds_only && sg.xbonds.size() == 0))
+            sgroups_to_remove.push_back(j);
     }
+    for (int sgroup_idx : sgroups_to_remove)
+        removeSGroup(sgroup_idx);
 
     // subclass (Molecule or QueryMolecule) removes its data
     _removeBonds(indices);

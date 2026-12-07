@@ -101,7 +101,21 @@ int SGroup::getConnectivity(const char* connectivity)
 
 bool SGroup::typeHasConnectivity(int sg_type)
 {
-    return sg_type == SGroup::SG_TYPE_SRU || sg_type == SGroup::SG_TYPE_COP;
+    switch (sg_type)
+    {
+    case SGroup::SG_TYPE_SRU:
+    case SGroup::SG_TYPE_COP:
+    case SGroup::SG_TYPE_MON:
+    case SGroup::SG_TYPE_MER:
+    case SGroup::SG_TYPE_CRO:
+    case SGroup::SG_TYPE_MOD:
+    case SGroup::SG_TYPE_GRA:
+    case SGroup::SG_TYPE_ANY:
+    case SGroup::SG_TYPE_GEN:
+        return true;
+    default:
+        return false;
+    }
 }
 
 bool SGroup::hasBrackets() const
@@ -112,6 +126,11 @@ bool SGroup::hasBrackets() const
         if (isZeroLengthBracket(i))
             return false;
     return true;
+}
+
+bool SGroup::holdsMoleculeData(int parent) const
+{
+    return sgroup_type == SG_TYPE_DAT && atoms.size() == 0 && getBonds().size() == 0 && xbonds.size() == 0 && parent < 0;
 }
 
 bool SGroup::isZeroLengthBracket(int bracket_idx) const

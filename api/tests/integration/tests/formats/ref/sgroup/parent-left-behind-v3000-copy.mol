@@ -1,0 +1,16 @@
+
+  -INDIGO-01000000002D
+
+  2  0  0  0  0  0  0  0  0  0999 V2000
+    0.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0
+    3.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0
+M  STY  3   1 GEN   2 GEN   3 DAT
+M  SPL  1   3   1
+M  SLB  3   1   1   2   3   3   4
+M  SCN  2   1 EU    2 EU 
+M  SAL   1  1   1
+M  SAL   2  1   2
+M  SDT   3 note                                                                 
+M  SDD   3     0.0000    0.0000    AA    ALL  1       1  
+M  SED   3 inner
+M  END

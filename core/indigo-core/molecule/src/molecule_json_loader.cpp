@@ -2453,6 +2453,7 @@ void MoleculeJsonLoader::loadMolecule(BaseMolecule& mol, bool load_arrows)
 
         Array<int> mapping;
         mol.mergeWithMolecule(*pmol, &mapping, 0);
+        mol.copyMoleculeDataSGroups(*pmol);
         mol_mappings.push().copy(mapping);
 
         ag_mappings.push_back(mol_node.HasMember(KetKeyAttachmentGroups) ? parseAttachmentGroups(mol_node[KetKeyAttachmentGroups], mol, mapping)

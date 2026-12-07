@@ -1,0 +1,70 @@
+*** Repeat pattern, round brackets and label of every type ***
+read from polymer-types-all-fields-v2000
+polymer-types-all-fields-v2000-2000.mol:SUCCEED
+polymer-types-all-fields-v2000-3000.mol:SUCCEED
+read from polymer-types-all-fields-v3000
+polymer-types-all-fields-v2000-2000.mol:SUCCEED
+polymer-types-all-fields-v3000-3000.mol:SUCCEED
+*** Clone and merge ***
+the same after clone()
+polymer-types-all-fields-v2000-3000.mol:SUCCEED
+the same after merge into an empty molecule
+polymer-types-all-fields-v2000-3000.mol:SUCCEED
+the same after clone()
+polymer-types-all-fields-v3000-3000.mol:SUCCEED
+the same after merge into an empty molecule
+polymer-types-all-fields-v3000-3000.mol:SUCCEED
+*** Each component on its own ***
+polymer-types-all-fields-v3000-components.sdf:SUCCEED
+*** Read back ***
+polymer-types-all-fields-v2000-2000.mol:SUCCEED
+polymer-types-all-fields-v2000-3000.mol:SUCCEED
+*** Repeat pattern values of the polymer types ***
+read from polymer-types-repeat-patterns-v2000
+polymer-types-repeat-patterns-v2000-2000.mol:SUCCEED
+polymer-types-repeat-patterns-v2000-3000.mol:SUCCEED
+read from polymer-types-repeat-patterns-v3000
+polymer-types-repeat-patterns-v2000-2000.mol:SUCCEED
+polymer-types-repeat-patterns-v2000-3000.mol:SUCCEED
+*** Round brackets with coordinates on every type ***
+round-brackets-with-coordinates-v3000-2000.mol:SUCCEED
+round-brackets-with-coordinates-v3000-3000.mol:SUCCEED
+*** Bracket style values ***
+bracket-style-values-v2000: square S-groups 0, 2, 3; round S-groups 1
+bracket-style-values-v3000: square S-groups 0, 2, 3; round S-groups 1
+read from bracket-style-values-v2000
+bracket-style-values-v2000-2000.mol:SUCCEED
+bracket-style-values-v2000-3000.mol:SUCCEED
+read from bracket-style-values-v3000
+bracket-style-values-v2000-2000.mol:SUCCEED
+bracket-style-values-v2000-3000.mol:SUCCEED
+*** Curly brackets ***
+bracket-style-values-v2000-2000.mol:SUCCEED
+bracket-style-values-v2000-3000.mol:SUCCEED
+curly S-groups after clone(): 0
+curly S-groups after merge into an empty molecule: 0
+curly S-groups after the first component: 0
+*** Round brackets of a data S-group ***
+data-sgroups-round-brackets-v2000-2000.mol:SUCCEED
+data-sgroups-round-brackets-v2000-3000.mol:SUCCEED
+*** Labels that V3000 writes in double quotes ***
+label-with-quotes-v2000-2000.mol:SUCCEED
+the same read back
+label-with-quotes-v2000-2000.mol:SUCCEED
+label-with-quotes-v2000-3000.mol:SUCCEED
+the same read back
+label-with-quotes-v2000-3000.mol:SUCCEED
+label-with-hyphen-and-tab-v2000-2000.mol:SUCCEED
+the same read back
+label-with-hyphen-and-tab-v2000-2000.mol:SUCCEED
+label-with-hyphen-and-tab-v2000-3000.mol:SUCCEED
+the same read back
+label-with-hyphen-and-tab-v2000-3000.mol:SUCCEED
+*** A line that ends early keeps the next one ***
+bracket-style-short-line-v2000-2000.mol:SUCCEED
+bracket-style-short-line-v2000-3000.mol:SUCCEED
+*** Values that are skipped ***
+bracket-style-sgroup-without-sty-v2000-2000.mol:SUCCEED
+bracket-style-sgroup-without-sty-v2000-3000.mol:SUCCEED
+*** Input that is rejected ***
+bracket-style-sgroup-beyond-list-v2000: molfile loader: M SBT refers to undefined Sgroup 3

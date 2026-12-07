@@ -86,7 +86,8 @@ namespace indigo
         enum
         {
             BRACKET_STYLE_SQUARE = 0,
-            BRACKET_STYLE_ROUND
+            BRACKET_STYLE_ROUND,
+            BRACKET_STYLE_CURLY
         };
 
         enum
@@ -161,6 +162,10 @@ namespace indigo
         // bracket coordinates
         bool hasBrackets() const;
         bool isZeroLengthBracket(int bracket_idx) const;
+
+        // A data S-group with neither atoms, bonds, crossing bonds nor a parent, as resolveParents finds it, holds data
+        // of the whole molecule
+        bool holdsMoleculeData(int parent) const;
 
         Array<char> label;                  // SMT in Molfile format (LABEL in V3000)
         Nullable<int> brk_style;            // represented with SBT in Molfile format

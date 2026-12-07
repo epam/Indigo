@@ -1735,6 +1735,10 @@ void MoleculeJsonSaver::saveRoot(BaseMolecule& mol, JsonWriter& writer)
         }
     }
 
+    // KET has no node for the data of the whole molecule; the first molecule node holds it
+    if (!_no_template_molecules.empty())
+        _no_template_molecules.front()->copyMoleculeDataSGroups(mol);
+
     collectAttachmentGroups(mol);
 
     if (_rmd)

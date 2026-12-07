@@ -13,6 +13,7 @@
   4  5  1  0  0  0  0
 M  STY  4   1 GEN   2 GEN   3 GEN   4 GEN
 M  SLB  4   1   1   2   2   3   3   4   4
+M  SCN  4   1 EU    2 EU    3 EU    4 EU 
 M  SAL   1  2   1   2
 M  SAL   2  2   2   3
 M  SAL   3  2   3   4

@@ -910,7 +910,7 @@ void MolfileLoader::_readCtab2000()
                 }
                 _scanner.skipLine();
             }
-            else if (strncmp(chars, MOLFILE_SGROUP_PARENT_TAG, 3) == 0 || strncmp(chars, "SBT", 3) == 0)
+            else if (strncmp(chars, MOLFILE_SGROUP_PARENT_TAG, 3) == 0)
             {
                 int n = _scanner.readIntFix(3);
 
@@ -922,12 +922,7 @@ void MolfileLoader::_readCtab2000()
                     SGroup* sgroup = &_bmol->sgroups.getSGroup(_sgroup_mapping[sgroup_idx]);
 
                     _scanner.skip(1);
-                    int value = _scanner.readIntFix(3);
-
-                    if (strncmp(chars, MOLFILE_SGROUP_PARENT_TAG, 3) == 0)
-                        sgroup->parent_group = value;
-                    else
-                        sgroup->brk_style = value;
+                    sgroup->parent_group = _scanner.readIntFix(3);
                 }
                 _scanner.skipLine();
             }
@@ -1218,6 +1213,20 @@ void MolfileLoader::_readCtab2000()
                     const int component_order = order_scanner.readIntFix(static_cast<int>(strlen(entry.value)));
                     if (_sgroup_mapping[entry.sgroup_idx] >= 0)
                         _applyComponentOrder(_bmol->sgroups.getSGroup(_sgroup_mapping[entry.sgroup_idx]), component_order);
+                }
+            }
+            else if (strncmp(chars, MOLFILE_SGROUP_BRACKET_STYLE_TAG, 3) == 0)
+            {
+                // M  SBTnn8 sss ttt ...
+                std::vector<SGroupLineEntry> entries;
+                _readSGroupEntryLine(MOLFILE_SGROUP_BRACKET_STYLE_TAG, entries);
+                for (const SGroupLineEntry& entry : entries)
+                {
+                    BufferScanner style_scanner(entry.value);
+                    const int style = style_scanner.readIntFix(static_cast<int>(strlen(entry.value)));
+                    if (_sgroup_mapping[entry.sgroup_idx] >= 0)
+                        _bmol->sgroups.getSGroup(_sgroup_mapping[entry.sgroup_idx]).brk_style =
+                            style == MOLFILE_V2000_ROUND_BRACKETS ? SGroup::BRACKET_STYLE_ROUND : SGroup::BRACKET_STYLE_SQUARE;
                 }
             }
             else if (strncmp(chars, "MRV", 3) == 0)

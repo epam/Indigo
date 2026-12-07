@@ -1389,15 +1389,15 @@ void MolfileLoader::_readSGroup3000(const char* str)
             int parent = scanner.readInt();
             sgroup->parent_group = parent;
         }
-        else if (strcmp(entity.ptr(), "BRKTYP") == 0)
+        else if (strcmp(entity.ptr(), MOLFILE_SGROUP_BRACKET_STYLE_KEY) == 0)
         {
             QS_DEF(Array<char>, style);
             style.clear();
             scanner.readWord(style, 0);
             if (strcmp(style.ptr(), "BRACKET") == 0)
-                sgroup->brk_style = _BRKTYP_SQUARE;
-            if (strcmp(style.ptr(), "PAREN") == 0)
-                sgroup->brk_style = _BRKTYP_ROUND;
+                sgroup->brk_style = SGroup::BRACKET_STYLE_SQUARE;
+            if (strcmp(style.ptr(), MOLFILE_V3000_ROUND_BRACKETS) == 0)
+                sgroup->brk_style = SGroup::BRACKET_STYLE_ROUND;
         }
         else if (strcmp(entity.ptr(), "BRKXYZ") == 0)
         {
@@ -1484,25 +1484,9 @@ void MolfileLoader::_readSGroup3000(const char* str)
                 _checkDataField(DataSGroup::isValidQueryOperator(dsg->queryoper.ptr()), MOLFILE_SGROUP_QUERY_OPERATOR_KEY, sgroup_idx, dsg->queryoper.ptr(),
                                 DataSGroup::INVALID_QUERY_OPERATOR);
         }
-        else if (strcmp(entity.ptr(), "LABEL") == 0)
+        else if (strcmp(entity.ptr(), MOLFILE_SGROUP_LABEL_KEY) == 0)
         {
-            bool has_quote = false;
-            while (!scanner.isEOF())
-            {
-                char c = scanner.readChar();
-                if (c == '"')
-                {
-                    if (has_quote)
-                        break;
-                    else
-                        has_quote = true;
-                    continue;
-                }
-                if (c == ' ' && !has_quote)
-                    break;
-                sgroup->label.push(c);
-            }
-            sgroup->label.push(0);
+            _readStringInQuotes(scanner, &sgroup->label);
         }
         else if (strcmp(entity.ptr(), "CLASS") == 0)
         {
