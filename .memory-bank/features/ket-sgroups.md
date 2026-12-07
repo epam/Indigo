@@ -47,8 +47,9 @@ Data S-groups (since Indigo 1.51):
   (`fieldName`, `fieldValueType` `FORMATTED` / `NUMERIC` / `TEXT`, `fieldUnits`, `queryType` `DATA` / `QUERY`,
   `queryOperator`) and `dataDisplayInformation` (`position`, `display` `ATTACHED` / `DETACHED`, `placement`
   `ABSOLUTE` / `RELATIVE`, `displayUnits`, `displayedChars`, `fieldTag`, `daspPosition`), every field with a default
-  written, after the keys of KET 2.0, which stay as a 2.0 document has them and are deprecated until KET 3.0. Saved
-  as 2.0 it carries the 2.0 keys only.
+  written, after the keys of KET 2.0, which mean what they mean in a 2.0 document and are deprecated until KET 3.0.
+  The contract requires `fieldName`, `x` and `y` next to the objects, so a 2.1 document has them always, an empty
+  name and (0, 0) included. Saved as 2.0 it carries the 2.0 keys only.
 - WHEN the model holds a field type, a query type or an operator outside the names THEN KET writes the value as it
   is, in 2.1 as in 2.0, and reads it back as it is; a molfile refuses it when it is written (the molfile writer and
   readers hold the format's sets).
@@ -62,9 +63,9 @@ Data S-groups (since Indigo 1.51):
 - WHEN the 2.0 keys are read or written THEN they mean what they have always meant in Indigo, which is not what
   their names say in the 2.1 objects: `placement: true` is a relative position, `display: true` shows the units,
   `dataDetached: false` is an attached label and no `dataDetached` a detached one. `x` and `y` are the position a
-  molfile has, a relative one counted from the first atom; `display: true` sets it to (0, 0) without them. A key is
-  written only when its value is set: no `fieldName` for an empty name, no `x` and `y` for a position that was never
-  given. A value of the right JSON type is read as it is — a coordinate with more decimals than a molfile keeps, a
+  molfile has, a relative one counted from the first atom; `display: true` sets it to (0, 0) without them. In a 2.0
+  document a key is written only when its value is set: no `fieldName` for an empty name, no `x` and `y` for a
+  position that was never given. A value of the right JSON type is read as it is — a coordinate with more decimals than a molfile keeps, a
   tag of any length, of which the first byte is taken. Another JSON type fails the load, and so do the two values
   no writer can carry further: a coordinate single precision does not hold and a negative `displayedChars`.
 - WHEN `dataDisplayInformation` gives a relative position THEN it is (0, 0) without `x` and `y`. That position is

@@ -250,25 +250,38 @@ void MoleculeJsonSaver::saveDataDisplayInformation(const DataSGroup& dsg, const 
     writer.EndObject();
 }
 
+bool MoleculeJsonSaver::writesDataObjects() const
+{
+    return ket_version >= KETVersion2_1;
+}
+
 // The keys of a data S-group next to its type and atoms, in the order and the meaning of a KET 2.0 document, each only
 // when its value is set: dataDetached false for attached data, placement true for a relative position, display true
 // for units shown; x and y are the position the model keeps, a relative one counted from the first atom. fieldData
-// and context, which follows it, stay in KET 2.1; the others are deprecated there.
+// and context, which follows it, stay in KET 2.1; the others are deprecated there. A KET 2.1 document requires
+// fieldName, x and y next to its objects: there they are written also for an empty name and for no position, as 0.
 void MoleculeJsonSaver::saveDataSGroupKeysV2_0(const DataSGroup& dsg, JsonWriter& writer)
 {
-    saveTextIfSet(KetKeyFieldNameV2_0, dsg.name, writer);
+    if (writesDataObjects())
+    {
+        writer.Key(KetKeyFieldNameV2_0);
+        writer.String(DataSGroup::textOf(dsg.name));
+    }
+    else
+        saveTextIfSet(KetKeyFieldNameV2_0, dsg.name, writer);
     saveTextIfSet(KetKeyFieldData, dsg.data, writer);
     saveTextIfSet(KetKeyContext, dsg.context, writer);
     saveTextIfSet(KetKeyFieldTypeV2_0, dsg.description, writer);
     saveTextIfSet(KetKeyQueryTypeV2_0, dsg.querycode, writer);
     saveTextIfSet(KetKeyQueryOpV2_0, dsg.queryoper, writer);
 
-    if (dsg.display_pos.has_value())
+    if (writesDataObjects() || dsg.display_pos.has_value())
     {
+        const Vec2f position = dsg.displayPosition();
         writer.Key(KetKeyXV2_0);
-        writeFloat(writer, dsg.display_pos.value().x);
+        writeFloat(writer, position.x);
         writer.Key(KetKeyYV2_0);
-        writeFloat(writer, dsg.display_pos.value().y);
+        writeFloat(writer, position.y);
     }
     if (!dsg.detached)
     {
@@ -317,7 +330,7 @@ void MoleculeJsonSaver::saveSGroup(BaseMolecule& mol, const SGroupInfo& info, Js
         saveDataSGroupKeysV2_0(dsg, writer);
         // from KET 2.1 the two objects as well, next to the keys of KET 2.0 until KET 3.0; a relative position of
         // the object counts from the centre of the atoms
-        if (ket_version >= KETVersion2_1)
+        if (writesDataObjects())
         {
             Vec2f position = dsg.displayPosition();
             if (dsg.relative)
