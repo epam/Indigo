@@ -60,9 +60,7 @@
                 ],
                 "fieldName": "F",
                 "fieldData": "1",
-                "tag": "ab",
-                "x": 0.0,
-                "y": 0.0
+                "displayedChars": 2.5
             }
         ]
     }

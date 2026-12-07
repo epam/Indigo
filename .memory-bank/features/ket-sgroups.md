@@ -47,8 +47,8 @@ Data S-groups (since Indigo 1.51):
   (`fieldName`, `fieldValueType` `FORMATTED` / `NUMERIC` / `TEXT`, `fieldUnits`, `queryType` `DATA` / `QUERY`,
   `queryOperator`) and `dataDisplayInformation` (`position`, `display` `ATTACHED` / `DETACHED`, `placement`
   `ABSOLUTE` / `RELATIVE`, `displayUnits`, `displayedChars`, `fieldTag`, `daspPosition`), every field with a default
-  written, and next to them the keys of KET 2.0 with the same values, deprecated until KET 3.0. Saved as 2.0 it
-  carries the 2.0 keys only.
+  written, after the keys of KET 2.0, which stay as a 2.0 document has them and are deprecated until KET 3.0. Saved
+  as 2.0 it carries the 2.0 keys only.
 - WHEN the model holds a field type, a query type or an operator outside the names THEN KET writes the value as it
   is, in 2.1 as in 2.0, and reads it back as it is; a molfile refuses it when it is written (the molfile writer and
   readers hold the format's sets).
@@ -59,12 +59,16 @@ Data S-groups (since Indigo 1.51):
   and the value. A `queryOperator` outside the nine names (`EQUAL`, `NOT_EQUAL`,
   `LESS`, `LESS_OR_EQUAL`, `GREATER`, `GREATER_OR_EQUAL`, `BETWEEN`, `CONTAINS`, `LIKE`) is kept as the text it is,
   and written whenever it is set, with or without `QUERY`.
-- WHEN the 2.0 keys are read THEN `placement: false` is a relative position and `true` or no key an absolute one,
-  `display: true` is an attached label, a relative position without `x` and `y` is (0, 0). A relative position is
+- WHEN the 2.0 keys are read or written THEN they mean what they have always meant in Indigo, which is not what
+  their names say in the 2.1 objects: `placement: true` is a relative position, `display: true` shows the units,
+  `dataDetached: false` is an attached label and no `dataDetached` a detached one. `x` and `y` are the position a
+  molfile has, a relative one counted from the first atom; `display: true` sets it to (0, 0) without them. A key is
+  written only when its value is set: no `fieldName` for an empty name, no `x` and `y` for a position that was never
+  given. A value of the right JSON type is read whatever it is — the tag is the first character of its string — and
+  another JSON type fails the load.
+- WHEN `dataDisplayInformation` gives a relative position THEN it is (0, 0) without `x` and `y`. That position is
   the offset from the centre of the group's atoms — of the nearest ancestor with atoms for a group without its own;
   a molfile counts from the first atom, and the conversion happens on the way in and out.
-- WHEN a data S-group is written as 2.0 THEN `fieldName`, `x` and `y` are always there, `display: true` on an attached
-  label and `placement: false` on a relative one; `dataDetached` is read but no longer written.
 - WHEN a data S-group has `context` (`Fragment`, `Atom`, `Bond`, `Group`, `Multifragment`) THEN it is kept through
   KET, CMF and a copy of the structure.
 - WHEN a KET value lies outside what a molfile holds — an operator outside the nine, a field name over 30 characters,
@@ -90,8 +94,9 @@ Data S-groups (since Indigo 1.51):
 - `MON`, `MER`, `CRO`, `MOD`, `GRA` and `ANY` are refused by the reader and the writer.
 - A data S-group with neither atoms nor a parent is lost when the structure is copied, saved to KET or read from KET;
   a molfile keeps it.
-- KET 2.0 has no place for "show the units": the flag is lost when a structure is saved as 2.0; the
-  `dataDisplayInformation` object of 2.1 keeps it as `displayUnits`. Indigo before 1.51 wrote the flag under
-  `display`, which means "attached" by the contract.
-- Indigo before 1.51 reads `placement: false` as an absolute position, and compares the document version as a string,
-  so it drops the text nodes of a document whose `ket_version` is 2.1.0.
+- The 2.0 keys of a data S-group do not mean in Indigo what an editor may mean by them: a document whose
+  `display: true` stands for an attached label and whose `placement: true` for an absolute position is read as units
+  shown and a relative position. Only the objects of 2.1 are unambiguous.
+- Indigo 1.51.0-rc.1 alone read and wrote the 2.0 keys in the meaning of the 2.1 objects.
+- Indigo before 1.51 compares the document version as a string, so it drops the text nodes of a document whose
+  `ket_version` is 2.1.0.

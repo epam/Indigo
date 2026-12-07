@@ -66,12 +66,24 @@
                     1,
                     2
                 ],
-                "fieldName": "RELATIVE_ATTACHED",
+                "fieldName": "PLACEMENT_TRUE_IS_RELATIVE",
                 "fieldData": "1",
                 "x": 1.0,
                 "y": 2.0,
-                "placement": false,
-                "display": true
+                "placement": true
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldName": "PLACEMENT_FALSE_IS_ABSOLUTE",
+                "fieldData": "1",
+                "x": 1.0,
+                "y": 2.0,
+                "placement": false
             },
             {
                 "type": "DAT",
@@ -93,29 +105,36 @@
                     1,
                     2
                 ],
-                "fieldName": "PLACEMENT_TRUE_IS_ABSOLUTE",
+                "fieldName": "DISPLAY_TRUE_SHOWS_UNITS",
                 "fieldData": "1",
-                "x": 1.0,
-                "y": 2.0,
-                "placement": true
-            },
-            {
-                "type": "DAT",
-                "atoms": [],
-                "fieldName": "RELATIVE_TO_PARENT_ATOMS",
-                "fieldData": "1",
-                "parentId": 1,
-                "x": 1.0,
-                "y": 2.0,
-                "placement": false
+                "fieldType": "kg",
+                "x": 3.0,
+                "y": 4.0,
+                "display": true
             },
             {
                 "type": "DAT",
                 "atoms": [
-                    0
+                    0,
+                    1,
+                    2
                 ],
-                "fieldName": "",
-                "fieldData": "1"
+                "fieldName": "DISPLAY_FALSE_LEAVES_ATTACHED",
+                "fieldData": "1",
+                "x": 3.0,
+                "y": 4.0,
+                "dataDetached": false,
+                "display": false
+            },
+            {
+                "type": "DAT",
+                "atoms": [],
+                "fieldName": "RELATIVE_WITHOUT_ATOMS",
+                "fieldData": "1",
+                "parentId": 1,
+                "x": 1.0,
+                "y": 2.0,
+                "placement": true
             }
         ]
     }

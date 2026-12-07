@@ -58,11 +58,9 @@
                     1,
                     2
                 ],
-                "fieldData": "1",
                 "fieldName": "OPERATOR_WITHOUT_QUERY",
-                "queryOp": "LIKE",
-                "x": 0.0,
-                "y": 0.0
+                "fieldData": "1",
+                "queryOp": "LIKE"
             },
             {
                 "type": "DAT",
@@ -71,13 +69,13 @@
                     1,
                     2
                 ],
-                "fieldData": "1",
                 "fieldName": "OPERATOR_OUTSIDE_THE_NAMES",
+                "fieldData": "1",
                 "queryType": "IQ",
                 "queryOp": "~",
-                "x": 1.5,
+                "x": 3.5,
                 "y": 0.0,
-                "placement": false
+                "placement": true
             },
             {
                 "type": "DAT",
@@ -86,8 +84,8 @@
                     1,
                     2
                 ],
-                "fieldData": "1",
                 "fieldName": "OPERATOR_BY_NAME",
+                "fieldData": "1",
                 "queryType": "IQ",
                 "queryOp": ">=",
                 "x": 1.0,
