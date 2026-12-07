@@ -1,7 +1,9 @@
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <cstring>
 #include <iterator>
+#include <limits>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -1189,7 +1191,7 @@ namespace
     const char* const NOT_A_STRING = "is not a string";
     const char* const NOT_A_BOOLEAN = "is not a boolean";
     const char* const NOT_A_NUMBER = "is not a number";
-    const char* const NOT_AN_INTEGER = "is not an integer";
+    const char* const BEYOND_SINGLE_PRECISION = "is beyond single precision";
     const char* const NOT_AN_OBJECT = "is not an object";
     const char* const NOT_A_SINGLE_CHARACTER = "is not a single character";
 
@@ -1234,9 +1236,10 @@ namespace
         return value.IsNumber();
     }
 
-    bool isInt(const Value& value)
+    // A number the model can keep: it holds a coordinate in single precision
+    bool isSinglePrecision(const Value& value)
     {
-        return value.IsInt();
+        return value.IsNumber() && std::fabs(value.GetDouble()) <= std::numeric_limits<float>::max();
     }
 
     bool isObject(const Value& value)
@@ -1289,15 +1292,19 @@ namespace
             checkDataKey(s, key, sgroup_name, isString, NOT_A_STRING);
     }
 
-    // The keys of KET 2.0 for the display of a data S-group, each of its JSON type and no more: the reader takes any
-    // value of that type
+    // The keys of KET 2.0 for the display of a data S-group, each of its JSON type, and the two values no writer can
+    // carry further: a coordinate single precision does not hold and a negative number of characters. Any other
+    // value of the type is read: a coordinate with more decimals than a molfile keeps, a tag of any length.
     void checkDataDisplayKeysV2_0(const Value& s, const std::string& sgroup_name)
     {
         for (const char* key : {KetKeyPlacementV2_0, KetKeyDisplayV2_0, KetKeyDataDetachedV2_0})
             checkDataKey(s, key, sgroup_name, isBool, NOT_A_BOOLEAN);
         for (const char* key : {KetKeyXV2_0, KetKeyYV2_0})
+        {
             checkDataKey(s, key, sgroup_name, isNumber, NOT_A_NUMBER);
-        checkDataKey(s, KetKeyDisplayedCharsV2_0, sgroup_name, isInt, NOT_AN_INTEGER);
+            checkDataKey(s, key, sgroup_name, isSinglePrecision, BEYOND_SINGLE_PRECISION);
+        }
+        checkDataKey(s, KetKeyDisplayedCharsV2_0, sgroup_name, isNonNegativeInt, DataSGroup::INVALID_DISPLAYED_CHARS);
         checkDataKey(s, KetKeyTagV2_0, sgroup_name, isString, NOT_A_STRING);
     }
 
@@ -1362,13 +1369,13 @@ namespace
             field.clear();
     }
 
-    bool hasDisplayPoint(const Value& holder)
+    bool hasXY(const Value& holder)
     {
         return holder.HasMember(KetKeyX) || holder.HasMember(KetKeyY);
     }
 
     // The point of the value from the x and y of the holder, 0 for an absent one
-    Vec2f displayPoint(const Value& holder)
+    Vec2f pointFromXY(const Value& holder)
     {
         return Vec2f(holder.HasMember(KetKeyX) ? holder[KetKeyX].GetFloat() : 0.0f, holder.HasMember(KetKeyY) ? holder[KetKeyY].GetFloat() : 0.0f);
     }
@@ -1389,12 +1396,12 @@ namespace
     // The display of a data S-group from the keys of KET 2.0, in the meaning Indigo gives them: placement true is a
     // relative position; display true shows the units, and sets the position even without x and y; dataDetached
     // false attaches the value, and without the key it is detached. x and y are the position the model keeps: a
-    // relative one counts from the first atom. The tag is the first character of its string.
+    // relative one counts from the first atom. The tag is the first byte of its string.
     void readDataDisplayKeysV2_0(const Value& s, DataSGroup& dsg)
     {
         const bool shows_units = s.HasMember(KetKeyDisplayV2_0) && s[KetKeyDisplayV2_0].GetBool();
-        if (hasDisplayPoint(s) || shows_units)
-            dsg.display_pos.set(displayPoint(s));
+        if (hasXY(s) || shows_units)
+            dsg.display_pos.set(pointFromXY(s));
         dsg.detached = !s.HasMember(KetKeyDataDetachedV2_0) || s[KetKeyDataDetachedV2_0].GetBool();
         if (s.HasMember(KetKeyPlacementV2_0))
             dsg.relative = s[KetKeyPlacementV2_0].GetBool();
@@ -1438,8 +1445,8 @@ namespace
         dsg.relative = object.HasMember(KetKeyPlacement) && std::strcmp(object[KetKeyPlacement].GetString(), KetPlacementRelative) == 0;
         const Value no_position(rapidjson::kObjectType);
         const Value& position = object.HasMember(KetKeyPosition) ? object[KetKeyPosition] : no_position;
-        if (hasDisplayPoint(position) || dsg.relative)
-            dsg.display_pos.set(displayPoint(position));
+        if (hasXY(position) || dsg.relative)
+            dsg.display_pos.set(pointFromXY(position));
         if (object.HasMember(KetKeyDisplayUnits))
             dsg.display_units = object[KetKeyDisplayUnits].GetBool();
         if (object.HasMember(KetKeyDisplayedChars))

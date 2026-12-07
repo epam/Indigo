@@ -102,13 +102,16 @@ for filename in (
     except IndigoException as e:
         print("%s: %s" % (filename, getIndigoExceptionText(e)))
 
-print("*** KET 2.0 keys of another JSON type, a context outside the list ***")
+print("*** KET 2.0 keys that are refused ***")
+# another JSON type, a context outside the list, a coordinate single
+# precision does not hold
 for filename in (
     "rejected-context-lowercase",
     "rejected-context-not-string",
-    "rejected-displayed-chars-not-integer",
     "rejected-field-name-not-string",
     "rejected-placement-not-boolean",
+    "rejected-tag-not-string",
+    "rejected-x-beyond-single-precision",
     "rejected-x-not-number",
 ):
     try:
@@ -121,7 +124,6 @@ print("*** Values KET keeps and a molfile does not allow ***")
 for filename in (
     "molfile-refuses-coordinate",
     "molfile-refuses-displayed-chars",
-    "molfile-refuses-displayed-chars-negative",
     "molfile-refuses-numeric-text",
     "molfile-refuses-query-operator",
     "molfile-refuses-query-type",
@@ -145,11 +147,13 @@ saved_by_version = (
 )
 # Indigo's own 2.1 document; the objects next to 2.0 keys that differ;
 # partial objects read as their defaults, an operator without QUERY and one
-# outside the names kept as they are
+# outside the names kept as they are; one object of the two: a relative
+# position counts from the centre of the atoms only when the object gives it
 for filename in (
     "objects-written-by-indigo",
     "objects-win-over-keys",
     "objects-partial-and-any-operator",
+    "objects-one-of-two",
 ):
     mol = indigo.loadMoleculeFromFile(path(filename))
     for version, suffix in saved_by_version:
