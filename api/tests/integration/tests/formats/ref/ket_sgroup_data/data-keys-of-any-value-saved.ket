@@ -123,16 +123,6 @@
                     1,
                     2
                 ],
-                "fieldName": "CHARS_NEGATIVE",
-                "fieldData": "1"
-            },
-            {
-                "type": "DAT",
-                "atoms": [
-                    0,
-                    1,
-                    2
-                ],
                 "fieldName": "X_BEYOND_FOUR_DECIMALS_OF_FLOAT",
                 "fieldData": "1",
                 "x": 1234.5677490234376,

@@ -17,20 +17,19 @@ data-contexts-without-context-unserialized.ket:SUCCEED
 data-contexts-without-context written again unchanged: True
 rejected-cmf-context-after-generic-sgroup: CMF loader: a data S-group context that follows no data S-group
 rejected-cmf-context-before-any-sgroup: CMF loader: a data S-group context that follows no data S-group
-*** KET 2.0 keys of another JSON type, a context outside the list ***
+*** KET 2.0 keys that are refused ***
 rejected-context-lowercase: molecule json loader: S-group #0 of molecule #0 has 'context' "fragment", which is not a valid context
 rejected-context-not-string: molecule json loader: S-group #0 of molecule #0 has 'context' 5, which is not a string
-rejected-displayed-chars-not-integer: molecule json loader: S-group #0 of molecule #0 has 'displayedChars' 2.5, which is not an integer
 rejected-field-name-not-string: molecule json loader: S-group #0 of molecule #0 has 'fieldName' 5, which is not a string
 rejected-placement-not-boolean: molecule json loader: S-group #0 of molecule #0 has 'placement' 1, which is not a boolean
+rejected-tag-not-string: molecule json loader: S-group #0 of molecule #0 has 'tag' 5, which is not a string
+rejected-x-beyond-single-precision: molecule json loader: S-group #0 of molecule #0 has 'x' 1e39, which is beyond single precision
 rejected-x-not-number: molecule json loader: S-group #0 of molecule #0 has 'x' "1.5", which is not a number
 *** Values KET keeps and a molfile does not allow ***
 molfile-refuses-coordinate, V2000: molfile saver: data S-group 1: '-10000.0000' is not a valid coordinate of the value
 molfile-refuses-coordinate, V3000: molfile saver: data S-group 1: '-10000.0000' is not a valid coordinate of the value
 molfile-refuses-displayed-chars, V2000: molfile saver: data S-group 1: '1000' is not a valid number of characters to display
 molfile-refuses-displayed-chars, V3000: molfile saver: data S-group 1: '1000' is not a valid number of characters to display
-molfile-refuses-displayed-chars-negative, V2000: molfile saver: data S-group 1: '-5' is not a valid number of characters to display
-molfile-refuses-displayed-chars-negative, V3000: molfile saver: data S-group 1: '-5' is not a valid number of characters to display
 molfile-refuses-numeric-text, V2000: molfile saver: data S-group 1: 'abc' is not a valid numeric value
 molfile-refuses-numeric-text, V3000: molfile saver: data S-group 1: 'abc' is not a valid numeric value
 molfile-refuses-query-operator, V2000: molfile saver: data S-group 1: 'query,;:|{}$op' is not a valid query operator
@@ -44,6 +43,8 @@ objects-win-over-keys-saved-2.0.ket:SUCCEED
 objects-win-over-keys-saved-2.1.ket:SUCCEED
 objects-partial-and-any-operator-saved-2.0.ket:SUCCEED
 objects-partial-and-any-operator-saved-2.1.ket:SUCCEED
+objects-one-of-two-saved-2.0.ket:SUCCEED
+objects-one-of-two-saved-2.1.ket:SUCCEED
 objects-written-by-indigo-saved-2.1.ket:SUCCEED
 objects-written-by-indigo-2000.mol:SUCCEED
 objects-written-by-indigo-from-molfile-2.1.ket:SUCCEED

@@ -250,10 +250,10 @@ void MoleculeJsonSaver::saveDataDisplayInformation(const DataSGroup& dsg, const 
     writer.EndObject();
 }
 
-// The keys of a data S-group next to its type and atoms, in the order and the meaning Indigo has written them since
-// KET 2.0, each only when its value is set: dataDetached false for attached data, placement true for a relative
-// position, display true for units shown; x and y are the position the model keeps, a relative one counted from the
-// first atom. fieldData and context stay in KET 2.1; the others are deprecated there.
+// The keys of a data S-group next to its type and atoms, in the order and the meaning of a KET 2.0 document, each only
+// when its value is set: dataDetached false for attached data, placement true for a relative position, display true
+// for units shown; x and y are the position the model keeps, a relative one counted from the first atom. fieldData
+// and context, which follows it, stay in KET 2.1; the others are deprecated there.
 void MoleculeJsonSaver::saveDataSGroupKeysV2_0(const DataSGroup& dsg, JsonWriter& writer)
 {
     saveTextIfSet(KetKeyFieldNameV2_0, dsg.name, writer);

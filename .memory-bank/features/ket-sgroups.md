@@ -64,8 +64,9 @@ Data S-groups (since Indigo 1.51):
   `dataDetached: false` is an attached label and no `dataDetached` a detached one. `x` and `y` are the position a
   molfile has, a relative one counted from the first atom; `display: true` sets it to (0, 0) without them. A key is
   written only when its value is set: no `fieldName` for an empty name, no `x` and `y` for a position that was never
-  given. A value of the right JSON type is read whatever it is — the tag is the first character of its string — and
-  another JSON type fails the load.
+  given. A value of the right JSON type is read as it is — a coordinate with more decimals than a molfile keeps, a
+  tag of any length, of which the first byte is taken. Another JSON type fails the load, and so do the two values
+  no writer can carry further: a coordinate single precision does not hold and a negative `displayedChars`.
 - WHEN `dataDisplayInformation` gives a relative position THEN it is (0, 0) without `x` and `y`. That position is
   the offset from the centre of the group's atoms — of the nearest ancestor with atoms for a group without its own;
   a molfile counts from the first atom, and the conversion happens on the way in and out.
@@ -98,5 +99,7 @@ Data S-groups (since Indigo 1.51):
   `display: true` stands for an attached label and whose `placement: true` for an absolute position is read as units
   shown and a relative position. Only the objects of 2.1 are unambiguous.
 - Indigo 1.51.0-rc.1 alone read and wrote the 2.0 keys in the meaning of the 2.1 objects.
+- `dataDisplayInformation` is always written whole, so it cannot say "no position": a data S-group that had none
+  comes back from a 2.1 document with the position (0, 0), and a 2.0 document saved from it then has `x` and `y`.
 - Indigo before 1.51 compares the document version as a string, so it drops the text nodes of a document whose
   `ket_version` is 2.1.0.
