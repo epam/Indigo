@@ -49,6 +49,26 @@ namespace
     }
 }
 
+dative::BondBalance dative::bondBalance(Molecule& mol, int atom_idx)
+{
+    int donors = 0, acceptors = 0;
+    const Vertex& vertex = mol.getVertex(atom_idx);
+    for (int i = vertex.neiBegin(); i != vertex.neiEnd(); i = vertex.neiNext(i))
+    {
+        const int edge_idx = vertex.neiEdge(i);
+        if (mol.getBondOrder(edge_idx) != _BOND_COORDINATION)
+            continue;
+
+        if (mol.getEdge(edge_idx).beg == atom_idx)
+            donors++;
+        else
+            acceptors++;
+    }
+
+    const int cancelled = std::min(donors, acceptors);
+    return BondBalance{donors - cancelled, acceptors - cancelled};
+}
+
 DativeModel::DativeModel(Molecule& mol) : _mol(mol)
 {
     for (int i = _mol.edgeBegin(); i != _mol.edgeEnd(); i = _mol.edgeNext(i))
@@ -143,25 +163,9 @@ bool DativeModel::compute(int atom_idx, AtomResult& out) const
     out.orb = or0 - bonds - radicals;
 
     // Requirement 3: a donor bond and an acceptor bond on the same atom cancel out.
-    int donors = 0, acceptors = 0;
-    const Vertex& vertex = _mol.getVertex(atom_idx);
-    for (int i = vertex.neiBegin(); i != vertex.neiEnd(); i = vertex.neiNext(i))
-    {
-        const int edge_idx = vertex.neiEdge(i);
-        if (_mol.getBondOrder(edge_idx) != _BOND_COORDINATION)
-            continue;
-
-        // The arrow runs from donor to acceptor and the graph preserves that order:
-        // getEdge().beg is the donor side, getEdge().end the acceptor side.
-        if (_mol.getEdge(edge_idx).beg == atom_idx)
-            donors++;
-        else
-            acceptors++;
-    }
-
-    const int cancelled = std::min(donors, acceptors);
-    out.donor_bonds = donors - cancelled;
-    out.acceptor_bonds = acceptors - cancelled;
+    const dative::BondBalance balance = dative::bondBalance(_mol, atom_idx);
+    out.donor_bonds = balance.donor;
+    out.acceptor_bonds = balance.acceptor;
 
     // Requirements 4 and 5. The `Or >= n > 0` gates also absorb the hypervalent case
     // where Or goes negative (Q2, won't-fix): both gates fail, so such an atom can hold
