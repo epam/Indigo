@@ -18,6 +18,8 @@
 
 #include "molecule/molecule_pi_systems.h"
 
+#include <algorithm>
+
 #include "base_cpp/exception.h"
 #include "molecule/dative_model.h"
 #include "molecule/elements.h"
@@ -42,13 +44,51 @@ namespace
         return Element::radicalElectrons(mol.getAtomRadical_NoThrow(atom_idx, 0));
     }
 
-    bool hasAromaticBond(Molecule& mol, int atom_idx)
+    bool hasRadical(Molecule& mol, int atom_idx)
+    {
+        return radicalElectrons(mol, atom_idx) > 0;
+    }
+
+    bool isPiBond(int order)
+    {
+        return order == BOND_DOUBLE || order == BOND_TRIPLE || order == BOND_AROMATIC;
+    }
+
+    // Dative, hydrogen and zero-order bonds share no electron pair and connect no pi system.
+    bool isSharedPairBond(int order)
+    {
+        return order > BOND_ZERO && !isNonValenceBond(order);
+    }
+
+    // Whether `accepts(bond order, neighbour index)` holds for some bond of the atom.
+    template <typename Predicate>
+    bool hasBond(Molecule& mol, int atom_idx, Predicate accepts)
     {
         const Vertex& vertex = mol.getVertex(atom_idx);
         for (int i = vertex.neiBegin(); i != vertex.neiEnd(); i = vertex.neiNext(i))
-            if (mol.getBondOrder(vertex.neiEdge(i)) == BOND_AROMATIC)
+            if (accepts(mol.getBondOrder(vertex.neiEdge(i)), vertex.neiVertex(i)))
                 return true;
         return false;
+    }
+
+    bool hasAromaticBond(Molecule& mol, int atom_idx)
+    {
+        return hasBond(mol, atom_idx, [](int order, int) { return order == BOND_AROMATIC; });
+    }
+
+    bool hasPiBondToCountedAtom(Molecule& mol, int atom_idx)
+    {
+        return hasBond(mol, atom_idx, [&mol](int order, int neighbour) { return isPiBond(order) && hasElectronCount(mol, neighbour); });
+    }
+
+    bool hasNeighbourIn(Molecule& mol, int atom_idx, const std::vector<bool>& atoms)
+    {
+        return hasBond(mol, atom_idx, [&atoms](int order, int neighbour) { return isSharedPairBond(order) && atoms[neighbour]; });
+    }
+
+    size_t countBondsOfOrder(Molecule& mol, const std::vector<int>& bonds, int order)
+    {
+        return std::count_if(bonds.begin(), bonds.end(), [&mol, order](int bond_idx) { return mol.getBondOrder(bond_idx) == order; });
     }
 }
 
@@ -65,6 +105,94 @@ MoleculePiSystems::MoleculePiSystems(Molecule& mol) : _mol(mol)
     {
         _kekule_connectivity.clear();
     }
+
+    _findSystems();
+}
+
+const std::vector<MoleculePiSystems::PiSystem>& MoleculePiSystems::systems() const
+{
+    return _systems;
+}
+
+bool MoleculePiSystems::_bringsElectronsOrOrbital(int atom_idx) const
+{
+    return hasRadical(_mol, atom_idx) || hasLonePair(atom_idx) || hasEmptyOrbital(atom_idx);
+}
+
+void MoleculePiSystems::_findSystems()
+{
+    std::vector<bool> is_core(_mol.vertexEnd(), false);
+    for (int i = _mol.vertexBegin(); i != _mol.vertexEnd(); i = _mol.vertexNext(i))
+        is_core[i] = hasElectronCount(_mol, i) && hasPiBondToCountedAtom(_mol, i);
+
+    std::vector<bool> is_member(is_core);
+    for (int i = _mol.vertexBegin(); i != _mol.vertexEnd(); i = _mol.vertexNext(i))
+        if (!is_core[i] && hasElectronCount(_mol, i) && hasNeighbourIn(_mol, i, is_core) && _bringsElectronsOrOrbital(i))
+            is_member[i] = true;
+
+    std::vector<bool> is_collected(_mol.vertexEnd(), false);
+    for (int i = _mol.vertexBegin(); i != _mol.vertexEnd(); i = _mol.vertexNext(i))
+        if (is_member[i] && !is_collected[i])
+            _systems.push_back(_collectSystem(i, is_member, is_collected));
+}
+
+MoleculePiSystems::PiSystem MoleculePiSystems::_collectSystem(int start_atom, const std::vector<bool>& is_member, std::vector<bool>& is_collected) const
+{
+    PiSystem system;
+    system.atoms.push_back(start_atom);
+    is_collected[start_atom] = true;
+
+    for (size_t next = 0; next < system.atoms.size(); next++)
+    {
+        const int atom_idx = system.atoms[next];
+        const Vertex& vertex = _mol.getVertex(atom_idx);
+        for (int i = vertex.neiBegin(); i != vertex.neiEnd(); i = vertex.neiNext(i))
+        {
+            const int neighbour = vertex.neiVertex(i);
+            if (!is_member[neighbour] || !isSharedPairBond(_mol.getBondOrder(vertex.neiEdge(i))))
+                continue;
+
+            // Each bond is met from both ends; it is taken from the end with the lower index.
+            if (atom_idx < neighbour)
+                system.bonds.push_back(vertex.neiEdge(i));
+            if (!is_collected[neighbour])
+            {
+                is_collected[neighbour] = true;
+                system.atoms.push_back(neighbour);
+            }
+        }
+    }
+
+    std::sort(system.atoms.begin(), system.atoms.end());
+    std::sort(system.bonds.begin(), system.bonds.end());
+    _describeSystem(system);
+    return system;
+}
+
+void MoleculePiSystems::_describeSystem(PiSystem& system) const
+{
+    for (int atom_idx : system.atoms)
+    {
+        system.charge += _mol.getAtomCharge(atom_idx);
+        if (hasRadical(_mol, atom_idx))
+            system.radical_atoms++;
+    }
+
+    system.has_triple_bond = countBondsOfOrder(_mol, system.bonds, BOND_TRIPLE) > 0;
+    system.delocalised = countBondsOfOrder(_mol, system.bonds, BOND_AROMATIC) == system.bonds.size();
+    system.attachment_group = _groupContaining(system.atoms);
+}
+
+int MoleculePiSystems::_groupContaining(const std::vector<int>& atoms) const
+{
+    const MoleculeAttachmentGroups& groups = _mol.attachment_groups;
+    for (int group_idx = groups.begin(); group_idx != groups.end(); group_idx = groups.next(group_idx))
+    {
+        const AttachmentGroup& group = groups.group(group_idx);
+        if (std::all_of(atoms.begin(), atoms.end(), [&group](int atom_idx) { return group.hasAtom(atom_idx); }))
+            return group_idx;
+    }
+    return -1;
 }
 
 std::optional<int> MoleculePiSystems::_bondOrders(int atom_idx) const
