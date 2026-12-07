@@ -40,21 +40,26 @@ namespace indigo
     {
     public:
         // Atoms with a double, triple or aromatic bond, joined by their neighbours that bring a
-        // radical, a lone pair or an empty orbital; a connected component of these atoms.
+        // radical, a lone pair or an empty orbital, and connected through one another. An atom with two
+        // double bonds interrupts a system: it belongs to the system on each of its double bonds, no
+        // system continues through it, and its other neighbours are not joined through it.
         struct PiSystem
         {
             std::vector<int> atoms; // ascending
-            std::vector<int> bonds; // ascending, every bond between two atoms of the system
+            std::vector<int> bonds; // ascending, the bonds that connect the atoms of the system
+            // Atoms shared with another system that counts their charge and radical: of the systems of
+            // such an atom the one whose first other atom on the canvas (BaseMolecule::isAtomBeforeOnCanvas) comes first.
+            std::vector<int> foreign_atoms; // ascending
             int attachment_group = -1;
-            int charge = 0;
-            int radical_atoms = 0;
+            int charge = 0;        // without the foreign atoms
+            int radical_atoms = 0; // without the foreign atoms
             bool has_triple_bond = false;
             bool delocalised = false; // every bond of the system is aromatic
         };
 
         explicit MoleculePiSystems(Molecule& mol);
 
-        // Ordered by the lowest atom index of each system.
+        // Ordered by their atoms: by the lowest atom index, then the next one.
         const std::vector<PiSystem>& systems() const;
 
         // Valence electrons less the charge, the bond orders with implicit hydrogens, the radical electrons and the donated
@@ -68,12 +73,22 @@ namespace indigo
         bool hasEmptyOrbital(int atom_idx) const;
 
     private:
+        // The first two atoms of a system in the order of BaseMolecule::isAtomBeforeOnCanvas; -1 for an atom it has not.
+        struct FirstAtoms
+        {
+            int first = -1;
+            int second = -1;
+        };
+
         // Including implicit hydrogens, an aromatic bond at its Kekule order; empty when unknown.
         std::optional<int> _bondOrders(int atom_idx) const;
 
         bool _bringsElectronsOrOrbital(int atom_idx) const;
         void _findSystems();
-        PiSystem _collectSystem(int start_atom, const std::vector<bool>& is_member, std::vector<bool>& is_collected) const;
+        PiSystem _collectSystem(int start_atom, const std::vector<bool>& is_member, const std::vector<bool>& is_shared, std::vector<bool>& is_collected) const;
+        void _collectSystemsOfTwoSharedAtoms(const std::vector<bool>& is_shared);
+        void _assignSharedAtoms(const std::vector<bool>& is_shared);
+        FirstAtoms _firstAtomsOnCanvas(const PiSystem& system) const;
         void _describeSystem(PiSystem& system) const;
         int _groupContaining(const std::vector<int>& atoms) const;
 

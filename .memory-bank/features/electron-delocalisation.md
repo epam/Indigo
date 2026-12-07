@@ -29,6 +29,15 @@ Atoms of a pi system:
 - WHEN atoms are joined by dative, hydrogen or zero-order bonds only THEN they are not neighbours here.
 - WHEN atoms of the core and their joined neighbours form several connected parts THEN each part is its own pi
   system.
+- WHEN an atom has two or more double bonds THEN it interrupts a pi system: it belongs to the system on each of
+  its double bonds, no system continues through it, and its other neighbours are not joined through it. An
+  allene, a ketene and carbon dioxide are two systems that share the central atom; every double bond of a
+  longer cumulene is a system of its two atoms; the vinyl groups of a divinyl sulfone are apart from each
+  other and from the two sulfur-oxygen systems.
+- WHEN such a shared atom has a charge or a radical THEN one of its systems counts them: the one whose first
+  atom other than the shared one comes first on the canvas — the topmost, then the leftmost, and without
+  coordinates the lowest index (`core/indigo-core/molecule/base_molecule.h#isAtomBeforeOnCanvas`). For the
+  other systems the atom is foreign.
 - WHEN an atom is a pseudoatom, an R-site or a template atom THEN it is never part of a pi system.
 
 Electrons of an atom:
@@ -43,13 +52,15 @@ Electrons of an atom:
 - WHEN an aromatic atom belongs to a ring with no Kekule structure, such as a cyclopentadienyl whose charge has
   moved to its attachment group, THEN its electrons are not counted, while the other atoms of the molecule are.
 
-Each pi system reports its atoms and bonds, the attachment group that holds all of its atoms if one does, the
-sum of the charges of its atoms, the number of its atoms with a radical, whether it has a triple bond, and
-whether it is already delocalised, that is, every bond between its atoms is aromatic.
+Each pi system reports its atoms and the bonds that connect them, its foreign atoms, the attachment group that
+holds all of its atoms if one does, the sum of the charges of its atoms and the number of its atoms with a
+radical, both without the foreign atoms, whether it has a triple bond, and whether it is already delocalised,
+that is, every bond of the system is aromatic.
 
 ## Guarantees
 
-- Atoms and bonds of a system are in ascending index order, and systems are ordered by their lowest atom.
+- Atoms and bonds of a system are in ascending index order, and systems are ordered by their atoms: by the
+  lowest atom, then by the next one.
 - The answer is a snapshot of the molecule: any edit invalidates it.
 
 ## Limitations
@@ -58,7 +69,5 @@ whether it is already delocalised, that is, every bond between its atoms is arom
   carbons of a pentamethylcyclopentadienyl have none and stay outside its pi system.
 - A neighbour with a lone pair joins whether or not it belongs to the attachment group, so a chlorine or a
   methoxy group on a cyclopentadienyl takes the system beyond its group.
-- Cumulated double bonds (allenes, ketenes, carbon dioxide) are not told apart: their orthogonal pi bonds form
-  one system.
 - A singlet carbene is counted with no empty orbital; it still joins through its radical.
 - A d- or f-block atom bonded to the core can join through its lone pairs.

@@ -130,6 +130,30 @@ protected:
         EXPECT_EQ(1u, systems.size());
         return systems.empty() ? MoleculePiSystems::PiSystem() : systems.front();
     }
+
+    static std::vector<std::vector<int>> atomsOfSystems(Molecule& mol)
+    {
+        std::vector<std::vector<int>> atoms;
+        for (const MoleculePiSystems::PiSystem& system : systemsOf(mol))
+            atoms.push_back(system.atoms);
+        return atoms;
+    }
+
+    // A chain of three atoms joined by double bonds, as a ketene or carbon dioxide; atoms 0, 1, 2.
+    static void makeHeterocumulene(Molecule& mol, int first_element, int central_element, int last_element)
+    {
+        mol.addAtom(first_element);
+        mol.addAtom(central_element);
+        mol.addAtom(last_element);
+        mol.addBond(0, 1, BOND_DOUBLE);
+        mol.addBond(1, 2, BOND_DOUBLE);
+    }
+
+    static void place(Molecule& mol, int atom_idx, float x, float y)
+    {
+        mol.setAtomXyz(atom_idx, x, y, 0);
+        mol.have_xyz = true;
+    }
 };
 
 TEST_F(IndigoCorePiSystemsTest, saturatedCarbonHasNoLonePairAndNoEmptyOrbital)
@@ -603,4 +627,216 @@ TEST_F(IndigoCorePiSystemsTest, hydrogenBondDoesNotMergeTwoSystems)
     ASSERT_EQ(2u, systems.size());
     EXPECT_EQ(std::vector<int>({0, 1}), systems[0].atoms);
     EXPECT_EQ(std::vector<int>({2, 3}), systems[1].atoms);
+}
+
+// An atom with two double bonds interrupts a pi system and belongs to the system on each of them.
+
+TEST_F(IndigoCorePiSystemsTest, alleneIsTwoSystemsThatShareItsCentralCarbon)
+{
+    Molecule mol;
+    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_EQ(2u, systems.size());
+    EXPECT_EQ((std::vector<int>{0, 1}), systems[0].atoms);
+    EXPECT_EQ((std::vector<int>{0}), systems[0].bonds);
+    EXPECT_EQ((std::vector<int>{1, 2}), systems[1].atoms);
+    EXPECT_EQ((std::vector<int>{1}), systems[1].bonds);
+}
+
+TEST_F(IndigoCorePiSystemsTest, keteneAndCarbonDioxideAreSplitAtTheirCarbon)
+{
+    Molecule ketene;
+    makeHeterocumulene(ketene, ELEM_C, ELEM_C, ELEM_O);
+    EXPECT_EQ((std::vector<std::vector<int>>{{0, 1}, {1, 2}}), atomsOfSystems(ketene));
+
+    Molecule carbon_dioxide;
+    makeHeterocumulene(carbon_dioxide, ELEM_O, ELEM_C, ELEM_O);
+    EXPECT_EQ((std::vector<std::vector<int>>{{0, 1}, {1, 2}}), atomsOfSystems(carbon_dioxide));
+}
+
+TEST_F(IndigoCorePiSystemsTest, everyDoubleBondOfACumuleneIsASystemOfItsTwoAtoms)
+{
+    // Butatriene: both inner carbons have two double bonds, and the bond between them joins no walk.
+    Molecule mol;
+    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE, BOND_DOUBLE});
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_EQ(3u, systems.size());
+    EXPECT_EQ((std::vector<int>{0, 1}), systems[0].atoms);
+    EXPECT_EQ((std::vector<int>{1, 2}), systems[1].atoms);
+    EXPECT_EQ((std::vector<int>{1}), systems[1].bonds);
+    EXPECT_EQ((std::vector<int>{2, 3}), systems[2].atoms);
+}
+
+TEST_F(IndigoCorePiSystemsTest, neighboursOfAnAtomWithTwoDoubleBondsAreNotJoinedThroughIt)
+{
+    // Divinyl sulfone, C=C-S(=O)(=O)-C=C: atoms 0, 1 and 5, 6 are the vinyls, 2 the sulfur, 3 and 4 its oxygens.
+    Molecule mol;
+    for (int element : {ELEM_C, ELEM_C, ELEM_S, ELEM_O, ELEM_O, ELEM_C, ELEM_C})
+        mol.addAtom(element);
+    mol.addBond(0, 1, BOND_DOUBLE);
+    mol.addBond(1, 2, BOND_SINGLE);
+    mol.addBond(2, 3, BOND_DOUBLE);
+    mol.addBond(2, 4, BOND_DOUBLE);
+    mol.addBond(2, 5, BOND_SINGLE);
+    mol.addBond(5, 6, BOND_DOUBLE);
+
+    EXPECT_EQ((std::vector<std::vector<int>>{{0, 1}, {2, 3}, {2, 4}, {5, 6}}), atomsOfSystems(mol));
+}
+
+TEST_F(IndigoCorePiSystemsTest, lonePairNextToOnlyAnAtomWithTwoDoubleBondsStaysOutside)
+{
+    // Methanesulfonamide, C-S(=O)(=O)-N: the nitrogen has a lone pair, but its only neighbour with a
+    // double bond is the sulfur.
+    Molecule mol;
+    for (int element : {ELEM_C, ELEM_S, ELEM_O, ELEM_O, ELEM_N})
+        mol.addAtom(element);
+    mol.addBond(0, 1, BOND_SINGLE);
+    mol.addBond(1, 2, BOND_DOUBLE);
+    mol.addBond(1, 3, BOND_DOUBLE);
+    mol.addBond(1, 4, BOND_SINGLE);
+
+    EXPECT_EQ((std::vector<std::vector<int>>{{1, 2}, {1, 3}}), atomsOfSystems(mol));
+}
+
+TEST_F(IndigoCorePiSystemsTest, lonePairJoinsTheSystemOfItsOwnNeighbourOnly)
+{
+    // Methoxyallene, C=C=C-O: the oxygen joins through atom 2, which has one double bond.
+    Molecule mol;
+    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(2, oxygen, BOND_SINGLE);
+
+    EXPECT_EQ((std::vector<std::vector<int>>{{0, 1}, {1, 2, oxygen}}), atomsOfSystems(mol));
+}
+
+TEST_F(IndigoCorePiSystemsTest, atomWithThreeDoubleBondsIsInASystemOnEachOfThem)
+{
+    // Sulfur trioxide.
+    Molecule mol;
+    mol.addAtom(ELEM_S);
+    for (int i = 1; i <= 3; i++)
+    {
+        mol.addAtom(ELEM_O);
+        mol.addBond(0, i, BOND_DOUBLE);
+    }
+
+    EXPECT_EQ((std::vector<std::vector<int>>{{0, 1}, {0, 2}, {0, 3}}), atomsOfSystems(mol));
+}
+
+TEST_F(IndigoCorePiSystemsTest, sharedAtomThatClosesARingIsInItsSystemOnce)
+{
+    // A three-membered ring C=C=C whose outer carbons are joined by a single bond: both double bonds of
+    // the middle carbon lead into the same system.
+    Molecule mol;
+    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    mol.addBond(0, 2, BOND_SINGLE);
+
+    const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
+    EXPECT_EQ((std::vector<int>{0, 1, 2}), system.atoms);
+    EXPECT_EQ((std::vector<int>{0, 1, 2}), system.bonds);
+    EXPECT_TRUE(system.foreign_atoms.empty());
+}
+
+// The charge and the radical of a shared atom are counted in one of its systems: the one whose
+// first other atom comes first on the canvas.
+
+TEST_F(IndigoCorePiSystemsTest, chargeOfASharedAtomIsCountedInTheUpperSystem)
+{
+    // Diazomethane, C=[N+]=[N-]: the carbon above the nitrogens and to their right; the height decides first.
+    Molecule mol;
+    makeHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
+    mol.setAtomCharge(1, 1);
+    mol.setAtomCharge(2, -1);
+    place(mol, 0, 2, 2);
+    place(mol, 1, 1, 1);
+    place(mol, 2, 0, 0);
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_EQ(2u, systems.size());
+    EXPECT_EQ(1, systems[0].charge);
+    EXPECT_TRUE(systems[0].foreign_atoms.empty());
+    EXPECT_EQ(-1, systems[1].charge);
+    EXPECT_EQ((std::vector<int>{1}), systems[1].foreign_atoms);
+}
+
+TEST_F(IndigoCorePiSystemsTest, chargeOfASharedAtomFollowsTheCanvasNotTheAtomOrder)
+{
+    // The same diazomethane upside down: the terminal nitrogen is on top now.
+    Molecule mol;
+    makeHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
+    mol.setAtomCharge(1, 1);
+    mol.setAtomCharge(2, -1);
+    place(mol, 0, 0, 0);
+    place(mol, 1, 0, 1);
+    place(mol, 2, 0, 2);
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_EQ(2u, systems.size());
+    EXPECT_EQ(0, systems[0].charge);
+    EXPECT_EQ((std::vector<int>{1}), systems[0].foreign_atoms);
+    EXPECT_EQ(0, systems[1].charge);
+    EXPECT_TRUE(systems[1].foreign_atoms.empty());
+}
+
+TEST_F(IndigoCorePiSystemsTest, atTheSameHeightTheLeftSystemCountsTheSharedAtom)
+{
+    Molecule mol;
+    makeHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
+    mol.setAtomCharge(1, 1);
+    mol.setAtomCharge(2, -1);
+    place(mol, 0, 2, 0);
+    place(mol, 1, 1, 0);
+    place(mol, 2, 0, 0);
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_EQ(2u, systems.size());
+    EXPECT_EQ((std::vector<int>{1}), systems[0].foreign_atoms);
+    EXPECT_TRUE(systems[1].foreign_atoms.empty());
+}
+
+TEST_F(IndigoCorePiSystemsTest, sharedAtomItselfDoesNotDecideWhichSystemCountsIt)
+{
+    // The shared nitrogen on top, the terminal nitrogen below it on the right, the carbon on the left:
+    // the systems are compared by the carbon and the terminal nitrogen.
+    Molecule mol;
+    makeHeterocumulene(mol, ELEM_N, ELEM_N, ELEM_C);
+    mol.setAtomCharge(0, -1);
+    mol.setAtomCharge(1, 1);
+    place(mol, 0, 2, 0);
+    place(mol, 1, 1, 1);
+    place(mol, 2, 0, 0);
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_EQ(2u, systems.size());
+    EXPECT_EQ((std::vector<int>{1}), systems[0].foreign_atoms);
+    EXPECT_EQ(-1, systems[0].charge);
+    EXPECT_EQ(1, systems[1].charge);
+}
+
+TEST_F(IndigoCorePiSystemsTest, withoutCoordinatesTheSystemWithTheLowerAtomCountsTheSharedAtom)
+{
+    Molecule mol;
+    makeHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
+    mol.setAtomCharge(1, 1);
+    mol.setAtomCharge(2, -1);
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_EQ(2u, systems.size());
+    EXPECT_EQ(1, systems[0].charge);
+    EXPECT_EQ((std::vector<int>{1}), systems[1].foreign_atoms);
+}
+
+TEST_F(IndigoCorePiSystemsTest, radicalOfASharedAtomIsCountedOnce)
+{
+    // An allene with a radical set on its central carbon.
+    Molecule mol;
+    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    mol.setAtomRadical(1, RADICAL_DOUBLET);
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_EQ(2u, systems.size());
+    EXPECT_EQ(1, systems[0].radical_atoms);
+    EXPECT_EQ(0, systems[1].radical_atoms);
 }

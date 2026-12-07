@@ -1366,6 +1366,20 @@ Vec3f& BaseMolecule::getAtomXyz(int idx)
     return _xyz[idx];
 }
 
+bool BaseMolecule::isAtomBeforeOnCanvas(int first_atom, int second_atom) const
+{
+    if (have_xyz)
+    {
+        const Vec3f& first_xyz = _xyz[first_atom];
+        const Vec3f& second_xyz = _xyz[second_atom];
+        if (first_xyz.y != second_xyz.y)
+            return first_xyz.y > second_xyz.y;
+        if (first_xyz.x != second_xyz.x)
+            return first_xyz.x < second_xyz.x;
+    }
+    return first_atom < second_atom;
+}
+
 bool BaseMolecule::getMiddlePoint(int idx1, int idx2, Vec3f& vec)
 {
     if (idx1 == std::clamp(idx1, 0, vertexCount() - 1) && idx2 == std::clamp(idx2, 0, vertexCount() - 1))

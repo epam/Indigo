@@ -545,6 +545,9 @@ namespace indigo
 
         Vec3f& getAtomXyz(int idx);
         bool getMiddlePoint(int idx1, int idx2, Vec3f& vec);
+        // "The topmost, then the leftmost": the larger y, then the smaller x, then the lower index; without coordinates
+        // the lower index. Coordinates are compared exactly, so std::sort can use it as a strict weak order.
+        bool isAtomBeforeOnCanvas(int first_atom, int second_atom) const;
 
         void setAtomXyz(int idx, float x, float y, float z);
         void setAtomXyz(int idx, const Vec3f& v);
