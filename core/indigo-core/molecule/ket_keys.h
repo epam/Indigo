@@ -103,17 +103,18 @@ namespace indigo
     inline constexpr const char* KetKeyDaspPosition = "daspPosition";
 
     // Deprecated since KET 2.1, removed in KET 3.0: the keys of KET 2.0 on a data S-group for its field and its
-    // display. A KET 2.1 document carries the same values in dataFieldDescription and dataDisplayInformation; the
-    // comment after a key names its place there, and a key spelled as a field of an object is that field's name.
+    // display, read and written in the meaning Indigo has given them since KET 2.0. A KET 2.1 document carries the
+    // same values in dataFieldDescription and dataDisplayInformation; the comment after a key names its place there.
+    // A key may be spelled as a field of an object and mean another one: display of KET 2.0 is displayUnits.
     inline constexpr const char* KetKeyFieldNameV2_0 = KetKeyFieldName;           // dataFieldDescription.fieldName
     inline constexpr const char* KetKeyFieldTypeV2_0 = "fieldType";               // dataFieldDescription.fieldUnits
     inline constexpr const char* KetKeyQueryTypeV2_0 = KetKeyQueryType;           // dataFieldDescription.queryType, IQ or absent
     inline constexpr const char* KetKeyQueryOpV2_0 = "queryOp";                   // dataFieldDescription.queryOperator, the molfile text
-    inline constexpr const char* KetKeyXV2_0 = KetKeyX;                           // dataDisplayInformation.position.x
-    inline constexpr const char* KetKeyYV2_0 = KetKeyY;                           // dataDisplayInformation.position.y
-    inline constexpr const char* KetKeyPlacementV2_0 = KetKeyPlacement;           // dataDisplayInformation.placement, false for RELATIVE
-    inline constexpr const char* KetKeyDisplayV2_0 = KetKeyDisplay;               // dataDisplayInformation.display, true for ATTACHED
-    inline constexpr const char* KetKeyDataDetachedV2_0 = "dataDetached";         // dataDisplayInformation.display, read only
+    inline constexpr const char* KetKeyXV2_0 = KetKeyX;                           // dataDisplayInformation.position.x, relative: from the first atom
+    inline constexpr const char* KetKeyYV2_0 = KetKeyY;                           // dataDisplayInformation.position.y, the same way
+    inline constexpr const char* KetKeyPlacementV2_0 = KetKeyPlacement;           // dataDisplayInformation.placement, true for RELATIVE
+    inline constexpr const char* KetKeyDisplayV2_0 = KetKeyDisplay;               // dataDisplayInformation.displayUnits
+    inline constexpr const char* KetKeyDataDetachedV2_0 = "dataDetached";         // dataDisplayInformation.display, false for ATTACHED
     inline constexpr const char* KetKeyDisplayedCharsV2_0 = KetKeyDisplayedChars; // dataDisplayInformation.displayedChars
     inline constexpr const char* KetKeyTagV2_0 = "tag";                           // dataDisplayInformation.fieldTag
 

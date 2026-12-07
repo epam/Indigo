@@ -58,8 +58,8 @@
                     1,
                     2
                 ],
-                "fieldData": "1-5",
                 "fieldName": "F",
+                "fieldData": "1-5",
                 "queryType": "Q",
                 "queryOp": "query,;:|{}$op",
                 "x": 0.0,

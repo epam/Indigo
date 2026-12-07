@@ -88,13 +88,11 @@
                     2,
                     3
                 ],
-                "fieldData": "data,;:|{}$value",
                 "fieldName": "name,;:|{}$field",
+                "fieldData": "data,;:|{}$value",
                 "fieldType": "unit,;:|{}$text",
                 "queryOp": "query,;:|{}$op",
-                "x": 0.0,
-                "y": 0.0,
-                "display": true
+                "dataDetached": false
             }
         ]
     }

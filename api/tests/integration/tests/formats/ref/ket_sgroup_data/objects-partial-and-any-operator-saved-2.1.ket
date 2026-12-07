@@ -59,7 +59,9 @@
                     1,
                     2
                 ],
+                "fieldName": "OPERATOR_WITHOUT_QUERY",
                 "fieldData": "1",
+                "queryOp": "LIKE",
                 "dataFieldDescription": {
                     "fieldName": "OPERATOR_WITHOUT_QUERY",
                     "fieldValueType": "TEXT",
@@ -76,11 +78,7 @@
                     "displayUnits": false,
                     "displayedChars": 0,
                     "daspPosition": 1
-                },
-                "fieldName": "OPERATOR_WITHOUT_QUERY",
-                "queryOp": "LIKE",
-                "x": 0.0,
-                "y": 0.0
+                }
             },
             {
                 "type": "DAT",
@@ -89,7 +87,13 @@
                     1,
                     2
                 ],
+                "fieldName": "OPERATOR_OUTSIDE_THE_NAMES",
                 "fieldData": "1",
+                "queryType": "IQ",
+                "queryOp": "~",
+                "x": 3.5,
+                "y": 0.0,
+                "placement": true,
                 "dataFieldDescription": {
                     "fieldName": "OPERATOR_OUTSIDE_THE_NAMES",
                     "fieldValueType": "NUMERIC",
@@ -106,13 +110,7 @@
                     "displayUnits": false,
                     "displayedChars": 0,
                     "daspPosition": 1
-                },
-                "fieldName": "OPERATOR_OUTSIDE_THE_NAMES",
-                "queryType": "IQ",
-                "queryOp": "~",
-                "x": 1.5,
-                "y": 0.0,
-                "placement": false
+                }
             },
             {
                 "type": "DAT",
@@ -121,7 +119,12 @@
                     1,
                     2
                 ],
+                "fieldName": "OPERATOR_BY_NAME",
                 "fieldData": "1",
+                "queryType": "IQ",
+                "queryOp": ">=",
+                "x": 1.0,
+                "y": 2.0,
                 "dataFieldDescription": {
                     "fieldName": "OPERATOR_BY_NAME",
                     "fieldValueType": "TEXT",
@@ -138,12 +141,7 @@
                     "displayUnits": false,
                     "displayedChars": 0,
                     "daspPosition": 1
-                },
-                "fieldName": "OPERATOR_BY_NAME",
-                "queryType": "IQ",
-                "queryOp": ">=",
-                "x": 1.0,
-                "y": 2.0
+                }
             }
         ]
     }

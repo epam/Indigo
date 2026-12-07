@@ -54,7 +54,6 @@ files = [
     ("sgroup/v3000-quoting.ket", explicit_modes),
 ]
 broken_files = [
-    "sgroup/data-displayed-chars-negative.ket",
     "sgroup/v2000-sdd-character-count-negative.mol",
     "sgroup/v2000-sdd-character-count-negative-compact.mol",
     "sgroup/v2000-sdd-coordinate-not-a-number.mol",

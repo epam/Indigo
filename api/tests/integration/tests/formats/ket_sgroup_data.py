@@ -47,12 +47,20 @@ def cmf_hex(buf):
     return binascii.hexlify(bytearray(buf)).decode("ascii")
 
 
-print("*** KET 2.0 keys with values the contract allows ***")
-for filename in ("data-keys-at-limits", "data-keys-beyond-molfile-limits"):
+print("*** KET 2.0 keys, read and written again ***")
+# a key is written only when its value is set; a value of the right JSON
+# type is read whatever it is: the tag is the first character of its string
+for filename in (
+    "data-keys-at-limits",
+    "data-keys-beyond-molfile-limits",
+    "data-keys-of-any-value",
+):
     mol = indigo.loadMoleculeFromFile(path(filename))
     compare_diff(ref_path, filename + "-saved.ket", mol.json())
 
-print("*** Placement and display of KET 2.0, and the offset of a molfile ***")
+print("*** Placement, units and attachment of KET 2.0, through a molfile ***")
+# placement true is a relative position, display true shows the units,
+# dataDetached false attaches the value; x and y are those of a molfile
 filename = "data-placement-and-display"
 mol = indigo.loadMoleculeFromFile(path(filename))
 compare_diff(ref_path, filename + "-saved.ket", mol.json())
@@ -94,14 +102,13 @@ for filename in (
     except IndigoException as e:
         print("%s: %s" % (filename, getIndigoExceptionText(e)))
 
-print("*** KET 2.0 keys with values outside the contract ***")
+print("*** KET 2.0 keys of another JSON type, a context outside the list ***")
 for filename in (
     "rejected-context-lowercase",
     "rejected-context-not-string",
+    "rejected-displayed-chars-not-integer",
     "rejected-field-name-not-string",
     "rejected-placement-not-boolean",
-    "rejected-tag-two-characters",
-    "rejected-x-four-decimals-lost",
     "rejected-x-not-number",
 ):
     try:
@@ -114,6 +121,7 @@ print("*** Values KET keeps and a molfile does not allow ***")
 for filename in (
     "molfile-refuses-coordinate",
     "molfile-refuses-displayed-chars",
+    "molfile-refuses-displayed-chars-negative",
     "molfile-refuses-numeric-text",
     "molfile-refuses-query-operator",
     "molfile-refuses-query-type",

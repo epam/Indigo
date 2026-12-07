@@ -89,7 +89,12 @@
                 "atoms": [
                     2
                 ],
+                "fieldName": "NOTE",
                 "fieldData": "measured by GPC",
+                "x": 3.5,
+                "y": 1.2000000476837159,
+                "tag": "a",
+                "displayedChars": 8,
                 "dataFieldDescription": {
                     "fieldName": "NOTE",
                     "fieldValueType": "TEXT",
@@ -106,12 +111,7 @@
                     "displayedChars": 8,
                     "fieldTag": "a",
                     "daspPosition": 2
-                },
-                "fieldName": "NOTE",
-                "x": 3.5,
-                "y": 1.2000000476837159,
-                "tag": "a",
-                "displayedChars": 8
+                }
             },
             {
                 "type": "DAT",
@@ -119,7 +119,12 @@
                     1,
                     2
                 ],
+                "fieldName": "AVERAGE_MOLECULAR_WEIGHT",
                 "fieldData": "5000",
+                "fieldType": "g/mol",
+                "x": 0.5,
+                "y": -1.75,
+                "placement": true,
                 "dataFieldDescription": {
                     "fieldName": "AVERAGE_MOLECULAR_WEIGHT",
                     "fieldValueType": "NUMERIC",
@@ -137,11 +142,6 @@
                     "displayedChars": 0,
                     "daspPosition": 1
                 },
-                "fieldName": "AVERAGE_MOLECULAR_WEIGHT",
-                "fieldType": "g/mol",
-                "x": 0.0,
-                "y": -1.5,
-                "placement": false,
                 "parentId": 1,
                 "bonds": [
                     1
@@ -153,7 +153,14 @@
                     1,
                     2
                 ],
+                "fieldName": "MW_RANGE",
                 "fieldData": "1000-5000",
+                "fieldType": "g/mol",
+                "queryType": "IQ",
+                "queryOp": "BETWEEN",
+                "x": 0.5,
+                "y": -2.450000047683716,
+                "placement": true,
                 "dataFieldDescription": {
                     "fieldName": "MW_RANGE",
                     "fieldValueType": "NUMERIC",
@@ -172,13 +179,6 @@
                     "displayedChars": 0,
                     "daspPosition": 1
                 },
-                "fieldName": "MW_RANGE",
-                "fieldType": "g/mol",
-                "queryType": "IQ",
-                "queryOp": "BETWEEN",
-                "x": 0.0,
-                "y": -2.200000047683716,
-                "placement": false,
                 "parentId": 1,
                 "bonds": [
                     1
@@ -274,7 +274,14 @@
                     1,
                     2
                 ],
+                "fieldName": "WEIGHT_PERCENT",
                 "fieldData": "0.5",
+                "fieldType": "%",
+                "x": 1.0,
+                "y": -0.6333000063896179,
+                "dataDetached": false,
+                "placement": true,
+                "display": true,
                 "dataFieldDescription": {
                     "fieldName": "WEIGHT_PERCENT",
                     "fieldValueType": "NUMERIC",
@@ -292,18 +299,17 @@
                     "displayedChars": 0,
                     "daspPosition": 1
                 },
-                "fieldName": "WEIGHT_PERCENT",
-                "fieldType": "%",
-                "x": 0.0,
-                "y": -0.7999666929244995,
-                "display": true,
-                "placement": false,
                 "parentId": 2
             },
             {
                 "type": "DAT",
                 "atoms": [],
+                "fieldName": "WEIGHT_PERCENT",
                 "fieldData": "99.5",
+                "fieldType": "%",
+                "x": 6.199999809265137,
+                "y": -2.0,
+                "display": true,
                 "dataFieldDescription": {
                     "fieldName": "WEIGHT_PERCENT",
                     "fieldValueType": "NUMERIC",
@@ -321,10 +327,6 @@
                     "displayedChars": 0,
                     "daspPosition": 1
                 },
-                "fieldName": "WEIGHT_PERCENT",
-                "fieldType": "%",
-                "x": 6.199999809265137,
-                "y": -2.0,
                 "parentId": 3
             }
         ]
