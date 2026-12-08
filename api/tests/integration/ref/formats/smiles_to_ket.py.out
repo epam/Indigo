@@ -1,3 +1,7 @@
-*** SMILES to KET ***
+*** CXSMILES to KET and back to CXSMILES ***
 sgroup_data_all_fields.ket:SUCCEED
+sgroup_data_all_fields back to CXSMILES:
+CCCCC |SgD:1,2,3:name&#44;&#59;&#58;&#124;&#123;&#125;&#36;field:data&#44;&#59;&#58;&#124;&#123;&#125;&#36;value:query&#44;&#59;&#58;&#124;&#123;&#125;&#36;op:unit&#44;&#59;&#58;&#124;&#123;&#125;&#36;text: :|
 sgroup_sru_subscript.ket:SUCCEED
+sgroup_sru_subscript back to CXSMILES:
+CCCCC |Sg:n:1,2,3:sub&#44;&#59;&#58;&#124;&#123;&#125;&#36;script:hh|

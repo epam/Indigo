@@ -11,8 +11,9 @@ from env_indigo import Indigo, joinPathPy  # noqa
 
 indigo = Indigo()
 indigo.setOption("json-saving-pretty", True)
+indigo.setOption("smiles-saving-format", "chemaxon")
 
-print("*** SMILES to KET ***")
+print("*** CXSMILES to KET and back to CXSMILES ***")
 
 ref_path = joinPathPy("ref/", __file__)
 
@@ -34,3 +35,5 @@ tests = [
 for filename, smiles in tests:
     ket = indigo.loadMolecule(smiles).json()
     compare_diff(ref_path, filename + ".ket", ket)
+    print("%s back to CXSMILES:" % filename)
+    print(indigo.loadMolecule(ket).smiles())
