@@ -25,6 +25,7 @@
 #include "base_cpp/ptr_reusable_pool.h"
 #include "base_cpp/reusable.h"
 #include "math/algebra.h"
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -86,8 +87,7 @@ namespace indigo
         enum
         {
             BRACKET_STYLE_SQUARE = 0,
-            BRACKET_STYLE_ROUND,
-            BRACKET_STYLE_CURLY
+            BRACKET_STYLE_ROUND
         };
 
         enum
@@ -162,6 +162,8 @@ namespace indigo
         // bracket coordinates
         bool hasBrackets() const;
         bool isZeroLengthBracket(int bracket_idx) const;
+
+        bool holdsAtomsOrBonds() const;
 
         // A data S-group with neither atoms, bonds, crossing bonds nor a parent, as resolveParents finds it, holds data
         // of the whole molecule
@@ -466,11 +468,16 @@ namespace indigo
         // Makes parent_idx the parent of a group, -1 none. A group that names its parent by number keeps doing so,
         // in the form resolveParents reads back: the parent's index, or its one-based pool position when it has none.
         void setParent(int sgroup_idx, int parent_idx);
+        // The nearest ancestor of each group that is_wanted accepts, by the parents resolveParents gives: its parent, or
+        // the nearest one of its parent; -1 when the chain ends or closes into a cycle first. Each chain is walked once
+        std::vector<int> nearestAncestors(const std::vector<int>& parents, const std::function<bool(int)>& is_wanted);
         std::vector<SGroupInfo> getOrderedSGroups();
 
         // The children of a removed group get no parent; with removeMovingChildrenToGrandparent, its own parent.
         void remove(int idx);
         void removeMovingChildrenToGrandparent(int sgroup_idx);
+        // The same for each of the groups, with one search of the parents: a group left gets its nearest ancestor left
+        void removeMovingChildrenToAncestors(const std::vector<int>& sgroup_idxs);
         void moveChildrenToGrandparent(int sgroup_idx);
         void clear();
         void clear(int sg_type);

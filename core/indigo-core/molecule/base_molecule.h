@@ -151,6 +151,14 @@ namespace indigo
                    SKIP_TEMPLATE_ATTACHMENT_POINTS | SKIP_RGROUPS | SKIP_ATTACHMENT_GROUPS | SKIP_HAPTIC_BONDS,
     };
 
+    // Not a skip, passed with the flags above: the copy takes the data S-groups of the whole source molecule
+    // (SGroup::holdsMoleculeData) as well, in their place among the groups. Above the flags of query_molecule.h, which
+    // share the argument
+    enum
+    {
+        COPY_MOLECULE_DATA = 0x1000
+    };
+
     class Molecule;
     class QueryMolecule;
     class MetaDataStorage;
@@ -705,9 +713,6 @@ namespace indigo
         void mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping);
 
         void mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping);
-        // Copies the data S-groups of the whole source molecule (SGroup::holdsMoleculeData). A clone copies them; a merge
-        // leaves them to its caller, since it may add a part of another molecule
-        void copyMoleculeDataSGroups(BaseMolecule& source);
         void clearSGroups();
 
         // From the origin of a relative position of data in the model and a molfile to its origin in KET, over the atoms
@@ -839,7 +844,7 @@ namespace indigo
         void _removeBondsFromSuperatom(Superatom& sa, Array<int>& mapping);
         bool _mergeSGroupWithSubmolecule(SGroup& sgroup, SGroup& super, BaseMolecule& supermol, Array<int>& mapping, Array<int>& edge_mapping,
                                          bool goes_without_atoms);
-        void _mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping, bool molecule_data_only);
+        void _mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping, bool with_molecule_data);
 
         int _transformTGroupToSGroup(int idx, int t_idx);
         int _transformSGroupToTGroup(int idx, int& tg_id);

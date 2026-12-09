@@ -56,12 +56,17 @@ edge level with that end, the same offset to the right.
 **When** groups are nested, **then** all of them are drawn. Labels and repeat patterns do not move to make room:
 they may overlap the bracket of a parent or of a neighbouring group.
 
-**When** a data S-group has a value, **then** it is drawn where its position says, as before. A relative value
-without atoms of its own, whose parents give it no frame, is not drawn; before this change it had no position
-and was not visible either.
+**When** a data S-group has a value, **then** it is drawn where its position says, as before, and since Indigo 1.52
+also in a structure with a multiple group: the picture collapses that group, which removes atoms, and before Indigo
+1.52 every group without atoms went with them. A relative value without atoms of its own, whose parents give it no
+frame, is not drawn; before this change it had no position and was not visible either. An attached value
+(`FIELDDISP` with `A`, or no `FIELDDISP`) stands next to the first atom of its group. An attached value of a group
+with neither atoms nor bonds has no place of its own and is not drawn (since Indigo 1.52); one of a group with bonds
+only has no first atom either and is drawn over the structure, as before.
 
 **When** a data S-group holds data of the whole molecule ([molfile-data-sgroups.md](molfile-data-sgroups.md)),
-**then** it is not drawn, wherever its position says, as before Indigo 1.52.
+**then** it is not drawn, wherever its position says, nor are the groups without atoms or bonds that go with it,
+as before Indigo 1.52. A group with atoms or bonds under it is drawn as if the data were not there.
 
 ## Guarantees
 

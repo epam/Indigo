@@ -1293,8 +1293,8 @@ void MolfileSaver::_writeGenericSGroup3000(SGroup& sgroup, const SGroupInfo& inf
 
 bool MolfileSaver::_hasRoundBrackets(const SGroup& sgroup)
 {
-    const bool has_brackets = sgroup.sgroup_type != SGroup::SG_TYPE_DAT || sgroup.hasBrackets();
-    return has_brackets && sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE) == SGroup::BRACKET_STYLE_ROUND;
+    const bool takes_bracket_style = sgroup.sgroup_type != SGroup::SG_TYPE_DAT || sgroup.hasBrackets();
+    return takes_bracket_style && sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE) == SGroup::BRACKET_STYLE_ROUND;
 }
 
 void MolfileSaver::_writeLabel3000(const SGroup& sgroup, Output& output)

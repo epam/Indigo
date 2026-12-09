@@ -70,6 +70,38 @@ rxn.addProduct(
 ket = rxn.json()
 print("data S-groups in the KET: %d" % ket.count('"type": "DAT"'))
 
+print("*** A copy keeps the order of the S-groups ***")
+# the data of the molecule comes first, before a repeating unit and a data
+# S-group on atom 0
+ordered = "data-of-molecule-before-other-sgroups-v2000"
+mol = indigo.loadMoleculeFromFile(os.path.join(root, ordered + ".mol"))
+compare_diff(ref_path, ordered + ".mol", mol.molfile())
+print("the same after clone()")
+compare_diff(ref_path, ordered + ".mol", mol.clone().molfile())
+print("the same after merge into an empty molecule")
+merged = indigo.createMolecule()
+merged.merge(mol)
+compare_diff(ref_path, ordered + ".mol", merged.molfile())
+compare_diff(ref_path, ordered + ".ket", mol.json())
+print("the same after the KET read back")
+compare_diff(
+    ref_path, ordered + ".mol", indigo.loadMolecule(mol.json()).molfile()
+)
+# a monomer makes the first component and no molecule node: the data goes to
+# the first node there is, still before the data S-group on atom 1
+after_monomer = "data-of-molecule-after-monomer-v3000"
+path = os.path.join(root, after_monomer + ".mol")
+compare_diff(
+    ref_path, after_monomer + ".ket", indigo.loadMoleculeFromFile(path).json()
+)
+# a monomer bonded to atom 1 shares its component: the atoms left without the
+# monomer make the first molecule node and take the data
+bonded_monomer = "data-of-molecule-with-bonded-monomer-v3000"
+path = os.path.join(root, bonded_monomer + ".mol")
+compare_diff(
+    ref_path, bonded_monomer + ".ket", indigo.loadMoleculeFromFile(path).json()
+)
+
 # each data S-group on one bond, M  SBL without M  SAL, as in the title of
 # the issue
 bonds_only = "data-sgroups-bonds-only-v2000"
@@ -270,10 +302,10 @@ compare_diff(
 print("*** Groups under data of the whole molecule ***")
 # data of the whole molecule holds a data S-group without atoms and a generic
 # group on atoms 0 and 1, which holds a data S-group on its crossing bond 1-2
-# and a multiple group without atoms. The first data S-group has no atom to go
-# with: a copy and a removal of atoms drop it, a removal of bonds keeps it. The
-# others go with the generic group, and the crossing bond leaves the data
-# S-group when it is removed
+# and a multiple group without atoms. The first data S-group goes with the data
+# of the whole molecule, which a copy of the whole molecule and a removal of
+# atoms or bonds keep. The others go with the generic group, and the crossing
+# bond leaves the data S-group when it is removed
 under_whole = "data-under-data-of-whole-molecule-v3000"
 path = os.path.join(root, under_whole + ".mol")
 
@@ -290,6 +322,9 @@ def print_parents(mol, what):
     )
 
 
+print_data_sgroups(
+    indigo.loadMoleculeWithLibFromFile(path, lib), "loaded with the library"
+)
 mol = indigo.loadMoleculeFromFile(path)
 print("crossing bonds written when loaded: %s" % crossing_bonds_written(mol))
 copy = mol.clone()
@@ -309,6 +344,17 @@ print(
     "crossing bonds written with bond 1 removed: %s"
     % crossing_bonds_written(mol)
 )
+
+print("*** Two ancestors removed at once ***")
+# a generic group on atoms 0-2 holds one on atom 1, which holds one on atom
+# 2, which holds a data S-group without atoms. Removing atoms 1 and 2 removes
+# the two inner groups in one call: the outer one keeps the data S-group and
+# becomes its parent
+two_removed = "data-under-two-removed-groups-v3000"
+mol = indigo.loadMoleculeFromFile(os.path.join(root, two_removed + ".mol"))
+mol.removeAtoms([1, 2])
+print_data_sgroups(mol, "atoms 1 and 2 removed")
+print_parents(mol, "their parents")
 
 print("*** A product of a reaction enumeration ***")
 # each monomer holds data of its own, and the product is a copy of neither;
@@ -340,6 +386,13 @@ print("data S-groups loaded: %d" % mol.countDataSGroups())
 print("after clone(): %d" % mol.clone().countDataSGroups())
 mol.removeAtoms([3])
 print("after an atom removed: %d" % mol.countDataSGroups())
+# generic groups on atoms 0 and 1 are each the parent of the other, and the
+# one on atom 2 is in the group on atom 1: without atom 1 it goes into the
+# group on atom 0, as when the groups are removed one at a time
+under_cycle = "generic-under-cycle-of-parents-v3000"
+mol = indigo.loadMoleculeFromFile(os.path.join(root, under_cycle + ".mol"))
+mol.removeAtoms([1])
+print_parents(mol, "the group under the cycle with atom 1 removed")
 
 print("*** A picture shows none of them ***")
 # neither where they stand nor, attached to no atom, over the structure
@@ -361,6 +414,31 @@ mol.addDataSGroup([], [], "note", "attached")
 print(
     "an attached one: %s" % ("not drawn" if picture(mol) == bare else "drawn")
 )
+# attached and without atoms, a data S-group in a generic group or under one
+# on a bond has no atom to stand next to
+for name, data in ((nested, "inner"), (under_bond, "under the bond data")):
+    mol = indigo.loadMoleculeFromFile(os.path.join(root, name + ".mol"))
+    drawn = picture(mol)
+    for sgroup in [sgroup for sgroup in mol.iterateDataSGroups()]:
+        if sgroup.data() == data:
+            sgroup.remove()
+    print(
+        "'%s': %s" % (data, "not drawn" if picture(mol) == drawn else "drawn")
+    )
+# detached and without atoms, the data S-groups A and B of generic groups
+# stand where the file places them, also once the picture has collapsed the
+# multiple group of the structure, which removes atoms
+mol = indigo.loadMoleculeFromFile(
+    joinPathPy("molecules/indsp-144-non-stoichio_test1.mol", __file__)
+)
+drawn = picture(mol)
+for sgroup in [sgroup for sgroup in mol.iterateDataSGroups()]:
+    if sgroup.data() in ("A", "B"):
+        sgroup.remove()
+print(
+    "detached ones in generic groups: %s"
+    % ("drawn" if picture(mol) != drawn else "not drawn")
+)
 # a unit in a cycle of parents with a data S-group without atoms, which has a
 # parent and is no data of the whole molecule
 mol = indigo.loadMoleculeFromFile(os.path.join(root, cycle + ".mol"))
@@ -372,4 +450,18 @@ for sgroup in sgroups:
 print(
     "a unit in a cycle of parents: %s"
     % ("drawn" if picture(mol) != drawn else "not drawn")
+)
+# the groups under data of the whole molecule: their data S-group without
+# atoms stands between atoms 0 and 1, goes with the data of the whole molecule
+# and is not drawn either. The generic group is drawn as when that data is
+# removed, and the data S-group on its crossing bond, attached and with no
+# atoms or bonds of its own, is not drawn in either picture
+mol = indigo.loadMoleculeFromFile(os.path.join(root, under_whole + ".mol"))
+drawn = picture(mol)
+for sgroup in [sgroup for sgroup in mol.iterateDataSGroups()]:
+    if sgroup.data() == "of the molecule":
+        sgroup.remove()
+print(
+    "the groups under the data of the whole molecule: %s"
+    % ("as without it" if picture(mol) == drawn else "changed")
 )

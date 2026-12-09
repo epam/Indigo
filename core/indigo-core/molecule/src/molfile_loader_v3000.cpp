@@ -1394,10 +1394,10 @@ void MolfileLoader::_readSGroup3000(const char* str)
             QS_DEF(Array<char>, style);
             style.clear();
             scanner.readWord(style, 0);
-            if (strcmp(style.ptr(), "BRACKET") == 0)
-                sgroup->brk_style = SGroup::BRACKET_STYLE_SQUARE;
-            if (strcmp(style.ptr(), MOLFILE_V3000_ROUND_BRACKETS) == 0)
-                sgroup->brk_style = SGroup::BRACKET_STYLE_ROUND;
+            const bool round = strcmp(style.ptr(), MOLFILE_V3000_ROUND_BRACKETS) == 0;
+            _checkDataField(round || strcmp(style.ptr(), MOLFILE_V3000_SQUARE_BRACKETS) == 0, MOLFILE_SGROUP_BRACKET_STYLE_KEY, sgroup_idx, style.ptr(),
+                            NOT_BRACKET_STYLE);
+            sgroup->brk_style = round ? SGroup::BRACKET_STYLE_ROUND : SGroup::BRACKET_STYLE_SQUARE;
         }
         else if (strcmp(entity.ptr(), "BRKXYZ") == 0)
         {
@@ -1435,7 +1435,7 @@ void MolfileLoader::_readSGroup3000(const char* str)
         {
             QS_DEF(Array<char>, connect);
             scanner.readWord(connect, 0);
-            _applyConnectivity(*sgroup, connect.ptr());
+            _applyConnectivity(*sgroup, MOLFILE_SGROUP_CONNECTIVITY_KEY, sgroup_idx, connect.ptr());
         }
         else if (strcmp(entity.ptr(), MOLFILE_SGROUP_COMPONENT_ORDER_KEY) == 0)
         {
@@ -1486,7 +1486,8 @@ void MolfileLoader::_readSGroup3000(const char* str)
         }
         else if (strcmp(entity.ptr(), MOLFILE_SGROUP_LABEL_KEY) == 0)
         {
-            _readStringInQuotes(scanner, &sgroup->label);
+            // A label is one line: a repeated LABEL is skipped, not joined to the first as a repeated FIELDDATA is
+            _readStringInQuotes(scanner, sgroup->label.size() > 0 ? nullptr : &sgroup->label);
         }
         else if (strcmp(entity.ptr(), "CLASS") == 0)
         {
@@ -1810,11 +1811,13 @@ void MolfileLoader::_readTGroups3000()
     }
 }
 
-void MolfileLoader::_applyConnectivity(SGroup& sgroup, const char* connectivity_code)
+void MolfileLoader::_applyConnectivity(SGroup& sgroup, const char* property, int sgroup_number, const char* connectivity_code)
 {
+    if (!SGroup::typeHasConnectivity(sgroup.sgroup_type))
+        return;
     const int connectivity = SGroup::getConnectivity(connectivity_code);
-    if (connectivity != -1 && SGroup::typeHasConnectivity(sgroup.sgroup_type))
-        sgroup.connectivity = connectivity;
+    _checkDataField(connectivity != -1, property, sgroup_number, connectivity_code, NOT_REPEAT_PATTERN);
+    sgroup.connectivity = connectivity;
 }
 
 void MolfileLoader::_applyComponentOrder(SGroup& sgroup, int component_order)

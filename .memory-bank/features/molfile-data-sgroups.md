@@ -59,23 +59,23 @@ saving to KET.
 
 A data S-group without atoms (since Indigo 1.52):
 
-- WHEN a data S-group has neither atoms (`M  SAL`, `ATOMS`), bonds (`M  SBL`, `CBONDS`), crossing bonds (`XBONDS`)
-  nor a parent THEN it holds data of the whole molecule: `clone()` and `merge` keep it, a component or another part
-  of the structure does not get it, also when the structure has one fragment, nor does a structure built from others,
-  such as a product of reaction enumeration; removing atoms keeps it, and so does loading with a monomer library, as
-  the REST service loads. KET writes it into the first molecule node ([ket-sgroups.md](ket-sgroups.md)); a picture
-  does not show it ([sgroup-rendering.md](sgroup-rendering.md)).
+- WHEN a data S-group has neither atoms (`M  SAL`, `ATOMS`), bonds (`M  SBL`, `CBONDS`), crossing bonds (`XBONDS`) nor a
+  parent THEN it holds data of the whole molecule: `clone()` keeps it in its place among the S-groups and `merge` keeps
+  it, a component or another part of the structure does not get it, also when the structure has one fragment, nor does a
+  structure built from others, such as a product of reaction enumeration; removing atoms keeps it, and so does loading
+  with a monomer library, as the REST service loads. KET writes it into the first molecule node, in its place among the
+  S-groups ([ket-sgroups.md](ket-sgroups.md)); a picture does not show it ([sgroup-rendering.md](sgroup-rendering.md)).
 - WHEN a data S-group has bonds and no atoms THEN it stays until the last of its bonds is removed, with its bond or
   with an atom of it, and a copy takes it with one of its bonds only, whatever its parent.
 - WHEN a data S-group has crossing bonds (`XBONDS`) only and no parent THEN it holds no data: a copy, a removal of
   atoms and loading with a monomer library drop it, as before Indigo 1.52, and a removal of bonds drops it with the
   last of them. With a parent it goes with its ancestors, as one without crossing bonds does.
-- WHEN a data S-group without atoms or bonds has a parent THEN it stays while one of its ancestors keeps an atom, or
-  a bond when that ancestor has no atoms, and goes with the last of them. A copy of a part of the structure, like
-  removing a group, links it to its nearest ancestor that is kept. Under data of the whole molecule it has no such
-  ancestor: a copy and a removal of atoms drop it, a removal of bonds keeps it. WHEN its parent group is removed, not
-  the atoms, THEN it moves to the parent of that group; left without a parent, and without crossing bonds, it holds
-  data of the whole molecule.
+- WHEN a data S-group without atoms or bonds has a parent THEN it stays while one of its ancestors keeps an atom, or a
+  bond when that ancestor has no atoms, and goes with the last of them. A copy of a part of the structure, like removing
+  a group, links it to its nearest ancestor that is kept. Under data of the whole molecule it goes with that data and
+  keeps it as its parent, and a group with atoms under that data keeps the link in a clone too. WHEN its parent group is
+  removed, not the atoms, THEN it moves to the parent of that group; left without a parent, and without crossing bonds,
+  it holds data of the whole molecule.
 - WHEN a group of another type has neither atoms nor bonds THEN it holds no data: without a parent a copy, a removal
   of atoms and loading with a monomer library drop it.
 
@@ -98,8 +98,3 @@ A data S-group without atoms (since Indigo 1.52):
 - A V3000 atom coordinate keeps the precision of single precision: 1234.5678 comes out as 1234.5677.
 - A data S-group of the whole molecule is lost in KET when the structure has no molecule node (no atoms, or monomers
   only) and when it is a molecule of a reaction.
-- A data S-group whose ancestors are all data S-groups of the whole molecule has no atom to go with: a copy and a
-  removal of atoms drop it.
-- A copy puts the data S-groups of the whole molecule after the other groups, so their positions and V3000 sequence
-  numbers change while their indices stay, and a group whose parent is one of them loses the link in a copy, though
-  not when atoms are removed.

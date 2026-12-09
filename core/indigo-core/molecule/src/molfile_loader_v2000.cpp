@@ -52,6 +52,8 @@ static const char* const UNEXPECTED_LINE_END_MESSAGE = "Unexpected end of M %s";
 static const char* const DATA_FIELD_LINE = "M SDT";
 static const char* const DATA_DISPLAY_LINE = "M SDD";
 static const char* const DATA_END_LINE = "M SED";
+static const char* const CONNECTIVITY_LINE = "M SCN";
+static const char* const BRACKET_STYLE_LINE = "M SBT";
 
 int MolfileLoader::_readSGroupLine(const char* property, Array<char>& rest)
 {
@@ -103,6 +105,12 @@ void MolfileLoader::_readSGroupEntryLine(const char* property, std::vector<SGrou
         entry.value[value_length] = 0;
         entries.push_back(entry);
     }
+}
+
+int MolfileLoader::SGroupLineEntry::intValue() const
+{
+    BufferScanner scanner(value);
+    return scanner.readIntFix(static_cast<int>(strlen(value)));
 }
 
 void MolfileLoader::_checkSGroupIndex(const char* property, int sgroup_idx)
@@ -1199,7 +1207,7 @@ void MolfileLoader::_readCtab2000()
                         continue;
                     // The code takes two columns; the third is a separator
                     const char connectivity_code[] = {entry.value[0], entry.value[1], 0};
-                    _applyConnectivity(_bmol->sgroups.getSGroup(_sgroup_mapping[entry.sgroup_idx]), connectivity_code);
+                    _applyConnectivity(_bmol->sgroups.getSGroup(_sgroup_mapping[entry.sgroup_idx]), CONNECTIVITY_LINE, entry.sgroup_idx + 1, connectivity_code);
                 }
             }
             else if (strncmp(chars, MOLFILE_SGROUP_COMPONENT_ORDER_TAG, 3) == 0)
@@ -1209,8 +1217,7 @@ void MolfileLoader::_readCtab2000()
                 _readSGroupEntryLine(MOLFILE_SGROUP_COMPONENT_ORDER_TAG, entries);
                 for (const SGroupLineEntry& entry : entries)
                 {
-                    BufferScanner order_scanner(entry.value);
-                    const int component_order = order_scanner.readIntFix(static_cast<int>(strlen(entry.value)));
+                    const int component_order = entry.intValue();
                     if (_sgroup_mapping[entry.sgroup_idx] >= 0)
                         _applyComponentOrder(_bmol->sgroups.getSGroup(_sgroup_mapping[entry.sgroup_idx]), component_order);
                 }
@@ -1222,8 +1229,9 @@ void MolfileLoader::_readCtab2000()
                 _readSGroupEntryLine(MOLFILE_SGROUP_BRACKET_STYLE_TAG, entries);
                 for (const SGroupLineEntry& entry : entries)
                 {
-                    BufferScanner style_scanner(entry.value);
-                    const int style = style_scanner.readIntFix(static_cast<int>(strlen(entry.value)));
+                    const int style = entry.intValue();
+                    _checkDataField(style == MOLFILE_V2000_SQUARE_BRACKETS || style == MOLFILE_V2000_ROUND_BRACKETS, BRACKET_STYLE_LINE, entry.sgroup_idx + 1,
+                                    std::to_string(style).c_str(), NOT_BRACKET_STYLE);
                     if (_sgroup_mapping[entry.sgroup_idx] >= 0)
                         _bmol->sgroups.getSGroup(_sgroup_mapping[entry.sgroup_idx]).brk_style =
                             style == MOLFILE_V2000_ROUND_BRACKETS ? SGroup::BRACKET_STYLE_ROUND : SGroup::BRACKET_STYLE_SQUARE;

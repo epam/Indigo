@@ -1,0 +1,87 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.000,
+                    0.000,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.500,
+                    0.000,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    3.000,
+                    0.000,
+                    0.000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "DAT",
+                "atoms": [],
+                "fieldData": "of the molecule",
+                "fieldName": "note",
+                "x": 0.000,
+                "y": 0.000,
+                "display": true
+            },
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "connectivity": "EU",
+                "bonds": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "95 %",
+                "fieldName": "purity",
+                "x": 0.000,
+                "y": 0.000,
+                "display": true
+            }
+        ]
+    }
+}

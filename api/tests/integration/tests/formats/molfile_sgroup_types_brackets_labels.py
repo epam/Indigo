@@ -109,8 +109,7 @@ for mode in BOTH_VERSIONS:
     compare(mol, filename, mode)
 
 print("*** Bracket style values ***")
-# M  SBT 0, 1, 2 and 5; BRKTYP BRACKET, PAREN, CURLY and XYZ: only 1 and
-# PAREN are round
+# M  SBT 0 and 1, BRKTYP BRACKET and PAREN: square and round
 for filename in ("bracket-style-values-v2000", "bracket-style-values-v3000"):
     mol = load(filename)
     print(
@@ -177,8 +176,28 @@ mol = load(filename)
 for mode in BOTH_VERSIONS:
     compare(mol, filename, mode)
 
+print("*** A label given twice keeps the first ***")
+filename = "label-twice-v3000"
+mol = load(filename)
+for mode in BOTH_VERSIONS:
+    compare(mol, filename, mode)
+    try:
+        indigo.loadMolecule(saved(mol, mode))
+        print("V%s read back" % mode)
+    except IndigoException as e:
+        print("V%s read back: %s" % (mode, getIndigoExceptionText(e)))
+
 print("*** Input that is rejected ***")
-for filename in ["bracket-style-sgroup-beyond-list-v2000"]:
+for filename in [
+    "bracket-style-sgroup-beyond-list-v2000",
+    # bracket styles outside the CTfile lists, M  SBT 2 and BRKTYP=CURLY
+    "bracket-style-outside-list-v2000",
+    "bracket-style-curly-v3000",
+    # M  SBT whose line ends before the value
+    "bracket-style-value-missing-v2000",
+    # M  SBT whose value is not a number
+    "bracket-style-value-not-number-v2000",
+]:
     try:
         load(filename)
         print("%s: loaded" % filename)

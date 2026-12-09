@@ -30,8 +30,8 @@ polymer-types-repeat-patterns-v2000-3000.mol:SUCCEED
 round-brackets-with-coordinates-v3000-2000.mol:SUCCEED
 round-brackets-with-coordinates-v3000-3000.mol:SUCCEED
 *** Bracket style values ***
-bracket-style-values-v2000: square S-groups 0, 2, 3; round S-groups 1
-bracket-style-values-v3000: square S-groups 0, 2, 3; round S-groups 1
+bracket-style-values-v2000: square S-groups 0; round S-groups 1
+bracket-style-values-v3000: square S-groups 0; round S-groups 1
 read from bracket-style-values-v2000
 bracket-style-values-v2000-2000.mol:SUCCEED
 bracket-style-values-v2000-3000.mol:SUCCEED
@@ -66,5 +66,14 @@ bracket-style-short-line-v2000-3000.mol:SUCCEED
 *** Values that are skipped ***
 bracket-style-sgroup-without-sty-v2000-2000.mol:SUCCEED
 bracket-style-sgroup-without-sty-v2000-3000.mol:SUCCEED
+*** A label given twice keeps the first ***
+label-twice-v3000-2000.mol:SUCCEED
+V2000 read back
+label-twice-v3000-3000.mol:SUCCEED
+V3000 read back
 *** Input that is rejected ***
 bracket-style-sgroup-beyond-list-v2000: molfile loader: M SBT refers to undefined Sgroup 3
+bracket-style-outside-list-v2000: molfile loader: M SBT of Sgroup 1: '2' is not a bracket style
+bracket-style-curly-v3000: molfile loader: BRKTYP of Sgroup 1: 'CURLY' is not a bracket style
+bracket-style-value-missing-v2000: molfile loader: Unexpected end of M SBT
+bracket-style-value-not-number-v2000: scanner: readIntFix(3): invalid number representation: "abc"

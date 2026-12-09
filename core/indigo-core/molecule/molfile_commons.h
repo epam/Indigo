@@ -45,9 +45,10 @@ namespace indigo
     const auto MOLFILE_SGROUP_BRACKET_STYLE_KEY = "BRKTYP";
     const auto MOLFILE_SGROUP_LABEL_KEY = "LABEL";
 
-    // M  SBT and BRKTYP: the value of round brackets; any other value is the square default, and the format has no
-    // curly brackets
+    // M  SBT and BRKTYP: square brackets, the default, and round ones; the format has no curly brackets
+    constexpr int MOLFILE_V2000_SQUARE_BRACKETS = 0;
     constexpr int MOLFILE_V2000_ROUND_BRACKETS = 1;
+    const auto MOLFILE_V3000_SQUARE_BRACKETS = "BRACKET";
     const auto MOLFILE_V3000_ROUND_BRACKETS = "PAREN";
 
     // M  SDD and FIELDDISP: the number of characters to display when it is every character

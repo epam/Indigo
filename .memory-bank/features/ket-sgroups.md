@@ -42,9 +42,9 @@ or the REST service.
   `connectivity` is not a repeat pattern, which Indigo 1.51 dropped, fails the load.
 - WHEN `connectivity` or `subtype` is given to a type that does not take it THEN it is dropped, like any key outside
   the contract.
-- WHEN a data S-group has neither atoms, bonds nor a parent THEN it is data of the whole structure, which KET has no
-  node for: it is saved in the first molecule node and read back from there, also when the structure has several
-  molecule nodes (since Indigo 1.52).
+- WHEN a data S-group has neither atoms, bonds, crossing bonds nor a parent THEN it is data of the whole structure,
+  which KET has no node for: it is saved in the first molecule node, in its place among the S-groups, and read back
+  from there, also when the structure has several molecule nodes (since Indigo 1.52).
 - WHEN a data S-group has bonds and no atoms (`M  SBL` without `M  SAL`) THEN KET saves it with its `bonds` and an
   empty `atoms`, in a reaction too.
 - WHEN a molfile lists an atom of a group twice THEN KET gets it once, so every KET Indigo writes loads back.

@@ -110,7 +110,7 @@ namespace indigo
         bool _hasMissingBrackets() const;
         void _placeMissingBrackets();
         bool _colorAtomsFrom(const SGroup& sgroup);
-        void _initSGroups(Tree& sgroups, const std::vector<int>& parents, std::optional<Rect2f> frame);
+        void _initSGroups(Tree& sgroups, const std::vector<int>& parents, std::optional<Rect2f> frame, bool goes_with_molecule_data);
         void _initSGroups();
 
         void _findAnglesOverPi();

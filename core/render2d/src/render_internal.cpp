@@ -596,28 +596,31 @@ bool MoleculeRenderInternal::_colorAtomsFrom(const SGroup& sgroup)
     return true;
 }
 
-void MoleculeRenderInternal::_initSGroups(Tree& sgroups, const std::vector<int>& parents, std::optional<Rect2f> frame)
+void MoleculeRenderInternal::_initSGroups(Tree& sgroups, const std::vector<int>& parents, std::optional<Rect2f> frame, bool goes_with_molecule_data)
 {
     if (sgroups.label != -1)
     {
         const SGroup& sgroup = _mol->sgroups.getSGroup(sgroups.label);
-        // The data of the whole molecule has no place on the picture
-        if (sgroup.holdsMoleculeData(parents[sgroups.label]))
-            return;
-        if (_colorAtomsFrom(sgroup))
-            return;
-        if (const std::unique_ptr<SGroupRenderer> renderer = SGroupRenderer::create(sgroup))
+        // The data of the whole molecule has no place on the picture, nor have the groups without atoms or bonds that go
+        // with it in a copy
+        goes_with_molecule_data = sgroup.holdsMoleculeData(parents[sgroups.label]) || (goes_with_molecule_data && !sgroup.holdsAtomsOrBonds());
+        if (!goes_with_molecule_data)
         {
-            SGroupCanvas canvas(*this, _data.sgroups.push());
-            renderer->draw(sgroup, frame, canvas);
-            frame = renderer->frameForChildren(sgroup, frame, canvas);
+            if (_colorAtomsFrom(sgroup))
+                return;
+            if (const std::unique_ptr<SGroupRenderer> renderer = SGroupRenderer::create(sgroup))
+            {
+                SGroupCanvas canvas(*this, _data.sgroups.push());
+                renderer->draw(sgroup, frame, canvas);
+                frame = renderer->frameForChildren(sgroup, frame, canvas);
+            }
         }
     }
 
     PtrArray<Tree>& children = sgroups.children();
     for (int i = 0; i < children.size(); i++)
     {
-        _initSGroups(children[i], parents, frame);
+        _initSGroups(children[i], parents, frame, goes_with_molecule_data);
     }
 }
 
@@ -625,7 +628,7 @@ void MoleculeRenderInternal::_initSGroups()
 {
     Tree sgroups;
     _mol->sgroups.buildTree(sgroups);
-    _initSGroups(sgroups, _mol->sgroups.resolveParents(), Rect2f(_min, _max));
+    _initSGroups(sgroups, _mol->sgroups.resolveParents(), Rect2f(_min, _max), false);
 }
 
 void MoleculeRenderInternal::_cloneAndFillMappings()

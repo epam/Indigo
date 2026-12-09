@@ -128,9 +128,14 @@ bool SGroup::hasBrackets() const
     return true;
 }
 
+bool SGroup::holdsAtomsOrBonds() const
+{
+    return atoms.size() > 0 || getBonds().size() > 0;
+}
+
 bool SGroup::holdsMoleculeData(int parent) const
 {
-    return sgroup_type == SG_TYPE_DAT && atoms.size() == 0 && getBonds().size() == 0 && xbonds.size() == 0 && parent < 0;
+    return sgroup_type == SG_TYPE_DAT && !holdsAtomsOrBonds() && xbonds.size() == 0 && parent < 0;
 }
 
 bool SGroup::isZeroLengthBracket(int bracket_idx) const
@@ -595,6 +600,27 @@ void MoleculeSGroups::removeMovingChildrenToGrandparent(int sgroup_idx)
     _sgroups.remove(sgroup_idx);
 }
 
+void MoleculeSGroups::removeMovingChildrenToAncestors(const std::vector<int>& sgroup_idxs)
+{
+    if (sgroup_idxs.empty())
+        return;
+    const std::vector<int> parents = resolveParents();
+    std::vector<bool> removed(parents.size(), false);
+    for (int idx : sgroup_idxs)
+        removed[idx] = true;
+    const std::vector<int> nearest_left = nearestAncestors(parents, [&removed](int idx) { return !removed[idx]; });
+    for (int i = begin(); i != end(); i = next(i))
+    {
+        if (!removed[i] && parents[i] >= 0 && removed[parents[i]])
+            setParent(i, nearest_left[i]);
+    }
+    for (int idx = 0; idx < static_cast<int>(removed.size()); idx++)
+    {
+        if (removed[idx])
+            _sgroups.remove(idx);
+    }
+}
+
 void MoleculeSGroups::moveChildrenToGrandparent(int sgroup_idx)
 {
     const std::vector<int> children = _childrenOf(sgroup_idx);
@@ -788,6 +814,41 @@ void MoleculeSGroups::setParent(int sgroup_idx, int parent_idx)
     }
     const int parent_index = getSGroup(parent_idx).index;
     sgroup.parent_group = parent_index > 0 ? parent_index : parent_idx + 1;
+}
+
+std::vector<int> MoleculeSGroups::nearestAncestors(const std::vector<int>& parents, const std::function<bool(int)>& is_wanted)
+{
+    constexpr int UNKNOWN = -2;
+    constexpr int ON_PATH = -3;
+    std::vector<int> nearest(parents.size(), UNKNOWN);
+    std::vector<int> path;
+    for (int i = begin(); i != end(); i = next(i))
+    {
+        int found = -1;
+        for (int idx = i; nearest[idx] == UNKNOWN; idx = parents[idx])
+        {
+            nearest[idx] = ON_PATH;
+            path.push_back(idx);
+            const int parent = parents[idx];
+            if (parent >= 0 && is_wanted(parent))
+            {
+                found = parent;
+                break;
+            }
+            if (parent < 0 || nearest[parent] == ON_PATH)
+                break;
+            if (nearest[parent] != UNKNOWN)
+            {
+                found = nearest[parent];
+                break;
+            }
+        }
+        // A wanted group whose chain comes back to it is on a cycle: it is not its own ancestor
+        for (int idx : path)
+            nearest[idx] = found == idx ? -1 : found;
+        path.clear();
+    }
+    return nearest;
 }
 
 std::vector<int> MoleculeSGroups::_childrenOf(int sgroup_idx)

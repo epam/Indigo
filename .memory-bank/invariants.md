@@ -112,51 +112,60 @@ any of them.
 A data S-group with neither atoms, bonds, crossing bonds nor a parent holds data of the whole molecule
 (`core/indigo-core/molecule/src/molecule_sgroups.cpp#SGroup::holdsMoleculeData`), one with a parent and neither atoms
 nor bonds, crossing bonds or not, holds data of its parent, and one with bonds only (`M  SBL`) belongs to those bonds;
-one with crossing bonds (`XBONDS`) only and no parent holds nothing: a copy and a removal of atoms drop it, a removal
-of bonds with the last of them. `SGroup::getBonds` of a data S-group gives its contained bonds, not its crossing ones,
-so a removal takes the removed bonds out of both lists
-(`core/indigo-core/molecule/src/base_molecule_templates.cpp#BaseMolecule::_removeAtomsFromSGroup`): one left in
-`xbonds` is written to the molfile as a bond that does not exist, and the molfile read back fails to save. Nothing
-checks these lists on loading, and a bond a malformed file names that the structure does not have makes a removal
-fail, except in the crossing bonds of a data S-group, which a removal did not read before Indigo 1.52: there it drops
-the bond (`core/indigo-core/molecule/src/base_molecule_templates.cpp#dropMissingBonds`). Code
-that drops a group because it has no atoms loses them without an error, and a molfile saved from the structure it was
-loaded into still shows them: only a copy, a KET save or a removal does not. `removeAtoms` is the trap: the molfile
-loader, given a monomer library or templates, calls it on every load of a structure with S-groups, with an empty list
-too (`core/indigo-core/molecule/src/base_molecule_misc.cpp#transformSuperatomsToTemplates`), so a group it drops is
-lost by the REST service. A group goes with its atoms, or with its bonds when it has no atoms, whatever its parent: a
-copy takes it with one of them, a removal drops it with the last
-(`core/indigo-core/molecule/src/base_molecule.cpp#removeAtoms`,
-`core/indigo-core/molecule/src/base_molecule.cpp#removeBonds`).
-One with neither goes with its ancestors while one of them keeps an atom, or a bond when it has no atoms
-(`core/indigo-core/molecule/src/base_molecule.cpp#goesWithAncestor`). In a cycle of parents, which a malformed file
-can hold, no ancestor keeps it, as before Indigo 1.52: kept, it would keep the cycle, and neither a molfile nor KET
-is saved with one. An ancestor with atoms is judged by its atoms alone, since its crossing bonds lie outside it and
-the contained bonds of a data S-group between its atoms
-(`core/indigo-core/molecule/src/base_molecule.cpp#keepsAtomOrBond`). A copy links such a group to
-its nearest ancestor that is copied (`core/indigo-core/molecule/src/base_molecule.cpp#_mergeSGroupsWithSubmolecule`),
-as removing a group moves its children to its parent; a group with atoms or bonds is copied without a parent left
-behind (A15). The copy writes the links of its groups only after it has taken them all: removing a group it did not
-take would clear the link of a copy that names that group by number.
-Data of the whole molecule is copied by the operation, not by what the copy covers: `clone` and `clone_KeepIndices`
-add it (`core/indigo-core/molecule/src/base_molecule.cpp#copyMoleculeDataSGroups`), and so do the API merge
+one with crossing bonds (`XBONDS`) only and no parent holds nothing: a copy and a removal of atoms drop it, a removal of
+bonds with the last of them. `SGroup::getBonds` of a data S-group gives its contained bonds, not its crossing ones, so a
+removal takes the removed bonds out of both lists
+(`core/indigo-core/molecule/src/base_molecule_templates.cpp#BaseMolecule::_removeAtomsFromSGroup`): one left in `xbonds`
+is written to the molfile as a bond that does not exist, and the molfile read back fails to save. Nothing checks these
+lists on loading, and a bond a malformed file names that the structure does not have makes a removal fail, except in the
+crossing bonds of a data S-group, which a removal did not read before Indigo 1.52: there it drops the bond
+(`core/indigo-core/molecule/src/base_molecule_templates.cpp#dropMissingBonds`). Code that drops a group because it has
+no atoms loses them without an error, and a molfile saved from the structure it was loaded into still shows them: only a
+copy, a KET save or a removal does not. `removeAtoms` is the trap: the molfile loader, given a monomer library or
+templates, calls it on every load of a structure with S-groups, with an empty list too
+(`core/indigo-core/molecule/src/base_molecule_misc.cpp#transformSuperatomsToTemplates`), so a group it drops is lost by
+the REST service. A group goes with its atoms, or with its bonds when it has no atoms, whatever its parent: a copy takes
+it with one of them, a removal drops it with the last (`core/indigo-core/molecule/src/base_molecule.cpp#removeAtoms`,
+`core/indigo-core/molecule/src/base_molecule.cpp#removeBonds`). One with neither goes with its ancestors while one of
+them keeps an atom, or a bond when it has no atoms, or is data of the whole molecule that the operation keeps
+(`core/indigo-core/molecule/src/base_molecule.cpp#goWithAncestors`). In a cycle of parents, which a malformed file can
+hold, no ancestor keeps it, as before Indigo 1.52: kept, it would keep the cycle, and neither a molfile nor KET is saved
+with one. An ancestor with atoms is judged by its atoms alone, since its crossing bonds lie outside it and the contained
+bonds of a data S-group between its atoms (`core/indigo-core/molecule/src/base_molecule.cpp#keepsDescendants`). A copy
+links such a group to its nearest ancestor that is copied
+(`core/indigo-core/molecule/src/base_molecule.cpp#_mergeSGroupsWithSubmolecule`), as removing a group moves its children
+to its parent; a group with atoms or bonds is copied without a parent left behind (A15). The copy writes the links of
+its groups only after it has taken them all: removing a group it did not take would clear the link of a copy that names
+that group by number. Data of the whole molecule is copied by the operation, not by what the copy covers: `clone` and
+`clone_KeepIndices` pass `core/indigo-core/molecule/base_molecule.h#COPY_MOLECULE_DATA`, and so do the API merge
 (`api/c/indigo/src/indigo_molecule_operations.cpp#indigoMerge`) and the KET reader when it joins molecule nodes
-(`core/indigo-core/molecule/src/molecule_json_loader.cpp#loadMolecule`). `mergeWithMolecule` does not: most of its
-callers build a structure from parts, as reaction enumeration builds a product from monomers, and the KET savers of a
-reaction merge its molecules into one whose first node would collect the data of every molecule
-(`core/indigo-core/reaction/src/reaction_json_saver.cpp#saveReaction`). A submolecule never takes it, also one that
-covers every atom. A submolecule of a molecule with one fragment is the whole molecule by its atoms, and KET builds
-its molecule nodes from such submolecules before it puts the data into the first node
-(`core/indigo-core/molecule/src/molecule_json_saver.cpp#copyMoleculeDataSGroups`): deciding by the atoms copied there
-writes the group twice. A clone carries the data, and the renderer draws a clone
-(`api/c/indigo-renderer/src/indigo_render2d.cpp#clone_KeepIndices`): it skips the data by the same
-predicate and the parents `resolveParents` finds, not those of its tree, where a member of a cycle is a root
-(`core/render2d/src/render_internal.cpp#_initSGroups`), since drawn, a group attached to no atom stands over the
-structure. A group whose ancestors are all data of the whole molecule has nothing to go with: a copy and a removal of
-atoms drop it, a removal of bonds keeps it. Removing a group, not its atoms, moves its children to its parent through
-`core/indigo-core/molecule/src/base_molecule.cpp#BaseMolecule::removeSGroup`, as the API, `removeAtoms` and
-`removeBonds` remove one, and clears their links through `MoleculeSGroups::remove` (A15): either way a data S-group
-with neither atoms, bonds nor crossing bonds that is left without a parent holds data of the whole molecule.
+(`core/indigo-core/molecule/src/molecule_json_loader.cpp#loadMolecule`). The copy takes the data in its place among the
+groups: a copy that added it after the others would shift the groups that followed it, so a position taken from the
+source, such as the one `getDataSGroup` is given, would name another group in the copy or none, and nothing would fail
+at the copy. `mergeWithMolecule` without the flag does not take it: most of its callers build a structure from parts, as
+reaction enumeration builds a product from monomers, and the KET savers of a reaction merge its molecules into one whose
+first node would collect the data of every molecule
+(`core/indigo-core/reaction/src/reaction_json_saver.cpp#saveReaction`). A submolecule takes it only with the flag, also
+one that covers every atom. A submolecule of a molecule with one fragment is the whole molecule by its atoms, and KET
+builds its molecule nodes from such submolecules: the copies that make the first molecule node pass the flag
+(`core/indigo-core/molecule/src/molecule_json_saver.cpp#molecule_data_until_first_node`), while deciding by the atoms
+copied would write the group twice. A component of monomers only makes no molecule node, so the data goes into the next
+one. A clone carries the data, and the renderer draws a clone
+(`api/c/indigo-renderer/src/indigo_render2d.cpp#clone_KeepIndices`): it skips the data, and the groups without atoms or
+bonds that go with it, as before Indigo 1.52, by the same predicates and the parents `resolveParents` finds, not those
+of its tree, where a member of a cycle is a root (`core/render2d/src/render_internal.cpp#_initSGroups`). Nor does it
+draw an attached data S-group with neither atoms nor bonds anywhere else
+(`core/render2d/src/render_sgroups.cpp#DataSGroupRenderer::draw`): it has no atom to stand next to, and drawn, it stood
+over the structure. Removing a group, not its atoms, moves its children to its parent through
+`core/indigo-core/molecule/src/base_molecule.cpp#BaseMolecule::removeSGroup`, as the API removes one, and clears their
+links through `MoleculeSGroups::remove` (A15). `removeAtoms` and `removeBonds` remove their groups in one call
+(`core/indigo-core/molecule/src/molecule_sgroups.cpp#removeMovingChildrenToAncestors`): a group left gets its nearest
+ancestor left, as removing them one at a time would give, while one at a time searches every parent for each removed
+group. The nearest ancestor is found by one walk of each chain
+(`core/indigo-core/molecule/src/molecule_sgroups.cpp#nearestAncestors`), which tests whether a parent is wanted before
+whether the walk has passed it: the other order leaves a group under a cycle of parents without its ancestor when the
+walk starts inside the cycle. Either way a data S-group with neither atoms, bonds nor crossing bonds that is left
+without a parent holds data of the whole molecule.
 
 ## Formats
 
