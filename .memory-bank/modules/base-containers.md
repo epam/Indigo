@@ -67,6 +67,10 @@ can live inside a pooled object.
   deliberate trade; measure peak, not steady state, when assessing a change here.
 - **`Array<T>` shifts on removal.** Mixing it with index-keyed data is a bug that behaves correctly
   until the first removal.
+- **A molecule clone exposes two different vertex mappings.** In
+  `core/indigo-core/molecule/src/base_molecule.cpp#BaseMolecule::clone`, the second argument lists
+  source vertices in copy order. Use the third argument for an array indexed by source vertex that
+  returns the copy vertex index. Confusing the two can appear to work until the source has holes.
 
 ## Dependents
 

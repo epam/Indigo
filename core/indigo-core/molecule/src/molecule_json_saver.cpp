@@ -1923,20 +1923,13 @@ void MoleculeJsonSaver::saveMolecule(BaseMolecule& bmol, JsonWriter& writer)
                     writer.Int(seqid);
                 }
                 // location
-                auto transform = mol->getTemplateAtomTransform(i);
                 writer.Key("position");
                 const auto& pos = mol->getAtomXyz(i);
                 writer.StartObject();
                 writer.Key("x");
-                if (transform.hasShift())
-                    writeFloat(writer, pos.x + transform.shift.x);
-                else
-                    writeFloat(writer, pos.x);
+                writeFloat(writer, pos.x);
                 writer.Key("y");
-                if (transform.hasShift())
-                    writeFloat(writer, pos.y + transform.shift.y);
-                else
-                    writeFloat(writer, pos.y);
+                writeFloat(writer, pos.y);
                 writer.EndObject(); // pos
 
                 auto display = mol->getTemplateAtomDisplayOption(i);
@@ -1951,8 +1944,8 @@ void MoleculeJsonSaver::saveMolecule(BaseMolecule& bmol, JsonWriter& writer)
                     writer.Bool(true);
                 }
 
-                // if (transform.hasTransformation())
-                if (transform.hasRotationOrFlip())
+                auto transform = mol->getTemplateAtomTransform(i);
+                if (transform.hasTransformation())
                 {
                     writer.Key("transformation");
                     writer.StartObject();
@@ -1961,7 +1954,6 @@ void MoleculeJsonSaver::saveMolecule(BaseMolecule& bmol, JsonWriter& writer)
                         writer.Key("rotate");
                         writeFloat(writer, transform.rotate);
                     }
-                    /* Temporary add shift to monomer position, until ketcher support shift
                     if (transform.shift.x != 0 || transform.shift.y != 0)
                     {
                         writer.Key("shift");
@@ -1972,7 +1964,6 @@ void MoleculeJsonSaver::saveMolecule(BaseMolecule& bmol, JsonWriter& writer)
                         writeFloat(writer, transform.shift.y);
                         writer.EndObject(); // shift
                     }
-                    // */
                     if (transform.flip != Transformation::FlipType::none)
                     {
                         writer.Key("flip");

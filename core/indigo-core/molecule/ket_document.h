@@ -150,9 +150,11 @@ namespace indigo
         };
 
         BaseMolecule& getBaseMolecule();
-        void invalidateMoleculeCache();
+        void updateMolecule();
 
+        /* Commented for now. 2DO: Uncomment after full monomer-micromolecule layout integration
         void updateLayout();
+        // */
 
         // getBaseMolecule() converts lazily, long after the Indigo session is
         // reachable, so the options have to travel with the document.

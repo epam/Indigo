@@ -11,6 +11,43 @@
 
 using namespace indigo;
 
+TEST_F(IndigoCoreTest, MonomerExpansionPreservesAcceptableChainsAndRepairsCollapsedLinks)
+{
+    const char* json = R"({
+        "root":{"nodes":[{"$ref":"a"},{"$ref":"b"},{"$ref":"c"},{"$ref":"d"}],
+            "templates":[{"$ref":"monomerTemplate-T"}],"connections":[
+                {"connectionType":"single","endpoint1":{"monomerId":"a","attachmentPointId":"R2"},"endpoint2":{"monomerId":"b","attachmentPointId":"R1"}},
+                {"connectionType":"single","endpoint1":{"monomerId":"c","attachmentPointId":"R2"},"endpoint2":{"monomerId":"d","attachmentPointId":"R1"}}]},
+        "a":{"type":"monomer","id":"0","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":4},"transformation":{"rotate":1.5707963}},
+        "b":{"type":"monomer","id":"1","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":6},"transformation":{"rotate":1.5707963}},
+        "c":{"type":"monomer","id":"2","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":5}},
+        "d":{"type":"monomer","id":"3","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":5}},
+        "monomerTemplate-T":{"type":"monomerTemplate","id":"T","class":"CHEM","alias":"T",
+            "atoms":[{"label":"C","location":[-0.5,0,0]},{"label":"C","location":[0.5,0,0]}],
+            "bonds":[{"type":1,"atoms":[0,1]}],"attachmentPoints":[{"attachmentAtom":0,"type":"left"},{"attachmentAtom":1,"type":"right"}]}
+    })";
+    KetDocument document;
+    KetDocumentJsonLoader loader;
+    loader.parseJson(json, document);
+    auto monomer = [&](const char* id) -> const KetMonomer& { return static_cast<const KetMonomer&>(*document.getMonomerById(id)); };
+    auto pose = monomer("0").getTransformation();
+    for (int attempt = 0; attempt < 2; ++attempt)
+    {
+        SCOPED_TRACE(attempt);
+        indigoExpand(document);
+        for (const char* id : {"0", "1"})
+        {
+            EXPECT_FLOAT_EQ(12.f, monomer(id).position()->x);
+            EXPECT_FLOAT_EQ(id[0] == '0' ? 4.f : 6.f, monomer(id).position()->y);
+            EXPECT_FLOAT_EQ(pose.rotate, monomer(id).getTransformation().rotate);
+            EXPECT_EQ(pose.flip, monomer(id).getTransformation().flip);
+        }
+        EXPECT_GT(monomer("2").position()->x, 12.f);
+        EXPECT_NEAR(2.f, monomer("3").position()->x - monomer("2").position()->x, 1e-4f);
+        EXPECT_NEAR(monomer("2").position()->y, monomer("3").position()->y, 1e-4f);
+    }
+}
+
 TEST_F(IndigoCoreTest, MonomerExpansionAlignsBackboneAndBranchAttachmentAtoms)
 {
     constexpr const char* json = R"({
@@ -60,8 +97,30 @@ TEST_F(IndigoCoreTest, MonomerExpansionAlignsBackboneAndBranchAttachmentAtoms)
         EXPECT_NEAR(1.f, other.x, 1e-4f);
         EXPECT_NEAR(0.f, other.y, 1e-4f);
     };
-    EXPECT_NE(DisplayOption::Expanded, document.getBaseMolecule().getTemplateAtomDisplayOption(1));
+    auto* cached = &document.getBaseMolecule();
+    cached->name.readString("cache-only name", true);
+    EXPECT_NE(DisplayOption::Expanded, cached->getTemplateAtomDisplayOption(1));
     indigoExpand(document);
+    auto& updated = document.getBaseMolecule();
+    ASSERT_EQ(cached, &updated);
+    ASSERT_GT(updated.name.size(), 0);
+    EXPECT_STREQ("cache-only name", updated.name.ptr());
+    auto id = document.monomersIds().begin();
+    for (int v : updated.vertices())
+    {
+        if (!updated.isTemplateAtom(v))
+            continue;
+        ASSERT_NE(id, document.monomersIds().end());
+        const auto& occurrence = monomer((id++)->c_str());
+        ASSERT_TRUE(occurrence.position());
+        EXPECT_FLOAT_EQ(occurrence.position()->x, updated.getAtomXyz(v).x);
+        EXPECT_FLOAT_EQ(occurrence.position()->y, updated.getAtomXyz(v).y);
+        const auto& pose = updated.getTemplateAtomTransform(v);
+        EXPECT_FLOAT_EQ(occurrence.getTransformation().rotate, pose.rotate);
+        EXPECT_EQ(occurrence.getTransformation().flip, pose.flip);
+        EXPECT_EQ(DisplayOption::Expanded, updated.getTemplateAtomDisplayOption(v));
+    }
+    EXPECT_EQ(document.monomersIds().end(), id);
     check_links();
     for (const char* id : {"7", "12", "210", "311"})
     {

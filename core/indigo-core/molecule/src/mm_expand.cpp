@@ -202,7 +202,7 @@ namespace indigo
                         fit(r1->anchor - occurrence.geometry->center, Vec2f(0, 1), 2.f);
                         fit(r1->outward, Vec2f(0, 1));
                     }
-                double score = std::hypot(static_cast<double>(dot), static_cast<double>(cross));
+                double score = HYPOT(static_cast<double>(dot), static_cast<double>(cross));
                 float rotation = ATAN2(cross, dot);
                 if (axis.normalize())
                 {
@@ -294,6 +294,126 @@ namespace indigo
                     if (Vec2f::segmentsIntersectInternal(a.first, a.second, b.first, b.second))
                         return true;
             return false;
+        }
+
+        void preserveExistingChains(Graph& graph, const std::vector<std::pair<int, int>>& hydrogen_links, std::vector<Occurrence>& occurrences)
+        {
+            const int count = graph.countComponents();
+            const auto& components = graph.getDecomposition();
+            std::vector<std::vector<int>> chains(count);
+            std::vector<bool> acceptable(count, true);
+            std::vector<Footprint> shapes(occurrences.size());
+            for (int v : graph.vertices())
+            {
+                auto& item = occurrences[v];
+                const int component = components[v];
+                chains[component].push_back(v);
+                if (!item.geometry || !item.monomer->position() || !isKetBoolPropTrue(*item.monomer, expanded) || !std::isfinite(item.position.x) ||
+                    !std::isfinite(item.position.y))
+                {
+                    acceptable[component] = false;
+                    continue;
+                }
+                item.transform = item.monomer->getTransformation();
+                if (std::isfinite(item.transform.rotate) && std::isfinite(item.transform.shift.x) && std::isfinite(item.transform.shift.y))
+                {
+                    item.displayed = item.geometry->group->fragment->applyTransformation(item.transform, Vec2f(0, 0));
+                    item.position = *item.monomer->position();
+                    shapes[v] = footprint(item);
+                }
+                else
+                    acceptable[component] = false;
+            }
+
+            for (int c = 0; c < count; ++c)
+            {
+                if (!acceptable[c])
+                    continue;
+                Footprint links;
+                for (int v : chains[c])
+                {
+                    const auto& item = occurrences[v];
+                    for (int other : chains[c])
+                        if (other < v && overlaps(shapes[v], shapes[other]))
+                            acceptable[c] = false;
+                    for (const auto& edge : item.neighbors)
+                    {
+                        if (edge.index <= v)
+                            continue;
+                        const auto& next = occurrences[edge.index];
+                        if (!edge.port || !edge.opposite)
+                        {
+                            acceptable[c] = false;
+                            continue;
+                        }
+                        auto a = item.position + portOffset(item, edge.port);
+                        auto b = next.position + portOffset(next, edge.opposite);
+                        float length = (b - a).length();
+                        if (length < 0.5f * CONNECTION_LENGTH || length > 2.f * CONNECTION_LENGTH)
+                            acceptable[c] = false;
+                        Footprint link;
+                        link.bonds.emplace_back(a, b);
+                        if (crosses(link, links))
+                            acceptable[c] = false;
+                        for (int other : chains[c])
+                            if (other == v || other == edge.index ? crosses(link, shapes[other]) : overlaps(link, shapes[other]))
+                                acceptable[c] = false;
+                        links.bonds.emplace_back(a, b);
+                    }
+                }
+            }
+
+            // Keep duplexes together when either strand needs layout. Already facing partners can stay in place.
+            for (auto [a, b] : hydrogen_links)
+            {
+                auto faces = [&](int v, int partner) {
+                    const auto& item = occurrences[v];
+                    const auto* port = findPort(item, "R1");
+                    if (!item.displayed || !port || shapes[v].atoms.empty() || shapes[partner].atoms.empty())
+                        return false;
+                    Vec2f center(0, 0), other(0, 0);
+                    for (const auto& p : shapes[v].atoms)
+                        center += p;
+                    for (const auto& p : shapes[partner].atoms)
+                        other += p;
+                    center.scale(1.f / shapes[v].atoms.size());
+                    other.scale(1.f / shapes[partner].atoms.size());
+                    return Vec2f::dot(item.position + portOffset(item, port) - center, other - center) < -EPSILON;
+                };
+                if (!faces(a, b) || !faces(b, a) || overlaps(shapes[a], shapes[b]))
+                    acceptable[components[a]] = acceptable[components[b]] = false;
+            }
+            for (int c = 0; c < count; ++c)
+                if (acceptable[c])
+                    for (int d = c + 1; d < count; ++d)
+                        if (acceptable[d])
+                            for (int v : chains[c])
+                                for (int w : chains[d])
+                                    if (overlaps(shapes[v], shapes[w]))
+                                        acceptable[d] = false;
+            bool changed;
+            do
+            {
+                changed = false;
+                for (auto [a, b] : hydrogen_links)
+                    if (acceptable[components[a]] != acceptable[components[b]])
+                    {
+                        acceptable[components[a]] = acceptable[components[b]] = false;
+                        changed = true;
+                    }
+            } while (changed);
+
+            for (int v : graph.vertices())
+            {
+                auto& item = occurrences[v];
+                if (acceptable[components[v]])
+                    item.movable = false;
+                else if (item.movable && item.geometry)
+                {
+                    item.position = inputPosition(item);
+                    item.displayed.reset();
+                }
+            }
         }
 
         bool placeRingBranches(const std::vector<int>& order, const Vec2f& center, double radius, std::vector<Occurrence>& occurrences,
@@ -769,6 +889,7 @@ namespace indigo
                 graph.addEdge(a, b);
         }
 
+        preserveExistingChains(graph, hydrogen_links, occurrences);
         std::vector<bool> placed(ids.size()), ring_position(ids.size()), in_ring(ids.size());
         for (int c = 0, count = graph.sssrCount(); c < count; ++c)
         {
@@ -878,6 +999,6 @@ namespace indigo
                 item.monomer->setPosition(item.position);
                 item.monomer->setTransformation(item.transform);
             }
-        mol.invalidateMoleculeCache();
+        mol.updateMolecule();
     }
 } // namespace indigo

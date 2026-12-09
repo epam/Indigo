@@ -99,9 +99,6 @@ CEXPORT int indigoLayout(int object)
 
             ml.make();
 
-            if (IndigoKetDocument::is(obj))
-                IndigoKetDocument::get(obj).updateLayout();
-
             if (obj.type != IndigoObject::SUBMOLECULE)
             {
                 mol->clearBondDirections();
@@ -131,6 +128,11 @@ CEXPORT int indigoLayout(int object)
                     }
                 }
             }
+
+            /* Commented for now. 2DO: Uncomment after full monomer-micromolecule layout integration
+            if (IndigoKetDocument::is(obj))
+                IndigoKetDocument::get(obj).updateLayout();
+            // */
         }
         else if (IndigoBaseReaction::is(obj))
         {

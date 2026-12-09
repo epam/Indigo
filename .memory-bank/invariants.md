@@ -204,39 +204,14 @@ of `rendering/` does not see a label turn from `CH3` to `H3C`: when the rule cha
 every PNG test stayed green on the old references. See
 [adr/implicit-hydrogen-side-one-rule-in-the-core.md](adr/implicit-hydrogen-side-one-rule-in-the-core.md).
 
-## Language & platform
+## Monomer expansion
 
-**A19 — Expanded monomer transforms belong to occurrences, not shared templates.**
-Use `indigoExpandMonomers` to expand monomers via the KET document expansion path.
-`core/indigo-core/molecule/src/mm_expand.cpp#indigoExpand` prefers rightward R2-to-R1 and downward
-R3-to-R1 connections, measured between displayed attachment atoms. Resolve KET references instead
-of parsing numeric suffixes. Fit reflection before rotation, as in `BaseMolecule::applyTransformation`;
-an identity transform does not center the source template. Fixed occurrences are not rewritten, cyclic
-placement can take precedence over individual directions, and the cached molecule must be invalidated
-after writing the occurrence layout.
-Non-ring backbone orientations also favor R1 and its leaving group on the left, R2 and its
-leaving group on the right, and R3 below the backbone, even when those ports are unoccupied.
-An R2–R1 connection uses the same rightward template frame at both ends: align the R1-to-R2
-attachment axis (or the leaving-group axis for shared anchors), then place the downstream
-occurrence from the two transformed attachment atoms. Port occupancy must not change the frame.
-For fully movable R2–R1 backbone rings, walk from R2 to the next R1 clockwise. Fit a common circle
-to the attachment atoms using rigid template spans and preferred connection lengths as chords;
-mixed-port or fixed rings retain the general layout path.
-For single-monomer R3–R1 branches on a movable backbone ring, try alternating radial sides in ring
-order. Only accept an inward placement if its visible atoms fit inside and clear the backbone,
-connections, and earlier branches. A parent can reflect across its R1–R2 chord without moving
-either backbone attachment. Try the opposite side and, if needed, retry with more ring spacing.
-Hydrogen links between terminal R1 branches of two movable acyclic strands do not enter the
-covalent graph used for ring detection. Turn the lower strand as a rigid unit to face the upper
-strand, align the paired R1 atoms, and pack the strands together without changing covalent geometry.
-Choose the upper strand from the paired branches' input positions, not their positions after the
-covalent walk, which depend on its seed vertices. Break ties by document order.
-For branches attached through R1 to another monomer's R3, prefer R1 at the top of the branch.
-`core/indigo-core/molecule/src/base_molecule_properties.cpp#BaseMolecule::getAtomBoundingBox` measures
-the displayed geometry of a resolved expanded monomer, not the bounds of its collapsed alias.
-`core/indigo-core/molecule/src/base_molecule.cpp#BaseMolecule::clone` returns the source-to-copy mapping through its third argument, not its second;
-interchanging them fails on sparse vertex indices. `core/indigo-core/molecule/src/ket_document.cpp#KetDocument::updateLayout` writes cached layout
-coordinates back to KET objects. Both KET savers fold legacy shifts into `position`, preserving `rotate` and `flip`.
+**A22 — Expanded monomer transforms belong to occurrences, not shared templates.**
+`core/indigo-core/molecule/src/mm_expand.cpp#indigoExpand` changes the occurrence's pose. Changing
+the template instead silently moves every occurrence that shares it. See
+[modules/monomer-expansion.md](modules/monomer-expansion.md) for layout and serialization details.
+
+## Language & platform
 
 **A9 — C++17, no C++20.**
 `cmake/setup.cmake#CMAKE_CXX_STANDARD 17` sets the standard, and the Emscripten and

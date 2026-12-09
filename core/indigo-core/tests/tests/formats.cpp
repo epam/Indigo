@@ -60,6 +60,46 @@ class IndigoCoreFormatsTest : public IndigoCoreTest
 {
 };
 
+TEST_F(IndigoCoreFormatsTest, KetUpdateLayoutWritesBondStereo)
+{
+    const char* json = R"({
+        "root":{"nodes":[{"$ref":"mol0"},{"$ref":"mol1"}]},
+        "mol0":{"type":"molecule","atoms":[{"label":"C"},{"label":"C"},{"label":"C"},{"label":"C"},{"label":"C"}],
+            "bonds":[{"type":1,"atoms":[1,0],"stereo":1},{"type":1,"atoms":[1,2]},{"type":1,"atoms":[2,3]},
+                     {"type":1,"atoms":[3,4]}]},
+        "mol1":{"type":"molecule","atoms":[{"label":"C"},{"label":"C"}],"bonds":[{"type":2,"atoms":[0,1]}]}
+    })";
+    KetDocument document;
+    KetDocumentJsonLoader loader;
+    loader.parseJson(json, document);
+    auto& mol = document.getBaseMolecule();
+    mol.setBondDirection(mol.findEdgeIndex(0, 1), BOND_ZERO);
+    mol.setBondDirection(mol.findEdgeIndex(1, 2), BOND_UP);
+    mol.setBondDirection(mol.findEdgeIndex(2, 3), BOND_DOWN);
+    mol.setBondDirection(mol.findEdgeIndex(3, 4), BOND_EITHER);
+    mol.cis_trans.ignore(mol.findEdgeIndex(5, 6));
+    document.updateLayout();
+
+    std::string output;
+    StringOutput stream(output);
+    KetDocumentJsonSaver saver(stream);
+    saver.saveKetDocument(document);
+    rapidjson::Document saved;
+    saved.Parse(output.c_str());
+    ASSERT_FALSE(saved.HasParseError());
+    const auto& nodes = saved["root"]["nodes"];
+    const auto& first = saved[nodes[0]["$ref"].GetString()]["bonds"];
+    const auto& second = saved[nodes[1]["$ref"].GetString()]["bonds"];
+    EXPECT_FALSE(first[0].HasMember("stereo"));
+    for (int i = 1; i <= 3; ++i)
+        ASSERT_TRUE(first[i].HasMember("stereo")) << i;
+    EXPECT_EQ(BIOVIA_STEREO_UP, first[1]["stereo"].GetInt());
+    EXPECT_EQ(BIOVIA_STEREO_DOWN, first[2]["stereo"].GetInt());
+    EXPECT_EQ(BIOVIA_STEREO_ETHER, first[3]["stereo"].GetInt());
+    ASSERT_TRUE(second[0].HasMember("stereo"));
+    EXPECT_EQ(BIOVIA_STEREO_DOUBLE_CISTRANS, second[0]["stereo"].GetInt());
+}
+
 TEST_F(IndigoCoreFormatsTest, load_targets_cmf)
 {
     FileScanner sc(dataPath("molecules/resonance/resonance.sdf").c_str());

@@ -105,4 +105,5 @@ indigo.kdev4
 .claude/settings.local.json
 .claude/.cache/
 
-.venv
+#codemie
+docs/codemie/analytics/

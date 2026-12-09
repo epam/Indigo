@@ -55,13 +55,13 @@ namespace indigo
     constexpr bool is_zero(float value, float epsilon = EPSILON) noexcept
     {
         const float abs_val = (value < 0.0f) ? -value : value;
-        return abs_val <= epsilon;
+        return abs_val < epsilon;
     }
 
     constexpr bool is_zero(double value, double epsilon = static_cast<double>(EPSILON)) noexcept
     {
         const double abs_val = (value < 0.0) ? -value : value;
-        return abs_val <= epsilon;
+        return abs_val < epsilon;
     }
 
     constexpr bool is_equal(float a, float b, float epsilon = EPSILON) noexcept
