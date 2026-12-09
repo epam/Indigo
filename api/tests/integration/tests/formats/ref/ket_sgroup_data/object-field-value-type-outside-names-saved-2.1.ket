@@ -59,10 +59,7 @@
                     1,
                     2
                 ],
-                "fieldName": "F",
                 "fieldData": "1",
-                "x": 1.0,
-                "y": 2.0,
                 "dataFieldDescription": {
                     "fieldName": "F",
                     "fieldValueType": "STRING",
@@ -78,7 +75,10 @@
                     "displayUnits": false,
                     "displayedChars": 0,
                     "daspPosition": 1
-                }
+                },
+                "fieldName": "F",
+                "x": 1.0,
+                "y": 2.0
             }
         ]
     }

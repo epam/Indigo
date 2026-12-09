@@ -79,7 +79,7 @@
                 "fieldName": "OPERATOR_OUTSIDE_THE_NAMES",
                 "x": 1.5,
                 "y": 0.0,
-                "placement": true,
+                "placement": false,
                 "dataFieldDescription": {
                     "fieldName": "OPERATOR_OUTSIDE_THE_NAMES",
                     "fieldValueType": "NUMERIC",

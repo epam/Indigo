@@ -70,41 +70,9 @@
                     1,
                     2
                 ],
-                "fieldName": "PLACEMENT_TRUE_IS_RELATIVE",
                 "fieldData": "1",
-                "x": 1.0,
-                "y": 2.0,
-                "placement": true,
                 "dataFieldDescription": {
-                    "fieldName": "PLACEMENT_TRUE_IS_RELATIVE",
-                    "fieldValueType": "TEXT",
-                    "queryType": "DATA"
-                },
-                "dataDisplayInformation": {
-                    "position": {
-                        "x": -1.0,
-                        "y": 2.0
-                    },
-                    "display": "DETACHED",
-                    "placement": "RELATIVE",
-                    "displayUnits": false,
-                    "displayedChars": 0,
-                    "daspPosition": 1
-                }
-            },
-            {
-                "type": "DAT",
-                "atoms": [
-                    0,
-                    1,
-                    2
-                ],
-                "fieldName": "PLACEMENT_FALSE_IS_ABSOLUTE",
-                "fieldData": "1",
-                "x": 1.0,
-                "y": 2.0,
-                "dataFieldDescription": {
-                    "fieldName": "PLACEMENT_FALSE_IS_ABSOLUTE",
+                    "fieldName": "RELATIVE_ATTACHED",
                     "fieldValueType": "TEXT",
                     "queryType": "DATA"
                 },
@@ -113,12 +81,17 @@
                         "x": 1.0,
                         "y": 2.0
                     },
-                    "display": "DETACHED",
-                    "placement": "ABSOLUTE",
+                    "display": "ATTACHED",
+                    "placement": "RELATIVE",
                     "displayUnits": false,
                     "displayedChars": 0,
                     "daspPosition": 1
-                }
+                },
+                "fieldName": "RELATIVE_ATTACHED",
+                "x": 1.0,
+                "y": 2.0,
+                "display": true,
+                "placement": false
             },
             {
                 "type": "DAT",
@@ -127,11 +100,7 @@
                     1,
                     2
                 ],
-                "fieldName": "ATTACHED_BY_DATA_DETACHED",
                 "fieldData": "1",
-                "x": 5.0,
-                "y": 6.0,
-                "dataDetached": false,
                 "dataFieldDescription": {
                     "fieldName": "ATTACHED_BY_DATA_DETACHED",
                     "fieldValueType": "TEXT",
@@ -147,7 +116,11 @@
                     "displayUnits": false,
                     "displayedChars": 0,
                     "daspPosition": 1
-                }
+                },
+                "fieldName": "ATTACHED_BY_DATA_DETACHED",
+                "x": 5.0,
+                "y": 6.0,
+                "display": true
             },
             {
                 "type": "DAT",
@@ -156,75 +129,93 @@
                     1,
                     2
                 ],
-                "fieldName": "DISPLAY_TRUE_SHOWS_UNITS",
                 "fieldData": "1",
-                "fieldType": "kg",
-                "x": 3.0,
-                "y": 4.0,
-                "display": true,
                 "dataFieldDescription": {
-                    "fieldName": "DISPLAY_TRUE_SHOWS_UNITS",
+                    "fieldName": "DETACHED_BY_DATA_DETACHED",
                     "fieldValueType": "TEXT",
-                    "fieldUnits": "kg",
                     "queryType": "DATA"
                 },
                 "dataDisplayInformation": {
                     "position": {
-                        "x": 3.0,
-                        "y": 4.0
+                        "x": 5.0,
+                        "y": 6.0
                     },
                     "display": "DETACHED",
-                    "placement": "ABSOLUTE",
-                    "displayUnits": true,
-                    "displayedChars": 0,
-                    "daspPosition": 1
-                }
-            },
-            {
-                "type": "DAT",
-                "atoms": [
-                    0,
-                    1,
-                    2
-                ],
-                "fieldName": "DISPLAY_FALSE_LEAVES_ATTACHED",
-                "fieldData": "1",
-                "x": 3.0,
-                "y": 4.0,
-                "dataDetached": false,
-                "dataFieldDescription": {
-                    "fieldName": "DISPLAY_FALSE_LEAVES_ATTACHED",
-                    "fieldValueType": "TEXT",
-                    "queryType": "DATA"
-                },
-                "dataDisplayInformation": {
-                    "position": {
-                        "x": 3.0,
-                        "y": 4.0
-                    },
-                    "display": "ATTACHED",
                     "placement": "ABSOLUTE",
                     "displayUnits": false,
                     "displayedChars": 0,
                     "daspPosition": 1
-                }
+                },
+                "fieldName": "DETACHED_BY_DATA_DETACHED",
+                "x": 5.0,
+                "y": 6.0
             },
             {
                 "type": "DAT",
-                "atoms": [],
-                "fieldName": "RELATIVE_WITHOUT_ATOMS",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
                 "fieldData": "1",
-                "x": 1.0,
-                "y": 2.0,
-                "placement": true,
                 "dataFieldDescription": {
-                    "fieldName": "RELATIVE_WITHOUT_ATOMS",
+                    "fieldName": "PLACEMENT_TRUE_IS_ABSOLUTE",
+                    "fieldValueType": "TEXT",
+                    "queryType": "DATA"
+                },
+                "dataDisplayInformation": {
+                    "position": {
+                        "x": 1.0,
+                        "y": 2.0
+                    },
+                    "display": "DETACHED",
+                    "placement": "ABSOLUTE",
+                    "displayUnits": false,
+                    "displayedChars": 0,
+                    "daspPosition": 1
+                },
+                "fieldName": "PLACEMENT_TRUE_IS_ABSOLUTE",
+                "x": 1.0,
+                "y": 2.0
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "1",
+                "dataFieldDescription": {
+                    "fieldName": "",
                     "fieldValueType": "TEXT",
                     "queryType": "DATA"
                 },
                 "dataDisplayInformation": {
                     "position": {
                         "x": 0.0,
+                        "y": 0.0
+                    },
+                    "display": "DETACHED",
+                    "placement": "ABSOLUTE",
+                    "displayUnits": false,
+                    "displayedChars": 0,
+                    "daspPosition": 1
+                },
+                "fieldName": "",
+                "x": 0.0,
+                "y": 0.0
+            },
+            {
+                "type": "DAT",
+                "atoms": [],
+                "fieldData": "1",
+                "dataFieldDescription": {
+                    "fieldName": "RELATIVE_TO_PARENT_ATOMS",
+                    "fieldValueType": "TEXT",
+                    "queryType": "DATA"
+                },
+                "dataDisplayInformation": {
+                    "position": {
+                        "x": 1.0,
                         "y": 2.0
                     },
                     "display": "DETACHED",
@@ -233,6 +224,10 @@
                     "displayedChars": 0,
                     "daspPosition": 1
                 },
+                "fieldName": "RELATIVE_TO_PARENT_ATOMS",
+                "x": 1.0,
+                "y": 2.0,
+                "placement": false,
                 "parentId": 1
             }
         ]

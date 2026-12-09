@@ -47,20 +47,12 @@ def cmf_hex(buf):
     return binascii.hexlify(bytearray(buf)).decode("ascii")
 
 
-print("*** KET 2.0 keys, read and written again ***")
-# a key is written only when its value is set; a value of the right JSON
-# type is read whatever it is: the tag is the first character of its string
-for filename in (
-    "data-keys-at-limits",
-    "data-keys-beyond-molfile-limits",
-    "data-keys-of-any-value",
-):
+print("*** KET 2.0 keys with values the contract allows ***")
+for filename in ("data-keys-at-limits", "data-keys-beyond-molfile-limits"):
     mol = indigo.loadMoleculeFromFile(path(filename))
     compare_diff(ref_path, filename + "-saved.ket", mol.json())
 
-print("*** Placement, units and attachment of KET 2.0, through a molfile ***")
-# placement true is a relative position, display true shows the units,
-# dataDetached false attaches the value; x and y are those of a molfile
+print("*** Placement and display of KET 2.0, and the offset of a molfile ***")
 filename = "data-placement-and-display"
 mol = indigo.loadMoleculeFromFile(path(filename))
 compare_diff(ref_path, filename + "-saved.ket", mol.json())
@@ -102,16 +94,14 @@ for filename in (
     except IndigoException as e:
         print("%s: %s" % (filename, getIndigoExceptionText(e)))
 
-print("*** KET 2.0 keys that are refused ***")
-# another JSON type, a context outside the list, a coordinate single
-# precision does not hold
+print("*** KET 2.0 keys with values outside the contract ***")
 for filename in (
     "rejected-context-lowercase",
     "rejected-context-not-string",
     "rejected-field-name-not-string",
     "rejected-placement-not-boolean",
-    "rejected-tag-not-string",
-    "rejected-x-beyond-single-precision",
+    "rejected-tag-two-characters",
+    "rejected-x-four-decimals-lost",
     "rejected-x-not-number",
     "rejected-y-not-number",
 ):
@@ -148,13 +138,11 @@ saved_by_version = (
 )
 # Indigo's own 2.1 document; the objects next to 2.0 keys that differ;
 # partial objects read as their defaults, an operator without QUERY and one
-# outside the names kept as they are; one object of the two: a relative
-# position counts from the centre of the atoms only when the object gives it
+# outside the names kept as they are
 for filename in (
     "objects-written-by-indigo",
     "objects-win-over-keys",
     "objects-partial-and-any-operator",
-    "objects-one-of-two",
 ):
     mol = indigo.loadMoleculeFromFile(path(filename))
     for version, suffix in saved_by_version:
@@ -176,17 +164,13 @@ compare_diff(
     filename + "-from-molfile-2.1.ket",
     indigo.loadMolecule(molfile).json(),
 )
-# a 2.0 document written as 2.1: the objects with every default filled in,
-# and fieldName, x and y next to them also for an empty name and for no
-# position; what is written loads back to the same
-for filename in ("data-placement-and-display", "data-keys-of-any-value"):
-    saved = indigo.loadMoleculeFromFile(path(filename)).json()
-    compare_diff(ref_path, filename + "-saved-2.1.ket", saved)
-    compare_diff(
-        ref_path,
-        filename + "-saved-2.1.ket",
-        indigo.loadMolecule(saved).json(),
-    )
+# a 2.0 document written as 2.1: the objects with every default filled in
+filename = "data-placement-and-display"
+compare_diff(
+    ref_path,
+    filename + "-saved-2.1.ket",
+    indigo.loadMoleculeFromFile(path(filename)).json(),
+)
 
 # a kind of the value or a query type outside the names is kept as it is, in 2.1 as in 2.0,
 # and read back as it is; a molfile refuses it

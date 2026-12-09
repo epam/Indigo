@@ -7,32 +7,32 @@
    14.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0
   1  2  1  0  0  0  0
   2  3  1  0  0  0  0
-M  STY  7   1 GEN   2 DAT   3 DAT   4 DAT   5 DAT   6 DAT   7 DAT
+M  STY  7   1 GEN   2 DAT   3 DAT   4 DAT   5 DAT   7 DAT   6 DAT
 M  SPL  1   7   1
-M  SLB  7   1   1   2   2   3   3   4   4   5   5   6   6   7   7
+M  SLB  7   1   1   2   2   3   3   4   4   5   5   7   7   6   6
 M  SAL   1  2   2   3
 M  SBL   1  1   1
 M  SAL   2  3   1   2   3
-M  SDT   2 PLACEMENT_TRUE_IS_RELATIVE                                           
-M  SDD   2     1.0000    2.0000    DR    ALL  1       1  
+M  SDT   2 RELATIVE_ATTACHED                                                    
+M  SDD   2     3.0000    2.0000    AR    ALL  1       1  
 M  SED   2 1
 M  SAL   3  3   1   2   3
-M  SDT   3 PLACEMENT_FALSE_IS_ABSOLUTE                                          
-M  SDD   3     1.0000    2.0000    DA    ALL  1       1  
+M  SDT   3 ATTACHED_BY_DATA_DETACHED                                            
+M  SDD   3     5.0000    6.0000    AA    ALL  1       1  
 M  SED   3 1
 M  SAL   4  3   1   2   3
-M  SDT   4 ATTACHED_BY_DATA_DETACHED                                            
-M  SDD   4     5.0000    6.0000    AA    ALL  1       1  
+M  SDT   4 DETACHED_BY_DATA_DETACHED                                            
+M  SDD   4     5.0000    6.0000    DA    ALL  1       1  
 M  SED   4 1
 M  SAL   5  3   1   2   3
-M  SDT   5 DISPLAY_TRUE_SHOWS_UNITS        kg                                   
-M  SDD   5     3.0000    4.0000    DAU   ALL  1       1  
+M  SDT   5 PLACEMENT_TRUE_IS_ABSOLUTE                                           
+M  SDD   5     1.0000    2.0000    DA    ALL  1       1  
 M  SED   5 1
-M  SAL   6  3   1   2   3
-M  SDT   6 DISPLAY_FALSE_LEAVES_ATTACHED                                        
-M  SDD   6     3.0000    4.0000    AA    ALL  1       1  
-M  SED   6 1
-M  SDT   7 RELATIVE_WITHOUT_ATOMS                                               
-M  SDD   7     1.0000    2.0000    DR    ALL  1       1  
+M  SDT   7 RELATIVE_TO_PARENT_ATOMS                                             
+M  SDD   7     2.0000    2.0000    DR    ALL  1       1  
 M  SED   7 1
+M  SAL   6  1   1
+M  SDT   6                                                                      
+M  SDD   6     0.0000    0.0000    DA    ALL  1       1  
+M  SED   6 1
 M  END

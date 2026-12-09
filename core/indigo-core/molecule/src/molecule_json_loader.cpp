@@ -1,9 +1,7 @@
 #include <algorithm>
 #include <charconv>
-#include <cmath>
 #include <cstring>
 #include <iterator>
-#include <limits>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -1149,8 +1147,6 @@ namespace
         std::unordered_set<int> atoms;
         int parent = NO_SGROUP;  // position of the parent in "sgroups"
         int created = NO_SGROUP; // the S-group made of the item
-        // data: a relative position counts from the centre of the atoms, as dataDisplayInformation gives it
-        bool position_from_centre = false;
     };
 
     // The pool of bonds does not check the range of an index in the release WebAssembly build; the pool of atoms does
@@ -1190,8 +1186,6 @@ namespace
 
     const char* const NOT_A_STRING = "is not a string";
     const char* const NOT_A_BOOLEAN = "is not a boolean";
-    const char* const NOT_A_NUMBER = "is not a number";
-    const char* const BEYOND_SINGLE_PRECISION = "is beyond single precision";
     const char* const NOT_AN_OBJECT = "is not an object";
     const char* const NOT_A_SINGLE_CHARACTER = "is not a single character";
 
@@ -1231,17 +1225,6 @@ namespace
         return value.IsBool();
     }
 
-    bool isNumber(const Value& value)
-    {
-        return value.IsNumber();
-    }
-
-    // A number the model can keep: it holds a coordinate in single precision
-    bool isSinglePrecision(const Value& value)
-    {
-        return value.IsNumber() && std::fabs(value.GetDouble()) <= std::numeric_limits<float>::max();
-    }
-
     bool isObject(const Value& value)
     {
         return value.IsObject();
@@ -1275,8 +1258,8 @@ namespace
     // The coordinate of the value of a data S-group, kept to four decimals
     void checkDisplayCoordinate(const Value& value, const char* key, const std::string& sgroup_name)
     {
-        if (!isNumber(value))
-            rejectDataKey(sgroup_name, key, value, NOT_A_NUMBER);
+        if (!value.IsNumber())
+            rejectDataKey(sgroup_name, key, value, "is not a number");
         if (!DataSGroup::keepsDisplayCoordinate(value.GetDouble()))
             rejectDataKey(sgroup_name, key, value, DataSGroup::NOT_KEPT_DISPLAY_COORDINATE);
     }
@@ -1292,20 +1275,18 @@ namespace
             checkDataKey(s, key, sgroup_name, isString, NOT_A_STRING);
     }
 
-    // The keys of KET 2.0 for the display of a data S-group, each of its JSON type, and the two values no writer can
-    // carry further: a coordinate single precision does not hold and a negative number of characters. Any other
-    // value of the type is read: a coordinate with more decimals than a molfile keeps, a tag of any length.
+    // The keys of KET 2.0 for the display of a data S-group, each of its JSON type; a character count or a coordinate
+    // the molfile does not allow is kept as it is
     void checkDataDisplayKeysV2_0(const Value& s, const std::string& sgroup_name)
     {
         for (const char* key : {KetKeyPlacementV2_0, KetKeyDisplayV2_0, KetKeyDataDetachedV2_0})
             checkDataKey(s, key, sgroup_name, isBool, NOT_A_BOOLEAN);
         for (const char* key : {KetKeyXV2_0, KetKeyYV2_0})
-        {
-            checkDataKey(s, key, sgroup_name, isNumber, NOT_A_NUMBER);
-            checkDataKey(s, key, sgroup_name, isSinglePrecision, BEYOND_SINGLE_PRECISION);
-        }
+            if (s.HasMember(key))
+                checkDisplayCoordinate(s[key], key, sgroup_name);
         checkDataKey(s, KetKeyDisplayedCharsV2_0, sgroup_name, isNonNegativeInt, DataSGroup::INVALID_DISPLAYED_CHARS);
         checkDataKey(s, KetKeyTagV2_0, sgroup_name, isString, NOT_A_STRING);
+        checkDataKey(s, KetKeyTagV2_0, sgroup_name, isSingleCharacter, NOT_A_SINGLE_CHARACTER);
     }
 
     // dataFieldDescription of KET 2.1: an object whose fields are strings; a value outside the enum names is kept
@@ -1369,15 +1350,13 @@ namespace
             field.clear();
     }
 
-    bool hasXY(const Value& holder)
+    // The point of the value from the x and y of the holder, 0 for an absent one; a relative position is set even
+    // without them, as a zero offset
+    void readDisplayPosition(const Value& holder, DataSGroup& dsg)
     {
-        return holder.HasMember(KetKeyX) || holder.HasMember(KetKeyY);
-    }
-
-    // The point of the value from the x and y of the holder, 0 for an absent one
-    Vec2f pointFromXY(const Value& holder)
-    {
-        return Vec2f(holder.HasMember(KetKeyX) ? holder[KetKeyX].GetFloat() : 0.0f, holder.HasMember(KetKeyY) ? holder[KetKeyY].GetFloat() : 0.0f);
+        if (holder.HasMember(KetKeyX) || holder.HasMember(KetKeyY) || dsg.relative)
+            dsg.display_pos.set(
+                Vec2f(holder.HasMember(KetKeyX) ? holder[KetKeyX].GetFloat() : 0.0f, holder.HasMember(KetKeyY) ? holder[KetKeyY].GetFloat() : 0.0f));
     }
 
     // The field of a data S-group from the keys of KET 2.0: each text as it is
@@ -1393,21 +1372,18 @@ namespace
             dsg.queryoper.readString(s[KetKeyQueryOpV2_0].GetString(), true);
     }
 
-    // The display of a data S-group from the keys of KET 2.0, in the meaning Indigo gives them: placement true is a
-    // relative position; display true shows the units, and sets the position even without x and y; dataDetached
-    // false attaches the value, and without the key it is detached. x and y are the position the model keeps: a
-    // relative one counts from the first atom. The tag is the first byte of its string.
+    // The display of a data S-group from the keys of KET 2.0, as its contract reads them: placement true or absent is
+    // absolute; display true is attached, and without display, dataDetached false is. A relative position is left as
+    // the offset from the centre of the atoms: the ancestor it may count from is not set yet.
     void readDataDisplayKeysV2_0(const Value& s, DataSGroup& dsg)
     {
-        const bool shows_units = s.HasMember(KetKeyDisplayV2_0) && s[KetKeyDisplayV2_0].GetBool();
-        if (hasXY(s) || shows_units)
-            dsg.display_pos.set(pointFromXY(s));
-        dsg.detached = !s.HasMember(KetKeyDataDetachedV2_0) || s[KetKeyDataDetachedV2_0].GetBool();
-        if (s.HasMember(KetKeyPlacementV2_0))
-            dsg.relative = s[KetKeyPlacementV2_0].GetBool();
+        dsg.relative = s.HasMember(KetKeyPlacementV2_0) && !s[KetKeyPlacementV2_0].GetBool();
         if (s.HasMember(KetKeyDisplayV2_0))
-            dsg.display_units = shows_units;
-        if (s.HasMember(KetKeyTagV2_0) && s[KetKeyTagV2_0].GetStringLength() > 0)
+            dsg.detached = !s[KetKeyDisplayV2_0].GetBool();
+        else
+            dsg.detached = !s.HasMember(KetKeyDataDetachedV2_0) || s[KetKeyDataDetachedV2_0].GetBool();
+        readDisplayPosition(s, dsg);
+        if (s.HasMember(KetKeyTagV2_0))
             dsg.tag = s[KetKeyTagV2_0].GetString()[0];
         if (s.HasMember(KetKeyDisplayedCharsV2_0))
             dsg.num_chars = s[KetKeyDisplayedCharsV2_0].GetInt();
@@ -1436,17 +1412,14 @@ namespace
             dsg.queryoper.readString(modelText(DataSGroup::queryOperatorText, object[KetKeyQueryOperator].GetString()), true);
     }
 
-    // The display of a data S-group from dataDisplayInformation of KET 2.1; an absent field is its default. A
-    // relative position is set even without x and y, as a zero offset, and is left as the offset from the centre of
-    // the atoms: the ancestor it may count from is not set yet.
+    // The display of a data S-group from dataDisplayInformation of KET 2.1; an absent field is its default, and a
+    // relative position is left as the offset from the centre of the atoms, as from the keys of KET 2.0
     void readDataDisplayInformation(const Value& object, DataSGroup& dsg)
     {
         dsg.detached = !(object.HasMember(KetKeyDisplay) && std::strcmp(object[KetKeyDisplay].GetString(), KetDisplayAttached) == 0);
         dsg.relative = object.HasMember(KetKeyPlacement) && std::strcmp(object[KetKeyPlacement].GetString(), KetPlacementRelative) == 0;
         const Value no_position(rapidjson::kObjectType);
-        const Value& position = object.HasMember(KetKeyPosition) ? object[KetKeyPosition] : no_position;
-        if (hasXY(position) || dsg.relative)
-            dsg.display_pos.set(pointFromXY(position));
+        readDisplayPosition(object.HasMember(KetKeyPosition) ? object[KetKeyPosition] : no_position, dsg);
         if (object.HasMember(KetKeyDisplayUnits))
             dsg.display_units = object[KetKeyDisplayUnits].GetBool();
         if (object.HasMember(KetKeyDisplayedChars))
@@ -1538,10 +1511,7 @@ namespace
         if (entry.sg_type == SGroup::SG_TYPE_COP && s.HasMember(KetKeySubtype) && SGroup::getSubtype(s[KetKeySubtype].GetString()) < 0)
             throw Error("%s has '%s' %s, which is not a copolymer subtype", entry.name.c_str(), KetKeySubtype, jsonText(s[KetKeySubtype]).c_str());
         if (entry.sg_type == SGroup::SG_TYPE_DAT)
-        {
             checkDataSGroupKeys(s, entry.name);
-            entry.position_from_centre = s.HasMember(KetKeyDataDisplayInformation);
-        }
         return entry;
     }
 
@@ -1781,11 +1751,10 @@ void MoleculeJsonLoader::parseSGroups(const rapidjson::Value& sgroups, BaseMolec
             mol.sgroups.getSGroup(entry.created).parent_idx = entries[entry.parent].created;
     }
 
-    // Once the parents are set: data without atoms of its own counts a relative position from those of an ancestor.
-    // Only a position of dataDisplayInformation counts from the centre; the keys of KET 2.0 hold the model's own.
+    // Once the parents are set: data without atoms of its own counts a relative position from those of an ancestor
     for (const KetSGroupEntry& entry : entries)
     {
-        if (!entry.position_from_centre)
+        if (entry.query_component || entry.sg_type != SGroup::SG_TYPE_DAT)
             continue;
         DataSGroup& dsg = static_cast<DataSGroup&>(mol.sgroups.getSGroup(entry.created));
         if (dsg.relative)

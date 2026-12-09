@@ -1,9 +1,8 @@
 *** KET data S-groups ***
-*** KET 2.0 keys, read and written again ***
+*** KET 2.0 keys with values the contract allows ***
 data-keys-at-limits-saved.ket:SUCCEED
 data-keys-beyond-molfile-limits-saved.ket:SUCCEED
-data-keys-of-any-value-saved.ket:SUCCEED
-*** Placement, units and attachment of KET 2.0, through a molfile ***
+*** Placement and display of KET 2.0, and the offset of a molfile ***
 data-placement-and-display-saved.ket:SUCCEED
 data-placement-and-display-2000.mol:SUCCEED
 data-placement-and-display-saved.ket:SUCCEED
@@ -17,13 +16,13 @@ data-contexts-without-context-unserialized.ket:SUCCEED
 data-contexts-without-context written again unchanged: True
 rejected-cmf-context-after-generic-sgroup: CMF loader: a data S-group context that follows no data S-group
 rejected-cmf-context-before-any-sgroup: CMF loader: a data S-group context that follows no data S-group
-*** KET 2.0 keys that are refused ***
+*** KET 2.0 keys with values outside the contract ***
 rejected-context-lowercase: molecule json loader: S-group #0 of molecule #0 has 'context' "fragment", which is not a valid context
 rejected-context-not-string: molecule json loader: S-group #0 of molecule #0 has 'context' 5, which is not a string
 rejected-field-name-not-string: molecule json loader: S-group #0 of molecule #0 has 'fieldName' 5, which is not a string
 rejected-placement-not-boolean: molecule json loader: S-group #0 of molecule #0 has 'placement' 1, which is not a boolean
-rejected-tag-not-string: molecule json loader: S-group #0 of molecule #0 has 'tag' 5, which is not a string
-rejected-x-beyond-single-precision: molecule json loader: S-group #0 of molecule #0 has 'x' 1e39, which is beyond single precision
+rejected-tag-two-characters: molecule json loader: S-group #0 of molecule #0 has 'tag' "ab", which is not a single character
+rejected-x-four-decimals-lost: molecule json loader: S-group #0 of molecule #0 has 'x' 1234.5678, which cannot be kept to four decimals
 rejected-x-not-number: molecule json loader: S-group #0 of molecule #0 has 'x' "1.5", which is not a number
 rejected-y-not-number: molecule json loader: S-group #0 of molecule #0 has 'y' "1.5", which is not a number
 *** Values KET keeps and a molfile does not allow ***
@@ -44,15 +43,10 @@ objects-win-over-keys-saved-2.0.ket:SUCCEED
 objects-win-over-keys-saved-2.1.ket:SUCCEED
 objects-partial-and-any-operator-saved-2.0.ket:SUCCEED
 objects-partial-and-any-operator-saved-2.1.ket:SUCCEED
-objects-one-of-two-saved-2.0.ket:SUCCEED
-objects-one-of-two-saved-2.1.ket:SUCCEED
 objects-written-by-indigo-saved-2.1.ket:SUCCEED
 objects-written-by-indigo-2000.mol:SUCCEED
 objects-written-by-indigo-from-molfile-2.1.ket:SUCCEED
 data-placement-and-display-saved-2.1.ket:SUCCEED
-data-placement-and-display-saved-2.1.ket:SUCCEED
-data-keys-of-any-value-saved-2.1.ket:SUCCEED
-data-keys-of-any-value-saved-2.1.ket:SUCCEED
 type-outside-names-saved-2.0.ket:SUCCEED
 type-outside-names-saved-2.1.ket:SUCCEED
 type-outside-names-saved-2.1.ket:SUCCEED

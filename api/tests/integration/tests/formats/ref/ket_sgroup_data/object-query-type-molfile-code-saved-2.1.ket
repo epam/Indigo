@@ -59,11 +59,7 @@
                     1,
                     2
                 ],
-                "fieldName": "F",
                 "fieldData": "1",
-                "queryType": "IQ",
-                "x": 1.0,
-                "y": 2.0,
                 "dataFieldDescription": {
                     "fieldName": "F",
                     "fieldValueType": "TEXT",
@@ -79,7 +75,11 @@
                     "displayUnits": false,
                     "displayedChars": 0,
                     "daspPosition": 1
-                }
+                },
+                "fieldName": "F",
+                "queryType": "IQ",
+                "x": 1.0,
+                "y": 2.0
             }
         ]
     }

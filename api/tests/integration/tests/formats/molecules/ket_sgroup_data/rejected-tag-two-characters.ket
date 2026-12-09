@@ -12,7 +12,7 @@
             {
                 "label": "C",
                 "location": [
-                    10.0,
+                    0.0,
                     0.0,
                     0.0
                 ]
@@ -20,15 +20,15 @@
             {
                 "label": "C",
                 "location": [
-                    12.0,
+                    1.0,
                     0.0,
                     0.0
                 ]
             },
             {
-                "label": "C",
+                "label": "O",
                 "location": [
-                    14.0,
+                    2.0,
                     0.0,
                     0.0
                 ]
@@ -58,24 +58,11 @@
                     1,
                     2
                 ],
-                "fieldName": "POSITION_FROM_THE_KEYS",
+                "fieldName": "F",
                 "fieldData": "1",
-                "x": 1.0,
-                "y": 2.0,
-                "placement": true
-            },
-            {
-                "type": "DAT",
-                "atoms": [
-                    0,
-                    1,
-                    2
-                ],
-                "fieldName": "POSITION_FROM_THE_OBJECT",
-                "fieldData": "1",
-                "x": 3.0,
-                "y": 2.0,
-                "placement": true
+                "tag": "ab",
+                "x": 0.0,
+                "y": 0.0
             }
         ]
     }
