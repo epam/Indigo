@@ -47,15 +47,17 @@ Electrons of an atom:
   on the same atom cancel out. An aromatic bond counts with its Kekule order.
 - WHEN two or more electrons remain THEN the atom has a lone pair.
 - WHEN a main-group atom has a valence orbital (four, one in group 1, two in group 2) not taken by its bonds, lone
-  pairs, unpaired electrons and accepted dative bonds THEN it has an empty orbital. A d- or f-block atom never
-  has one.
+  pairs, unpaired electrons and accepted dative bonds THEN it has an empty orbital. A pair the atom donates in a
+  dative bond still takes one of its orbitals. A d- or f-block atom never has one.
 - WHEN an aromatic atom belongs to a ring with no Kekule structure, such as a cyclopentadienyl whose charge has
   moved to its attachment group, THEN its electrons are not counted, while the other atoms of the molecule are.
+  An aromatic atom of a ring that has one, whose hydrogens its degree does not tell (the nitrogen of pyridine, the
+  sulfur of thiophene), takes them from that Kekule structure.
 
-Each pi system reports its atoms and the bonds that connect them, its foreign atoms, the attachment group that
-holds all of its atoms if one does, the sum of the charges of its atoms and the number of its atoms with a
-radical, both without the foreign atoms, whether it has a triple bond, and whether it is already delocalised,
-that is, every bond of the system is aromatic.
+Each pi system reports its atoms and the bonds that connect them, its foreign atoms, the attachment group that holds
+all of its atoms if one does, the sum of the charges of its atoms and the number of its atoms with a radical, both
+without the foreign atoms, whether it has a triple bond, and whether it is already delocalised, that is, it has
+bonds and every one of them is aromatic.
 
 ## Guarantees
 

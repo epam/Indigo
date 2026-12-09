@@ -284,6 +284,21 @@ TEST_F(IndigoCorePiSystemsTest, dativeBondSpendsTheDonorPairAndTheAcceptorOrbita
     expectCounts(countsOf(mol, boron), 0, false, false);
 }
 
+TEST_F(IndigoCorePiSystemsTest, aromaticHeteroatomsAreCounted)
+{
+    // The degree of an aromatic nitrogen or sulfur with two bonds does not tell its hydrogens; the Kekule
+    // structure of the ring does.
+    Molecule pyridine;
+    loadMolecule("c1ccncc1", pyridine);
+    // N: 5 - 3 (Kekule bonds) = 2
+    expectCounts(countsOf(pyridine, 3), 2, true, false);
+
+    Molecule thiophene;
+    loadMolecule("c1ccsc1", thiophene);
+    // S: 6 - 2 = 4
+    expectCounts(countsOf(thiophene, 3), 4, true, false);
+}
+
 TEST_F(IndigoCorePiSystemsTest, aromaticAtomCountsItsKekuleBonds)
 {
     Molecule benzene;
@@ -629,6 +644,26 @@ TEST_F(IndigoCorePiSystemsTest, hydrogenBondDoesNotMergeTwoSystems)
     EXPECT_EQ(std::vector<int>({2, 3}), systems[1].atoms);
 }
 
+TEST_F(IndigoCorePiSystemsTest, dativeBondDoesNotJoinAnAtomToASystem)
+{
+    // A Kekule pyridine whose nitrogen, atom 3, donates to the palladium of PdCl2, atom 7.
+    Molecule mol;
+    loadMolecule("C1=CC=NC=C1.Cl[Pd]Cl", mol);
+    mol.addBond(3, 7, _BOND_COORDINATION);
+
+    EXPECT_EQ((std::vector<std::vector<int>>{{0, 1, 2, 3, 4, 5}}), atomsOfSystems(mol));
+}
+
+TEST_F(IndigoCorePiSystemsTest, zeroOrderBondDoesNotJoinAnAtomToASystem)
+{
+    // Ethylene and a chloride, whose lone pairs would join it, held by a zero-order bond.
+    Molecule mol;
+    loadMolecule("C=C.[Cl-]", mol);
+    mol.addBond(1, 2, BOND_ZERO);
+
+    EXPECT_EQ((std::vector<std::vector<int>>{{0, 1}}), atomsOfSystems(mol));
+}
+
 // An atom with two double bonds interrupts a pi system and belongs to the system on each of them.
 
 TEST_F(IndigoCorePiSystemsTest, alleneIsTwoSystemsThatShareItsCentralCarbon)
@@ -702,7 +737,7 @@ TEST_F(IndigoCorePiSystemsTest, lonePairNextToOnlyAnAtomWithTwoDoubleBondsStaysO
 
 TEST_F(IndigoCorePiSystemsTest, lonePairJoinsTheSystemOfItsOwnNeighbourOnly)
 {
-    // Methoxyallene, C=C=C-O: the oxygen joins through atom 2, which has one double bond.
+    // Allenol, CH2=C=CH-OH: the oxygen joins through atom 2, which has one double bond.
     Molecule mol;
     makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
     const int oxygen = mol.addAtom(ELEM_O);
@@ -830,13 +865,54 @@ TEST_F(IndigoCorePiSystemsTest, withoutCoordinatesTheSystemWithTheLowerAtomCount
 
 TEST_F(IndigoCorePiSystemsTest, radicalOfASharedAtomIsCountedOnce)
 {
-    // An allene with a radical set on its central carbon.
+    // The methanesulfonyl radical, CH3-S(=O)(=O)*: the sulfur, atom 1, shares its radical between the systems of
+    // its two S=O bonds, and without coordinates the one with the lower atoms counts it.
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    for (int element : {ELEM_C, ELEM_S, ELEM_O, ELEM_O})
+        mol.addAtom(element);
+    mol.addBond(0, 1, BOND_SINGLE);
+    mol.addBond(1, 2, BOND_DOUBLE);
+    mol.addBond(1, 3, BOND_DOUBLE);
     mol.setAtomRadical(1, RADICAL_DOUBLET);
 
     const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
     ASSERT_EQ(2u, systems.size());
     EXPECT_EQ(1, systems[0].radical_atoms);
+    EXPECT_TRUE(systems[0].foreign_atoms.empty());
     EXPECT_EQ(0, systems[1].radical_atoms);
+    EXPECT_EQ(std::vector<int>({1}), systems[1].foreign_atoms);
+}
+
+TEST_F(IndigoCorePiSystemsTest, secondAtomOnTheCanvasDecidesWhenTheFirstIsShared)
+{
+    // Allenol, CH2=C=CH-OH, with the shared atom 1 on top and the oxygen above atom 0. The topmost atom of both
+    // systems is the shared one, so the next one decides: the oxygen of {1, 2, 3} is above atom 0 of {0, 1}.
+    Molecule mol;
+    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(2, oxygen, BOND_SINGLE);
+    place(mol, 0, 0, 0);
+    place(mol, 1, 1, 2);
+    place(mol, 2, 2, 0);
+    place(mol, oxygen, 3, 1);
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_EQ(2u, systems.size());
+    EXPECT_EQ(std::vector<int>({0, 1}), systems[0].atoms);
+    EXPECT_EQ(std::vector<int>({1}), systems[0].foreign_atoms);
+    EXPECT_EQ(std::vector<int>({1, 2, oxygen}), systems[1].atoms);
+    EXPECT_TRUE(systems[1].foreign_atoms.empty());
+}
+
+TEST_F(IndigoCorePiSystemsTest, systemWithoutBondsIsNotDelocalised)
+{
+    // Osmiamate, N#[Os](=O)(=O)[O-]: the triple bond into the osmium, an atom with two double bonds, is in no
+    // system, so the nitrogen is a system of its own without bonds.
+    Molecule mol;
+    loadMolecule("N#[Os](=O)(=O)[O-]", mol);
+
+    const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
+    ASSERT_FALSE(systems.empty());
+    ASSERT_TRUE(systems[0].bonds.empty());
+    EXPECT_FALSE(systems[0].delocalised);
 }

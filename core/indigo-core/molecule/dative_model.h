@@ -33,7 +33,7 @@ namespace indigo
 
     // Element data for the dative-bond valence model (ticket #3617).
     //
-    // These two tables are used ONLY by the dative model. They deliberately disagree
+    // These two tables are used by the dative model and by the electron count of pi systems. They deliberately disagree
     // with the tables the rest of Indigo uses, and that divergence must be preserved:
     //
     //   electrons of Cu        Element::electrons()  -> 1  (old-style group number)

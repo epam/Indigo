@@ -283,7 +283,7 @@ void MoleculePiSystems::_describeSystem(PiSystem& system) const
     }
 
     system.has_triple_bond = countBondsOfOrder(_mol, system.bonds, BOND_TRIPLE) > 0;
-    system.delocalised = countBondsOfOrder(_mol, system.bonds, BOND_AROMATIC) == system.bonds.size();
+    system.delocalised = !system.bonds.empty() && countBondsOfOrder(_mol, system.bonds, BOND_AROMATIC) == system.bonds.size();
     system.attachment_group = _groupContaining(system.atoms);
 }
 
@@ -310,8 +310,15 @@ std::optional<int> MoleculePiSystems::_bondOrders(int atom_idx) const
     }
 
     const int kekule_connectivity = atom_idx < _kekule_connectivity.size() ? _kekule_connectivity[atom_idx] : 0;
-    const int implicit_h = _mol.getImplicitH_NoThrow(atom_idx, -1);
-    if (kekule_connectivity == 0 || implicit_h < 0)
+    if (kekule_connectivity == 0)
+        return std::nullopt;
+
+    // The hydrogens of an aromatic atom whose degree does not tell them, as the nitrogen of pyridine, follow from its
+    // bonds in the Kekule structure of the ring.
+    int implicit_h = _mol.getImplicitH_NoThrow(atom_idx, -1);
+    if (implicit_h < 0)
+        implicit_h = _mol.calcImplicitHForConnectivity(atom_idx, kekule_connectivity);
+    if (implicit_h < 0)
         return std::nullopt;
     return kekule_connectivity + implicit_h;
 }

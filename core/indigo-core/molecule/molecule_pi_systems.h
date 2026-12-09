@@ -54,7 +54,7 @@ namespace indigo
             int charge = 0;        // without the foreign atoms
             int radical_atoms = 0; // without the foreign atoms
             bool has_triple_bond = false;
-            bool delocalised = false; // every bond of the system is aromatic
+            bool delocalised = false; // the system has bonds, and every one is aromatic
         };
 
         explicit MoleculePiSystems(Molecule& mol);
