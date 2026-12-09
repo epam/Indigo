@@ -250,8 +250,8 @@ void MoleculeJsonSaver::saveDataDisplayInformation(const DataSGroup& dsg, const 
     writer.EndObject();
 }
 
-// The KET 2.0 contract: fieldName, x and y always; any other key only away from its default, display true for attached
-// data and placement false for a relative position
+// The KET 2.0 contract: fieldName always; x and y, display true for attached data and placement false for a relative
+// position only with display information; any other key only away from its default
 void MoleculeJsonSaver::saveDataSGroupKeysV2_0(const DataSGroup& dsg, const Vec2f& position, JsonWriter& writer)
 {
     writer.Key(KetKeyFieldNameV2_0);
@@ -260,19 +260,22 @@ void MoleculeJsonSaver::saveDataSGroupKeysV2_0(const DataSGroup& dsg, const Vec2
     saveTextIfSet(KetKeyQueryTypeV2_0, dsg.querycode, writer);
     saveTextIfSet(KetKeyQueryOpV2_0, dsg.queryoper, writer);
 
-    writer.Key(KetKeyXV2_0);
-    writeFloat(writer, position.x);
-    writer.Key(KetKeyYV2_0);
-    writeFloat(writer, position.y);
-    if (!dsg.detached)
+    if (dsg.hasDisplayInformation())
     {
-        writer.Key(KetKeyDisplayV2_0);
-        writer.Bool(true);
-    }
-    if (dsg.relative)
-    {
-        writer.Key(KetKeyPlacementV2_0);
-        writer.Bool(false);
+        writer.Key(KetKeyXV2_0);
+        writeFloat(writer, position.x);
+        writer.Key(KetKeyYV2_0);
+        writeFloat(writer, position.y);
+        if (!dsg.detached)
+        {
+            writer.Key(KetKeyDisplayV2_0);
+            writer.Bool(true);
+        }
+        if (dsg.relative)
+        {
+            writer.Key(KetKeyPlacementV2_0);
+            writer.Bool(false);
+        }
     }
 
     saveTag(KetKeyTagV2_0, dsg, writer);
@@ -309,11 +312,13 @@ void MoleculeJsonSaver::saveSGroup(BaseMolecule& mol, const SGroupInfo& info, Js
         Vec2f position = dsg.displayPosition();
         if (dsg.relative)
             position -= mol.getDataSGroupFirstAtomToCentre(info.sgroup_idx);
-        // from KET 2.1 the two objects, and the keys of KET 2.0 with the same values until KET 3.0
+        // from KET 2.1 the two objects, the display one only with display information, and the keys of KET 2.0 with
+        // the same values until KET 3.0
         if (ket_version >= KETVersion2_1)
         {
             saveDataFieldDescription(dsg, writer);
-            saveDataDisplayInformation(dsg, position, writer);
+            if (dsg.hasDisplayInformation())
+                saveDataDisplayInformation(dsg, position, writer);
         }
         saveDataSGroupKeysV2_0(dsg, position, writer);
     }

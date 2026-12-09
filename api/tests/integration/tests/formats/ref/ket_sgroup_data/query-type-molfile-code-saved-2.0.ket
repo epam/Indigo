@@ -110,6 +110,19 @@
                     2
                 ],
                 "fieldData": "1",
+                "fieldName": "ATTACHED_WITHOUT_POSITION",
+                "x": 0.0,
+                "y": 0.0,
+                "display": true
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
                 "fieldName": "PLACEMENT_TRUE_IS_ABSOLUTE",
                 "x": 1.0,
                 "y": 2.0
@@ -120,9 +133,7 @@
                     0
                 ],
                 "fieldData": "1",
-                "fieldName": "",
-                "x": 0.0,
-                "y": 0.0
+                "fieldName": ""
             },
             {
                 "type": "DAT",

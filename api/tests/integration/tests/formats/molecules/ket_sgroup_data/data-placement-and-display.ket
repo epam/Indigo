@@ -106,6 +106,17 @@
                     1,
                     2
                 ],
+                "fieldName": "ATTACHED_WITHOUT_POSITION",
+                "fieldData": "1",
+                "display": true
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
                 "fieldName": "PLACEMENT_TRUE_IS_ABSOLUTE",
                 "fieldData": "1",
                 "x": 1.0,

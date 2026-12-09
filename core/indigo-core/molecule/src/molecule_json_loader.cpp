@@ -1350,13 +1350,21 @@ namespace
             field.clear();
     }
 
-    // The point of the value from the x and y of the holder, 0 for an absent one; a relative position is set even
-    // without them, as a zero offset
+    // The position of the value from the x and y of the holder, 0 for an absent one; a value gets one when its source
+    // says anything about its display (DataSGroup::hasDisplayInformation)
     void readDisplayPosition(const Value& holder, DataSGroup& dsg)
     {
-        if (holder.HasMember(KetKeyX) || holder.HasMember(KetKeyY) || dsg.relative)
-            dsg.display_pos.set(
-                Vec2f(holder.HasMember(KetKeyX) ? holder[KetKeyX].GetFloat() : 0.0f, holder.HasMember(KetKeyY) ? holder[KetKeyY].GetFloat() : 0.0f));
+        dsg.display_pos.set(
+            Vec2f(holder.HasMember(KetKeyX) ? holder[KetKeyX].GetFloat() : 0.0f, holder.HasMember(KetKeyY) ? holder[KetKeyY].GetFloat() : 0.0f));
+    }
+
+    // Any key of KET 2.0 about the display of a data S-group
+    bool hasDisplayKeysV2_0(const Value& s)
+    {
+        for (const char* key : {KetKeyXV2_0, KetKeyYV2_0, KetKeyPlacementV2_0, KetKeyDisplayV2_0, KetKeyDataDetachedV2_0})
+            if (s.HasMember(key))
+                return true;
+        return false;
     }
 
     // The field of a data S-group from the keys of KET 2.0: each text as it is
@@ -1373,8 +1381,9 @@ namespace
     }
 
     // The display of a data S-group from the keys of KET 2.0, as its contract reads them: placement true or absent is
-    // absolute; display true is attached, and without display, dataDetached false is. A relative position is left as
-    // the offset from the centre of the atoms: the ancestor it may count from is not set yet.
+    // absolute; display true is attached, and without display, dataDetached false is. Any of these keys, x and y
+    // included, gives the value a position. A relative position is left as the offset from the centre of the atoms:
+    // the ancestor it may count from is not set yet.
     void readDataDisplayKeysV2_0(const Value& s, DataSGroup& dsg)
     {
         dsg.relative = s.HasMember(KetKeyPlacementV2_0) && !s[KetKeyPlacementV2_0].GetBool();
@@ -1382,7 +1391,8 @@ namespace
             dsg.detached = !s[KetKeyDisplayV2_0].GetBool();
         else
             dsg.detached = !s.HasMember(KetKeyDataDetachedV2_0) || s[KetKeyDataDetachedV2_0].GetBool();
-        readDisplayPosition(s, dsg);
+        if (hasDisplayKeysV2_0(s))
+            readDisplayPosition(s, dsg);
         if (s.HasMember(KetKeyTagV2_0))
             dsg.tag = s[KetKeyTagV2_0].GetString()[0];
         if (s.HasMember(KetKeyDisplayedCharsV2_0))

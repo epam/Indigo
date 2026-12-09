@@ -7,9 +7,9 @@
    14.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0
   1  2  1  0  0  0  0
   2  3  1  0  0  0  0
-M  STY  7   1 GEN   2 DAT   3 DAT   4 DAT   5 DAT   7 DAT   6 DAT
-M  SPL  1   7   1
-M  SLB  7   1   1   2   2   3   3   4   4   5   5   7   7   6   6
+M  STY  8   1 GEN   2 DAT   3 DAT   4 DAT   5 DAT   6 DAT   8 DAT   7 DAT
+M  SPL  1   8   1
+M  SLB  8   1   1   2   2   3   3   4   4   5   5   6   6   8   8   7   7
 M  SAL   1  2   2   3
 M  SBL   1  1   1
 M  SAL   2  3   1   2   3
@@ -25,14 +25,18 @@ M  SDT   4 DETACHED_BY_DATA_DETACHED
 M  SDD   4     5.0000    6.0000    DA    ALL  1       1  
 M  SED   4 1
 M  SAL   5  3   1   2   3
-M  SDT   5 PLACEMENT_TRUE_IS_ABSOLUTE                                           
-M  SDD   5     1.0000    2.0000    DA    ALL  1       1  
+M  SDT   5 ATTACHED_WITHOUT_POSITION                                            
+M  SDD   5     0.0000    0.0000    AA    ALL  1       1  
 M  SED   5 1
-M  SDT   7 RELATIVE_TO_PARENT_ATOMS                                             
-M  SDD   7     2.0000    2.0000    DR    ALL  1       1  
-M  SED   7 1
-M  SAL   6  1   1
-M  SDT   6                                                                      
-M  SDD   6     0.0000    0.0000    DA    ALL  1       1  
+M  SAL   6  3   1   2   3
+M  SDT   6 PLACEMENT_TRUE_IS_ABSOLUTE                                           
+M  SDD   6     1.0000    2.0000    DA    ALL  1       1  
 M  SED   6 1
+M  SDT   8 RELATIVE_TO_PARENT_ATOMS                                             
+M  SDD   8     2.0000    2.0000    DR    ALL  1       1  
+M  SED   8 1
+M  SAL   7  1   1
+M  SDT   7                                                                      
+M  SDD   7     0.0000    0.0000    DA    ALL  1       1  
+M  SED   7 1
 M  END

@@ -59,8 +59,12 @@ compare_diff(ref_path, filename + "-saved.ket", mol.json())
 indigo.setOption("molfile-saving-mode", "2000")
 molfile = mol.molfile()
 compare_diff(ref_path, filename + "-2000.mol", molfile)
+# a molfile always has a display record, so a value without display
+# information comes back from it with a position
 compare_diff(
-    ref_path, filename + "-saved.ket", indigo.loadMolecule(molfile).json()
+    ref_path,
+    filename + "-from-molfile.ket",
+    indigo.loadMolecule(molfile).json(),
 )
 
 print("*** Contexts of data, saved, cloned and merged ***")

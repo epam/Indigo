@@ -1,0 +1,36 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.0,
+                    0.0,
+                    0.0
+                ]
+            }
+        ],
+        "bonds": [],
+        "sgroups": [
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "label",
+                "fieldName": "name",
+                "x": 0.0,
+                "y": 0.0,
+                "display": true
+            }
+        ]
+    }
+}

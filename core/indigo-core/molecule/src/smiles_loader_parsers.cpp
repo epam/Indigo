@@ -814,8 +814,13 @@ void SmilesLoader::_readOtherStuff()
                     // check for (-1)
                     char buf[minus1_len];
                     _scanner.read(minus1_len, buf);
+                    // (-1) says that the value is attached to its atoms: display information, so it gets a position
                     if (strncmp(buf, minus1, sizeof(buf)) == 0)
+                    {
+                        dsg.detached = false;
+                        dsg.display_pos.set(Vec2f(0, 0));
                         continue;
+                    }
                     _scanner.seek(pos, SEEK_SET);
                 }
                 _scanner.skip(1); // Skip (

@@ -26,6 +26,7 @@ tests = [
         "query&#44;&#59;&#58;&#124;&#123;&#125;&#36;op:"
         "unit&#44;&#59;&#58;&#124;&#123;&#125;&#36;text: :|",
     ),
+    ("sgroup_data_attached", "C |SgD:0:name:label::::(-1)|"),
     (
         "sgroup_sru_subscript",
         "CCCCC |Sg:n:1,2,3:sub&#44;&#59;&#58;&#124;&#123;&#125;&#36;script:hh|",

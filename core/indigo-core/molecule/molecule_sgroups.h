@@ -221,6 +221,13 @@ namespace indigo
         {
             return display_pos.value_or(Vec2f(0, 0));
         }
+        // A value has display information when its source gave it a position: a display record of a molfile, the
+        // coordinates of CXSMILES, a key of KET about its display, the API. A writer of KET writes the display of no
+        // other value.
+        bool hasDisplayInformation() const
+        {
+            return display_pos.has_value();
+        }
         Nullable<int> dasp_pos;
         int daspPosition() const; // the first of the nine positions when none is set
         Nullable<char> tag;       // tag
