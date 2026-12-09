@@ -25,6 +25,7 @@ rejected-placement-not-boolean: molecule json loader: S-group #0 of molecule #0 
 rejected-tag-not-string: molecule json loader: S-group #0 of molecule #0 has 'tag' 5, which is not a string
 rejected-x-beyond-single-precision: molecule json loader: S-group #0 of molecule #0 has 'x' 1e39, which is beyond single precision
 rejected-x-not-number: molecule json loader: S-group #0 of molecule #0 has 'x' "1.5", which is not a number
+rejected-y-not-number: molecule json loader: S-group #0 of molecule #0 has 'y' "1.5", which is not a number
 *** Values KET keeps and a molfile does not allow ***
 molfile-refuses-coordinate, V2000: molfile saver: data S-group 1: '-10000.0000' is not a valid coordinate of the value
 molfile-refuses-coordinate, V3000: molfile saver: data S-group 1: '-10000.0000' is not a valid coordinate of the value

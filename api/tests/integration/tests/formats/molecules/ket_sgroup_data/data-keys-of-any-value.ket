@@ -68,6 +68,17 @@
                     1,
                     2
                 ],
+                "fieldName": "DATA_DETACHED_TRUE",
+                "fieldData": "1",
+                "dataDetached": true
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
                 "fieldName": "",
                 "fieldData": "1"
             },

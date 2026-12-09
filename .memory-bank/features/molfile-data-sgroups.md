@@ -54,7 +54,8 @@ Loading a molfile or an SDF entry; `molfile()` / `saveMolfile` with the option `
 
 - A data S-group survives V2000 ⇄ V3000: name, type, units, query flag and operator, display record, value, tag.
 - What Indigo writes, Indigo reads: the writer refuses exactly what the reader rejects, V2000 and V3000 alike.
-- The display position of a molfile is counted from the first atom of the group; KET counts from the centre and the
+- The display position of a molfile is counted from the first atom of the group. The KET 2.0 keys `x` and `y` carry
+  it as it is; `dataDisplayInformation` of KET 2.1 counts a relative position from the centre of the atoms, and the
   conversion is done on the way ([ket-sgroups.md](ket-sgroups.md)).
 - A V2000 file Indigo writes keeps its columns: nothing longer than its field is written into it.
 

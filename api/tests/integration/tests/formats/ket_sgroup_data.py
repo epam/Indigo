@@ -113,6 +113,7 @@ for filename in (
     "rejected-tag-not-string",
     "rejected-x-beyond-single-precision",
     "rejected-x-not-number",
+    "rejected-y-not-number",
 ):
     try:
         indigo.loadMoleculeFromFile(path(filename))

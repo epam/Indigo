@@ -104,8 +104,9 @@ namespace indigo
 
     // Deprecated since KET 2.1, removed in KET 3.0: the keys of KET 2.0 on a data S-group for its field and its
     // display, read and written in the meaning Indigo has given them since KET 2.0. A KET 2.1 document carries the
-    // same values in dataFieldDescription and dataDisplayInformation; the comment after a key names its place there.
-    // A key may be spelled as a field of an object and mean another one: display of KET 2.0 is displayUnits.
+    // same field and display in dataFieldDescription and dataDisplayInformation, but a relative position counts from
+    // the first atom in x and y and from the centre of the atoms in position; the comment after a key names its place
+    // there. A key may be spelled as a field of an object and mean another one: display of KET 2.0 is displayUnits.
     inline constexpr const char* KetKeyFieldNameV2_0 = KetKeyFieldName;           // dataFieldDescription.fieldName
     inline constexpr const char* KetKeyFieldTypeV2_0 = "fieldType";               // dataFieldDescription.fieldUnits
     inline constexpr const char* KetKeyQueryTypeV2_0 = KetKeyQueryType;           // dataFieldDescription.queryType, IQ or absent
