@@ -127,6 +127,8 @@ namespace indigo
         void _writeHapticKeys(Output& output, BaseMolecule& mol, const HapticRecord& record);
 
         void _writeGenericSGroup3000(SGroup& sgroup, const SGroupInfo& info, Output& output);
+        static bool _hasRoundBrackets(const SGroup& sgroup);
+        static void _writeLabel3000(const SGroup& sgroup, Output& output);
         // Throws on a field value that a molfile, V2000 or V3000 alike, does not allow; KET and the API may hold one
         static void _checkDataSGroup(const DataSGroup& datasgroup, int sgroup_number);
         // The first thing of the molecule the columns of V2000 cannot hold, named for a message; empty when V2000

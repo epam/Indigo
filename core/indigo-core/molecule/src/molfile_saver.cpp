@@ -1106,13 +1106,7 @@ void MolfileSaver::_writeCtab(Output& output, BaseMolecule& mol, bool query)
                                    sup.bond_connections[j].bond_dir.y, 0.f);
                     }
                 }
-                if (sgroup.label.size() > 1)
-                {
-                    if (sgroup.label.find(' ') > -1)
-                        out.printf(" LABEL=\"%s\"", sgroup.label.ptr());
-                    else
-                        out.printf(" LABEL=%s", sgroup.label.ptr());
-                }
+                _writeLabel3000(sgroup, out);
                 // convert CHEM to LINKER for BIOVIA
                 if (sup.sa_class.size() > 1)
                     out.printf(" CLASS=%s", sup.sa_class.ptr() == std::string(kMonomerClassCHEM) ? kMonomerClassLINKER : sup.sa_class.ptr());
@@ -1171,17 +1165,6 @@ void MolfileSaver::_writeCtab(Output& output, BaseMolecule& mol, bool query)
                     if (line_end == nullptr)
                         break;
                     data = line_end + 1;
-                }
-                _writeMultiString(output, buf.ptr(), buf.size());
-            }
-            else if (sgroup.sgroup_type == SGroup::SG_TYPE_SRU)
-            {
-                if (sgroup.label.size() > 1)
-                {
-                    if (sgroup.label.find(' ') > -1)
-                        out.printf(" LABEL=\"%s\"", sgroup.label.ptr());
-                    else
-                        out.printf(" LABEL=%s", sgroup.label.ptr());
                 }
                 _writeMultiString(output, buf.ptr(), buf.size());
             }
@@ -1294,15 +1277,30 @@ void MolfileSaver::_writeGenericSGroup3000(SGroup& sgroup, const SGroupInfo& inf
         Vec2f* brackets = sgroup.brackets[i];
         output.printf(" BRKXYZ=(9 %f %f %f %f %f %f %f %f %f)", brackets[0].x, brackets[0].y, 0.f, brackets[1].x, brackets[1].y, 0.f, 0.f, 0.f, 0.f);
     }
-    const int brk_style = sgroup.brk_style.value_or(0);
-    if (sgroup.brackets.size() > 0 && brk_style > 0)
+    if (_hasRoundBrackets(sgroup))
     {
-        output.printf(" BRKTYP=PAREN");
+        output.printf(" %s=%s", MOLFILE_SGROUP_BRACKET_STYLE_KEY, MOLFILE_V3000_ROUND_BRACKETS);
     }
     if (SGroup::typeHasConnectivity(sgroup.sgroup_type))
     {
         output.printf(" %s=%s", MOLFILE_SGROUP_CONNECTIVITY_KEY, SGroup::connectivityToString(sgroup.connectivity));
     }
+    if (sgroup.sgroup_type != SGroup::SG_TYPE_DAT && sgroup.sgroup_type != SGroup::SG_TYPE_SUP)
+    {
+        _writeLabel3000(sgroup, output);
+    }
+}
+
+bool MolfileSaver::_hasRoundBrackets(const SGroup& sgroup)
+{
+    const bool takes_bracket_style = sgroup.sgroup_type != SGroup::SG_TYPE_DAT || sgroup.hasBrackets();
+    return takes_bracket_style && sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE) == SGroup::BRACKET_STYLE_ROUND;
+}
+
+void MolfileSaver::_writeLabel3000(const SGroup& sgroup, Output& output)
+{
+    if (sgroup.label.size() > 1)
+        _writeV3000Value(output, MOLFILE_SGROUP_LABEL_KEY, sgroup.label.ptr(), false);
 }
 
 void MolfileSaver::_writeRGroup(Output& output, BaseMolecule& mol, int rg_idx)
@@ -2033,10 +2031,9 @@ void MolfileSaver::_writeCtab2000(Output& output, BaseMolecule& mol, bool query)
                 output.printf("M  SDI %3d  4%10.4f%10.4f%10.4f%10.4f\n", wi, sgroup.brackets[j][0].x, sgroup.brackets[j][0].y, sgroup.brackets[j][1].x,
                               sgroup.brackets[j][1].y);
             }
-            const int brk_style = sgroup.brk_style.value_or(0);
-            if (sgroup.brackets.size() > 0 && brk_style > 0)
+            if (_hasRoundBrackets(sgroup))
             {
-                output.printf("M  SBT  1 %3d %3d\n", wi, brk_style);
+                output.printf("M  %s  1 %3d %3d\n", MOLFILE_SGROUP_BRACKET_STYLE_TAG, wi, MOLFILE_V2000_ROUND_BRACKETS);
             }
             const char* subtype = SGroup::subtypeToString(sgroup.sgroup_subtype.value_or(0));
             if (subtype != NULL)
@@ -2177,13 +2174,16 @@ bool MolfileSaver::_checkAttPointOrder(BaseMolecule& mol, int rsite)
     return true;
 }
 
-// What a V3000 string must be in double quotes for
-static const char* const V3000_QUOTED_CHARACTERS = " '\"=()";
+// What a V3000 string must be in double quotes for; a value that ends in a hyphen must be too, since at the end of a
+// line the hyphen continues it
+static const char* const V3000_QUOTED_CHARACTERS = " \t'\"=()";
 
 void MolfileSaver::_writeV3000Value(Output& output, const char* key, const char* value, bool always_quoted)
 {
     output.printf(" %s=", key);
-    if (!always_quoted && std::strpbrk(value, V3000_QUOTED_CHARACTERS) == nullptr)
+    const size_t length = std::strlen(value);
+    const bool ends_in_hyphen = length > 0 && value[length - 1] == '-';
+    if (!always_quoted && !ends_in_hyphen && std::strpbrk(value, V3000_QUOTED_CHARACTERS) == nullptr)
     {
         output.writeString(value);
         return;

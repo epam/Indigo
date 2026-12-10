@@ -63,8 +63,7 @@ for filename in [
     "formulation-over-two-fragments",
     # a data S-group is nobody's parent; equal atom sets give no parent;
     # of two equal parents the first one is taken. The data S-group
-    # with neither atoms nor a parent is lost when the nodes are joined,
-    # as before
+    # with neither atoms nor a parent stays with the molecule
     "data-and-generic-in-unit",
 ]:
     compare_molfiles(
@@ -83,6 +82,12 @@ for filename in [
     compare_molfiles(
         indigo.loadMoleculeFromFile(path(filename + ".ket")), filename
     )
+
+print("*** Repeat pattern of a generic S-group ***")
+filename = "generic-head-to-head"
+mol = indigo.loadMoleculeFromFile(path(filename + ".ket"))
+compare_molfiles(mol, filename)
+compare_diff(ref_path, filename + ".ket", mol.json())
 
 print("*** Input that is rejected ***")
 for filename, load in [
@@ -111,6 +116,7 @@ for filename, load in [
     ),
     ("rejected-connectivity-not-string", indigo.loadMoleculeFromFile),
     ("rejected-connectivity-unknown", indigo.loadMoleculeFromFile),
+    ("rejected-connectivity-unknown-generic", indigo.loadMoleculeFromFile),
     ("rejected-subtype-unknown", indigo.loadMoleculeFromFile),
     ("rejected-multiplier-missing", indigo.loadMoleculeFromFile),
     ("rejected-atom-repeated", indigo.loadMoleculeFromFile),

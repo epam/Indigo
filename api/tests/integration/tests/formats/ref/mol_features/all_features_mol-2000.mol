@@ -775,7 +775,7 @@ M  STY  8   1 SUP   2 DAT   3 SRU   4 SRU   5 SRU   6 GEN   7 MUL   8 MUL
 M  STY  3   9 MUL  10 SRU  11 SRU
 M  SLB  8   1   1   2   2   3   3   4   4   5   5   6   6   7   7   8   8
 M  SLB  3   9   9  10  10  11  11
-M  SCN  5   3 HT    4 HH    5 EU   10 EU   11 EU 
+M  SCN  6   3 HT    4 HH    5 EU    6 EU   10 EU   11 EU 
 M  SAL   1  6 310 311 312 313 314 315
 M  SBL   1  1 230
 M  SMT   1 PhN

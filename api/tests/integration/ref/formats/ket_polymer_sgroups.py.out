@@ -35,6 +35,10 @@ rgroup-fragment-without-parent-ids-2000.mol:SUCCEED
 rgroup-fragment-without-parent-ids-3000.mol:SUCCEED
 rgroup-fragments-name-the-parent-2000.mol:SUCCEED
 rgroup-fragments-name-the-parent-3000.mol:SUCCEED
+*** Repeat pattern of a generic S-group ***
+generic-head-to-head-2000.mol:SUCCEED
+generic-head-to-head-3000.mol:SUCCEED
+generic-head-to-head.ket:SUCCEED
 *** Input that is rejected ***
 rejected-type-lowercase: molecule json loader: S-group #0 of molecule #0 has type 'sru', which is not a KET S-group type
 rejected-type-mon: molecule json loader: S-group #0 of molecule #0 has type 'MON', which is not a KET S-group type
@@ -55,6 +59,7 @@ rejected-component-order-zero: molecule json loader: S-group #0 of molecule #0 h
 rejected-query-component-with-parent-id: molecule json loader: S-group #1 of molecule #0 is a query component, which takes no 'parentId'
 rejected-connectivity-not-string: molecule json loader: S-group #0 of molecule #0 has 'connectivity' 1, which is not a string
 rejected-connectivity-unknown: molecule json loader: S-group #0 of molecule #0 has 'connectivity' "XX", which is not a repeat pattern
+rejected-connectivity-unknown-generic: molecule json loader: S-group #0 of molecule #0 has 'connectivity' "XX", which is not a repeat pattern
 rejected-subtype-unknown: molecule json loader: S-group #0 of molecule #0 has 'subtype' "BLK", which is not a copolymer subtype
 rejected-multiplier-missing: molecule json loader: S-group #0 of molecule #0 has no 'mul' integer
 rejected-atom-repeated: molecule json loader: S-group #0 of molecule #0 refers to atom 0 twice

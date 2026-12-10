@@ -86,7 +86,8 @@ namespace indigo
         enum
         {
             BRACKET_STYLE_SQUARE = 0,
-            BRACKET_STYLE_ROUND
+            BRACKET_STYLE_ROUND,
+            BRACKET_STYLE_CURLY
         };
 
         enum
@@ -161,6 +162,12 @@ namespace indigo
         // bracket coordinates
         bool hasBrackets() const;
         bool isZeroLengthBracket(int bracket_idx) const;
+
+        bool holdsAtomsOrBonds() const;
+
+        // A data S-group with neither atoms, bonds, crossing bonds nor a parent, as resolveParents finds it, holds data
+        // of the whole molecule
+        bool holdsMoleculeData(int parent) const;
 
         Array<char> label;                  // SMT in Molfile format (LABEL in V3000)
         Nullable<int> brk_style;            // represented with SBT in Molfile format
@@ -461,11 +468,51 @@ namespace indigo
         // Makes parent_idx the parent of a group, -1 none. A group that names its parent by number keeps doing so,
         // in the form resolveParents reads back: the parent's index, or its one-based pool position when it has none.
         void setParent(int sgroup_idx, int parent_idx);
+        // The nearest ancestor of each group that is_wanted accepts, by the parents resolveParents gives: its parent, or
+        // the nearest one of its parent; -1 when the chain ends or closes into a cycle first. Each chain is walked once.
+        // A template, not std::function, for the reason given at transformPositions
+        template <typename IsWanted>
+        std::vector<int> nearestAncestors(const std::vector<int>& parents, IsWanted is_wanted)
+        {
+            constexpr int UNKNOWN = -2;
+            constexpr int ON_PATH = -3;
+            std::vector<int> nearest(parents.size(), UNKNOWN);
+            std::vector<int> path;
+            for (int i = begin(); i != end(); i = next(i))
+            {
+                int found = -1;
+                for (int idx = i; nearest[idx] == UNKNOWN; idx = parents[idx])
+                {
+                    nearest[idx] = ON_PATH;
+                    path.push_back(idx);
+                    const int parent = parents[idx];
+                    if (parent >= 0 && is_wanted(parent))
+                    {
+                        found = parent;
+                        break;
+                    }
+                    if (parent < 0 || nearest[parent] == ON_PATH)
+                        break;
+                    if (nearest[parent] != UNKNOWN)
+                    {
+                        found = nearest[parent];
+                        break;
+                    }
+                }
+                // A wanted group whose chain comes back to it is on a cycle: it is not its own ancestor
+                for (int idx : path)
+                    nearest[idx] = found == idx ? -1 : found;
+                path.clear();
+            }
+            return nearest;
+        }
         std::vector<SGroupInfo> getOrderedSGroups();
 
         // The children of a removed group get no parent; with removeMovingChildrenToGrandparent, its own parent.
         void remove(int idx);
         void removeMovingChildrenToGrandparent(int sgroup_idx);
+        // The same for each of the groups, with one search of the parents: a group left gets its nearest ancestor left
+        void removeMovingChildrenToAncestors(const std::vector<int>& sgroup_idxs);
         void moveChildrenToGrandparent(int sgroup_idx);
         void clear();
         void clear(int sg_type);

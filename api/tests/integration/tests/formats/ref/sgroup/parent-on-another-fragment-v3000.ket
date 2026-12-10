@@ -65,6 +65,7 @@
                     0,
                     1
                 ],
+                "connectivity": "EU",
                 "id": 1
             },
             {
@@ -72,6 +73,7 @@
                 "atoms": [
                     2
                 ],
+                "connectivity": "EU",
                 "parentId": 1
             }
         ]

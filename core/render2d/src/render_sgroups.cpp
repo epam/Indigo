@@ -352,6 +352,9 @@ std::string SuperatomRenderer::_label(const SGroup& sgroup) const
 void DataSGroupRenderer::draw(const SGroup& sgroup, const std::optional<Rect2f>& frame, SGroupCanvas& canvas) const
 {
     const DataSGroup& group = static_cast<const DataSGroup&>(sgroup);
+    // An attached group with neither atoms nor bonds goes with its ancestors and has no place of its own on the picture
+    if (!group.detached && !group.holdsAtomsOrBonds())
+        return;
     const int origin_atom = group.originAtom();
     const bool relative_without_origin = group.detached && group.relative && origin_atom < 0 && !frame;
     if (relative_without_origin)

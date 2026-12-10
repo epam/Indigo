@@ -1,5 +1,6 @@
 > **Read when:** you need what a molfile carries for a data S-group — the field, its display record, its value —
-> what Indigo refuses on reading or on writing, and when `auto` writes V3000 although V2000 was not excluded.
+> what Indigo refuses on reading or on writing, when `auto` writes V3000 although V2000 was not excluded, and what
+> becomes of a data S-group without atoms when the structure is copied or loses atoms.
 > **Skip when:** the question is the KET side ([ket-sgroups.md](ket-sgroups.md)), the brackets
 > ([sgroup-brackets.md](sgroup-brackets.md)), or how the loader is built.
 
@@ -16,7 +17,9 @@ file no reader, Indigo included, can load; a value the columns of V2000 cannot h
 ## Interface
 
 Loading a molfile or an SDF entry; `molfile()` / `saveMolfile` with the option `molfile-saving-mode` (`auto`, `2000`,
-`3000`), through any wrapper, the WASM module or the REST service.
+`3000`), through any wrapper, the WASM module or the REST service. For a data S-group without atoms also `clone()`,
+`merge`, the components and other parts of a structure, removing atoms or bonds, loading with a monomer library and
+saving to KET.
 
 ## Expected behaviour
 
@@ -44,11 +47,37 @@ Loading a molfile or an SDF entry; `molfile()` / `saveMolfile` with the option `
 - WHEN V3000 `FIELDINFO` starts with `F`, `N` or `T` followed by a blank, or is that letter alone, THEN the letter is
   the field type and the rest the units; any other value is the units alone. Indigo writes the letter, a blank and
   the units, or the units alone when no type is set.
-- WHEN a V3000 value holds a blank, a quote, a double quote, `=`, `(` or `)` THEN it is written in double quotes with
-  a double quote inside doubled, and read back the same way; `FIELDDATA` is always quoted, one key per line of the
-  value.
+- WHEN a V3000 value holds a blank, a tab, a quote, a double quote, `=`, `(` or `)`, or ends in a hyphen, which at the
+  end of a line continues it, THEN it is written in double quotes with a double quote inside doubled, and read back
+  the same way; `FIELDDATA` is always quoted, one key per line of the value.
 - WHEN a V3000 coordinate has more integer digits than six significant digits leave four decimals for THEN it is
   written with four decimals; no coordinate is written with an exponent.
+- WHEN atoms or bonds are removed THEN the removed bonds leave the crossing bonds of a data S-group too, since
+  Indigo 1.52; before, a molfile saved afterwards could name a bond that no longer exists. A crossing bond the
+  structure does not have, which a malformed file can name, leaves them as well, while such a bond among the
+  contained bonds of a data S-group or the bonds of another group makes the removal fail.
+
+A data S-group without atoms (since Indigo 1.52):
+
+- WHEN a data S-group has neither atoms (`M  SAL`, `ATOMS`), bonds (`M  SBL`, `CBONDS`), crossing bonds (`XBONDS`) nor a
+  parent THEN it holds data of the whole molecule: `clone()` keeps it in its place among the S-groups and `merge` keeps
+  it, a component or another part of the structure does not get it, also when the structure has one fragment, nor does a
+  structure built from others, such as a product of reaction enumeration; removing atoms keeps it, and so does loading
+  with a monomer library, as the REST service loads. KET writes it into the first molecule node, in its place among the
+  S-groups ([ket-sgroups.md](ket-sgroups.md)); a picture does not show it ([sgroup-rendering.md](sgroup-rendering.md)).
+- WHEN a data S-group has bonds and no atoms THEN it stays until the last of its bonds is removed, with its bond or
+  with an atom of it, and a copy takes it with one of its bonds only, whatever its parent.
+- WHEN a data S-group has crossing bonds (`XBONDS`) only and no parent THEN it holds no data: a copy, a removal of
+  atoms and loading with a monomer library drop it, as before Indigo 1.52, and a removal of bonds drops it with the
+  last of them. With a parent it goes with its ancestors, as one without crossing bonds does.
+- WHEN a data S-group without atoms or bonds has a parent THEN it stays while one of its ancestors keeps an atom, or a
+  bond when that ancestor has no atoms, and goes with the last of them. A copy of a part of the structure, like removing
+  a group, links it to its nearest ancestor that is kept. Under data of the whole molecule it goes with that data and
+  keeps it as its parent, and a group with atoms under that data keeps the link in a clone too. WHEN its parent group is
+  removed, not the atoms, THEN it moves to the parent of that group; left without a parent, and without crossing bonds,
+  it holds data of the whole molecule.
+- WHEN a group of another type has neither atoms nor bonds THEN it holds no data: without a parent a copy, a removal
+  of atoms and loading with a monomer library drop it.
 
 ## Guarantees
 
@@ -67,3 +96,5 @@ Loading a molfile or an SDF entry; `molfile()` / `saveMolfile` with the option `
   the trimmed value: a shifted `IQ` is `I` and is rejected, a shifted type letter is still the letter; the type is
   written back in its own column.
 - A V3000 atom coordinate keeps the precision of single precision: 1234.5678 comes out as 1234.5677.
+- A data S-group of the whole molecule is lost in KET when the structure has no molecule node (no atoms, or monomers
+  only) and when it is a molecule of a reaction.

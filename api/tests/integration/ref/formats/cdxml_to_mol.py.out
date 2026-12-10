@@ -489,7 +489,7 @@ sgroups.cdxml
  40 23  1  0  0  0  0
 M  STY  4   1 SUP   2 GEN   3 MUL   4 SRU
 M  SLB  4   1   1   2   2   3   3   4   4
-M  SCN  1   4 HT 
+M  SCN  2   2 EU    4 HT 
 M  SAL   1  4   1   2   3   4
 M  SMT   1 test
 M  SAP   1  2   1   0      4   0   

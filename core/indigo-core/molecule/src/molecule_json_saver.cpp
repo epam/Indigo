@@ -1686,6 +1686,9 @@ void MoleculeJsonSaver::saveRoot(BaseMolecule& mol, JsonWriter& writer)
 
     _s_neighbors.clear();
     collectNodeNeighbors(mol, _s_neighbors);
+    // KET has no node for the data of the whole molecule: the copies that make the first molecule node take it, in its
+    // place among the S-groups
+    const auto molecule_data_until_first_node = [this]() { return _no_template_molecules.empty() ? COPY_MOLECULE_DATA : 0; };
     // save mol references
     // int mol_id = 0;
     for (int idx = 0; idx < mol.countComponents(_s_neighbors); ++idx)
@@ -1693,7 +1696,7 @@ void MoleculeJsonSaver::saveRoot(BaseMolecule& mol, JsonWriter& writer)
         Filter filt(mol.getDecomposition().ptr(), Filter::EQ, idx);
         std::unique_ptr<BaseMolecule> component(mol.neu());
         Array<int> mapping, inv_mapping;
-        component->makeSubmolecule(mol, filt, &mapping, &inv_mapping);
+        component->makeSubmolecule(mol, filt, &mapping, &inv_mapping, molecule_data_until_first_node());
         if (!component->countTemplateAtoms())
         {
             _no_template_molecules.emplace_back(std::move(component));
@@ -1714,7 +1717,7 @@ void MoleculeJsonSaver::saveRoot(BaseMolecule& mol, JsonWriter& writer)
             {
                 Array<int> sub_mapping;
                 std::unique_ptr<BaseMolecule> sub_mol(component->neu());
-                sub_mol->makeSubmolecule(*component, vertices, &sub_mapping);
+                sub_mol->makeSubmolecule(*component, vertices, &sub_mapping, molecule_data_until_first_node());
                 mergeMappings(inv_mapping, sub_mapping);
                 // Without the monomers the atoms of an S-group may fall apart; the sets keep them in one node
                 std::list<std::unordered_set<int>> sub_neighbors;
@@ -1725,7 +1728,7 @@ void MoleculeJsonSaver::saveRoot(BaseMolecule& mol, JsonWriter& writer)
                     mapping_cp.copy(inv_mapping);
                     Filter filter(sub_mol->getDecomposition().ptr(), Filter::EQ, sub_idx);
                     std::unique_ptr<BaseMolecule> sub_mol_component(sub_mol->neu());
-                    sub_mol_component->makeSubmolecule(*sub_mol, filter, &sub_comp_mapping, &inv_sub_comp_mapping);
+                    sub_mol_component->makeSubmolecule(*sub_mol, filter, &sub_comp_mapping, &inv_sub_comp_mapping, molecule_data_until_first_node());
                     _no_template_molecules.emplace_back(std::move(sub_mol_component));
                     mergeMappings(mapping_cp, inv_sub_comp_mapping);
                     _mappings.push().copy(mapping_cp);

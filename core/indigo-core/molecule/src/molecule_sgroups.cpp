@@ -101,7 +101,21 @@ int SGroup::getConnectivity(const char* connectivity)
 
 bool SGroup::typeHasConnectivity(int sg_type)
 {
-    return sg_type == SGroup::SG_TYPE_SRU || sg_type == SGroup::SG_TYPE_COP;
+    switch (sg_type)
+    {
+    case SGroup::SG_TYPE_SRU:
+    case SGroup::SG_TYPE_COP:
+    case SGroup::SG_TYPE_MON:
+    case SGroup::SG_TYPE_MER:
+    case SGroup::SG_TYPE_CRO:
+    case SGroup::SG_TYPE_MOD:
+    case SGroup::SG_TYPE_GRA:
+    case SGroup::SG_TYPE_ANY:
+    case SGroup::SG_TYPE_GEN:
+        return true;
+    default:
+        return false;
+    }
 }
 
 bool SGroup::hasBrackets() const
@@ -112,6 +126,16 @@ bool SGroup::hasBrackets() const
         if (isZeroLengthBracket(i))
             return false;
     return true;
+}
+
+bool SGroup::holdsAtomsOrBonds() const
+{
+    return atoms.size() > 0 || getBonds().size() > 0;
+}
+
+bool SGroup::holdsMoleculeData(int parent) const
+{
+    return sgroup_type == SG_TYPE_DAT && !holdsAtomsOrBonds() && xbonds.size() == 0 && parent < 0;
 }
 
 bool SGroup::isZeroLengthBracket(int bracket_idx) const
@@ -574,6 +598,27 @@ void MoleculeSGroups::removeMovingChildrenToGrandparent(int sgroup_idx)
     // Once its children are moved nothing names the slot, so it is freed without a second search
     moveChildrenToGrandparent(sgroup_idx);
     _sgroups.remove(sgroup_idx);
+}
+
+void MoleculeSGroups::removeMovingChildrenToAncestors(const std::vector<int>& sgroup_idxs)
+{
+    if (sgroup_idxs.empty())
+        return;
+    const std::vector<int> parents = resolveParents();
+    std::vector<bool> removed(parents.size(), false);
+    for (int idx : sgroup_idxs)
+        removed[idx] = true;
+    const std::vector<int> nearest_left = nearestAncestors(parents, [&removed](int idx) { return !removed[idx]; });
+    for (int i = begin(); i != end(); i = next(i))
+    {
+        if (!removed[i] && parents[i] >= 0 && removed[parents[i]])
+            setParent(i, nearest_left[i]);
+    }
+    for (int idx = 0; idx < static_cast<int>(removed.size()); idx++)
+    {
+        if (removed[idx])
+            _sgroups.remove(idx);
+    }
 }
 
 void MoleculeSGroups::moveChildrenToGrandparent(int sgroup_idx)

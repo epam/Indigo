@@ -37,8 +37,16 @@ or the REST service.
   type or below 1, `id` or `parentId` on a query component, a `connectivity` or `subtype` that is not a string, or a
   repeat pattern or copolymer subtype the `SGroup` tables do not name THEN the document fails to load, and the message
   names the group by its position in `sgroups` (from 0), its `id` and the molecule node.
+- WHEN a repeating unit, a copolymer or a generic group is read or saved THEN it carries `connectivity`; a group
+  saved without a repeat pattern gets `EU`. A generic group carries it since Indigo 1.52, and one whose
+  `connectivity` is not a repeat pattern, which Indigo 1.51 dropped, fails the load.
 - WHEN `connectivity` or `subtype` is given to a type that does not take it THEN it is dropped, like any key outside
   the contract.
+- WHEN a data S-group has neither atoms, bonds, crossing bonds nor a parent THEN it is data of the whole structure,
+  which KET has no node for: it is saved in the first molecule node, in its place among the S-groups, and read back
+  from there, also when the structure has several molecule nodes (since Indigo 1.52).
+- WHEN a data S-group has bonds and no atoms (`M  SBL` without `M  SAL`) THEN KET saves it with its `bonds` and an
+  empty `atoms`, in a reaction too.
 - WHEN a molfile lists an atom of a group twice THEN KET gets it once, so every KET Indigo writes loads back.
 
 Data S-groups (since Indigo 1.51):
@@ -88,8 +96,8 @@ Data S-groups (since Indigo 1.51):
 - Ketcher writes no `parentId`: after Ketcher edits a document, a data S-group without atoms and groups with equal
   atom sets lose their parent.
 - `MON`, `MER`, `CRO`, `MOD`, `GRA` and `ANY` are refused by the reader and the writer.
-- A data S-group with neither atoms nor a parent is lost when the structure is copied, saved to KET or read from KET;
-  a molfile keeps it.
+- A data S-group with neither atoms, bonds nor a parent is lost in KET when the structure has no molecule node (no
+  atoms, or monomers only) and in the molecules of a reaction; a molfile keeps it.
 - KET 2.0 has no place for "show the units": the flag is lost when a structure is saved as 2.0; the
   `dataDisplayInformation` object of 2.1 keeps it as `displayUnits`. Indigo before 1.51 wrote the flag under
   `display`, which means "attached" by the contract.

@@ -25,7 +25,10 @@ feature file must stay true across a refactor.
 - [cdx-sgroups.md](./cdx-sgroups.md) — polymer S-groups in CDX and CDXML: which bracketed groups are read and
   written, where brackets, style and labels come from, what a round trip keeps and what it does not
 - [molfile-data-sgroups.md](./molfile-data-sgroups.md) — data S-groups in molfiles: what the reader rejects and
-  the writer refuses, when `auto` writes V3000, the V3000 field type, quoting and coordinate precision
+  the writer refuses, when `auto` writes V3000, the V3000 field type, quoting and coordinate precision; what a copy,
+  a removal of atoms or bonds and KET do with a data S-group without atoms
+- [molfile-bracketed-sgroups.md](./molfile-bracketed-sgroups.md) — the repeat pattern, bracket style and label of
+  every bracketed S-group type in molfiles: what V2000 and V3000 keep, what is written when the file gives none
 - [sgroup-brackets.md](./sgroup-brackets.md) — brackets of polymer S-groups: when they are computed, where
   they stand, what is kept from a file
 - [sgroup-rendering.md](./sgroup-rendering.md) — brackets, hooks, labels and repeat patterns of S-groups in a

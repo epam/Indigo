@@ -83,3 +83,10 @@ change did not touch.
   references of such pictures are a little smaller now (`sa-mono` in the rendering tests).
 - **A relative data value with no origin is not drawn.** Before the change it was added with a NaN position;
   now `DataSGroupRenderer::draw` returns before adding it.
+- **Nor is an attached data value with neither atoms nor bonds** (since Indigo 1.52): it has no atom to stand next
+  to, and `DataSGroupRenderer::draw` returns first. Data of the whole molecule, and the groups without atoms or bonds
+  that go with it, are skipped earlier, in `MoleculeRenderInternal::_initSGroups`, which still draws a group with
+  atoms or bonds under them (invariant A22).
+- **The collapse of a multiple group keeps a group without atoms while an ancestor keeps an atom.**
+  `BaseMolecule::collapse` removes atoms, and since Indigo 1.52 a removal keeps such a group (invariant A22), so a
+  detached value of it is drawn where its position says; before, the collapse dropped every group without atoms.

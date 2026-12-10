@@ -359,10 +359,10 @@ TEST(SGroupPolymerFields, SubtypeAndConnectivityHaveMolfileCodes)
     EXPECT_STREQ(either_unknown, SGroup::connectivityToString(NO_CONNECTIVITY));
     EXPECT_EQ(NOT_A_CODE, SGroup::getConnectivity("XX"));
 
-    for (int sg_type : {SGroup::SG_TYPE_SRU, SGroup::SG_TYPE_COP})
+    for (int sg_type : {SGroup::SG_TYPE_SRU, SGroup::SG_TYPE_COP, SGroup::SG_TYPE_MON, SGroup::SG_TYPE_MER, SGroup::SG_TYPE_CRO, SGroup::SG_TYPE_MOD,
+                        SGroup::SG_TYPE_GRA, SGroup::SG_TYPE_ANY, SGroup::SG_TYPE_GEN})
         EXPECT_TRUE(SGroup::typeHasConnectivity(sg_type)) << SGroup::typeToString(sg_type);
-    for (int sg_type :
-         {SGroup::SG_TYPE_GEN, SGroup::SG_TYPE_DAT, SGroup::SG_TYPE_SUP, SGroup::SG_TYPE_MUL, SGroup::SG_TYPE_COM, SGroup::SG_TYPE_MIX, SGroup::SG_TYPE_FOR})
+    for (int sg_type : {SGroup::SG_TYPE_DAT, SGroup::SG_TYPE_SUP, SGroup::SG_TYPE_MUL, SGroup::SG_TYPE_COM, SGroup::SG_TYPE_MIX, SGroup::SG_TYPE_FOR})
         EXPECT_FALSE(SGroup::typeHasConnectivity(sg_type)) << SGroup::typeToString(sg_type);
 }
 

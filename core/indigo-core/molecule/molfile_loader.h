@@ -110,12 +110,6 @@ namespace indigo
             _SGROUP_TYPE_OTHER // one of unsupported types
         };
 
-        enum
-        {
-            _BRKTYP_SQUARE = 0,
-            _BRKTYP_ROUND
-        };
-
         TL_CP_DECL(Array<int>, _atom_types);
         TL_CP_DECL(Array<int>, _hcount);
         TL_CP_DECL(Array<int>, _sgroup_types);
@@ -140,6 +134,7 @@ namespace indigo
         {
             int sgroup_idx;
             char value[4]; // up to three characters, zero-terminated
+            int intValue() const;
         };
         void _readSGroupEntryLine(const char* property, std::vector<SGroupLineEntry>& entries);
         void _checkSGroupIndex(const char* property, int sgroup_idx);
@@ -156,10 +151,12 @@ namespace indigo
         void _readSGroupDisplay(Scanner& scanner, DataSGroup& dsg, const char* property, int sgroup_number);
         // Fails with "<property> of Sgroup <n>: '<value>' <reason>" unless the value is valid
         void _checkDataField(bool valid, const char* property, int sgroup_number, const char* value, const char* reason);
-        // Give an S-group what a V2000 or V3000 property says about it. A value that is not understood - an
-        // unknown connectivity code, an order that is not positive - or that the S-group type does not carry
-        // is skipped and the molecule still loads.
-        static void _applyConnectivity(SGroup& sgroup, const char* connectivity_code);
+        static constexpr const char* NOT_BRACKET_STYLE = "is not a bracket style";
+        static constexpr const char* NOT_REPEAT_PATTERN = "is not a repeat pattern";
+        // Give an S-group what a V2000 or V3000 property says about it. An order that is not positive, or a value
+        // that the S-group type does not carry, is skipped and the molecule still loads; a connectivity code
+        // outside the list fails the load of a type that carries one.
+        void _applyConnectivity(SGroup& sgroup, const char* property, int sgroup_number, const char* connectivity_code);
         static void _applyComponentOrder(SGroup& sgroup, int component_order);
         void _readCollectionBlock3000();
         void _readSGroupsBlock3000();

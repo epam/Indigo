@@ -2627,7 +2627,7 @@ CEXPORT int indigoMerge(int where, int what)
 
         std::unique_ptr<IndigoMapping> res = std::make_unique<IndigoMapping>(mol_what, mol_where);
 
-        mol_where.mergeWithMolecule(mol_what, &res->mapping, 0);
+        mol_where.mergeWithMolecule(mol_what, &res->mapping, COPY_MOLECULE_DATA);
 
         return self.addObject(res.release());
     }
