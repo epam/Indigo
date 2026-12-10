@@ -121,6 +121,13 @@ several S-groups with a value each, take their line with
 same way (#3953). `SBV`, `SDS`, `SPA` and `SAP` still parse positionally — a new handler, or a change to one
 of these, should read the line first.
 
+**A22 — A binary CDX property length never replaces the input buffer bound.**
+`core/indigo-core/molecule/src/molecule_cdxml_loader.cpp#CDXElement::readPropertySize` checks the
+length field and payload against the real input end before any reader or skip advances over it.
+`core/indigo-core/molecule/src/molecule_cdxml_loader.cpp#CDXTextElement::getText` checks style-run
+offsets again against the text within that payload, not the entire file. Either check on its own
+can let a malformed atom label read bytes that are not part of the input text.
+
 ## S-group brackets
 
 **A12 — The two brackets of a bracketed S-group are written in one order and direction: the opening one first,
