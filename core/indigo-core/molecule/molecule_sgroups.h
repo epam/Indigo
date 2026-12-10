@@ -25,7 +25,6 @@
 #include "base_cpp/ptr_reusable_pool.h"
 #include "base_cpp/reusable.h"
 #include "math/algebra.h"
-#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -469,8 +468,43 @@ namespace indigo
         // in the form resolveParents reads back: the parent's index, or its one-based pool position when it has none.
         void setParent(int sgroup_idx, int parent_idx);
         // The nearest ancestor of each group that is_wanted accepts, by the parents resolveParents gives: its parent, or
-        // the nearest one of its parent; -1 when the chain ends or closes into a cycle first. Each chain is walked once
-        std::vector<int> nearestAncestors(const std::vector<int>& parents, const std::function<bool(int)>& is_wanted);
+        // the nearest one of its parent; -1 when the chain ends or closes into a cycle first. Each chain is walked once.
+        // A template, not std::function, for the reason given at transformPositions
+        template <typename IsWanted>
+        std::vector<int> nearestAncestors(const std::vector<int>& parents, IsWanted is_wanted)
+        {
+            constexpr int UNKNOWN = -2;
+            constexpr int ON_PATH = -3;
+            std::vector<int> nearest(parents.size(), UNKNOWN);
+            std::vector<int> path;
+            for (int i = begin(); i != end(); i = next(i))
+            {
+                int found = -1;
+                for (int idx = i; nearest[idx] == UNKNOWN; idx = parents[idx])
+                {
+                    nearest[idx] = ON_PATH;
+                    path.push_back(idx);
+                    const int parent = parents[idx];
+                    if (parent >= 0 && is_wanted(parent))
+                    {
+                        found = parent;
+                        break;
+                    }
+                    if (parent < 0 || nearest[parent] == ON_PATH)
+                        break;
+                    if (nearest[parent] != UNKNOWN)
+                    {
+                        found = nearest[parent];
+                        break;
+                    }
+                }
+                // A wanted group whose chain comes back to it is on a cycle: it is not its own ancestor
+                for (int idx : path)
+                    nearest[idx] = found == idx ? -1 : found;
+                path.clear();
+            }
+            return nearest;
+        }
         std::vector<SGroupInfo> getOrderedSGroups();
 
         // The children of a removed group get no parent; with removeMovingChildrenToGrandparent, its own parent.
