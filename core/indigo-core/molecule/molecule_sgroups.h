@@ -86,7 +86,8 @@ namespace indigo
         enum
         {
             BRACKET_STYLE_SQUARE = 0,
-            BRACKET_STYLE_ROUND
+            BRACKET_STYLE_ROUND,
+            BRACKET_STYLE_CURLY
         };
 
         enum
