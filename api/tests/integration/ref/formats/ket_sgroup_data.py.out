@@ -6,6 +6,9 @@ data-keys-beyond-molfile-limits-saved.ket:SUCCEED
 data-placement-and-display-saved.ket:SUCCEED
 data-placement-and-display-2000.mol:SUCCEED
 data-placement-and-display-from-molfile.ket:SUCCEED
+data-placement-and-display-saved.ket:SUCCEED
+data-placement-and-display.cml:SUCCEED
+data-placement-and-display-from-cml.ket:SUCCEED
 *** Contexts of data, saved, cloned and merged ***
 data-contexts-saved.ket:SUCCEED
 data-contexts-saved.ket:SUCCEED
@@ -46,6 +49,7 @@ objects-partial-and-any-operator-saved-2.1.ket:SUCCEED
 objects-written-by-indigo-saved-2.1.ket:SUCCEED
 objects-written-by-indigo-2000.mol:SUCCEED
 objects-written-by-indigo-from-molfile-2.1.ket:SUCCEED
+data-placement-and-display-saved-2.1.ket:SUCCEED
 data-placement-and-display-saved-2.1.ket:SUCCEED
 type-outside-names-saved-2.0.ket:SUCCEED
 type-outside-names-saved-2.1.ket:SUCCEED

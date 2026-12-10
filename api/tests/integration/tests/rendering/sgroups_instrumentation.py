@@ -1,4 +1,5 @@
 import errno
+import json
 import os
 import sys
 
@@ -280,6 +281,45 @@ for mode in ("2000", "3000"):
         print("V%s: written" % mode)
     except IndigoException as e:
         print("V%s: %s" % (mode, getIndigoExceptionText(e)))
+
+print("****** Display set through the API without coordinates ********")
+
+
+def dataSGroupCml(mol):
+    return [
+        line.strip() for line in mol.cml().splitlines() if "DataSgroup" in line
+    ][0]
+
+
+# a new value has no display information: CML writes none of its display;
+# each setter gives the value display information, at (0, 0), so KET and CML
+# write what it sets
+DISPLAY_KEYS = ("x", "y", "display", "placement", "tag")
+for setter, value in (
+    ("setSGroupDisplay", "attached"),
+    ("setSGroupLocation", "relative"),
+    ("setSGroupTag", "t"),
+    ("setSGroupTagAlign", 9),
+):
+    m = indigo.loadMolecule("CC")
+    m.layout()
+    sg = m.addDataSGroup([0], [], "NAME", "value")
+    print("new value as CML: %s" % dataSGroupCml(m))
+    getattr(sg, setter)(value)
+    print("as CML: %s" % dataSGroupCml(m))
+    group = json.loads(m.json())["mol0"]["sgroups"][0]
+    print(
+        "%s(%s): %s"
+        % (
+            setter,
+            value,
+            ", ".join(
+                "%s=%s" % (key, group[key])
+                for key in DISPLAY_KEYS
+                if key in group
+            ),
+        )
+    )
 
 print("****** Find SGroups by properties ********")
 

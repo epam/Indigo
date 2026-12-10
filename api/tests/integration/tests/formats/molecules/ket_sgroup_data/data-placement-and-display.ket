@@ -138,6 +138,24 @@
                 "atoms": [
                     0
                 ],
+                "fieldName": "TAG_WITHOUT_POSITION",
+                "fieldData": "1",
+                "tag": "t"
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldName": "CHARACTERS_WITHOUT_POSITION",
+                "fieldData": "1",
+                "displayedChars": 5
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
                 "fieldName": "",
                 "fieldData": "1"
             }

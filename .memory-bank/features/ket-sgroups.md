@@ -59,16 +59,22 @@ Data S-groups (since Indigo 1.51):
   and the value. A `queryOperator` outside the nine names (`EQUAL`, `NOT_EQUAL`,
   `LESS`, `LESS_OR_EQUAL`, `GREATER`, `GREATER_OR_EQUAL`, `BETWEEN`, `CONTAINS`, `LIKE`) is kept as the text it is,
   and written whenever it is set, with or without `QUERY`.
-- WHEN the 2.0 keys are read THEN `placement: false` is a relative position and `true` or no key an absolute one,
-  `display: true` is an attached label. Any key about the display — `x`, `y`, `placement`, `display`, `dataDetached`
-  — gives the value a position, (0, 0) without `x` and `y`; so does `dataDisplayInformation`. A relative position is
-  the offset from the centre of the group's atoms — of the nearest ancestor with atoms for a group without its own;
-  a molfile counts from the first atom, and the conversion happens on the way in and out.
-- WHEN a data S-group is written as 2.0 THEN `fieldName` is always there; `x`, `y`, `display: true` on an attached
-  label and `placement: false` on a relative one only when the value has display information — a position its
-  source gave it: a molfile display record, CXSMILES coordinates or `(-1)`, a KET key about the display, the API.
-  Without it the value is written with no display and no position, in 2.1 without `dataDisplayInformation`, and its
-  reader places it. `dataDetached` is read but no longer written.
+- WHEN the 2.0 keys are read THEN they are turned into the 2.1 objects they spell — `ket_keys.h` names the field of
+  each key — and read by the one reader of 2.1, so a document means the same in either form: `placement: false` is
+  `RELATIVE`, `true` or no key `ABSOLUTE`; `display: true` is `ATTACHED`, and without `display`, `dataDetached: false`
+  is. Any display key — `x`, `y`, `placement`, `display`, `dataDetached`, `tag`, `displayedChars` — gives the value
+  display information, at (0, 0) without `x` and `y`; without one the value is detached and absolute and has no
+  position. A relative position is the offset from the centre of the group's atoms — of the nearest ancestor with
+  atoms for a group without its own; a molfile counts from the first atom, and the conversion happens on the way in
+  and out.
+- WHEN a data S-group is written THEN `dataDisplayInformation` is built for a value with display information only,
+  and the 2.0 keys are what the 2.1 objects spell: `fieldName` always; `x`, `y`, `display: true` on an attached label,
+  `placement: false` on a relative one, `tag` and `displayedChars` only with the object. CML writes its display
+  attributes the same way and reads any of them as display information. Display information is what a source said
+  about the display: a molfile display record; CXSMILES coordinates (a detached value), `(-1)` (an attached one) or a
+  tag; a display key of KET or attribute of CML; a display setter of the API, which keeps the flags and gives a
+  value without a position (0, 0). Without it the value is written with no display and no position, and its reader
+  places it. `dataDetached` is read but no longer written.
 - WHEN a data S-group has `context` (`Fragment`, `Atom`, `Bond`, `Group`, `Multifragment`) THEN it is kept through
   KET, CMF and a copy of the structure.
 - WHEN a KET value lies outside what a molfile holds — an operator outside the nine, a field name over 30 characters,

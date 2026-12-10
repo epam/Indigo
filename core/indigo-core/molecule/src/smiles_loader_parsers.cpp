@@ -800,6 +800,10 @@ void SmilesLoader::_readOtherStuff()
                     dsg.tag = static_cast<char>(next);
                     _scanner.skip(1); // Skip tag
                 }
+                // a tag is a field of the display of KET 2.1: the value gets display information, detached at (0, 0)
+                // unless the coordinates say otherwise; a blank tag is none
+                if (dsg.hasTag())
+                    dsg.setDisplayInformationDefaults();
                 if (_scanner.lookNext() != ':') // No more fields
                     continue;
                 _scanner.skip(1); // Skip :
@@ -814,11 +818,11 @@ void SmilesLoader::_readOtherStuff()
                     // check for (-1)
                     char buf[minus1_len];
                     _scanner.read(minus1_len, buf);
-                    // (-1) says that the value is attached to its atoms: display information, so it gets a position
+                    // (-1) says that the value is attached to its atoms
                     if (strncmp(buf, minus1, sizeof(buf)) == 0)
                     {
+                        dsg.setDisplayInformationDefaults();
                         dsg.detached = false;
-                        dsg.display_pos.set(Vec2f(0, 0));
                         continue;
                     }
                     _scanner.seek(pos, SEEK_SET);
@@ -833,6 +837,8 @@ void SmilesLoader::_readOtherStuff()
                 c = _scanner.readChar();
                 if (c != ')')
                     throw Error("Data S-group coord error");
+                // coordinates are the position of a value they do not say is attached: detached, as in KET 2.1
+                dsg.setDisplayInformationDefaults();
                 dsg.display_pos.set(dp);
             }
             else

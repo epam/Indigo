@@ -103,14 +103,16 @@ namespace indigo
 
         void saveSGroups(BaseMolecule& mol, JsonWriter& writer);
         // id and info.new_parent_index are numbers of getOrderedSGroups(), which counts from 1 and gives 0 for no
-        // parent; NO_KET_ID writes no key
+        // parent; NO_KET_ID writes no key. allocator holds the objects built for a data S-group
         static constexpr int NO_KET_ID = 0;
-        void saveSGroup(BaseMolecule& mol, const SGroupInfo& info, JsonWriter& writer, int id);
-        // position: the point of the value as KET counts it. The objects are written from KET 2.1, the keys of KET
-        // 2.0 with the same values until KET 3.0; number, counted from 1 as in a molfile, names the group in a refusal
+        void saveSGroup(BaseMolecule& mol, const SGroupInfo& info, JsonWriter& writer, int id, rapidjson::Value::AllocatorType& allocator);
+        // A data S-group is written as the objects of KET 2.1 from KET 2.1 on, and as the keys of KET 2.0 those objects
+        // spell until KET 3.0
         void saveDataFieldDescription(const DataSGroup& dsg, JsonWriter& writer);
-        void saveDataDisplayInformation(const DataSGroup& dsg, const Vec2f& position, JsonWriter& writer);
-        void saveDataSGroupKeysV2_0(const DataSGroup& dsg, const Vec2f& position, JsonWriter& writer);
+        void saveDataFieldKeysV2_0(const DataSGroup& dsg, JsonWriter& writer);
+        void saveDataDisplayKeysV2_0(const rapidjson::Value& display_information, JsonWriter& writer);
+        // An object built for the document, each number as writeFloat writes it
+        void writeObject(JsonWriter& writer, const rapidjson::Value& object);
 
         void saveAttachmentPoint(BaseMolecule& mol, int atom_idx, JsonWriter& writer);
         void saveStereoCenter(BaseMolecule& mol, int atom_idx, JsonWriter& writer);

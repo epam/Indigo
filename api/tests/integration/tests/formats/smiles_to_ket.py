@@ -27,6 +27,8 @@ tests = [
         "unit&#44;&#59;&#58;&#124;&#123;&#125;&#36;text: :|",
     ),
     ("sgroup_data_attached", "C |SgD:0:name:label::::(-1)|"),
+    ("sgroup_data_coordinates", "C |SgD:0:name:label::::(2.0,3.0)|"),
+    ("sgroup_data_tag", "C |SgD:0:name:label:::t|"),
     (
         "sgroup_sru_subscript",
         "CCCCC |Sg:n:1,2,3:sub&#44;&#59;&#58;&#124;&#123;&#125;&#36;script:hh|",

@@ -5,6 +5,12 @@ CCCCC |SgD:1,2,3:name&#44;&#59;&#58;&#124;&#123;&#125;&#36;field:data&#44;&#59;&
 sgroup_data_attached.ket:SUCCEED
 sgroup_data_attached back to CXSMILES:
 C |SgD:0:name:label::: :|
+sgroup_data_coordinates.ket:SUCCEED
+sgroup_data_coordinates back to CXSMILES:
+C |SgD:0:name:label::: :|
+sgroup_data_tag.ket:SUCCEED
+sgroup_data_tag back to CXSMILES:
+C |SgD:0:name:label:::t:|
 sgroup_sru_subscript.ket:SUCCEED
 sgroup_sru_subscript back to CXSMILES:
 CCCCC |Sg:n:1,2,3:sub&#44;&#59;&#58;&#124;&#123;&#125;&#36;script:hh|

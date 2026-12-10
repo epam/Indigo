@@ -1,0 +1,168 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    10.0,
+                    0.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    12.0,
+                    0.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    14.0,
+                    0.0,
+                    0.0
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "GEN",
+                "atoms": [
+                    1,
+                    2
+                ],
+                "id": 1
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
+                "fieldName": "RELATIVE_ATTACHED",
+                "x": 1.0,
+                "y": 2.0,
+                "display": true,
+                "placement": false
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
+                "fieldName": "ATTACHED_BY_DATA_DETACHED",
+                "x": 5.0,
+                "y": 6.0,
+                "display": true
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
+                "fieldName": "DETACHED_BY_DATA_DETACHED",
+                "x": 5.0,
+                "y": 6.0
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
+                "fieldName": "ATTACHED_WITHOUT_POSITION",
+                "x": 0.0,
+                "y": 0.0,
+                "display": true
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
+                "fieldName": "PLACEMENT_TRUE_IS_ABSOLUTE",
+                "x": 1.0,
+                "y": 2.0
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "1",
+                "fieldName": "TAG_WITHOUT_POSITION",
+                "x": 0.0,
+                "y": 0.0,
+                "tag": "t"
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "1",
+                "fieldName": "CHARACTERS_WITHOUT_POSITION",
+                "x": 0.0,
+                "y": 0.0,
+                "displayedChars": 5
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "1",
+                "fieldName": ""
+            },
+            {
+                "type": "DAT",
+                "atoms": [],
+                "fieldData": "1",
+                "fieldName": "RELATIVE_TO_PARENT_ATOMS",
+                "x": 1.0,
+                "y": 2.0,
+                "placement": false,
+                "parentId": 1
+            }
+        ]
+    }
+}

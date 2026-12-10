@@ -16,6 +16,7 @@
  * limitations under the License.
  ***************************************************************************/
 
+#include <cstring>
 #include <iomanip>
 #include <memory>
 #include <set>
@@ -136,8 +137,10 @@ void MoleculeJsonSaver::saveSGroups(BaseMolecule& mol, JsonWriter& writer)
 
         writer.Key(KetKeySGroups);
         writer.StartArray();
+        // holds the objects of KET 2.1 built for the data S-groups, for the whole array
+        Value::AllocatorType allocator;
         for (const auto& info : sgroup_infos)
-            saveSGroup(mol, info, writer, parent_ids.count(info.new_index) > 0 ? info.new_index : NO_KET_ID);
+            saveSGroup(mol, info, writer, parent_ids.count(info.new_index) > 0 ? info.new_index : NO_KET_ID, allocator);
         // save queryComponent
         if (mol.isQueryMolecule() && componentDefined)
         {
@@ -184,15 +187,6 @@ static void saveTextIfSet(const char* key, const Array<char>& text, JsonWriter& 
     }
 }
 
-static void saveTag(const char* key, const DataSGroup& dsg, JsonWriter& writer)
-{
-    if (dsg.hasTag())
-    {
-        writer.Key(key);
-        writer.String(std::string{dsg.tag.value()}.c_str());
-    }
-}
-
 // The name KET gives a value of the model, or the value itself when it is outside the names: KET keeps such a
 // value as it is, a molfile refuses it when it is written
 static const char* nameOrText(const char* name, const char* text)
@@ -224,70 +218,92 @@ void MoleculeJsonSaver::saveDataFieldDescription(const DataSGroup& dsg, JsonWrit
     writer.EndObject();
 }
 
-// dataDisplayInformation of KET 2.1: every field with a default always, the tag when set
-void MoleculeJsonSaver::saveDataDisplayInformation(const DataSGroup& dsg, const Vec2f& position, JsonWriter& writer)
+// dataDisplayInformation of KET 2.1 for a value with display information, position as KET counts it: every field with
+// a default, the tag when set
+static Value dataDisplayInformationOf(const DataSGroup& dsg, const Vec2f& position, Value::AllocatorType& allocator)
 {
-    writer.Key(KetKeyDataDisplayInformation);
+    Value point(kObjectType);
+    point.AddMember(StringRef(KetKeyX), Value(position.x), allocator);
+    point.AddMember(StringRef(KetKeyY), Value(position.y), allocator);
+    Value object(kObjectType);
+    object.AddMember(StringRef(KetKeyPosition), point, allocator);
+    object.AddMember(StringRef(KetKeyDisplay), StringRef(dsg.detached ? KetDisplayDetached : KetDisplayAttached), allocator);
+    object.AddMember(StringRef(KetKeyPlacement), StringRef(dsg.relative ? KetPlacementRelative : KetPlacementAbsolute), allocator);
+    object.AddMember(StringRef(KetKeyDisplayUnits), Value(dsg.display_units), allocator);
+    object.AddMember(StringRef(KetKeyDisplayedChars), Value(dsg.displayedChars()), allocator);
+    if (dsg.hasTag())
+        object.AddMember(StringRef(KetKeyFieldTag), Value(std::string{dsg.tag.value()}.c_str(), allocator), allocator);
+    object.AddMember(StringRef(KetKeyDaspPosition), Value(dsg.daspPosition()), allocator);
+    return object;
+}
+
+void MoleculeJsonSaver::writeObject(JsonWriter& writer, const Value& object)
+{
     writer.StartObject();
-    writer.Key(KetKeyPosition);
-    writer.StartObject();
-    writer.Key(KetKeyX);
-    writeFloat(writer, position.x);
-    writer.Key(KetKeyY);
-    writeFloat(writer, position.y);
-    writer.EndObject();
-    writer.Key(KetKeyDisplay);
-    writer.String(dsg.detached ? KetDisplayDetached : KetDisplayAttached);
-    writer.Key(KetKeyPlacement);
-    writer.String(dsg.relative ? KetPlacementRelative : KetPlacementAbsolute);
-    writer.Key(KetKeyDisplayUnits);
-    writer.Bool(dsg.display_units);
-    writer.Key(KetKeyDisplayedChars);
-    writer.Int(dsg.displayedChars());
-    saveTag(KetKeyFieldTag, dsg, writer);
-    writer.Key(KetKeyDaspPosition);
-    writer.Int(dsg.daspPosition());
+    for (const auto& member : object.GetObject())
+    {
+        writer.Key(member.name.GetString());
+        const Value& value = member.value;
+        if (value.IsObject())
+            writeObject(writer, value);
+        else if (value.IsString())
+            writer.String(value.GetString());
+        else if (value.IsBool())
+            writer.Bool(value.GetBool());
+        else if (value.IsInt())
+            writer.Int(value.GetInt());
+        else
+            writeFloat(writer, value.GetFloat());
+    }
     writer.EndObject();
 }
 
-// The KET 2.0 contract: fieldName always; x and y, display true for attached data and placement false for a relative
-// position only with display information; any other key only away from its default
-void MoleculeJsonSaver::saveDataSGroupKeysV2_0(const DataSGroup& dsg, const Vec2f& position, JsonWriter& writer)
+// The field keys of KET 2.0: fieldName always, any other only when set, each the text the model keeps
+void MoleculeJsonSaver::saveDataFieldKeysV2_0(const DataSGroup& dsg, JsonWriter& writer)
 {
     writer.Key(KetKeyFieldNameV2_0);
     writer.String(DataSGroup::textOf(dsg.name));
     saveTextIfSet(KetKeyFieldTypeV2_0, dsg.description, writer);
     saveTextIfSet(KetKeyQueryTypeV2_0, dsg.querycode, writer);
     saveTextIfSet(KetKeyQueryOpV2_0, dsg.queryoper, writer);
+}
 
-    if (dsg.hasDisplayInformation())
+// The display keys of KET 2.0 that dataDisplayInformation of KET 2.1 spells, as ket_keys.h pairs them: the position
+// as x and y, display true for ATTACHED, placement false for RELATIVE, the tag, a character count other than all of
+// them; none for a value without the object
+void MoleculeJsonSaver::saveDataDisplayKeysV2_0(const Value& display_information, JsonWriter& writer)
+{
+    if (display_information.ObjectEmpty())
+        return;
+    const Value& position = display_information[KetKeyPosition];
+    writer.Key(KetKeyXV2_0);
+    writeFloat(writer, position[KetKeyX].GetFloat());
+    writer.Key(KetKeyYV2_0);
+    writeFloat(writer, position[KetKeyY].GetFloat());
+    if (std::strcmp(display_information[KetKeyDisplay].GetString(), KetDisplayAttached) == 0)
     {
-        writer.Key(KetKeyXV2_0);
-        writeFloat(writer, position.x);
-        writer.Key(KetKeyYV2_0);
-        writeFloat(writer, position.y);
-        if (!dsg.detached)
-        {
-            writer.Key(KetKeyDisplayV2_0);
-            writer.Bool(true);
-        }
-        if (dsg.relative)
-        {
-            writer.Key(KetKeyPlacementV2_0);
-            writer.Bool(false);
-        }
+        writer.Key(KetKeyDisplayV2_0);
+        writer.Bool(true);
     }
-
-    saveTag(KetKeyTagV2_0, dsg, writer);
-    const int num_chars = dsg.displayedChars();
-    if (num_chars > 0)
+    if (std::strcmp(display_information[KetKeyPlacement].GetString(), KetPlacementRelative) == 0)
+    {
+        writer.Key(KetKeyPlacementV2_0);
+        writer.Bool(false);
+    }
+    if (display_information.HasMember(KetKeyFieldTag))
+    {
+        writer.Key(KetKeyTagV2_0);
+        writer.String(display_information[KetKeyFieldTag].GetString());
+    }
+    const int displayed_chars = display_information[KetKeyDisplayedChars].GetInt();
+    if (displayed_chars > 0)
     {
         writer.Key(KetKeyDisplayedCharsV2_0);
-        writer.Int(num_chars);
+        writer.Int(displayed_chars);
     }
 }
 
-void MoleculeJsonSaver::saveSGroup(BaseMolecule& mol, const SGroupInfo& info, JsonWriter& writer, int id)
+void MoleculeJsonSaver::saveSGroup(BaseMolecule& mol, const SGroupInfo& info, JsonWriter& writer, int id, Value::AllocatorType& allocator)
 {
     SGroup& sgroup = info.sgroup;
     if (!isKetSGroupType(sgroup.sgroup_type))
@@ -312,15 +328,19 @@ void MoleculeJsonSaver::saveSGroup(BaseMolecule& mol, const SGroupInfo& info, Js
         Vec2f position = dsg.displayPosition();
         if (dsg.relative)
             position -= mol.getDataSGroupFirstAtomToCentre(info.sgroup_idx);
-        // from KET 2.1 the two objects, the display one only with display information, and the keys of KET 2.0 with
-        // the same values until KET 3.0
+        // the display object only for a value with display information; the keys of KET 2.0 are what the objects spell
+        const Value display_information = dsg.hasDisplayInformation() ? dataDisplayInformationOf(dsg, position, allocator) : Value(kObjectType);
         if (ket_version >= KETVersion2_1)
         {
             saveDataFieldDescription(dsg, writer);
-            if (dsg.hasDisplayInformation())
-                saveDataDisplayInformation(dsg, position, writer);
+            if (!display_information.ObjectEmpty())
+            {
+                writer.Key(KetKeyDataDisplayInformation);
+                writeObject(writer, display_information);
+            }
         }
-        saveDataSGroupKeysV2_0(dsg, position, writer);
+        saveDataFieldKeysV2_0(dsg, writer);
+        saveDataDisplayKeysV2_0(display_information, writer);
     }
     break;
     case SGroup::SG_TYPE_SUP: {

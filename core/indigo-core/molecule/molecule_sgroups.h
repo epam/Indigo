@@ -221,13 +221,22 @@ namespace indigo
         {
             return display_pos.value_or(Vec2f(0, 0));
         }
-        // A value has display information when its source gave it a position: a display record of a molfile, the
-        // coordinates of CXSMILES, a key of KET about its display, the API. A writer of KET writes the display of no
+        // A value has display information - the dataDisplayInformation of KET 2.1 - when its source said anything
+        // about its display: a display record of a molfile, coordinates, (-1) or a tag of CXSMILES, a display key of
+        // KET or attribute of CML, the API. Such a value always has a position; a writer writes the display of no
         // other value.
         bool hasDisplayInformation() const
         {
             return display_pos.has_value();
         }
+        // The display flags of a value its source says nothing of, as KET and CML read it: detached, absolute
+        void setDisplayDefaults();
+        // Gives the value display information with the defaults of KET 2.1 - those flags, at (0, 0); a reader then sets
+        // over them what its source says
+        void setDisplayInformationDefaults();
+        // Gives the value display information when it has none - a position at (0, 0) - and keeps its flags: the API
+        // sets one field of the display at a time
+        void ensureDisplayInformation();
         Nullable<int> dasp_pos;
         int daspPosition() const; // the first of the nine positions when none is set
         Nullable<char> tag;       // tag
