@@ -92,7 +92,6 @@ compare_diff(ref_path, filename + ".ket", mol.json())
 print("*** Input that is rejected ***")
 for filename, load in [
     ("rejected-type-lowercase", indigo.loadMoleculeFromFile),
-    ("rejected-type-mon", indigo.loadMoleculeFromFile),
     ("rejected-type-not-string", indigo.loadMoleculeFromFile),
     ("rejected-atoms-missing", indigo.loadMoleculeFromFile),
     ("rejected-atom-out-of-range", indigo.loadMoleculeFromFile),

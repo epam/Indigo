@@ -177,6 +177,26 @@ static void saveSGroupAtoms(const Array<int>& atoms, JsonWriter& writer)
     writer.EndArray();
 }
 
+// Square brackets, and a style KET has no name for, are written without the key, as KET was before it
+static void saveBrackets(const SGroup& sgroup, JsonWriter& writer)
+{
+    const int brk_style = sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE);
+    const char* name = ketBracketName(brk_style);
+    if (brk_style == SGroup::BRACKET_STYLE_SQUARE || name == nullptr)
+        return;
+    writer.Key(KetKeyBrackets);
+    writer.StartObject();
+    for (const char* key : {KetKeyOpening, KetKeyClosing})
+    {
+        writer.Key(key);
+        writer.StartObject();
+        writer.Key(KetKeyType);
+        writer.String(name);
+        writer.EndObject();
+    }
+    writer.EndObject();
+}
+
 // A text of a data S-group that is set; one the model keeps blank is not written
 static void saveTextIfSet(const char* key, const Array<char>& text, JsonWriter& writer)
 {
@@ -306,9 +326,6 @@ void MoleculeJsonSaver::saveDataDisplayKeysV2_0(const Value& display_information
 void MoleculeJsonSaver::saveSGroup(BaseMolecule& mol, const SGroupInfo& info, JsonWriter& writer, int id, Value::AllocatorType& allocator)
 {
     SGroup& sgroup = info.sgroup;
-    if (!isKetSGroupType(sgroup.sgroup_type))
-        throw Error("SG_TYPE_%s not implemented in indigo yet", SGroup::typeToString(sgroup.sgroup_type));
-
     writer.StartObject();
     writer.Key(KetKeyType);
     writer.String(SGroup::typeToString(sgroup.sgroup_type));
@@ -424,6 +441,8 @@ void MoleculeJsonSaver::saveSGroup(BaseMolecule& mol, const SGroupInfo& info, Js
         writer.Key(KetKeyConnectivity);
         writer.String(SGroup::connectivityToString(sgroup.connectivity));
     }
+    if (sgroup.sgroup_type != SGroup::SG_TYPE_DAT)
+        saveBrackets(sgroup, writer);
 
     if (id != NO_KET_ID)
     {

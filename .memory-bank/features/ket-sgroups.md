@@ -1,10 +1,7 @@
-> **Read when:** you need what KET carries for S-groups — types, nesting, component order, the field and the display
-> of a data S-group — or why a KET document with S-groups fails to load.
+> **Read when:** you need what KET carries for S-groups — types, nesting, component order, repeat pattern, bracket
+> type, the field and the display of a data S-group — or why a KET document with S-groups fails to load.
 > **Skip when:** the question is the molfile side of S-groups ([molfile-data-sgroups.md](molfile-data-sgroups.md)),
 > or how the reader is built.
-
-<!-- STUB: covers the S-group types, the nesting and the data S-groups. Bracket types and positions, and the polymer
-types MON, MER, CRO, MOD, GRA and ANY are not described yet. -->
 
 # S-groups in KET
 
@@ -23,6 +20,8 @@ or the REST service.
 
 - WHEN an S-group has type `COM`, `MIX` or `FOR` THEN it is read and written; a component keeps its order under
   `componentOrder`.
+- WHEN an S-group is a monomer, mer, crosslink, modification, graft or any polymer THEN it is read and written with
+  type `MON`, `MER`, `CRO`, `MOD`, `GRA` or `ANY` (since Indigo 1.52; before, the reader and the writer refused them).
 - WHEN an S-group has `parentId` THEN its parent is the S-group of the same molecule node whose `id` it is.
 - WHEN no S-group of the whole document — molecule nodes, R-group fragments — has `parentId`, as in KET from Ketcher,
   THEN the parent of a group is the smallest group of its node whose atoms strictly contain its atoms, the first of
@@ -37,9 +36,10 @@ or the REST service.
   type or below 1, `id` or `parentId` on a query component, a `connectivity` or `subtype` that is not a string, or a
   repeat pattern or copolymer subtype the `SGroup` tables do not name THEN the document fails to load, and the message
   names the group by its position in `sgroups` (from 0), its `id` and the molecule node.
-- WHEN a repeating unit, a copolymer or a generic group is read or saved THEN it carries `connectivity`; a group
-  saved without a repeat pattern gets `EU`. A generic group carries it since Indigo 1.52, and one whose
-  `connectivity` is not a repeat pattern, which Indigo 1.51 dropped, fails the load.
+- WHEN a repeating unit, a copolymer, one of the six types above or a generic group is read or saved THEN it carries
+  `connectivity`; a group saved without a repeat pattern gets `EU`, and a group read without the key is `EU`. A
+  generic group carries it since Indigo 1.52, and one whose `connectivity` is not a repeat pattern, which Indigo 1.51
+  dropped, fails the load.
 - WHEN `connectivity` or `subtype` is given to a type that does not take it THEN it is dropped, like any key outside
   the contract.
 - WHEN a data S-group has neither atoms, bonds, crossing bonds nor a parent THEN it is data of the whole structure,
@@ -48,6 +48,21 @@ or the REST service.
 - WHEN a data S-group has bonds and no atoms (`M  SBL` without `M  SAL`) THEN KET saves it with its `bonds` and an
   empty `atoms`, in a reaction too.
 - WHEN a molfile lists an atom of a group twice THEN KET gets it once, so every KET Indigo writes loads back.
+
+Bracket type (since Indigo 1.52):
+
+- WHEN an S-group other than a data S-group or a query component has `brackets` THEN the `type` of its `opening`
+  and `closing` brackets is its bracket style: `square`, `parenthetic` (round) or `curly`. A bracket without `type`,
+  a missing bracket and a group without `brackets` are square.
+- WHEN the opening and the closing bracket have different types THEN the group reads as square, without an error.
+- WHEN `brackets` is given to a data S-group or a query component THEN it is dropped unchecked, like any key outside
+  the contract.
+- WHEN `brackets` or one of its brackets is not an object, or a `type` is not a string or none of the three names,
+  the `branch` bracket's included, THEN the document fails to load with the key and the value:
+  `S-group #0 of molecule #0 has 'brackets.opening.type' "round", which is not a bracket type`.
+- WHEN a group with round or curly brackets is saved THEN it carries `brackets` with that type on its `opening` and
+  `closing` bracket. A square group, a style KET has no name for and a data S-group are saved without the key, so
+  the KET of a structure with square brackets is as before Indigo 1.52.
 
 Data S-groups (since Indigo 1.51):
 
@@ -91,10 +106,13 @@ Data S-groups (since Indigo 1.51):
 
 ## Guarantees
 
-- MOL → KET → MOL keeps repeating units, copolymers, components, mixtures and formulations with their subtypes, repeat
-  patterns, component order and nesting. KET carries no bracket coordinates: a bracketed group (SRU, COP, COM, MIX,
-  FOR) gets its brackets anew when the KET is loaded, nested inside those of its parent
-  ([sgroup-brackets.md](sgroup-brackets.md)); the brackets a MOL file had are not kept.
+- MOL → KET → MOL keeps repeating units, copolymers, monomers, mers, crosslinks, modifications, grafts, any
+  polymers, components, mixtures and formulations with their subtypes, repeat patterns, component order and nesting,
+  and the round brackets of every group but a data S-group. KET carries no bracket coordinates: a bracketed group
+  (SRU, COP, COM, MIX, FOR) gets its brackets anew when the KET is loaded, nested inside those of its parent
+  ([sgroup-brackets.md](sgroup-brackets.md)); the bracket coordinates a MOL file had are not kept.
+- KET → KET keeps curly brackets; a molfile writes them square
+  ([molfile-bracketed-sgroups.md](molfile-bracketed-sgroups.md)).
 - `id` is a reference inside one molecule node, not an identifier: a reader may renumber the groups once the
   references are resolved.
 - The atoms of an S-group are saved in one molecule node, also when a monomer joins them.
@@ -105,7 +123,11 @@ Data S-groups (since Indigo 1.51):
   through KET.
 - Ketcher writes no `parentId`: after Ketcher edits a document, a data S-group without atoms and groups with equal
   atom sets lose their parent.
-- `MON`, `MER`, `CRO`, `MOD`, `GRA` and `ANY` are refused by the reader and the writer.
+- A group keeps one bracket style: different opening and closing types read as square, the `branch` bracket is
+  checked but not kept, and no bracket `position` is read.
+- A monomer, mer, crosslink, modification, graft, any polymer and generic group get no brackets when a KET is loaded:
+  a molfile written from that structure has no bracket coordinates for them.
+- A data S-group carries no bracket type in KET: its round brackets from a molfile come back square.
 - A data S-group with neither atoms, bonds nor a parent is lost in KET when the structure has no molecule node (no
   atoms, or monomers only) and in the molecules of a reaction; a molfile keeps it.
 - KET 2.0 has no place for "show the units": the flag is lost when a structure is saved as 2.0; the

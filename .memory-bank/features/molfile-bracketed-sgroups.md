@@ -47,12 +47,13 @@ Loading a molfile or an SDF entry; `molfile()` / `saveMolfile` with the option `
 
 - V2000 ⇄ V3000, `clone()`, `merge` and the components of a structure keep the repeat pattern, the bracket style and
   the label.
-- KET keeps the repeat pattern of the types it carries, a generic group's included ([ket-sgroups.md](ket-sgroups.md)).
+- KET keeps the repeat pattern of every type above and the round brackets of every type but a data S-group
+  ([ket-sgroups.md](ket-sgroups.md)).
 
 ## Limitations
 
-- A molfile has no curly brackets: a structure with curly ones, which CDX and CDXML do not produce either, is written
-  with square ones.
+- A molfile has no curly brackets: a structure with curly ones, which KET can give and CDX and CDXML do not, is
+  written with square ones.
 - A multiple group keeps its label in V3000 only: in V2000 `M  SMT` holds its multiplier.
 - A label wholly in double quotes and without a blank, `"x"`, comes back from V2000 as `x`: V2000 puts in double
   quotes only a label with a blank, and the reader takes one pair off.

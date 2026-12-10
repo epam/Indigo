@@ -1,0 +1,416 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            },
+            {
+                "$ref": "mol1"
+            },
+            {
+                "$ref": "mol2"
+            },
+            {
+                "$ref": "mol3"
+            },
+            {
+                "$ref": "mol4"
+            },
+            {
+                "$ref": "mol5"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.0,
+                    0.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.0,
+                    0.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    2.0,
+                    0.0,
+                    0.0
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "brackets": {
+                    "opening": {
+                        "type": "square"
+                    },
+                    "closing": {
+                        "type": "square"
+                    }
+                }
+            }
+        ]
+    },
+    "mol1": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.0,
+                    -2.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.0,
+                    -2.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    2.0,
+                    -2.0,
+                    0.0
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "brackets": {
+                    "opening": {
+                        "type": "parenthetic"
+                    },
+                    "closing": {
+                        "type": "parenthetic"
+                    }
+                }
+            }
+        ]
+    },
+    "mol2": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.0,
+                    -4.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.0,
+                    -4.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    2.0,
+                    -4.0,
+                    0.0
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "brackets": {
+                    "opening": {},
+                    "closing": {}
+                }
+            }
+        ]
+    },
+    "mol3": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.0,
+                    -6.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.0,
+                    -6.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    2.0,
+                    -6.0,
+                    0.0
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "brackets": {
+                    "opening": {
+                        "type": "parenthetic"
+                    },
+                    "closing": {
+                        "type": "curly"
+                    }
+                }
+            }
+        ]
+    },
+    "mol4": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.0,
+                    -8.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.0,
+                    -8.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    2.0,
+                    -8.0,
+                    0.0
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "brackets": {
+                    "opening": {
+                        "type": "parenthetic"
+                    }
+                }
+            }
+        ]
+    },
+    "mol5": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.0,
+                    -10.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    1.0,
+                    -10.0,
+                    0.0
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    2.0,
+                    -10.0,
+                    0.0
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "SRU",
+                "atoms": [
+                    1
+                ],
+                "brackets": {
+                    "opening": {
+                        "type": "parenthetic",
+                        "position": {
+                            "start": {
+                                "x": 0.5,
+                                "y": -0.5
+                            },
+                            "end": {
+                                "x": 0.5,
+                                "y": 0.5
+                            }
+                        }
+                    },
+                    "closing": {
+                        "type": "parenthetic",
+                        "position": {
+                            "start": {
+                                "x": 1.5,
+                                "y": 0.5
+                            },
+                            "end": {
+                                "x": 1.5,
+                                "y": -0.5
+                            }
+                        }
+                    },
+                    "branch": {
+                        "type": "parenthetic",
+                        "position": {
+                            "start": {
+                                "x": 1.0,
+                                "y": 0.5
+                            },
+                            "end": {
+                                "x": 1.0,
+                                "y": 1.0
+                            }
+                        }
+                    }
+                }
+            }
+        ]
+    }
+}

@@ -52,10 +52,18 @@
         ],
         "sgroups": [
             {
-                "type": "MON",
+                "type": "SRU",
                 "atoms": [
                     1
-                ]
+                ],
+                "brackets": {
+                    "opening": {
+                        "type": 1
+                    },
+                    "closing": {
+                        "type": 1
+                    }
+                }
             }
         ]
     }

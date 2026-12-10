@@ -1144,6 +1144,7 @@ namespace
         std::string name; // for messages
         bool query_component = false;
         int sg_type = NO_SGROUP;
+        int brk_style = SGroup::BRACKET_STYLE_SQUARE;
         std::unordered_set<int> atoms;
         int parent = NO_SGROUP;  // position of the parent in "sgroups"
         int created = NO_SGROUP; // the S-group made of the item
@@ -1448,6 +1449,38 @@ namespace
             dsg.dasp_pos = object[KetKeyDaspPosition].GetInt();
     }
 
+    int readBracketType(const Value& brackets, const char* key, const std::string& name)
+    {
+        using Error = MoleculeJsonLoader::Error;
+        if (!brackets.HasMember(key))
+            return SGroup::BRACKET_STYLE_SQUARE;
+        const Value& bracket = brackets[key];
+        if (!bracket.IsObject())
+            throw Error("%s has '%s.%s' that is not an object", name.c_str(), KetKeyBrackets, key);
+        if (!bracket.HasMember(KetKeyType))
+            return SGroup::BRACKET_STYLE_SQUARE;
+        const Value& type = bracket[KetKeyType];
+        if (!type.IsString())
+            throw Error("%s has '%s.%s.%s' %s, which is not a string", name.c_str(), KetKeyBrackets, key, KetKeyType, jsonText(type).c_str());
+        const int brk_style = ketBracketStyle(type.GetString());
+        if (brk_style < 0)
+            throw Error("%s has '%s.%s.%s' %s, which is not a bracket type", name.c_str(), KetKeyBrackets, key, KetKeyType, jsonText(type).c_str());
+        return brk_style;
+    }
+
+    // An S-group keeps one bracket style: that of its opening and closing brackets when they agree, square otherwise.
+    // The branch bracket is checked but not kept, and no position is read.
+    int readBracketStyle(const Value& brackets, const std::string& name)
+    {
+        using Error = MoleculeJsonLoader::Error;
+        if (!brackets.IsObject())
+            throw Error("%s has '%s' that is not an object", name.c_str(), KetKeyBrackets);
+        const int opening = readBracketType(brackets, KetKeyOpening, name);
+        const int closing = readBracketType(brackets, KetKeyClosing, name);
+        readBracketType(brackets, KetKeyBranch, name);
+        return opening == closing ? opening : SGroup::BRACKET_STYLE_SQUARE;
+    }
+
     KetSGroupEntry readSGroupEntry(const Value& s, std::string name, BaseMolecule& mol)
     {
         using Error = MoleculeJsonLoader::Error;
@@ -1460,7 +1493,7 @@ namespace
         if (!entry.query_component)
         {
             entry.sg_type = exactSGroupType(type_name);
-            if (!isKetSGroupType(entry.sg_type))
+            if (entry.sg_type < 0)
                 throw Error("%s has type '%s', which is not a KET S-group type", entry.name.c_str(), type_name);
         }
 
@@ -1530,6 +1563,8 @@ namespace
             throw Error("%s has '%s' %s, which is not a copolymer subtype", entry.name.c_str(), KetKeySubtype, jsonText(s[KetKeySubtype]).c_str());
         if (entry.sg_type == SGroup::SG_TYPE_DAT)
             checkDataSGroupKeys(s, entry.name);
+        else if (!entry.query_component && s.HasMember(KetKeyBrackets))
+            entry.brk_style = readBracketStyle(s[KetKeyBrackets], entry.name);
         return entry;
     }
 
@@ -1669,6 +1704,8 @@ void MoleculeJsonLoader::parseSGroups(const rapidjson::Value& sgroups, BaseMolec
 
         if (SGroup::typeHasConnectivity(sg_type) && s.HasMember(KetKeyConnectivity))
             sgroup.connectivity = SGroup::getConnectivity(s[KetKeyConnectivity].GetString());
+        if (entry.brk_style != SGroup::BRACKET_STYLE_SQUARE)
+            sgroup.brk_style = entry.brk_style;
 
         // add specific parameters
         switch (sg_type)

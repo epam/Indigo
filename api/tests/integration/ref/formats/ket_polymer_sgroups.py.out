@@ -41,7 +41,6 @@ generic-head-to-head-3000.mol:SUCCEED
 generic-head-to-head.ket:SUCCEED
 *** Input that is rejected ***
 rejected-type-lowercase: molecule json loader: S-group #0 of molecule #0 has type 'sru', which is not a KET S-group type
-rejected-type-mon: molecule json loader: S-group #0 of molecule #0 has type 'MON', which is not a KET S-group type
 rejected-type-not-string: molecule json loader: S-group #0 of molecule #0 has no 'type' string
 rejected-atoms-missing: molecule json loader: S-group #0 of molecule #0 has no 'atoms' array
 rejected-atom-out-of-range: molecule json loader: S-group #0 of molecule #0 refers to atom 7, which the molecule does not have

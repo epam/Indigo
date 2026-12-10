@@ -136,6 +136,14 @@
                 ],
                 "subscript": "n+2",
                 "connectivity": "HT",
+                "brackets": {
+                    "opening": {
+                        "type": "parenthetic"
+                    },
+                    "closing": {
+                        "type": "parenthetic"
+                    }
+                },
                 "bonds": [
                     3,
                     2
