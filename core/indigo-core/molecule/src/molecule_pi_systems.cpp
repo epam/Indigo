@@ -104,9 +104,11 @@ MoleculePiSystems::MoleculePiSystems(Molecule& mol) : _mol(mol)
 {
     // A ring the dearomatizer cannot kekulise keeps connectivity 0 for its atoms, and
     // _bondOrders reports such an atom as unknown instead of under-counting its bonds.
+    // The generic model, unlike the basic one, also kekulises a ring with an exocyclic double bond, as an aromatic
+    // 2-pyridone or caffeine.
     try
     {
-        AromaticityOptions options;
+        const AromaticityOptions options(AromaticityOptions::GENERIC);
         MoleculeDearomatizer::calculateDearomatizedConnectivity(_mol, options, _kekule_connectivity);
     }
     catch (Exception&)

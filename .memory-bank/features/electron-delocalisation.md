@@ -44,7 +44,8 @@ Electrons of an atom:
 
 - Remaining electrons are the valence electrons of the neutral atom less the charge, the bond orders with the
   implicit hydrogens, the radical electrons and two per donor dative bond; a donor and an acceptor dative bond
-  on the same atom cancel out. An aromatic bond counts with its Kekule order.
+  on the same atom cancel out. An aromatic bond counts with its Kekule order, found with the generic aromaticity
+  model: the basic one finds none for a ring with an exocyclic double bond, as an aromatic 2-pyridone or caffeine.
 - WHEN two or more electrons remain THEN the atom has a lone pair.
 - WHEN a main-group atom has a valence orbital (four, one in group 1, two in group 2) not taken by its bonds, lone
   pairs, unpaired electrons and accepted dative bonds THEN it has an empty orbital. A pair the atom donates in a

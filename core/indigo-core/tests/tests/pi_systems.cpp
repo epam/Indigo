@@ -299,6 +299,59 @@ TEST_F(IndigoCorePiSystemsTest, aromaticHeteroatomsAreCounted)
     expectCounts(countsOf(thiophene, 3), 4, true, false);
 }
 
+TEST_F(IndigoCorePiSystemsTest, ringsWithAnExocyclicDoubleBondAreCounted)
+{
+    // Aromatic rings with an exocyclic C=O, as the generic aromaticity model writes 2-pyridone and caffeine, have a
+    // Kekule structure, and every atom of the ring is counted from it.
+    const int ring_size = 6;
+    Molecule pyridone; // O=c1cccc[nH]1
+    makeAromaticRing(pyridone, ring_size);
+    const int carbonyl_carbon = 0;
+    const int nitrogen = ring_size - 1;
+    pyridone.resetAtom(nitrogen, ELEM_N);
+    pyridone.setImplicitH(nitrogen, 1);
+    pyridone.addBond(carbonyl_carbon, pyridone.addAtom(ELEM_O), BOND_DOUBLE);
+    pyridone.setImplicitH(carbonyl_carbon, 0);
+
+    // As in O=C1C=CC=CN1 - N: 5 - 3 = 2; every carbon of the ring: 4 - 4 = 0
+    expectCounts(countsOf(pyridone, nitrogen), 2, true, false);
+    for (int carbon = 0; carbon < nitrogen; carbon++)
+        expectCounts(countsOf(pyridone, carbon), 0, false, false);
+
+    // Caffeine, Cn1c(=O)c2c(ncn2C)n(C)c1=O: two fused rings, the atoms named by their positions in the purine.
+    Molecule caffeine;
+    const int nitrogen_1 = caffeine.addAtom(ELEM_N);
+    const int carbon_2 = caffeine.addAtom(ELEM_C);
+    const int nitrogen_3 = caffeine.addAtom(ELEM_N);
+    const int carbon_4 = caffeine.addAtom(ELEM_C);
+    const int carbon_5 = caffeine.addAtom(ELEM_C);
+    const int carbon_6 = caffeine.addAtom(ELEM_C);
+    const int nitrogen_7 = caffeine.addAtom(ELEM_N);
+    const int carbon_8 = caffeine.addAtom(ELEM_C);
+    const int nitrogen_9 = caffeine.addAtom(ELEM_N);
+    caffeine.addBond(nitrogen_1, carbon_2, BOND_AROMATIC);
+    caffeine.addBond(carbon_2, nitrogen_3, BOND_AROMATIC);
+    caffeine.addBond(nitrogen_3, carbon_4, BOND_AROMATIC);
+    caffeine.addBond(carbon_4, carbon_5, BOND_AROMATIC);
+    caffeine.addBond(carbon_5, carbon_6, BOND_AROMATIC);
+    caffeine.addBond(carbon_6, nitrogen_1, BOND_AROMATIC);
+    caffeine.addBond(carbon_5, nitrogen_7, BOND_AROMATIC);
+    caffeine.addBond(nitrogen_7, carbon_8, BOND_AROMATIC);
+    caffeine.addBond(carbon_8, nitrogen_9, BOND_AROMATIC);
+    caffeine.addBond(nitrogen_9, carbon_4, BOND_AROMATIC);
+    for (int carbonyl : {carbon_2, carbon_6})
+        caffeine.addBond(carbonyl, caffeine.addAtom(ELEM_O), BOND_DOUBLE);
+    for (int methylated_nitrogen : {nitrogen_1, nitrogen_3, nitrogen_7})
+        caffeine.addBond(methylated_nitrogen, caffeine.addAtom(ELEM_C), BOND_SINGLE);
+    caffeine.setImplicitH(carbon_8, 1);
+
+    // As in CN1C(=O)C2=C(N=CN2C)N(C)C1=O - each N: 5 - 3 = 2; every carbon of the rings: 4 - 4 = 0
+    for (int ring_nitrogen : {nitrogen_1, nitrogen_3, nitrogen_7, nitrogen_9})
+        expectCounts(countsOf(caffeine, ring_nitrogen), 2, true, false);
+    for (int ring_carbon : {carbon_2, carbon_4, carbon_5, carbon_6, carbon_8})
+        expectCounts(countsOf(caffeine, ring_carbon), 0, false, false);
+}
+
 TEST_F(IndigoCorePiSystemsTest, aromaticAtomCountsItsKekuleBonds)
 {
     Molecule benzene;
