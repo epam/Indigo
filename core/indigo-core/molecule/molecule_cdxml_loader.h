@@ -391,13 +391,7 @@ namespace indigo
             return KStyleProperties[_prop_index];
         }
 
-        std::string value() const override
-        {
-            uint16_t style_prop = *reinterpret_cast<const uint16_t*>(_data);
-            if (_prop_index == kCDXMLStyleSizeIndex)
-                style_prop /= kCDXMLSizeMultiplier;
-            return parseCDXUINT16(style_prop);
-        }
+        std::string value() const override;
 
     protected:
         uint8_t _prop_index;
@@ -490,18 +484,13 @@ namespace indigo
     {
     public:
         DECL_ERROR;
-        CDXElement() : CDXElement(0, nullptr)
+        CDXElement() = default;
+
+        CDXElement(uint16_t tag, const uint8_t* data, const uint8_t* end) : _tag(tag), _data(data), _end(end)
         {
         }
 
-        CDXElement(uint16_t tag, const uint8_t* data, uint32_t size = 0) : _tag(tag), _data(data), _data_size(size)
-        {
-        }
-
-        CDXElement(const void* data, size_t size = 0) : _data_size(static_cast<uint32_t>(size))
-        {
-            _data = get_uint16_t(static_cast<const uint8_t*>(data), _tag);
-        }
+        CDXElement(const void* data, size_t size);
 
         bool hasContent() override
         {
@@ -510,54 +499,16 @@ namespace indigo
 
         std::unique_ptr<BaseCDXElement> copy() override
         {
-            return std::make_unique<CDXElement>(_tag, _data, _data_size);
+            return std::make_unique<CDXElement>(*this);
         }
 
         std::unique_ptr<BaseCDXProperty> firstProperty() override
         {
+            requireBytes(_data, id_size, "object ID");
             return std::make_unique<CDXIdProperty>(this, _data);
         }
 
-        static const uint8_t* get_property_size(const uint8_t* data, uint32_t& size)
-        {
-            size = *reinterpret_cast<const uint16_t*>(data);
-            data += sizeof(uint16_t);
-            if (0xFFFF == size)
-            {
-                size = *reinterpret_cast<const uint32_t*>(data);
-                data += sizeof(uint32_t);
-            }
-            return data;
-        }
-
-        static const uint8_t* get_uint16_t(const uint8_t* data, uint16_t& tag)
-        {
-            tag = *reinterpret_cast<const uint16_t*>(data);
-            return data + sizeof(uint16_t);
-        }
-
-        std::unique_ptr<CDXProperty> getProperty(const uint8_t* data)
-        {
-            uint16_t tag;
-            const uint8_t* ptr = get_uint16_t(data, tag);
-            while (tag >= kCDXTag_Object || tag == kCDXProp_Text) // skip child objects
-            {
-                if (tag == kCDXProp_Text)
-                {
-                    uint32_t size;
-                    ptr = get_property_size(ptr, size);
-                    ptr += size;
-                }
-                else
-                    ptr = skipObject(ptr);
-                ptr = get_uint16_t(ptr, tag);
-            }
-            if (tag == 0) // End of object - return empty property
-                return std::make_unique<CDXProperty>(this);
-            uint32_t size;
-            ptr = get_property_size(ptr, size);
-            return std::make_unique<CDXProperty>(this, tag, ptr, size);
-        }
+        std::unique_ptr<CDXProperty> getProperty(const uint8_t* data);
 
         std::unique_ptr<BaseCDXProperty> findProperty(const std::string& name) override
         {
@@ -572,6 +523,7 @@ namespace indigo
 
         std::unique_ptr<CDXProperty> findProperty(uint16_t tag)
         {
+            requireBytes(_data, id_size, "object ID");
             for (auto prop = getProperty(_data + id_size); prop->hasContent(); prop = prop->nextProp())
                 if (prop->tag() == tag)
                     return prop;
@@ -580,6 +532,7 @@ namespace indigo
 
         std::unique_ptr<BaseCDXElement> firstChildElement() override
         {
+            requireBytes(_data, id_size, "object ID");
             return getChild(_data + id_size); // _data pointed to object id, object content just after id
         }
 
@@ -615,6 +568,7 @@ namespace indigo
             switch (_tag)
             {
             case kCDXObj_Text: {
+                requireBytes(_data, id_size, "object ID");
                 for (auto child = getChild(_data + id_size); child->hasContent(); child = child->next())
                     if (child->tag() == kCDXProp_Text)
                         return child->getText();
@@ -635,67 +589,30 @@ namespace indigo
         }
 
     protected:
-        static const uint8_t* skipProperty(const uint8_t* ptr)
-        {
-            uint32_t size = 0;
-            ptr = get_property_size(ptr, size); // skip size
-            ptr += size;                        // skip content
-            return ptr;                         // points to the next property or object
-        }
+        void requireBytes(const uint8_t* ptr, size_t size, const char* field) const;
+        uint16_t readTag(const uint8_t*& ptr) const;
+        uint32_t readPropertySize(const uint8_t*& ptr) const;
+        const uint8_t* skipProperty(const uint8_t* ptr) const;
+        const uint8_t* skipObject(const uint8_t* ptr) const;
 
-        static const uint8_t* skipObject(const uint8_t* ptr)
-        {
-            ptr += id_size; // skip tag and id
-            uint16_t tag;
-            while (tag = *reinterpret_cast<const uint16_t*>(ptr))
-            {
-                if (tag < kCDXTag_Object)
-                    ptr = skipProperty(ptr + tag_size);
-                else
-                    ptr = skipObject(ptr + tag_size);
-            }
-            return ptr + tag_size; // skip terminating zero tag
-        }
-
-        uint16_t _tag;
-        const uint8_t* _data;
-        uint32_t _data_size;
+        uint16_t _tag = 0;
+        const uint8_t* _data = nullptr;
+        const uint8_t* _end = nullptr;
     };
 
     class CDXTextElement : public CDXElement
     {
     public:
-        CDXTextElement(uint16_t tag, const uint8_t* data, uint32_t size, uint16_t style_index) : CDXElement(tag, data, size), _style_index(style_index)
-        {
-            _style_count = *reinterpret_cast<const uint16_t*>(_data);
-            _text_start = reinterpret_cast<const char*>(data);
-            _text_len = size;
-            if (_style_count > 0)
-            {
-                uint32_t styles_size = _style_count * sizeof(CDXTextStyle);
-                if (styles_size < size + sizeof(_style_count)) // Some CDXString contains no style and no style-count property
-                {
-                    _text_start += styles_size + sizeof(_style_count);
-                    _text_len -= styles_size + sizeof(_style_count);
-                }
-                else
-                    _style_count = 0;
-            }
-            else
-            {
-                _text_start += sizeof(_style_count);
-                _text_len -= sizeof(_style_count);
-            }
-        };
+        CDXTextElement(uint16_t tag, const uint8_t* data, uint32_t size, const uint8_t* end);
 
         std::unique_ptr<BaseCDXElement> copy() override
         {
-            return std::make_unique<CDXTextElement>(_tag, _data, _data_size, _style_index);
+            return std::make_unique<CDXTextElement>(*this);
         }
 
         std::unique_ptr<BaseCDXProperty> firstProperty() override
         {
-            if (style_count() > 0 && _style_index < style_count())
+            if (_style_index < _style_count)
             {
                 // offset = sizeof(style_count)+sizeof(previous styles)+sizeof(text_offset)
                 size_t offset = sizeof(uint16_t) + _style_index * sizeof(CDXTextStyle) + sizeof(uint16_t);
@@ -709,46 +626,20 @@ namespace indigo
             return std::make_unique<CDXElement>(); // no child objects in
         }
 
-        uint16_t style_count()
-        {
-            return _style_count;
-        }
-
-        std::unique_ptr<BaseCDXElement> nextSiblingElement() override
-        {
-            if (style_count() > _style_index + 1)
-                return std::make_unique<CDXTextElement>(_tag, _data, _data_size, _style_index + 1);
-            return getChild(_data + _data_size); // return first object after this
-        }
+        std::unique_ptr<BaseCDXElement> nextSiblingElement() override;
 
         std::string name() override
         {
             return "s";
         }
 
-        std::string getText() override
-        {
-            long text_len = _text_len;
-            const char* text_start = _text_start;
+        std::string getText() override;
 
-            if (_style_count > 0)
-            {
-                const CDXTextStyle* ptext_styles = reinterpret_cast<const CDXTextStyle*>(get_uint16_t(_data, _style_count));
-                text_start += ptext_styles[_style_index].offset;
-
-                if ((_style_index + 1) < _style_count)
-                    text_len = ptext_styles[_style_index + 1].offset - ptext_styles[_style_index].offset;
-                else
-                    text_len -= ptext_styles[_style_index].offset;
-            }
-            return std::string(text_start, text_len);
-        }
-
-    protected:
-        int _style_index;
+    private:
+        uint16_t _style_index = 0;
         uint16_t _style_count;
-        const char* _text_start;
-        uint32_t _text_len;
+        const uint8_t* _text_start;
+        const uint8_t* _payload_end;
     };
 
     class CDXReader
