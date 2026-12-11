@@ -1595,7 +1595,15 @@ M  END
             // fs.writeFileSync("AxoLabs_chem.ket", res_ket);
             const res_ket_ref = fs.readFileSync("AxoLabs_chem.ket");
             assert.equal(res_ket, res_ket_ref.toString().trim());
+            // 4113 ket to axolabs with input-format "chemical/x-indigo-ket"
+            let save_options = new indigo.MapStringString();
+            save_options.set("output-content-type", "application/json");
+            save_options.set("input-format", "chemical/x-indigo-ket");
+            save_options.set("monomerLibrary", monomersLib);
+            const res_axoLabs = JSON.parse(indigo.convert(res_ket, "axo-labs", save_options)).struct;
+            assert.equal(res_axoLabs, axoLabs);
             options.delete();
+            save_options.delete();
         });
     }
 
@@ -1610,7 +1618,7 @@ M  END
             const axoLabs = "5'-dI(5MdC)AmA(NHC6)GmTm-3'";
             const res = indigo.convert(axoLabs, "ket", options);
             const res_ket = JSON.parse(res).struct;
-            fs.writeFileSync("AxoLabs_chem.ket", res_ket);
+            // fs.writeFileSync("AxoLabs_chem.ket", res_ket);
             const res_ket_ref = fs.readFileSync("AxoLabs_chem.ket");
             assert.equal(res_ket, res_ket_ref.toString().trim());
             options.delete();
