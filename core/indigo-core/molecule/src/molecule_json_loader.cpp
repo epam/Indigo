@@ -1350,43 +1350,57 @@ namespace
             field.clear();
     }
 
-    // The point of the value from the x and y of the holder, 0 for an absent one; a relative position is set even
-    // without them, as a zero offset
-    void readDisplayPosition(const Value& holder, DataSGroup& dsg)
+    // The position of the value from the x and y of a position object, 0 for an absent one
+    void readDisplayPosition(const Value& position, DataSGroup& dsg)
     {
-        if (holder.HasMember(KetKeyX) || holder.HasMember(KetKeyY) || dsg.relative)
-            dsg.display_pos.set(
-                Vec2f(holder.HasMember(KetKeyX) ? holder[KetKeyX].GetFloat() : 0.0f, holder.HasMember(KetKeyY) ? holder[KetKeyY].GetFloat() : 0.0f));
+        dsg.display_pos.set(
+            Vec2f(position.HasMember(KetKeyX) ? position[KetKeyX].GetFloat() : 0.0f, position.HasMember(KetKeyY) ? position[KetKeyY].GetFloat() : 0.0f));
     }
 
-    // The field of a data S-group from the keys of KET 2.0: each text as it is
-    void readDataFieldKeysV2_0(const Value& s, DataSGroup& dsg)
+    // Copies the key of KET 2.0, when the holder has it, into an object of KET 2.1 as the field that replaces it
+    void copyKeyV2_0(const Value& holder, const char* key, Value& object, const char* field, Value::AllocatorType& allocator)
     {
-        if (s.HasMember(KetKeyFieldNameV2_0))
-            dsg.name.readString(s[KetKeyFieldNameV2_0].GetString(), true);
-        if (s.HasMember(KetKeyFieldTypeV2_0))
-            dsg.description.readString(s[KetKeyFieldTypeV2_0].GetString(), true);
-        if (s.HasMember(KetKeyQueryTypeV2_0))
-            dsg.querycode.readString(s[KetKeyQueryTypeV2_0].GetString(), true);
-        if (s.HasMember(KetKeyQueryOpV2_0))
-            dsg.queryoper.readString(s[KetKeyQueryOpV2_0].GetString(), true);
+        if (holder.HasMember(key))
+            object.AddMember(rapidjson::StringRef(field), Value(holder[key], allocator), allocator);
     }
 
-    // The display of a data S-group from the keys of KET 2.0, as its contract reads them: placement true or absent is
-    // absolute; display true is attached, and without display, dataDetached false is. A relative position is left as
-    // the offset from the centre of the atoms: the ancestor it may count from is not set yet.
-    void readDataDisplayKeysV2_0(const Value& s, DataSGroup& dsg)
+    // dataFieldDescription of KET 2.1 from the keys of KET 2.0 it replaces, each text as it is: the reader of 2.1 keeps
+    // a value outside its enum names, and gives a name the text it names
+    Value dataFieldDescriptionFromKeysV2_0(const Value& s, Value::AllocatorType& allocator)
     {
-        dsg.relative = s.HasMember(KetKeyPlacementV2_0) && !s[KetKeyPlacementV2_0].GetBool();
+        Value object(rapidjson::kObjectType);
+        copyKeyV2_0(s, KetKeyFieldNameV2_0, object, KetKeyFieldName, allocator);
+        copyKeyV2_0(s, KetKeyFieldTypeV2_0, object, KetKeyFieldUnits, allocator);
+        copyKeyV2_0(s, KetKeyQueryTypeV2_0, object, KetKeyQueryType, allocator);
+        copyKeyV2_0(s, KetKeyQueryOpV2_0, object, KetKeyQueryOperator, allocator);
+        return object;
+    }
+
+    // dataDisplayInformation of KET 2.1 from the keys of KET 2.0 it replaces, as ket_keys.h pairs them: x and y the
+    // position, placement true ABSOLUTE and false RELATIVE, display true ATTACHED and false DETACHED, without display
+    // dataDetached false ATTACHED and true DETACHED; an empty object when none of them is there
+    Value dataDisplayInformationFromKeysV2_0(const Value& s, Value::AllocatorType& allocator)
+    {
+        Value object(rapidjson::kObjectType);
+        if (s.HasMember(KetKeyXV2_0) || s.HasMember(KetKeyYV2_0))
+        {
+            Value position(rapidjson::kObjectType);
+            copyKeyV2_0(s, KetKeyXV2_0, position, KetKeyX, allocator);
+            copyKeyV2_0(s, KetKeyYV2_0, position, KetKeyY, allocator);
+            object.AddMember(rapidjson::StringRef(KetKeyPosition), position, allocator);
+        }
+        if (s.HasMember(KetKeyPlacementV2_0))
+            object.AddMember(rapidjson::StringRef(KetKeyPlacement),
+                             rapidjson::StringRef(s[KetKeyPlacementV2_0].GetBool() ? KetPlacementAbsolute : KetPlacementRelative), allocator);
         if (s.HasMember(KetKeyDisplayV2_0))
-            dsg.detached = !s[KetKeyDisplayV2_0].GetBool();
-        else
-            dsg.detached = !s.HasMember(KetKeyDataDetachedV2_0) || s[KetKeyDataDetachedV2_0].GetBool();
-        readDisplayPosition(s, dsg);
-        if (s.HasMember(KetKeyTagV2_0))
-            dsg.tag = s[KetKeyTagV2_0].GetString()[0];
-        if (s.HasMember(KetKeyDisplayedCharsV2_0))
-            dsg.num_chars = s[KetKeyDisplayedCharsV2_0].GetInt();
+            object.AddMember(rapidjson::StringRef(KetKeyDisplay),
+                             rapidjson::StringRef(s[KetKeyDisplayV2_0].GetBool() ? KetDisplayAttached : KetDisplayDetached), allocator);
+        else if (s.HasMember(KetKeyDataDetachedV2_0))
+            object.AddMember(rapidjson::StringRef(KetKeyDisplay),
+                             rapidjson::StringRef(s[KetKeyDataDetachedV2_0].GetBool() ? KetDisplayDetached : KetDisplayAttached), allocator);
+        copyKeyV2_0(s, KetKeyDisplayedCharsV2_0, object, KetKeyDisplayedChars, allocator);
+        copyKeyV2_0(s, KetKeyTagV2_0, object, KetKeyFieldTag, allocator);
+        return object;
     }
 
     // The text the model keeps for a name of KET: a value outside the names as it is
@@ -1412,14 +1426,18 @@ namespace
             dsg.queryoper.readString(modelText(DataSGroup::queryOperatorText, object[KetKeyQueryOperator].GetString()), true);
     }
 
-    // The display of a data S-group from dataDisplayInformation of KET 2.1; an absent field is its default, and a
-    // relative position is left as the offset from the centre of the atoms, as from the keys of KET 2.0
+    // The display of a data S-group from dataDisplayInformation of KET 2.1: the object gives the value display
+    // information, an absent field is its default. A relative position is left as the offset from the centre of the
+    // atoms: the ancestor it may count from is not set yet.
     void readDataDisplayInformation(const Value& object, DataSGroup& dsg)
     {
-        dsg.detached = !(object.HasMember(KetKeyDisplay) && std::strcmp(object[KetKeyDisplay].GetString(), KetDisplayAttached) == 0);
-        dsg.relative = object.HasMember(KetKeyPlacement) && std::strcmp(object[KetKeyPlacement].GetString(), KetPlacementRelative) == 0;
-        const Value no_position(rapidjson::kObjectType);
-        readDisplayPosition(object.HasMember(KetKeyPosition) ? object[KetKeyPosition] : no_position, dsg);
+        dsg.setDisplayInformationDefaults();
+        if (object.HasMember(KetKeyPosition))
+            readDisplayPosition(object[KetKeyPosition], dsg);
+        if (object.HasMember(KetKeyDisplay))
+            dsg.detached = std::strcmp(object[KetKeyDisplay].GetString(), KetDisplayAttached) != 0;
+        if (object.HasMember(KetKeyPlacement))
+            dsg.relative = std::strcmp(object[KetKeyPlacement].GetString(), KetPlacementRelative) == 0;
         if (object.HasMember(KetKeyDisplayUnits))
             dsg.display_units = object[KetKeyDisplayUnits].GetBool();
         if (object.HasMember(KetKeyDisplayedChars))
@@ -1601,6 +1619,8 @@ void MoleculeJsonLoader::parseSGroups(const rapidjson::Value& sgroups, BaseMolec
     if (_derive_sgroup_parents)
         deriveParentsFromAtoms(entries);
 
+    // holds the objects of KET 2.1 that the keys of KET 2.0 of the data S-groups spell, for the whole array
+    Value::AllocatorType allocator;
     for (SizeType i = 0; i < sgroups.Size(); i++)
     {
         const Value& s = sgroups[i];
@@ -1708,15 +1728,17 @@ void MoleculeJsonLoader::parseSGroups(const rapidjson::Value& sgroups, BaseMolec
                 dsg.data.readString(s[KetKeyFieldData].GetString(), true);
             if (s.HasMember(KetKeyContext))
                 dsg.context.readString(s[KetKeyContext].GetString(), true);
-            // an object of KET 2.1 wins over the keys of KET 2.0 it replaces
+            // the keys of KET 2.0 are read as the objects of KET 2.1 they spell; an object in the document wins over them
             if (s.HasMember(KetKeyDataFieldDescription))
                 readDataFieldDescription(s[KetKeyDataFieldDescription], dsg);
             else
-                readDataFieldKeysV2_0(s, dsg);
+                readDataFieldDescription(dataFieldDescriptionFromKeysV2_0(s, allocator), dsg);
             if (s.HasMember(KetKeyDataDisplayInformation))
                 readDataDisplayInformation(s[KetKeyDataDisplayInformation], dsg);
+            else if (const Value display = dataDisplayInformationFromKeysV2_0(s, allocator); !display.ObjectEmpty())
+                readDataDisplayInformation(display, dsg);
             else
-                readDataDisplayKeysV2_0(s, dsg);
+                dsg.setDisplayDefaults();
         }
         break;
         case SGroup::SG_TYPE_COP:

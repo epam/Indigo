@@ -18,6 +18,8 @@
 
 #include "molecule/cml_loader.h"
 
+#include <algorithm>
+#include <initializer_list>
 #include <tinyxml2.h>
 
 #include "base_cpp/scanner.h"
@@ -1353,7 +1355,7 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 dsg->name.readString(fieldname, true);
 
             const char* fielddata = elem->Attribute("fieldData");
-            if (fieldname != 0)
+            if (fielddata != 0)
                 dsg->data.readString(fielddata, true);
 
             const char* fieldtype = elem->Attribute("fieldType");
@@ -1362,6 +1364,18 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
 
             const char* disp_x = elem->Attribute("x");
             const char* disp_y = elem->Attribute("y");
+            const char* detached = elem->Attribute("dataDetached");
+            const char* relative = elem->Attribute("placement");
+            const char* disp_units = elem->Attribute("unitsDisplayed");
+            const char* disp_chars = elem->Attribute("displayedChars");
+            const char* disp_tag = elem->Attribute("tag");
+            // each of them is a field of dataDisplayInformation of KET 2.1: any gives the value display information, at
+            // (0, 0) without x and y; the defaults of CML are those of KET 2.1
+            const std::initializer_list<const char*> display_attributes = {disp_x, disp_y, detached, relative, disp_units, disp_chars, disp_tag};
+            if (std::any_of(display_attributes.begin(), display_attributes.end(), [](const char* attribute) { return attribute != nullptr; }))
+                dsg->setDisplayInformationDefaults();
+            else
+                dsg->setDisplayDefaults();
             if (disp_x != 0 || disp_y != 0)
             {
                 Vec2f dp;
@@ -1378,8 +1392,6 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 dsg->display_pos.set(dp);
             }
 
-            const char* detached = elem->Attribute("dataDetached");
-            dsg->detached = true;
             if (detached != 0)
             {
                 if ((strncmp(detached, "true", 4) == 0) || (strncmp(detached, "on", 2) == 0) || (strncmp(detached, "1", 1) == 0) ||
@@ -1394,8 +1406,6 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 }
             }
 
-            const char* relative = elem->Attribute("placement");
-            dsg->relative = false;
             if (relative != 0)
             {
                 if (strncmp(relative, "Relative", 8) == 0)
@@ -1404,7 +1414,6 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 }
             }
 
-            const char* disp_units = elem->Attribute("unitsDisplayed");
             if (disp_units != 0)
             {
                 if ((strncmp(disp_units, "Unit displayed", 14) == 0) || (strncmp(disp_units, "yes", 3) == 0) || (strncmp(disp_units, "on", 2) == 0) ||
@@ -1415,14 +1424,12 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
             }
 
             dsg->num_chars = 0;
-            const char* disp_chars = elem->Attribute("displayedChars");
             if (disp_chars != 0)
             {
                 BufferScanner strscan(disp_chars);
                 dsg->num_chars = strscan.readInt1();
             }
 
-            const char* disp_tag = elem->Attribute("tag");
             if (disp_tag != 0)
             {
                 BufferScanner strscan(disp_tag);
