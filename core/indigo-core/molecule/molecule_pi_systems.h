@@ -50,9 +50,9 @@ namespace indigo
             // Atoms shared with another system that counts their charge and radical: of the systems of
             // such an atom the one whose first other atom on the canvas (BaseMolecule::isAtomBeforeOnCanvas) comes first.
             std::vector<int> foreign_atoms; // ascending
-            int attachment_group = -1;
-            int charge = 0;        // without the foreign atoms
-            int radical_atoms = 0; // without the foreign atoms
+            int attachment_group = -1;      // the first group that holds every atom of the system, or -1
+            int charge = 0;                 // without the foreign atoms
+            int radical_atoms = 0;          // without the foreign atoms
             bool has_triple_bond = false;
             bool delocalised = false; // the system has bonds, and every one is aromatic
         };
@@ -96,8 +96,7 @@ namespace indigo
         void _collectSystemsOfTwoSharedAtoms(const std::vector<bool>& is_shared);
         void _assignSharedAtoms(const std::vector<bool>& is_shared);
         FirstAtoms _firstAtomsOnCanvas(const PiSystem& system) const;
-        void _describeSystem(PiSystem& system) const;
-        int _groupContaining(const std::vector<int>& atoms) const;
+        void _describeSystem(PiSystem& system, const std::vector<std::vector<int>>& groups_of_atom) const;
 
         Molecule& _mol;
         Array<int> _kekule_connectivity;

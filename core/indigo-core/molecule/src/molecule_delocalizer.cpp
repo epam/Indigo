@@ -75,11 +75,30 @@ namespace
         return std::binary_search(ascending_atoms.begin(), ascending_atoms.end(), atom_idx);
     }
 
-    // One group holds one pi system: of another system it may hold only an atom the two share.
-    bool groupHoldsOnlyThisSystem(const AttachmentGroup& group, const PiSystem& system, const std::vector<bool>& is_in_a_system)
+    // How many atoms of pi systems each attachment group holds, by group index.
+    std::vector<size_t> systemAtomsOfGroups(Molecule& mol, const std::vector<PiSystem>& systems)
     {
-        return std::all_of(group.atoms().begin(), group.atoms().end(),
-                           [&](int atom_idx) { return !is_in_a_system[atom_idx] || hasAtom(system.atoms, atom_idx); });
+        std::vector<bool> is_in_a_system(mol.vertexEnd(), false);
+        for (const PiSystem& system : systems)
+            for (int atom_idx : system.atoms)
+                is_in_a_system[atom_idx] = true;
+
+        const MoleculeAttachmentGroups& groups = mol.attachment_groups;
+        std::vector<size_t> system_atoms_of_group(groups.end(), 0);
+        for (int group_idx = groups.begin(); group_idx != groups.end(); group_idx = groups.next(group_idx))
+        {
+            const std::vector<int>& atoms = groups.group(group_idx).atoms();
+            system_atoms_of_group[group_idx] =
+                static_cast<size_t>(std::count_if(atoms.begin(), atoms.end(), [&is_in_a_system](int atom_idx) { return is_in_a_system[atom_idx]; }));
+        }
+        return system_atoms_of_group;
+    }
+
+    // One group holds one pi system: of another system it may hold only an atom the two share. The group holds every atom
+    // of the system, each once, so it holds an atom of another system exactly when it holds more atoms of systems.
+    bool groupHoldsOnlyThisSystem(size_t system_atoms_of_group, const PiSystem& system)
+    {
+        return system_atoms_of_group == system.atoms.size();
     }
 
     // False when the hydrogens of an atom are unknown, as on an atom of invalid valence.
@@ -135,11 +154,7 @@ int MoleculeDelocalizer::delocalize(Molecule& mol, const Array<int>& selected_at
     MoleculePiSystems pi_systems(mol);
     const std::vector<PiSystem>& systems = pi_systems.systems();
 
-    std::vector<bool> is_in_a_system(mol.vertexEnd(), false);
-    for (const PiSystem& system : systems)
-        for (int atom_idx : system.atoms)
-            is_in_a_system[atom_idx] = true;
-
+    const std::vector<size_t> system_atoms_of_group = systemAtomsOfGroups(mol, systems);
     std::vector<Delocalisation> plans;
     for (const PiSystem& system : systems)
     {
@@ -147,7 +162,7 @@ int MoleculeDelocalizer::delocalize(Molecule& mol, const Array<int>& selected_at
             continue;
 
         const AttachmentGroup& group = mol.attachment_groups.group(system.attachment_group);
-        if (group.radical() != 0 || !groupHoldsOnlyThisSystem(group, system, is_in_a_system))
+        if (group.radical() != 0 || !groupHoldsOnlyThisSystem(system_atoms_of_group[system.attachment_group], system))
             continue;
 
         if (system.radical_atoms > 1)

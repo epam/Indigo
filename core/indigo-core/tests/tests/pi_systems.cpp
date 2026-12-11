@@ -376,7 +376,7 @@ TEST_F(IndigoCorePiSystemsTest, groupHoldingTheWholeSystemIsReported)
 {
     Molecule mol;
     addCyclopentadienide(mol);
-    addGroup(mol, {2});
+    addGroup(mol, {0});
     const int ring_group = addGroup(mol, {0, 1, 2, 3, 4});
 
     EXPECT_EQ(ring_group, onlySystemOf(mol).attachment_group);
