@@ -13,7 +13,8 @@ M  STY  5  17 DAT  18 DAT  19 DAT  20 DAT  21 DAT
 M  SLB  8   1   1   2   2   3   3   4   4   5   5   6   6   7   7   8   8
 M  SLB  8   9   9  10  10  11  11  12  12  13  13  14  14  15  15  16  16
 M  SLB  5  17  17  18  18  19  19  20  20  21  21
-M  SCN  5   6 EU    7 EU    8 EU    9 EU   10 EU 
+M  SCN  8   1 EU    2 EU    3 EU    4 EU    5 EU    6 EU    7 EU    8 EU 
+M  SCN  2   9 EU   10 EU 
 M  SAL   1  2   1   2
 M  SMT   1 x
 M  SAL   2  2   1   2

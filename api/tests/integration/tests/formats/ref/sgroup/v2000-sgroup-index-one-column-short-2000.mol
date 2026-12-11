@@ -9,6 +9,7 @@
   2  3  1  0  0  0  0
 M  STY  7   1 DAT   2 GEN   3 GEN   4 GEN   5 GEN   6 GEN   7 GEN
 M  SLB  7   1   1   2   2   3   3   4   4   5   5   6   6   7   7
+M  SCN  6   2 EU    3 EU    4 EU    5 EU    6 EU    7 EU 
 M  SAL   1  1   1
 M  SDT   1                                                                      
 M  SDD   1     0.0000    0.0000    AA    ALL  1       1  

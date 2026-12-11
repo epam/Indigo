@@ -1,0 +1,111 @@
+data S-groups loaded: 2
+*** MOL and KET ***
+data-sgroups-without-atoms-v2000.mol:SUCCEED
+data-sgroups-without-atoms-v2000.ket:SUCCEED
+MOL of the KET read back
+data-sgroups-without-atoms-v2000-ket.mol:SUCCEED
+*** A copy of the whole molecule ***
+the same after clone()
+data-sgroups-without-atoms-v2000.mol:SUCCEED
+the same after merge into an empty molecule
+data-sgroups-without-atoms-v2000.mol:SUCCEED
+*** A copy of a part ***
+data S-groups of component 0: 0
+data S-groups of component 1: 0
+*** A structure of one fragment ***
+data-sgroup-without-atoms-one-fragment-v2000.ket:SUCCEED
+after two KET round trips: 1
+data S-groups of the component: 0
+*** A reaction in KET ***
+data S-groups in the KET: 0
+*** A copy keeps the order of the S-groups ***
+data-of-molecule-before-other-sgroups-v2000.mol:SUCCEED
+the same after clone()
+data-of-molecule-before-other-sgroups-v2000.mol:SUCCEED
+the same after merge into an empty molecule
+data-of-molecule-before-other-sgroups-v2000.mol:SUCCEED
+data-of-molecule-before-other-sgroups-v2000.ket:SUCCEED
+MOL of the KET read back
+data-of-molecule-before-other-sgroups-v2000-ket.mol:SUCCEED
+data-of-molecule-after-monomer-v3000.ket:SUCCEED
+data-of-molecule-with-bonded-monomer-v3000.ket:SUCCEED
+*** Loaded with a monomer library ***
+data-sgroups-without-atoms-v2000.mol:SUCCEED
+the same with the library
+data-sgroups-without-atoms-v2000.mol:SUCCEED
+data-sgroups-bonds-only-v2000.mol:SUCCEED
+the same with the library
+data-sgroups-bonds-only-v2000.mol:SUCCEED
+*** Atoms removed ***
+without atoms, an atom removed: 75 %, 25 %
+on bonds, an atom of no data bond removed: 75 %, 25 %
+on bonds, an atom of the bond of 75 % removed: 25 %
+in a unit, atom 0 outside the unit removed: ethylene
+in a unit, atom 1 of the unit removed: ethylene
+in a unit, atom 2, the last of the unit, removed: none
+repeating units without atoms: 1
+after clone(): 0
+after an atom removed: 0
+*** Bonds removed ***
+without atoms, a bond removed: 75 %, 25 %
+on bonds, a bond of no data S-group removed: 75 %, 25 %
+on bonds, the bond of 75 % removed: 25 %
+*** A data S-group on a crossing bond only ***
+data S-groups loaded: 1
+after clone(): 0
+after an atom removed: 0
+after the other bond removed: 1
+after its crossing bond removed: 0
+*** A crossing bond that does not exist ***
+with atom 3 removed: (1 2)
+with bond 2 removed: (1 2)
+*** A data S-group without atoms under one on a bond ***
+loaded: on the bond, under the bond data
+after clone(): on the bond, under the bond data
+loaded with the library: on the bond, under the bond data
+the other bond removed: on the bond, under the bond data
+the bond of the parent removed: none
+an atom of the bond of the parent removed: none
+*** A group left behind passes on its children ***
+data-without-atoms-in-nested-groups-v3000-outer.mol:SUCCEED
+the same with atom 2 removed
+data-without-atoms-in-nested-groups-v3000-outer.mol:SUCCEED
+both bonds removed, the groups keep their atoms: inner
+listed first, its parent in a copy: 2
+listed first, its parent with atom 2 removed: 2
+*** A group with atoms is left without its parent ***
+parent-left-behind-v3000-copy.mol:SUCCEED
+*** A data S-group on a bond in nested groups ***
+a copy without its bond: none
+its bond removed with atoms 0 and 1: none
+data-on-bond-in-nested-groups-v3000-copy.mol:SUCCEED
+*** Groups under data of the whole molecule ***
+loaded with the library: of the molecule, under it, on the crossing bond
+crossing bonds written when loaded: (1 2)
+after clone(): of the molecule, under it, on the crossing bond
+their parents after clone(): data 0, 1, 3, generic 1, multiple 3
+atom 2 removed: of the molecule, under it, on the crossing bond
+their parents with atom 2 removed: data 0, 1, 3, generic 1, multiple 3
+crossing bonds written with atom 2 removed: none
+bond 1 removed: of the molecule, under it, on the crossing bond
+crossing bonds written with bond 1 removed: none
+*** Two ancestors removed at once ***
+atoms 1 and 2 removed: under the inner group
+their parents: data 1, generic 0, multiple 
+*** A product of a reaction enumeration ***
+CCNC: on the first bond of the alcohol, on the first bond of the amine
+on the first bond of the alcohol: C-C
+on the first bond of the amine: C-N
+*** A cycle of parents ***
+data S-groups loaded: 1
+after clone(): 0
+after an atom removed: 0
+the group under the cycle with atom 1 removed: data , generic 0, 1, multiple 
+*** A picture shows none of them ***
+detached ones: not drawn
+an attached one: not drawn
+'inner': not drawn
+'under the bond data': not drawn
+detached ones in generic groups: drawn
+a unit in a cycle of parents: drawn
+the groups under the data of the whole molecule: as without it

@@ -73,12 +73,13 @@ files = [
     # and an order on a mixture are not taken
     "component-order-not-taken-v2000",
     "component-order-not-taken-v3000",
-    # a connectivity code that is not HH, HT or EU leaves either/unknown
-    "connectivity-not-known-v2000",
-    "connectivity-not-known-v3000",
     # M  SNC names a number M  STY skips, which M  SCN and the other lines
     # skip as well
     "component-order-sgroup-without-sty-v2000",
+    # a repeat pattern given to a superatom and a component, which have none,
+    # is skipped, also one that is not HH, HT or EU
+    "connectivity-not-taken-v2000",
+    "connectivity-not-taken-v3000",
 ]
 for filename in files:
     mol = load(filename)
@@ -94,8 +95,6 @@ print("*** A line that ends early keeps the next one ***")
 for filename in [
     # the last order of M  SNC takes two columns instead of three
     "component-order-short-line-v2000",
-    # the last code of M  SCN takes one column instead of two
-    "connectivity-short-line-v2000",
 ]:
     mol = load(filename)
     for mode in BOTH_VERSIONS:
@@ -120,6 +119,11 @@ for filename in [
     "unknown-sgroup-type-v3000",
     "component-order-sgroup-beyond-list-v2000",
     "component-order-fewer-entries-v2000",
+    # a connectivity code that is not HH, HT or EU, also one that the end of
+    # the line cuts to one column
+    "connectivity-not-known-v2000",
+    "connectivity-not-known-v3000",
+    "connectivity-short-line-v2000",
 ]:
     try:
         load(filename)

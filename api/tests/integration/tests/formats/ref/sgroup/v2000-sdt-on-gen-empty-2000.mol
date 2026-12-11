@@ -9,6 +9,7 @@
   2  3  1  0  0  0  0
 M  STY  2   1 GEN   2 GEN
 M  SLB  2   1   1   2   2
+M  SCN  2   1 EU    2 EU 
 M  SAL   1  2   1   2
 M  SAL   2  2   2   3
 M  END

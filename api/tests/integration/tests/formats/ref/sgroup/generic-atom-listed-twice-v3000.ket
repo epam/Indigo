@@ -56,7 +56,8 @@
                 "atoms": [
                     0,
                     1
-                ]
+                ],
+                "connectivity": "EU"
             }
         ]
     }

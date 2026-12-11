@@ -28,19 +28,15 @@ component-order-not-taken-v2000-2000.mol:SUCCEED
 component-order-not-taken-v2000-3000.mol:SUCCEED
 component-order-not-taken-v3000-2000.mol:SUCCEED
 component-order-not-taken-v3000-3000.mol:SUCCEED
-connectivity-not-known-v2000-2000.mol:SUCCEED
-connectivity-not-known-v2000-3000.mol:SUCCEED
-connectivity of the repeating unit: 0
-connectivity-not-known-v3000-2000.mol:SUCCEED
-connectivity-not-known-v3000-3000.mol:SUCCEED
-connectivity of the repeating unit: 0
 component-order-sgroup-without-sty-v2000-2000.mol:SUCCEED
 component-order-sgroup-without-sty-v2000-3000.mol:SUCCEED
+connectivity-not-taken-v2000-2000.mol:SUCCEED
+connectivity-not-taken-v2000-3000.mol:SUCCEED
+connectivity-not-taken-v3000-2000.mol:SUCCEED
+connectivity-not-taken-v3000-3000.mol:SUCCEED
 *** A line that ends early keeps the next one ***
 component-order-short-line-v2000-2000.mol:SUCCEED
 component-order-short-line-v2000-3000.mol:SUCCEED
-connectivity-short-line-v2000-2000.mol:SUCCEED
-connectivity-short-line-v2000-3000.mol:SUCCEED
 *** The widest order that M  SNC holds, and the next one ***
 component-order-999-v3000-auto.mol:SUCCEED
 component-order-999-v3000-2000.mol:SUCCEED
@@ -55,3 +51,6 @@ nine-components-nine-copolymers-v3000-2000.mol:SUCCEED
 unknown-sgroup-type-v3000: molecule sgroups: Unknown SGroup type = UNKNOWN
 component-order-sgroup-beyond-list-v2000: molfile loader: M SNC refers to undefined Sgroup 3
 component-order-fewer-entries-v2000: molfile loader: Unexpected end of M SNC
+connectivity-not-known-v2000: molfile loader: M SCN of Sgroup 1: 'XX' is not a repeat pattern
+connectivity-not-known-v3000: molfile loader: CONNECT of Sgroup 1: 'XX' is not a repeat pattern
+connectivity-short-line-v2000: molfile loader: M SCN of Sgroup 2: 'H' is not a repeat pattern

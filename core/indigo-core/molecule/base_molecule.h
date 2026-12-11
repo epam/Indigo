@@ -151,6 +151,14 @@ namespace indigo
                    SKIP_TEMPLATE_ATTACHMENT_POINTS | SKIP_RGROUPS | SKIP_ATTACHMENT_GROUPS | SKIP_HAPTIC_BONDS,
     };
 
+    // Not a skip, passed with the flags above: the copy takes the data S-groups of the whole source molecule
+    // (SGroup::holdsMoleculeData) as well, in their place among the groups. Above the flags of query_molecule.h, which
+    // share the argument
+    enum
+    {
+        COPY_MOLECULE_DATA = 0x1000
+    };
+
     class Molecule;
     class QueryMolecule;
     class MetaDataStorage;
@@ -835,7 +843,8 @@ namespace indigo
         void _removeBondsFromSGroup(SGroup& sgroup, Array<int>& mapping);
         void _removeBondsFromSuperatom(Superatom& sa, Array<int>& mapping);
         bool _mergeSGroupWithSubmolecule(SGroup& sgroup, SGroup& super, BaseMolecule& supermol, Array<int>& mapping, Array<int>& edge_mapping,
-                                         bool goes_with_ancestor);
+                                         bool goes_without_atoms);
+        void _mergeSGroupsWithSubmolecule(BaseMolecule& mol, Array<int>& mapping, Array<int>& edge_mapping, bool with_molecule_data);
 
         int _transformTGroupToSGroup(int idx, int t_idx);
         int _transformSGroupToTGroup(int idx, int& tg_id);

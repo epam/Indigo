@@ -19,7 +19,7 @@ zero-brackets
   8  9  1  0  0  0  0
 M  STY  3   1 SRU   2 GEN   3 SUP
 M  SLB  3   1   1   2   2   3   3
-M  SCN  1   1 EU 
+M  SCN  2   1 EU    2 EU 
 M  SAL   1  1   2
 M  SBL   1  2   1   2
 M  SMT   1 n

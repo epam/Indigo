@@ -1,0 +1,150 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            },
+            {
+                "$ref": "mol1"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    3.721,
+                    -0.904,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    4.433,
+                    -0.492,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    5.146,
+                    -0.900,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    5.858,
+                    -0.488,
+                    0.000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    3
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    1,
+                    2
+                ]
+            }
+        ],
+        "sgroups": [
+            {
+                "type": "DAT",
+                "atoms": [],
+                "fieldData": "75 %",
+                "fieldName": "isomer_percent",
+                "x": 4.020,
+                "y": -2.320
+            },
+            {
+                "type": "DAT",
+                "atoms": [],
+                "fieldData": "25 %",
+                "fieldName": "isomer_percent",
+                "x": 7.790,
+                "y": -2.380
+            }
+        ]
+    },
+    "mol1": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    7.671,
+                    -0.371,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    8.383,
+                    0.046,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    9.096,
+                    -0.367,
+                    0.000
+                ]
+            },
+            {
+                "label": "C",
+                "location": [
+                    9.092,
+                    -1.192,
+                    0.000
+                ]
+            }
+        ],
+        "bonds": [
+            {
+                "type": 1,
+                "atoms": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "type": 2,
+                "atoms": [
+                    1,
+                    2
+                ]
+            },
+            {
+                "type": 1,
+                "atoms": [
+                    2,
+                    3
+                ]
+            }
+        ]
+    }
+}

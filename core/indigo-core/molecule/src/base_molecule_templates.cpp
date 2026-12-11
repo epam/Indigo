@@ -1212,20 +1212,38 @@ int BaseMolecule::_createSGroupFromFragment(Array<int>& sg_atoms, const TGroup& 
     return new_sg_idx;
 }
 
+// Nothing checks the bonds of an S-group on loading, and a removal fails on one that does not exist. It did not read the
+// crossing bonds of a data S-group before Indigo 1.52, so there it drops such a bond instead of failing
+static void dropMissingBonds(const BaseMolecule& mol, Array<int>& bonds)
+{
+    for (int i = bonds.size() - 1; i >= 0; i--)
+    {
+        if (bonds[i] < 0 || bonds[i] >= mol.edgeEnd() || !mol.hasEdge(bonds[i]))
+            bonds.remove(i);
+    }
+}
+
 void BaseMolecule::_removeAtomsFromSGroup(SGroup& sgroup, Array<int>& mapping)
 {
-    int i;
-
-    for (i = sgroup.atoms.size() - 1; i >= 0; i--)
+    for (int i = sgroup.atoms.size() - 1; i >= 0; i--)
     {
         if (mapping[sgroup.atoms[i]] == -1)
             sgroup.atoms.remove(i);
     }
-    for (i = sgroup.getBonds().size() - 1; i >= 0; i--)
+    const auto drop_bonds_of_removed_atoms = [this, &mapping](Array<int>& bonds) {
+        for (int i = bonds.size() - 1; i >= 0; i--)
+        {
+            const Edge& edge = getEdge(bonds[i]);
+            if (mapping[edge.beg] == -1 || mapping[edge.end] == -1)
+                bonds.remove(i);
+        }
+    };
+    drop_bonds_of_removed_atoms(sgroup.getBonds());
+    // The bonds of a data S-group are the ones it contains, and its crossing bonds are listed apart
+    if (sgroup.sgroup_type == SGroup::SG_TYPE_DAT)
     {
-        const Edge& edge = getEdge(sgroup.getBonds()[i]);
-        if (mapping[edge.beg] == -1 || mapping[edge.end] == -1)
-            sgroup.getBonds().remove(i);
+        dropMissingBonds(*this, sgroup.xbonds);
+        drop_bonds_of_removed_atoms(sgroup.xbonds);
     }
     updateEditRevision();
 }
@@ -1271,12 +1289,18 @@ void BaseMolecule::_removeAtomsFromSuperatom(Superatom& sa, Array<int>& mapping)
 
 void BaseMolecule::_removeBondsFromSGroup(SGroup& sgroup, Array<int>& mapping)
 {
-    int i;
-
-    for (i = sgroup.getBonds().size() - 1; i >= 0; i--)
+    const auto drop_removed_bonds = [&mapping](Array<int>& bonds) {
+        for (int i = bonds.size() - 1; i >= 0; i--)
+        {
+            if (mapping[bonds[i]] == -1)
+                bonds.remove(i);
+        }
+    };
+    drop_removed_bonds(sgroup.getBonds());
+    if (sgroup.sgroup_type == SGroup::SG_TYPE_DAT)
     {
-        if (mapping[sgroup.getBonds()[i]] == -1)
-            sgroup.getBonds().remove(i);
+        dropMissingBonds(*this, sgroup.xbonds);
+        drop_removed_bonds(sgroup.xbonds);
     }
     updateEditRevision();
 }
@@ -1296,10 +1320,10 @@ void BaseMolecule::_removeBondsFromSuperatom(Superatom& sa, Array<int>& mapping)
 }
 
 bool BaseMolecule::_mergeSGroupWithSubmolecule(SGroup& sgroup, SGroup& super, BaseMolecule& supermol, Array<int>& mapping, Array<int>& edge_mapping,
-                                               bool goes_with_ancestor)
+                                               bool goes_without_atoms)
 {
     int i;
-    bool merged = goes_with_ancestor;
+    bool merged = goes_without_atoms;
     if (super.sgroup_subtype.has_value())
         sgroup.sgroup_subtype = super.sgroup_subtype.value();
     else
