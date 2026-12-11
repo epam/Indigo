@@ -84,6 +84,21 @@ protected:
     {
         return mol.attachment_groups.group(group_idx);
     }
+
+    // Diazomethane, C=[N+]=[N-], drawn top down: atoms 0, 1, 2 and bonds 0, 1. The nitrogen in the middle is
+    // shared by the pi systems C=N and N=N.
+    static void addDiazomethane(Molecule& mol, float carbon_y, float terminal_nitrogen_y)
+    {
+        const int carbon = mol.addAtom(ELEM_C);
+        const int nitrogen = addCharged(mol, ELEM_N, 1);
+        const int terminal_nitrogen = addCharged(mol, ELEM_N, -1);
+        mol.addBond(carbon, nitrogen, BOND_DOUBLE);
+        mol.addBond(nitrogen, terminal_nitrogen, BOND_DOUBLE);
+        mol.setAtomXyz(carbon, 0, carbon_y, 0);
+        mol.setAtomXyz(nitrogen, 0, (carbon_y + terminal_nitrogen_y) / 2, 0);
+        mol.setAtomXyz(terminal_nitrogen, 0, terminal_nitrogen_y, 0);
+        mol.have_xyz = true;
+    }
 };
 
 TEST_F(IndigoCoreDelocalizerTest, cyclopentadienideMovesItsChargeOntoTheGroup)
@@ -360,4 +375,92 @@ TEST_F(IndigoCoreDelocalizerTest, selectedAtomThatDoesNotExistIsRejected)
 
     EXPECT_EQ("molecule delocalizer: selected atom 42 does not exist", errorOf(mol, {0, 42}));
     expectBondOrders(mol, {0, 2}, BOND_DOUBLE);
+}
+
+// A pi system that shares an atom with another: an atom with two double bonds is in the system on each of them.
+
+TEST_F(IndigoCoreDelocalizerTest, alleneBoundThroughOneDoubleBondIsDelocalisedOnThatBond)
+{
+    Molecule mol;
+    addChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    addGroup(mol, {0, 1});
+
+    EXPECT_EQ(1, delocalize(mol));
+    EXPECT_EQ(BOND_AROMATIC, mol.getBondOrder(0));
+    EXPECT_EQ(BOND_DOUBLE, mol.getBondOrder(1));
+    expectImplicitH(mol, {2, 0, 2});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, alleneWhollyInOneGroupIsLeftUnchanged)
+{
+    // One group holds one pi system, and here it would hold two.
+    Molecule mol;
+    addChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    addGroup(mol, {0, 1, 2});
+
+    EXPECT_EQ(0, delocalize(mol));
+    expectBondOrders(mol, {0, 1}, BOND_DOUBLE);
+}
+
+TEST_F(IndigoCoreDelocalizerTest, carbonDioxideBoundThroughOneDoubleBond)
+{
+    Molecule mol;
+    const int first_oxygen = mol.addAtom(ELEM_O);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int second_oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(first_oxygen, carbon, BOND_DOUBLE);
+    mol.addBond(carbon, second_oxygen, BOND_DOUBLE);
+    addGroup(mol, {first_oxygen, carbon});
+
+    EXPECT_EQ(1, delocalize(mol));
+    EXPECT_EQ(BOND_AROMATIC, mol.getBondOrder(0));
+    EXPECT_EQ(BOND_DOUBLE, mol.getBondOrder(1));
+}
+
+TEST_F(IndigoCoreDelocalizerTest, chargeOfASharedAtomGoesToTheGroupOfTheSystemThatCountsIt)
+{
+    // The carbon on top: the system C=N counts the charge of the shared nitrogen.
+    Molecule mol;
+    addDiazomethane(mol, 2, 0);
+    const int group = addGroup(mol, {0, 1});
+
+    EXPECT_EQ(1, delocalize(mol));
+    EXPECT_EQ(1, groupOf(mol, group).charge());
+    EXPECT_EQ(0, mol.getAtomCharge(1));
+    EXPECT_EQ(-1, mol.getAtomCharge(2));
+    EXPECT_EQ(BOND_AROMATIC, mol.getBondOrder(0));
+    EXPECT_EQ(BOND_DOUBLE, mol.getBondOrder(1));
+}
+
+TEST_F(IndigoCoreDelocalizerTest, chargeOfASharedAtomStaysWhenTheOtherSystemCountsIt)
+{
+    // The terminal nitrogen on top: the system N=N counts the charge of the shared nitrogen.
+    Molecule mol;
+    addDiazomethane(mol, 0, 2);
+    const int group = addGroup(mol, {0, 1});
+
+    EXPECT_EQ(1, delocalize(mol));
+    EXPECT_EQ(0, groupOf(mol, group).charge());
+    EXPECT_EQ(1, mol.getAtomCharge(1));
+    EXPECT_EQ(BOND_AROMATIC, mol.getBondOrder(0));
+    expectImplicitH(mol, {2, 0, 0});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, radicalOfASharedAtomStaysWhenTheOtherSystemCountsIt)
+{
+    // C=P=C with a radical on the phosphorus; without coordinates the system of atoms 0 and 1 counts it, so
+    // for the system of atoms 1 and 2 it is the other system's.
+    Molecule mol;
+    mol.addAtom(ELEM_C);
+    mol.addAtom(ELEM_P);
+    mol.addAtom(ELEM_C);
+    mol.addBond(0, 1, BOND_DOUBLE);
+    mol.addBond(1, 2, BOND_DOUBLE);
+    mol.setAtomRadical(1, RADICAL_DOUBLET);
+    const int group = addGroup(mol, {1, 2});
+
+    EXPECT_EQ(1, delocalize(mol));
+    EXPECT_EQ(0, groupOf(mol, group).radical());
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(1));
+    EXPECT_EQ(BOND_AROMATIC, mol.getBondOrder(1));
 }

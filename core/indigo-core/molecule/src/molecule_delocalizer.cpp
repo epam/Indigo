@@ -36,17 +36,19 @@ namespace
     // Shown to the user as is.
     constexpr const char* ELECTRON_LOCALISATION_IMPOSSIBLE = "Electron localisation is not possible for this structure.";
 
-    struct AtomHydrogens
+    struct AtomState
     {
         int atom_idx;
+        int charge;
+        int radical;
         int implicit_h;
     };
 
     struct Delocalisation
     {
         const PiSystem* system;
-        std::vector<AtomHydrogens> hydrogens;
-        int radical = 0; // of the one radical atom, or 0
+        std::vector<AtomState> atoms; // as they are to be once the system is delocalised
+        int radical = 0;              // of the one radical atom, or 0
     };
 
     std::vector<bool> selectionMask(Molecule& mol, const Array<int>& selected_atoms)
@@ -67,12 +69,16 @@ namespace
         return std::all_of(system.atoms.begin(), system.atoms.end(), [&is_selected](int atom_idx) { return is_selected[atom_idx]; });
     }
 
-    bool groupHoldsOnlyThisSystem(const AttachmentGroup& group, int system_idx, const std::vector<int>& system_of_atom)
+    bool hasAtom(const std::vector<int>& ascending_atoms, int atom_idx)
     {
-        return std::all_of(group.atoms().begin(), group.atoms().end(), [&](int atom_idx) {
-            const int other_system = system_of_atom[atom_idx];
-            return other_system == -1 || other_system == system_idx;
-        });
+        return std::binary_search(ascending_atoms.begin(), ascending_atoms.end(), atom_idx);
+    }
+
+    // One group holds one pi system: of another system it may hold only an atom the two share.
+    bool groupHoldsOnlyThisSystem(const AttachmentGroup& group, const PiSystem& system, const std::vector<bool>& is_in_a_system)
+    {
+        return std::all_of(group.atoms().begin(), group.atoms().end(),
+                           [&](int atom_idx) { return !is_in_a_system[atom_idx] || hasAtom(system.atoms, atom_idx); });
     }
 
     // False when the hydrogens of an atom are unknown, as on an atom of invalid valence.
@@ -84,9 +90,16 @@ namespace
             const int implicit_h = mol.getImplicitH_NoThrow(atom_idx, -1);
             if (implicit_h < 0)
                 return false;
-            plan.hydrogens.push_back({atom_idx, implicit_h});
 
+            // The charge and the radical of a foreign atom are the other system's and stay on the atom.
             const int radical = mol.getAtomRadical_NoThrow(atom_idx, 0);
+            if (hasAtom(system.foreign_atoms, atom_idx))
+            {
+                plan.atoms.push_back({atom_idx, mol.getAtomCharge(atom_idx), radical, implicit_h});
+                continue;
+            }
+
+            plan.atoms.push_back({atom_idx, 0, 0, implicit_h});
             if (radical != 0)
                 plan.radical = radical;
         }
@@ -101,10 +114,10 @@ namespace
         // so the atoms get their own values last.
         for (int bond_idx : system.bonds)
             mol.setBondOrder(bond_idx, BOND_AROMATIC);
-        for (const AtomHydrogens& atom : plan.hydrogens)
+        for (const AtomState& atom : plan.atoms)
         {
-            mol.setAtomCharge(atom.atom_idx, 0);
-            mol.setAtomRadical(atom.atom_idx, 0);
+            mol.setAtomCharge(atom.atom_idx, atom.charge);
+            mol.setAtomRadical(atom.atom_idx, atom.radical);
             mol.setImplicitH(atom.atom_idx, atom.implicit_h);
         }
 
@@ -121,20 +134,19 @@ int MoleculeDelocalizer::delocalize(Molecule& mol, const Array<int>& selected_at
     MoleculePiSystems pi_systems(mol);
     const std::vector<PiSystem>& systems = pi_systems.systems();
 
-    std::vector<int> system_of_atom(mol.vertexEnd(), -1);
-    for (size_t system_idx = 0; system_idx < systems.size(); system_idx++)
-        for (int atom_idx : systems[system_idx].atoms)
-            system_of_atom[atom_idx] = static_cast<int>(system_idx);
+    std::vector<bool> is_in_a_system(mol.vertexEnd(), false);
+    for (const PiSystem& system : systems)
+        for (int atom_idx : system.atoms)
+            is_in_a_system[atom_idx] = true;
 
     std::vector<Delocalisation> plans;
-    for (size_t system_idx = 0; system_idx < systems.size(); system_idx++)
+    for (const PiSystem& system : systems)
     {
-        const PiSystem& system = systems[system_idx];
         if (system.attachment_group < 0 || !isWhollySelected(system, is_selected))
             continue;
 
         const AttachmentGroup& group = mol.attachment_groups.group(system.attachment_group);
-        if (group.radical() != 0 || !groupHoldsOnlyThisSystem(group, static_cast<int>(system_idx), system_of_atom))
+        if (group.radical() != 0 || !groupHoldsOnlyThisSystem(group, system, is_in_a_system))
             continue;
 
         if (system.radical_atoms > 1)
