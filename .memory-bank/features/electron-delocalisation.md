@@ -4,8 +4,8 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found. Delocalisation onto an attachment group, localisation back onto the
-     atoms, the API and the picture are not implemented yet. -->
+<!-- STUB: covers how pi systems are found and how they are delocalised. Localisation back onto the atoms, the
+     API and the picture are not implemented yet. -->
 
 ## Problem
 
@@ -16,7 +16,7 @@ atom, whether it can take part.
 
 ## Interface
 
-None outside the core yet: the pi systems are found for the operations above, which are not public.
+None outside the core yet: delocalisation, and the pi systems it works on, are not public.
 
 ## Expected behaviour
 
@@ -60,11 +60,34 @@ all of its atoms if one does, the sum of the charges of its atoms and the number
 without the foreign atoms, whether it has a triple bond, and whether it is already delocalised, that is, it has
 bonds and every one of them is aromatic.
 
+Delocalisation of a pi system, over a selection of atoms (an empty selection selects all of them):
+
+- WHEN every atom of a pi system is selected AND one attachment group holds all of them AND that group holds no
+  other pi system AND has no radical THEN the group takes the sum of the atom charges, added to the charge it
+  already has, and the radical of the system with its type; the atoms lose both, keep their hydrogen counts,
+  and every bond of the system becomes aromatic. A neutral system without a radical only gets aromatic bonds;
+  a triple bond becomes aromatic too. An aromatic atom whose degree does not tell its hydrogens, as a charged
+  carbon of a cyclopentadienide drawn with aromatic bonds, gets those of the Kekule structure of its ring.
+- One group holds one pi system: of another system it may hold only an atom the two share. WHEN an allene, a
+  ketene or carbon dioxide is held through one of its double bonds THEN that bond becomes aromatic and the
+  other stays double. WHEN all three atoms are in the group THEN neither system is delocalised.
+- WHEN an atom of the system is foreign to it — shared with a system that counts its charge and radical —
+  THEN the atom keeps both, and the group takes neither.
+- WHEN a pi system fails any of these conditions THEN it is left unchanged, and that is not an error.
+- WHEN a pi system that meets them has two or more atoms with a radical THEN the operation fails with
+  `Electron localisation is not possible for this structure.` and changes nothing, other pi systems
+  included.
+- WHEN a selected atom does not exist THEN the operation fails and changes nothing.
+- WHEN a system has already been delocalised THEN delocalising it again changes nothing.
+
+The result is the number of pi systems delocalised.
+
 ## Guarantees
 
 - Atoms and bonds of a system are in ascending index order, and systems are ordered by their atoms: by the
   lowest atom, then by the next one.
 - The answer is a snapshot of the molecule: any edit invalidates it.
+- Delocalisation keeps the total charge of atoms and groups and the number of radical electrons.
 
 ## Limitations
 
@@ -74,3 +97,5 @@ bonds and every one of them is aromatic.
   methoxy group on a cyclopentadienyl takes the system beyond its group.
 - A singlet carbene is counted with no empty orbital; it still joins through its radical.
 - A d- or f-block atom bonded to the core can join through its lone pairs.
+- A pi system with an atom whose hydrogen count cannot be worked out (an invalid valence, or an aromatic atom of
+  a ring with no Kekule structure whose count is not stored) is not delocalised.

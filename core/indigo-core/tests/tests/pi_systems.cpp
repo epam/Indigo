@@ -28,12 +28,13 @@
 
 #include <molecule/elements.h>
 #include <molecule/molecule.h>
-#include <molecule/molecule_attachment_groups.h>
 #include <molecule/molecule_pi_systems.h>
 
 #include "common.h"
+#include "pi_structures.h"
 
 using namespace indigo;
+using namespace pi_structures;
 
 class IndigoCorePiSystemsTest : public IndigoCoreTest
 {
@@ -59,13 +60,6 @@ protected:
         EXPECT_EQ(empty_orbital, counts.empty_orbital);
     }
 
-    static int addCharged(Molecule& mol, int element, int charge)
-    {
-        const int atom = mol.addAtom(element);
-        mol.setAtomCharge(atom, charge);
-        return atom;
-    }
-
     // Methyl carbon with one substituent of `element`; returns the substituent.
     static int addMethylSubstituent(Molecule& mol, int element, int charge)
     {
@@ -73,50 +67,6 @@ protected:
         const int substituent = addCharged(mol, element, charge);
         mol.addBond(carbon, substituent, BOND_SINGLE);
         return substituent;
-    }
-
-    // A ring of CH carbons joined by aromatic bonds.
-    static void makeAromaticRing(Molecule& mol, int size)
-    {
-        for (int i = 0; i < size; i++)
-            mol.addAtom(ELEM_C);
-        for (int i = 0; i < size; i++)
-            mol.addBond(i, (i + 1) % size, BOND_AROMATIC);
-        for (int i = 0; i < size; i++)
-            mol.setImplicitH(i, 1);
-    }
-
-    // A chain of carbons; bond i joins atom i and atom i + 1 with orders[i].
-    static void makeChain(Molecule& mol, const std::vector<int>& orders)
-    {
-        for (size_t i = 0; i <= orders.size(); i++)
-            mol.addAtom(ELEM_C);
-        for (size_t i = 0; i < orders.size(); i++)
-            mol.addBond(static_cast<int>(i), static_cast<int>(i) + 1, orders[i]);
-    }
-
-    // A ring of carbons; bond i joins atom i and atom (i + 1) % size with orders[i].
-    static void makeRing(Molecule& mol, const std::vector<int>& orders)
-    {
-        const int size = static_cast<int>(orders.size());
-        for (int i = 0; i < size; i++)
-            mol.addAtom(ELEM_C);
-        for (int i = 0; i < size; i++)
-            mol.addBond(i, (i + 1) % size, orders[i]);
-    }
-
-    // Cyclopentadienide: atoms 0..4, bonds 0..4, the charge on atom 4.
-    static void makeCyclopentadienide(Molecule& mol)
-    {
-        makeRing(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE});
-        mol.setAtomCharge(4, -1);
-    }
-
-    static int addGroup(Molecule& mol, const std::vector<int>& atoms)
-    {
-        const int group_idx = mol.attachment_groups.addGroup();
-        mol.attachment_groups.group(group_idx).setAtoms(atoms);
-        return group_idx;
     }
 
     static std::vector<MoleculePiSystems::PiSystem> systemsOf(Molecule& mol)
@@ -292,6 +242,7 @@ TEST_F(IndigoCorePiSystemsTest, aromaticHeteroatomsAreCounted)
     loadMolecule("c1ccncc1", pyridine);
     // N: 5 - 3 (Kekule bonds) = 2
     expectCounts(countsOf(pyridine, 3), 2, true, false);
+    EXPECT_EQ(0, MoleculePiSystems(pyridine).implicitHydrogens(3));
 
     Molecule thiophene;
     loadMolecule("c1ccsc1", thiophene);
@@ -305,7 +256,7 @@ TEST_F(IndigoCorePiSystemsTest, ringsWithAnExocyclicDoubleBondAreCounted)
     // Kekule structure, and every atom of the ring is counted from it.
     const int ring_size = 6;
     Molecule pyridone; // O=c1cccc[nH]1
-    makeAromaticRing(pyridone, ring_size);
+    addAromaticRing(pyridone, ring_size);
     const int carbonyl_carbon = 0;
     const int nitrogen = ring_size - 1;
     pyridone.resetAtom(nitrogen, ELEM_N);
@@ -355,7 +306,7 @@ TEST_F(IndigoCorePiSystemsTest, ringsWithAnExocyclicDoubleBondAreCounted)
 TEST_F(IndigoCorePiSystemsTest, aromaticAtomCountsItsKekuleBonds)
 {
     Molecule benzene;
-    makeAromaticRing(benzene, 6);
+    addAromaticRing(benzene, 6);
 
     // 4 - 3 (Kekule bonds) - 1 (H) = 0
     expectCounts(countsOf(benzene, 0), 0, false, false);
@@ -365,7 +316,7 @@ TEST_F(IndigoCorePiSystemsTest, aromaticAtomOfARingWithoutKekuleStructureIsNotCo
 {
     // The form a cyclopentadienyl takes once its charge has moved to the attachment group.
     Molecule mol;
-    makeAromaticRing(mol, 5);
+    addAromaticRing(mol, 5);
 
     EXPECT_FALSE(countsOf(mol, 0).remaining_electrons.has_value());
 }
@@ -373,7 +324,7 @@ TEST_F(IndigoCorePiSystemsTest, aromaticAtomOfARingWithoutKekuleStructureIsNotCo
 TEST_F(IndigoCorePiSystemsTest, substituentOfARingWithoutKekuleStructureIsCounted)
 {
     Molecule mol;
-    makeAromaticRing(mol, 5);
+    addAromaticRing(mol, 5);
     const int chlorine = mol.addAtom(ELEM_Cl);
     mol.addBond(0, chlorine, BOND_SINGLE);
     mol.setImplicitH(0, 0);
@@ -409,7 +360,7 @@ TEST_F(IndigoCorePiSystemsTest, pseudoatomIsNotCounted)
 TEST_F(IndigoCorePiSystemsTest, cyclopentadienideIsOneSystemOfItsFiveAtoms)
 {
     Molecule mol;
-    makeCyclopentadienide(mol);
+    addCyclopentadienide(mol);
 
     const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
     EXPECT_EQ(std::vector<int>({0, 1, 2, 3, 4}), system.atoms);
@@ -424,8 +375,8 @@ TEST_F(IndigoCorePiSystemsTest, cyclopentadienideIsOneSystemOfItsFiveAtoms)
 TEST_F(IndigoCorePiSystemsTest, groupHoldingTheWholeSystemIsReported)
 {
     Molecule mol;
-    makeCyclopentadienide(mol);
-    addGroup(mol, {2});
+    addCyclopentadienide(mol);
+    addGroup(mol, {0});
     const int ring_group = addGroup(mol, {0, 1, 2, 3, 4});
 
     EXPECT_EQ(ring_group, onlySystemOf(mol).attachment_group);
@@ -434,7 +385,7 @@ TEST_F(IndigoCorePiSystemsTest, groupHoldingTheWholeSystemIsReported)
 TEST_F(IndigoCorePiSystemsTest, methylsOfPentamethylcyclopentadienideStayOutside)
 {
     Molecule mol;
-    makeCyclopentadienide(mol);
+    addCyclopentadienide(mol);
     for (int ring_atom = 0; ring_atom < 5; ring_atom++)
         mol.addBond(ring_atom, mol.addAtom(ELEM_C), BOND_SINGLE);
 
@@ -444,7 +395,7 @@ TEST_F(IndigoCorePiSystemsTest, methylsOfPentamethylcyclopentadienideStayOutside
 TEST_F(IndigoCorePiSystemsTest, kekuleBenzeneIsNotDelocalised)
 {
     Molecule mol;
-    makeRing(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
+    addRing(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
 
     const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
     EXPECT_EQ(std::vector<int>({0, 1, 2, 3, 4, 5}), system.atoms);
@@ -454,7 +405,7 @@ TEST_F(IndigoCorePiSystemsTest, kekuleBenzeneIsNotDelocalised)
 TEST_F(IndigoCorePiSystemsTest, aromaticBenzeneIsDelocalised)
 {
     Molecule mol;
-    makeAromaticRing(mol, 6);
+    addAromaticRing(mol, 6);
 
     const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
     EXPECT_EQ(std::vector<int>({0, 1, 2, 3, 4, 5}), system.atoms);
@@ -465,7 +416,7 @@ TEST_F(IndigoCorePiSystemsTest, aromaticRingWithASubstituentInTheSystemIsNotDelo
 {
     // Phenolate: the oxygen joins through its lone pairs by a single bond.
     Molecule mol;
-    makeAromaticRing(mol, 6);
+    addAromaticRing(mol, 6);
     const int oxygen = addCharged(mol, ELEM_O, -1);
     mol.addBond(0, oxygen, BOND_SINGLE);
     mol.setImplicitH(0, 0);
@@ -479,7 +430,7 @@ TEST_F(IndigoCorePiSystemsTest, delocalisedCyclopentadienylIsFoundThroughItsArom
 {
     // The charge has moved to the attachment group; the ring has no Kekule structure.
     Molecule mol;
-    makeAromaticRing(mol, 5);
+    addAromaticRing(mol, 5);
     const int ring_group = addGroup(mol, {0, 1, 2, 3, 4});
     mol.attachment_groups.group(ring_group).setCharge(-1);
 
@@ -493,7 +444,7 @@ TEST_F(IndigoCorePiSystemsTest, delocalisedCyclopentadienylIsFoundThroughItsArom
 TEST_F(IndigoCorePiSystemsTest, allylAnionCarbanionJoinsThroughItsLonePair)
 {
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_SINGLE});
+    addChain(mol, {BOND_DOUBLE, BOND_SINGLE});
     mol.setAtomCharge(2, -1);
 
     const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
@@ -505,7 +456,7 @@ TEST_F(IndigoCorePiSystemsTest, allylAnionCarbanionJoinsThroughItsLonePair)
 TEST_F(IndigoCorePiSystemsTest, allylCationCarbocationJoinsThroughItsEmptyOrbital)
 {
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_SINGLE});
+    addChain(mol, {BOND_DOUBLE, BOND_SINGLE});
     mol.setAtomCharge(2, 1);
 
     const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
@@ -516,7 +467,7 @@ TEST_F(IndigoCorePiSystemsTest, allylCationCarbocationJoinsThroughItsEmptyOrbita
 TEST_F(IndigoCorePiSystemsTest, allylRadicalCarbonJoinsThroughItsRadical)
 {
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_SINGLE});
+    addChain(mol, {BOND_DOUBLE, BOND_SINGLE});
     mol.setAtomRadical(2, RADICAL_DOUBLET);
 
     const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
@@ -528,7 +479,7 @@ TEST_F(IndigoCorePiSystemsTest, allylRadicalCarbonJoinsThroughItsRadical)
 TEST_F(IndigoCorePiSystemsTest, propargylAnionHasATripleBond)
 {
     Molecule mol;
-    makeChain(mol, {BOND_TRIPLE, BOND_SINGLE});
+    addChain(mol, {BOND_TRIPLE, BOND_SINGLE});
     mol.setAtomCharge(2, -1);
 
     const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
@@ -539,7 +490,7 @@ TEST_F(IndigoCorePiSystemsTest, propargylAnionHasATripleBond)
 TEST_F(IndigoCorePiSystemsTest, enolateOxygenJoinsThroughItsLonePairs)
 {
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE});
+    addChain(mol, {BOND_DOUBLE});
     const int oxygen = addCharged(mol, ELEM_O, -1);
     mol.addBond(1, oxygen, BOND_SINGLE);
 
@@ -550,7 +501,7 @@ TEST_F(IndigoCorePiSystemsTest, carboxylateTakesBothOxygensButNotTheMethyl)
 {
     // Atoms: 0 methyl, 1 carboxyl carbon, 2 carbonyl oxygen, 3 O-.
     Molecule mol;
-    makeChain(mol, {BOND_SINGLE});
+    addChain(mol, {BOND_SINGLE});
     const int carbonyl = mol.addAtom(ELEM_O);
     mol.addBond(1, carbonyl, BOND_DOUBLE);
     const int oxide = addCharged(mol, ELEM_O, -1);
@@ -565,7 +516,7 @@ TEST_F(IndigoCorePiSystemsTest, carboxylateTakesBothOxygensButNotTheMethyl)
 TEST_F(IndigoCorePiSystemsTest, tropyliumIsOneSystemOfSevenAtoms)
 {
     Molecule mol;
-    makeRing(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE});
+    addRing(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE});
     mol.setAtomCharge(6, 1);
 
     const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
@@ -576,7 +527,7 @@ TEST_F(IndigoCorePiSystemsTest, tropyliumIsOneSystemOfSevenAtoms)
 TEST_F(IndigoCorePiSystemsTest, cyclooctatetraenideIsOneSystemWithTwoCharges)
 {
     Molecule mol;
-    makeRing(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE, BOND_SINGLE});
+    addRing(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE, BOND_SINGLE});
     mol.setAtomCharge(6, -1);
     mol.setAtomCharge(7, -1);
 
@@ -588,7 +539,7 @@ TEST_F(IndigoCorePiSystemsTest, cyclooctatetraenideIsOneSystemWithTwoCharges)
 TEST_F(IndigoCorePiSystemsTest, chlorineOfChlorocyclopentadienideTakesTheSystemOutOfItsGroup)
 {
     Molecule mol;
-    makeCyclopentadienide(mol);
+    addCyclopentadienide(mol);
     addGroup(mol, {0, 1, 2, 3, 4});
     const int chlorine = mol.addAtom(ELEM_Cl);
     mol.addBond(0, chlorine, BOND_SINGLE);
@@ -601,7 +552,7 @@ TEST_F(IndigoCorePiSystemsTest, chlorineOfChlorocyclopentadienideTakesTheSystemO
 TEST_F(IndigoCorePiSystemsTest, methoxyOxygenJoinsButItsMethylDoesNot)
 {
     Molecule mol;
-    makeCyclopentadienide(mol);
+    addCyclopentadienide(mol);
     const int oxygen = mol.addAtom(ELEM_O);
     mol.addBond(0, oxygen, BOND_SINGLE);
     mol.addBond(oxygen, mol.addAtom(ELEM_C), BOND_SINGLE);
@@ -613,7 +564,7 @@ TEST_F(IndigoCorePiSystemsTest, lonePairTwoBondsAwayStaysOutside)
 {
     // Allyl alcohol: the CH2 between the double bond and the OH brings nothing.
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_SINGLE});
+    addChain(mol, {BOND_DOUBLE, BOND_SINGLE});
     mol.addBond(2, mol.addAtom(ELEM_O), BOND_SINGLE);
 
     EXPECT_EQ(std::vector<int>({0, 1}), onlySystemOf(mol).atoms);
@@ -623,7 +574,7 @@ TEST_F(IndigoCorePiSystemsTest, saturatedCarbonSeparatesTwoSystemsOrderedByTheir
 {
     // Penta-1,4-diene.
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE});
+    addChain(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE});
 
     const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
     ASSERT_EQ(2u, systems.size());
@@ -635,7 +586,7 @@ TEST_F(IndigoCorePiSystemsTest, etherOxygenJoinsTwoDoubleBondsIntoOneSystem)
 {
     // Divinyl ether: atoms 0=1-O(4)-2=3.
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE});
+    addChain(mol, {BOND_DOUBLE});
     mol.addAtom(ELEM_C);
     mol.addAtom(ELEM_C);
     mol.addBond(2, 3, BOND_DOUBLE);
@@ -652,7 +603,7 @@ TEST_F(IndigoCorePiSystemsTest, hydrogenBondDoesNotJoinAnAtomToASystem)
 {
     // Formaldehyde and a water oxygen held by a hydrogen bond to the carbonyl oxygen.
     Molecule mol;
-    makeChain(mol, {});
+    addChain(mol, {});
     const int carbonyl = mol.addAtom(ELEM_O);
     mol.addBond(0, carbonyl, BOND_DOUBLE);
     mol.addBond(carbonyl, mol.addAtom(ELEM_O), _BOND_HYDROGEN);
@@ -663,7 +614,7 @@ TEST_F(IndigoCorePiSystemsTest, hydrogenBondDoesNotJoinAnAtomToASystem)
 TEST_F(IndigoCorePiSystemsTest, doubleBondToAPseudoatomMakesNoSystem)
 {
     Molecule mol;
-    makeChain(mol, {});
+    addChain(mol, {});
     const int pseudoatom = mol.addAtom(ELEM_PSEUDO);
     mol.setPseudoAtom(pseudoatom, "X");
     mol.addBond(0, pseudoatom, BOND_DOUBLE);
@@ -674,7 +625,7 @@ TEST_F(IndigoCorePiSystemsTest, doubleBondToAPseudoatomMakesNoSystem)
 TEST_F(IndigoCorePiSystemsTest, saturatedMoleculeHasNoSystems)
 {
     Molecule mol;
-    makeChain(mol, {BOND_SINGLE, BOND_SINGLE});
+    addChain(mol, {BOND_SINGLE, BOND_SINGLE});
     mol.addBond(1, mol.addAtom(ELEM_O), BOND_SINGLE);
 
     EXPECT_TRUE(systemsOf(mol).empty());
@@ -722,7 +673,7 @@ TEST_F(IndigoCorePiSystemsTest, zeroOrderBondDoesNotJoinAnAtomToASystem)
 TEST_F(IndigoCorePiSystemsTest, alleneIsTwoSystemsThatShareItsCentralCarbon)
 {
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    addChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
 
     const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
     ASSERT_EQ(2u, systems.size());
@@ -747,7 +698,7 @@ TEST_F(IndigoCorePiSystemsTest, everyDoubleBondOfACumuleneIsASystemOfItsTwoAtoms
 {
     // Butatriene: both inner carbons have two double bonds, and the bond between them joins no walk.
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE, BOND_DOUBLE});
+    addChain(mol, {BOND_DOUBLE, BOND_DOUBLE, BOND_DOUBLE});
 
     const std::vector<MoleculePiSystems::PiSystem> systems = systemsOf(mol);
     ASSERT_EQ(3u, systems.size());
@@ -792,7 +743,7 @@ TEST_F(IndigoCorePiSystemsTest, lonePairJoinsTheSystemOfItsOwnNeighbourOnly)
 {
     // Allenol, CH2=C=CH-OH: the oxygen joins through atom 2, which has one double bond.
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    addChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
     const int oxygen = mol.addAtom(ELEM_O);
     mol.addBond(2, oxygen, BOND_SINGLE);
 
@@ -818,7 +769,7 @@ TEST_F(IndigoCorePiSystemsTest, sharedAtomThatClosesARingIsInItsSystemOnce)
     // A three-membered ring C=C=C whose outer carbons are joined by a single bond: both double bonds of
     // the middle carbon lead into the same system.
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    addChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
     mol.addBond(0, 2, BOND_SINGLE);
 
     const MoleculePiSystems::PiSystem system = onlySystemOf(mol);
@@ -941,7 +892,7 @@ TEST_F(IndigoCorePiSystemsTest, secondAtomOnTheCanvasDecidesWhenTheFirstIsShared
     // Allenol, CH2=C=CH-OH, with the shared atom 1 on top and the oxygen above atom 0. The topmost atom of both
     // systems is the shared one, so the next one decides: the oxygen of {1, 2, 3} is above atom 0 of {0, 1}.
     Molecule mol;
-    makeChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
+    addChain(mol, {BOND_DOUBLE, BOND_DOUBLE});
     const int oxygen = mol.addAtom(ELEM_O);
     mol.addBond(2, oxygen, BOND_SINGLE);
     place(mol, 0, 0, 0);

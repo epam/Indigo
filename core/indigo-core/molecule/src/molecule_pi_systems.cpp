@@ -98,6 +98,31 @@ namespace
     {
         return std::count_if(bonds.begin(), bonds.end(), [&mol, order](int bond_idx) { return mol.getBondOrder(bond_idx) == order; });
     }
+
+    // The attachment groups of each atom, in the order the groups are iterated.
+    std::vector<std::vector<int>> groupsOfAtoms(Molecule& mol)
+    {
+        std::vector<std::vector<int>> groups_of_atom(mol.vertexEnd());
+        const MoleculeAttachmentGroups& groups = mol.attachment_groups;
+        for (int group_idx = groups.begin(); group_idx != groups.end(); group_idx = groups.next(group_idx))
+            for (int atom_idx : groups.group(group_idx).atoms())
+                groups_of_atom[atom_idx].push_back(group_idx);
+        return groups_of_atom;
+    }
+
+    // The first group, in the order the groups are iterated, that holds every one of the atoms; -1 when none does.
+    // Only the groups of the first atom can, so the cost is linear in the atoms and the groups each one is in.
+    int groupHoldingAll(const std::vector<int>& atoms, const std::vector<std::vector<int>>& groups_of_atom)
+    {
+        const auto is_in_group = [&groups_of_atom](int atom_idx, int group_idx) {
+            const std::vector<int>& groups = groups_of_atom[atom_idx];
+            return std::find(groups.begin(), groups.end(), group_idx) != groups.end();
+        };
+        for (int group_idx : groups_of_atom[atoms.front()])
+            if (std::all_of(atoms.begin(), atoms.end(), [&](int atom_idx) { return is_in_group(atom_idx, group_idx); }))
+                return group_idx;
+        return -1;
+    }
 }
 
 MoleculePiSystems::MoleculePiSystems(Molecule& mol) : _mol(mol)
@@ -155,8 +180,9 @@ void MoleculePiSystems::_findSystems()
 
     std::sort(_systems.begin(), _systems.end(), [](const PiSystem& first, const PiSystem& second) { return first.atoms < second.atoms; });
     _assignSharedAtoms(is_shared);
+    const std::vector<std::vector<int>> groups_of_atom = groupsOfAtoms(_mol);
     for (PiSystem& system : _systems)
-        _describeSystem(system);
+        _describeSystem(system, groups_of_atom);
 }
 
 // No walk starts from a shared atom, so a double bond between two of them is a system of its own.
@@ -272,7 +298,7 @@ MoleculePiSystems::PiSystem MoleculePiSystems::_collectSystem(int start_atom, co
     return system;
 }
 
-void MoleculePiSystems::_describeSystem(PiSystem& system) const
+void MoleculePiSystems::_describeSystem(PiSystem& system, const std::vector<std::vector<int>>& groups_of_atom) const
 {
     for (int atom_idx : system.atoms)
     {
@@ -286,19 +312,7 @@ void MoleculePiSystems::_describeSystem(PiSystem& system) const
 
     system.has_triple_bond = countBondsOfOrder(_mol, system.bonds, BOND_TRIPLE) > 0;
     system.delocalised = !system.bonds.empty() && countBondsOfOrder(_mol, system.bonds, BOND_AROMATIC) == system.bonds.size();
-    system.attachment_group = _groupContaining(system.atoms);
-}
-
-int MoleculePiSystems::_groupContaining(const std::vector<int>& atoms) const
-{
-    const MoleculeAttachmentGroups& groups = _mol.attachment_groups;
-    for (int group_idx = groups.begin(); group_idx != groups.end(); group_idx = groups.next(group_idx))
-    {
-        const AttachmentGroup& group = groups.group(group_idx);
-        if (std::all_of(atoms.begin(), atoms.end(), [&group](int atom_idx) { return group.hasAtom(atom_idx); }))
-            return group_idx;
-    }
-    return -1;
+    system.attachment_group = groupHoldingAll(system.atoms, groups_of_atom);
 }
 
 std::optional<int> MoleculePiSystems::_bondOrders(int atom_idx) const
@@ -311,18 +325,30 @@ std::optional<int> MoleculePiSystems::_bondOrders(int atom_idx) const
         return connectivity;
     }
 
-    const int kekule_connectivity = atom_idx < _kekule_connectivity.size() ? _kekule_connectivity[atom_idx] : 0;
+    const int kekule_connectivity = _kekuleConnectivity(atom_idx);
     if (kekule_connectivity == 0)
         return std::nullopt;
 
-    // The hydrogens of an aromatic atom whose degree does not tell them, as the nitrogen of pyridine, follow from its
-    // bonds in the Kekule structure of the ring.
+    const std::optional<int> implicit_h = implicitHydrogens(atom_idx);
+    if (!implicit_h)
+        return std::nullopt;
+    return kekule_connectivity + *implicit_h;
+}
+
+int MoleculePiSystems::_kekuleConnectivity(int atom_idx) const
+{
+    return atom_idx < _kekule_connectivity.size() ? _kekule_connectivity[atom_idx] : 0;
+}
+
+std::optional<int> MoleculePiSystems::implicitHydrogens(int atom_idx) const
+{
     int implicit_h = _mol.getImplicitH_NoThrow(atom_idx, -1);
-    if (implicit_h < 0)
+    const int kekule_connectivity = _kekuleConnectivity(atom_idx);
+    if (implicit_h < 0 && kekule_connectivity > 0)
         implicit_h = _mol.calcImplicitHForConnectivity(atom_idx, kekule_connectivity);
     if (implicit_h < 0)
         return std::nullopt;
-    return kekule_connectivity + implicit_h;
+    return implicit_h;
 }
 
 std::optional<int> MoleculePiSystems::remainingElectrons(int atom_idx) const
