@@ -50,6 +50,35 @@ IMPL_ERROR(CDXProperty, "CDX property");
 IMPL_ERROR(CDXMLElement, "CDXML element");
 IMPL_ERROR(CDXMLProperty, "CDXML property");
 
+namespace
+{
+    uint16_t readCDXUint16(const uint8_t* data)
+    {
+        return static_cast<uint16_t>(data[0] | (data[1] << 8));
+    }
+
+    uint32_t readCDXUint32(const uint8_t* data)
+    {
+        return readCDXUint16(data) | (static_cast<uint32_t>(readCDXUint16(data + sizeof(uint16_t))) << 16);
+    }
+
+    struct CDXStringLayout
+    {
+        uint16_t style_count;
+        size_t text_offset;
+    };
+
+    CDXStringLayout readCDXStringLayout(const uint8_t* data, size_t size)
+    {
+        if (size < sizeof(uint16_t))
+            throw CDXProperty::Error("truncated CDX string style count");
+        const auto count = readCDXUint16(data);
+        if (count > (size - sizeof(uint16_t)) / sizeof(CDXTextStyle))
+            throw CDXProperty::Error("truncated CDX string style table");
+        return {count, sizeof(uint16_t) + count * sizeof(CDXTextStyle)};
+    }
+}
+
 CDXProperty::CDXProperty(CDXElement* parent, uint16_t tag, const uint8_t* data, uint32_t size) : _parent(parent), _tag(tag), _data(data), _size(size)
 {
 }
@@ -134,8 +163,9 @@ std::string CDXProperty::formatValue(ECDXType cdx_type) const
     break;
     case ECDXType::CDXObjectID:
     case ECDXType::CDXUINT32: {
-        auto ptr32 = (uint32_t*)_data;
-        result = std::to_string(*ptr32);
+        if (_size < sizeof(uint32_t))
+            throw Error("truncated CDX 32-bit property");
+        result = std::to_string(readCDXUint32(_data));
     }
     break;
     case ECDXType::CDXObjectIDArray: {
@@ -149,17 +179,9 @@ std::string CDXProperty::formatValue(ECDXType cdx_type) const
     }
     break;
     case ECDXType::CDXString: {
-        // get raw string.
-        auto ptr16 = (uint16_t*)_data;
-        int offset = (*ptr16) * sizeof(CDXTextStyle) + sizeof(uint16_t);
-        uint32_t value_size = _size - offset;
-        if (value_size > 0)
-        {
-            return std::string((char*)(_data + offset), value_size);
-        }
-        return std::string();
+        const auto layout = readCDXStringLayout(_data, _size);
+        return std::string(reinterpret_cast<const char*>(_data + layout.text_offset), _size - layout.text_offset);
     }
-    break;
 
     case ECDXType::CDXFLOAT64: {
         auto pflt = (double*)_data;
@@ -415,24 +437,143 @@ std::string CDXProperty::parseCDXINT8(int8_t val) const
     return std::to_string(val);
 }
 
+std::string CDXStyleProperty::value() const
+{
+    auto style_prop = readCDXUint16(_data);
+    if (_prop_index == kCDXMLStyleSizeIndex)
+        style_prop /= kCDXMLSizeMultiplier;
+    return parseCDXUINT16(style_prop);
+}
+
+CDXElement::CDXElement(const void* data, size_t size) : _data(static_cast<const uint8_t*>(data)), _end(_data ? _data + size : nullptr)
+{
+    _tag = readTag(_data);
+}
+
+void CDXElement::requireBytes(const uint8_t* ptr, size_t size, const char* field) const
+{
+    if (!ptr || !_end || ptr > _end || size > static_cast<size_t>(_end - ptr))
+        throw Error("truncated CDX %s", field);
+}
+
+uint16_t CDXElement::readTag(const uint8_t*& ptr) const
+{
+    requireBytes(ptr, tag_size, "tag");
+    const auto tag = readCDXUint16(ptr);
+    ptr += tag_size;
+    return tag;
+}
+
+uint32_t CDXElement::readPropertySize(const uint8_t*& ptr) const
+{
+    requireBytes(ptr, sizeof(uint16_t), "property length");
+    uint32_t size = readCDXUint16(ptr);
+    ptr += sizeof(uint16_t);
+    if (size == 0xffff)
+    {
+        requireBytes(ptr, sizeof(uint32_t), "extended property length");
+        size = readCDXUint32(ptr);
+        ptr += sizeof(uint32_t);
+    }
+    requireBytes(ptr, size, "property payload");
+    return size;
+}
+
+const uint8_t* CDXElement::skipProperty(const uint8_t* ptr) const
+{
+    const auto size = readPropertySize(ptr);
+    return ptr + size;
+}
+
+const uint8_t* CDXElement::skipObject(const uint8_t* ptr) const
+{
+    size_t depth = 1;
+    requireBytes(ptr, id_size, "object ID");
+    ptr += id_size;
+    while (depth != 0)
+    {
+        const auto tag = readTag(ptr);
+        if (tag == 0)
+            --depth;
+        else if (tag < kCDXTag_Object)
+            ptr = skipProperty(ptr);
+        else
+        {
+            requireBytes(ptr, id_size, "object ID");
+            ptr += id_size;
+            ++depth;
+        }
+    }
+    return ptr;
+}
+
+std::unique_ptr<CDXProperty> CDXElement::getProperty(const uint8_t* ptr)
+{
+    auto tag = readTag(ptr);
+    while (tag >= kCDXTag_Object || tag == kCDXProp_Text)
+    {
+        ptr = tag == kCDXProp_Text ? skipProperty(ptr) : skipObject(ptr);
+        tag = readTag(ptr);
+    }
+    if (tag == 0)
+        return std::make_unique<CDXProperty>(this);
+    const auto size = readPropertySize(ptr);
+    return std::make_unique<CDXProperty>(this, tag, ptr, size);
+}
+
 std::unique_ptr<CDXElement> CDXElement::getChild(const uint8_t* ptr)
 {
-    uint16_t tag;
-    ptr = get_uint16_t(ptr, tag);
+    auto tag = readTag(ptr);
     while (tag > 0 && tag < kCDXTag_Object && tag != kCDXProp_Text)
     {
         ptr = skipProperty(ptr);
-        ptr = get_uint16_t(ptr, tag);
+        tag = readTag(ptr);
     }
     if (tag == 0)
         return std::make_unique<CDXElement>();
-    uint32_t new_size = _data_size - static_cast<uint32_t>(ptr - _data);
     if (tag == kCDXProp_Text)
     {
-        ptr = get_property_size(ptr, new_size);
-        return std::make_unique<CDXTextElement>(tag, ptr, new_size, 0);
+        const auto size = readPropertySize(ptr);
+        return std::make_unique<CDXTextElement>(tag, ptr, size, _end);
     }
-    return std::make_unique<CDXElement>(tag, ptr, new_size);
+    requireBytes(ptr, id_size, "object ID");
+    return std::make_unique<CDXElement>(tag, ptr, _end);
+}
+
+CDXTextElement::CDXTextElement(uint16_t tag, const uint8_t* data, uint32_t size, const uint8_t* end) : CDXElement(tag, data, end)
+{
+    requireBytes(data, size, "property payload");
+    const auto layout = readCDXStringLayout(data, size);
+    _style_count = layout.style_count;
+    _text_start = data + layout.text_offset;
+    _payload_end = data + size;
+}
+
+std::unique_ptr<BaseCDXElement> CDXTextElement::nextSiblingElement()
+{
+    if (_style_index + 1 < _style_count)
+    {
+        auto next = std::make_unique<CDXTextElement>(*this);
+        ++next->_style_index;
+        return next;
+    }
+    return getChild(_payload_end);
+}
+
+std::string CDXTextElement::getText()
+{
+    const auto text_size = static_cast<size_t>(_payload_end - _text_start);
+    size_t start = 0, end = text_size;
+    if (_style_count != 0)
+    {
+        const auto style = _data + sizeof(uint16_t) + _style_index * sizeof(CDXTextStyle);
+        start = readCDXUint16(style);
+        if (_style_index + 1 < _style_count)
+            end = readCDXUint16(style + sizeof(CDXTextStyle));
+        if (start > end || end > text_size)
+            throw CDXProperty::Error("invalid CDX text style offset");
+    }
+    return std::string(reinterpret_cast<const char*>(_text_start + start), end - start);
 }
 
 CDXReader::CDXReader(Scanner& scanner) : _scanner(scanner)
