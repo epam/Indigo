@@ -19,6 +19,7 @@
 #include "molecule/molecule_delocalizer.h"
 
 #include <algorithm>
+#include <optional>
 #include <vector>
 
 #include "molecule/molecule.h"
@@ -82,24 +83,24 @@ namespace
     }
 
     // False when the hydrogens of an atom are unknown, as on an atom of invalid valence.
-    bool planDelocalisation(Molecule& mol, const PiSystem& system, Delocalisation& plan)
+    bool planDelocalisation(Molecule& mol, const MoleculePiSystems& pi_systems, const PiSystem& system, Delocalisation& plan)
     {
         plan.system = &system;
         for (int atom_idx : system.atoms)
         {
-            const int implicit_h = mol.getImplicitH_NoThrow(atom_idx, -1);
-            if (implicit_h < 0)
+            const std::optional<int> implicit_h = pi_systems.implicitHydrogens(atom_idx);
+            if (!implicit_h)
                 return false;
 
             // The charge and the radical of a foreign atom are the other system's and stay on the atom.
             const int radical = mol.getAtomRadical_NoThrow(atom_idx, 0);
             if (hasAtom(system.foreign_atoms, atom_idx))
             {
-                plan.atoms.push_back({atom_idx, mol.getAtomCharge(atom_idx), radical, implicit_h});
+                plan.atoms.push_back({atom_idx, mol.getAtomCharge(atom_idx), radical, *implicit_h});
                 continue;
             }
 
-            plan.atoms.push_back({atom_idx, 0, 0, implicit_h});
+            plan.atoms.push_back({atom_idx, 0, 0, *implicit_h});
             if (radical != 0)
                 plan.radical = radical;
         }
@@ -153,7 +154,7 @@ int MoleculeDelocalizer::delocalize(Molecule& mol, const Array<int>& selected_at
             throw Error("%s", ELECTRON_LOCALISATION_IMPOSSIBLE);
 
         Delocalisation plan;
-        if (planDelocalisation(mol, system, plan))
+        if (planDelocalisation(mol, pi_systems, system, plan))
             plans.push_back(std::move(plan));
     }
 

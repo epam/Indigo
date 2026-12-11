@@ -258,6 +258,34 @@ TEST_F(IndigoCoreDelocalizerTest, delocalisingTwiceChangesNothingMore)
     EXPECT_EQ(-1, groupOf(mol, group).charge());
 }
 
+TEST_F(IndigoCoreDelocalizerTest, aromaticAtomGetsTheHydrogensOfItsKekuleStructure)
+{
+    // Cyclopentadienide drawn with aromatic bonds: the degree of the charged carbon does not tell its hydrogens.
+    Molecule mol;
+    const int carbanion = addAromaticRing(mol, 5) + 4;
+    mol.setAtomCharge(carbanion, -1);
+    ASSERT_EQ(-1, mol.getImplicitH_NoThrow(carbanion, -1));
+    const int group = addGroup(mol, {0, 1, 2, 3, 4});
+
+    EXPECT_EQ(1, delocalize(mol));
+    expectAtomsWithout(mol, {0, 1, 2, 3, 4});
+    expectImplicitH(mol, {1, 1, 1, 1, 1});
+    EXPECT_EQ(-1, groupOf(mol, group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, systemWithAnAtomOfInvalidValenceIsLeftUnchanged)
+{
+    // Ethylene whose first carbon has three more carbons: five bonds leave its hydrogens unknown.
+    Molecule mol;
+    const int carbon = addChain(mol, {BOND_DOUBLE});
+    for (int i = 0; i < 3; i++)
+        mol.addBond(carbon, mol.addAtom(ELEM_C), BOND_SINGLE);
+    addGroup(mol, {carbon, carbon + 1});
+
+    EXPECT_EQ(0, delocalize(mol));
+    expectBondOrders(mol, {0}, BOND_DOUBLE);
+}
+
 TEST_F(IndigoCoreDelocalizerTest, systemBeyondItsGroupIsLeftUnchanged)
 {
     // Chlorocyclopentadienide: the chlorine joins the pi system but not the group.

@@ -66,7 +66,8 @@ Delocalisation of a pi system, over a selection of atoms (an empty selection sel
   other pi system AND has no radical THEN the group takes the sum of the atom charges, added to the charge it
   already has, and the radical of the system with its type; the atoms lose both, keep their hydrogen counts,
   and every bond of the system becomes aromatic. A neutral system without a radical only gets aromatic bonds;
-  a triple bond becomes aromatic too.
+  a triple bond becomes aromatic too. An aromatic atom whose degree does not tell its hydrogens, as a charged
+  carbon of a cyclopentadienide drawn with aromatic bonds, gets those of the Kekule structure of its ring.
 - One group holds one pi system: of another system it may hold only an atom the two share. WHEN an allene, a
   ketene or carbon dioxide is held through one of its double bonds THEN that bond becomes aromatic and the
   other stays double. WHEN all three atoms are in the group THEN neither system is delocalised.
@@ -96,4 +97,5 @@ The result is the number of pi systems delocalised.
   methoxy group on a cyclopentadienyl takes the system beyond its group.
 - A singlet carbene is counted with no empty orbital; it still joins through its radical.
 - A d- or f-block atom bonded to the core can join through its lone pairs.
-- A pi system with an atom whose hydrogen count cannot be worked out (an invalid valence) is not delocalised.
+- A pi system with an atom whose hydrogen count cannot be worked out (an invalid valence, or an aromatic atom of
+  a ring with no Kekule structure whose count is not stored) is not delocalised.

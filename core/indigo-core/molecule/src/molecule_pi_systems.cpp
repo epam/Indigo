@@ -311,18 +311,30 @@ std::optional<int> MoleculePiSystems::_bondOrders(int atom_idx) const
         return connectivity;
     }
 
-    const int kekule_connectivity = atom_idx < _kekule_connectivity.size() ? _kekule_connectivity[atom_idx] : 0;
+    const int kekule_connectivity = _kekuleConnectivity(atom_idx);
     if (kekule_connectivity == 0)
         return std::nullopt;
 
-    // The hydrogens of an aromatic atom whose degree does not tell them, as the nitrogen of pyridine, follow from its
-    // bonds in the Kekule structure of the ring.
+    const std::optional<int> implicit_h = implicitHydrogens(atom_idx);
+    if (!implicit_h)
+        return std::nullopt;
+    return kekule_connectivity + *implicit_h;
+}
+
+int MoleculePiSystems::_kekuleConnectivity(int atom_idx) const
+{
+    return atom_idx < _kekule_connectivity.size() ? _kekule_connectivity[atom_idx] : 0;
+}
+
+std::optional<int> MoleculePiSystems::implicitHydrogens(int atom_idx) const
+{
     int implicit_h = _mol.getImplicitH_NoThrow(atom_idx, -1);
-    if (implicit_h < 0)
+    const int kekule_connectivity = _kekuleConnectivity(atom_idx);
+    if (implicit_h < 0 && kekule_connectivity > 0)
         implicit_h = _mol.calcImplicitHForConnectivity(atom_idx, kekule_connectivity);
     if (implicit_h < 0)
         return std::nullopt;
-    return kekule_connectivity + implicit_h;
+    return implicit_h;
 }
 
 std::optional<int> MoleculePiSystems::remainingElectrons(int atom_idx) const

@@ -72,6 +72,11 @@ namespace indigo
         // electrons and accepted dative bonds. A d- or f-block atom never has one here.
         bool hasEmptyOrbital(int atom_idx) const;
 
+        // Implicit hydrogens; those of an aromatic atom whose degree does not tell them, as the nitrogen of pyridine, follow
+        // from the Kekule structure of its ring. Empty when unknown: an invalid valence, or such an atom in a ring with no
+        // Kekule structure.
+        std::optional<int> implicitHydrogens(int atom_idx) const;
+
     private:
         // The first two atoms of a system in the order of BaseMolecule::isAtomBeforeOnCanvas; -1 for an atom it has not.
         struct FirstAtoms
@@ -82,6 +87,8 @@ namespace indigo
 
         // Including implicit hydrogens, an aromatic bond at its Kekule order; empty when unknown.
         std::optional<int> _bondOrders(int atom_idx) const;
+        // Connectivity of an aromatic atom in the Kekule structure of its ring; 0 for any other atom and when the ring has none.
+        int _kekuleConnectivity(int atom_idx) const;
 
         bool _bringsElectronsOrOrbital(int atom_idx) const;
         void _findSystems();

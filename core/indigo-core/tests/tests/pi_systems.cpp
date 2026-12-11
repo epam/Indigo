@@ -242,6 +242,7 @@ TEST_F(IndigoCorePiSystemsTest, aromaticHeteroatomsAreCounted)
     loadMolecule("c1ccncc1", pyridine);
     // N: 5 - 3 (Kekule bonds) = 2
     expectCounts(countsOf(pyridine, 3), 2, true, false);
+    EXPECT_EQ(0, MoleculePiSystems(pyridine).implicitHydrogens(3));
 
     Molecule thiophene;
     loadMolecule("c1ccsc1", thiophene);
