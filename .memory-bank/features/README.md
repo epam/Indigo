@@ -37,6 +37,8 @@ feature file must stay true across a refactor.
   layout and clean-up, and what Ketcher does not yet send
 - [implicit-hydrogen-position.md](./implicit-hydrogen-position.md) — the side of an atom symbol its implicit
   hydrogens are drawn on, where a radical and a charge stand next to them, and what that does to brackets
+- [electron-delocalisation.md](./electron-delocalisation.md) — pi systems: which atoms take part, how their
+  electrons are counted, what is reported for each system
 
 ## Worth writing next
 

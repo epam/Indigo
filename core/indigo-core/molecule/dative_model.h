@@ -33,7 +33,7 @@ namespace indigo
 
     // Element data for the dative-bond valence model (ticket #3617).
     //
-    // These two tables are used ONLY by the dative model. They deliberately disagree
+    // These two tables are used by the dative model and by the electron count of pi systems. They deliberately disagree
     // with the tables the rest of Indigo uses, and that divergence must be preserved:
     //
     //   electrons of Cu        Element::electrons()  -> 1  (old-style group number)
@@ -68,6 +68,16 @@ namespace indigo
         // do not add d-orbitals here without the spec owner's approval (Q2, won't-fix).
         // Returns 0 for element numbers outside [ELEM_MIN, ELEM_MAX).
         DLLEXPORT int valenceOrbitals(int elem);
+
+        struct BondBalance
+        {
+            int donor = 0;
+            int acceptor = 0;
+        };
+
+        // Dative bonds of an atom once each donor bond has cancelled one acceptor bond.
+        // The arrow runs from donor to acceptor: getEdge().beg is the donor side.
+        DLLEXPORT BondBalance bondBalance(Molecule& mol, int atom_idx);
     }
 
     // Valence contribution of dative bonds (ticket #3617).
