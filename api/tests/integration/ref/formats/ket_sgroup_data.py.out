@@ -5,7 +5,10 @@ data-keys-beyond-molfile-limits-saved.ket:SUCCEED
 *** Placement and display of KET 2.0, and the offset of a molfile ***
 data-placement-and-display-saved.ket:SUCCEED
 data-placement-and-display-2000.mol:SUCCEED
+data-placement-and-display-from-molfile.ket:SUCCEED
 data-placement-and-display-saved.ket:SUCCEED
+data-placement-and-display.cml:SUCCEED
+data-placement-and-display-from-cml.ket:SUCCEED
 *** Contexts of data, saved, cloned and merged ***
 data-contexts-saved.ket:SUCCEED
 data-contexts-saved.ket:SUCCEED
@@ -24,6 +27,7 @@ rejected-placement-not-boolean: molecule json loader: S-group #0 of molecule #0 
 rejected-tag-two-characters: molecule json loader: S-group #0 of molecule #0 has 'tag' "ab", which is not a single character
 rejected-x-four-decimals-lost: molecule json loader: S-group #0 of molecule #0 has 'x' 1234.5678, which cannot be kept to four decimals
 rejected-x-not-number: molecule json loader: S-group #0 of molecule #0 has 'x' "1.5", which is not a number
+rejected-y-not-number: molecule json loader: S-group #0 of molecule #0 has 'y' "1.5", which is not a number
 *** Values KET keeps and a molfile does not allow ***
 molfile-refuses-coordinate, V2000: molfile saver: data S-group 1: '-10000.0000' is not a valid coordinate of the value
 molfile-refuses-coordinate, V3000: molfile saver: data S-group 1: '-10000.0000' is not a valid coordinate of the value
@@ -45,6 +49,7 @@ objects-partial-and-any-operator-saved-2.1.ket:SUCCEED
 objects-written-by-indigo-saved-2.1.ket:SUCCEED
 objects-written-by-indigo-2000.mol:SUCCEED
 objects-written-by-indigo-from-molfile-2.1.ket:SUCCEED
+data-placement-and-display-saved-2.1.ket:SUCCEED
 data-placement-and-display-saved-2.1.ket:SUCCEED
 type-outside-names-saved-2.0.ket:SUCCEED
 type-outside-names-saved-2.1.ket:SUCCEED

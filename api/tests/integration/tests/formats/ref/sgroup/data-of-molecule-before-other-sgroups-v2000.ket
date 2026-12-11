@@ -55,10 +55,7 @@
                 "type": "DAT",
                 "atoms": [],
                 "fieldData": "of the molecule",
-                "fieldName": "note",
-                "x": 0.000,
-                "y": 0.000,
-                "display": true
+                "fieldName": "note"
             },
             {
                 "type": "SRU",
@@ -77,10 +74,7 @@
                     0
                 ],
                 "fieldData": "95 %",
-                "fieldName": "purity",
-                "x": 0.000,
-                "y": 0.000,
-                "display": true
+                "fieldName": "purity"
             }
         ]
     }

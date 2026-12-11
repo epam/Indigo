@@ -192,10 +192,7 @@
                 "type": "DAT",
                 "atoms": [],
                 "fieldData": "of the molecule",
-                "fieldName": "note",
-                "x": 0.000,
-                "y": 0.000,
-                "display": true
+                "fieldName": "note"
             },
             {
                 "type": "DAT",
@@ -203,10 +200,7 @@
                     0
                 ],
                 "fieldData": "on atom 2",
-                "fieldName": "note",
-                "x": 0.000,
-                "y": 0.000,
-                "display": true
+                "fieldName": "note"
             }
         ]
     }

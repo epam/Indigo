@@ -7,9 +7,11 @@
    14.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0
   1  2  1  0  0  0  0
   2  3  1  0  0  0  0
-M  STY  6   1 GEN   2 DAT   3 DAT   4 DAT   6 DAT   5 DAT
-M  SPL  1   6   1
-M  SLB  6   1   1   2   2   3   3   4   4   6   6   5   5
+M  STY  8   1 GEN   2 DAT   3 DAT   4 DAT   5 DAT   6 DAT  10 DAT   7 DAT
+M  STY  2   8 DAT   9 DAT
+M  SPL  1  10   1
+M  SLB  8   1   1   2   2   3   3   4   4   5   5   6   6  10  10   7   7
+M  SLB  2   8   8   9   9
 M  SCN  1   1 EU 
 M  SAL   1  2   2   3
 M  SBL   1  1   1
@@ -22,14 +24,30 @@ M  SDT   3 ATTACHED_BY_DATA_DETACHED
 M  SDD   3     5.0000    6.0000    AA    ALL  1       1  
 M  SED   3 1
 M  SAL   4  3   1   2   3
-M  SDT   4 PLACEMENT_TRUE_IS_ABSOLUTE                                           
-M  SDD   4     1.0000    2.0000    DA    ALL  1       1  
+M  SDT   4 DETACHED_BY_DATA_DETACHED                                            
+M  SDD   4     5.0000    6.0000    DA    ALL  1       1  
 M  SED   4 1
-M  SDT   6 RELATIVE_TO_PARENT_ATOMS                                             
-M  SDD   6     2.0000    2.0000    DR    ALL  1       1  
-M  SED   6 1
-M  SAL   5  1   1
-M  SDT   5                                                                      
-M  SDD   5     0.0000    0.0000    DA    ALL  1       1  
+M  SAL   5  3   1   2   3
+M  SDT   5 ATTACHED_WITHOUT_POSITION                                            
+M  SDD   5     0.0000    0.0000    AA    ALL  1       1  
 M  SED   5 1
+M  SAL   6  3   1   2   3
+M  SDT   6 PLACEMENT_TRUE_IS_ABSOLUTE                                           
+M  SDD   6     1.0000    2.0000    DA    ALL  1       1  
+M  SED   6 1
+M  SDT  10 RELATIVE_TO_PARENT_ATOMS                                             
+M  SDD  10     2.0000    2.0000    DR    ALL  1       1  
+M  SED  10 1
+M  SAL   7  1   1
+M  SDT   7 TAG_WITHOUT_POSITION                                                 
+M  SDD   7     0.0000    0.0000    DA    ALL  1    t  1  
+M  SED   7 1
+M  SAL   8  1   1
+M  SDT   8 CHARACTERS_WITHOUT_POSITION                                          
+M  SDD   8     0.0000    0.0000    DA      5  1       1  
+M  SED   8 1
+M  SAL   9  1   1
+M  SDT   9                                                                      
+M  SDD   9     0.0000    0.0000    DA    ALL  1       1  
+M  SED   9 1
 M  END

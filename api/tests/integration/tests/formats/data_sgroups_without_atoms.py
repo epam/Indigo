@@ -83,9 +83,13 @@ merged = indigo.createMolecule()
 merged.merge(mol)
 compare_diff(ref_path, ordered + ".mol", merged.molfile())
 compare_diff(ref_path, ordered + ".ket", mol.json())
-print("the same after the KET read back")
+# the file gives its data S-groups no display record, and KET writes no
+# display for such a value: read back, it is detached
+print("MOL of the KET read back")
 compare_diff(
-    ref_path, ordered + ".mol", indigo.loadMolecule(mol.json()).molfile()
+    ref_path,
+    ordered + "-ket.mol",
+    indigo.loadMolecule(mol.json()).molfile(),
 )
 # a monomer makes the first component and no molecule node: the data goes to
 # the first node there is, still before the data S-group on atom 1

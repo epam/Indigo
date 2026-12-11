@@ -2648,6 +2648,19 @@ all_features_mol-set-2000.mol:SUCCEED
 ****** A data type the molfile does not allow ********
 V2000: molfile saver: data S-group 2: 'TEXT' is not a valid field type
 V3000: molfile saver: data S-group 2: 'TEXT' is not a valid field type
+****** Display set through the API without coordinates ********
+new value as CML: <molecule id="sg1" atomRefs="a0" role="DataSgroup" fieldName="NAME" fieldData="value"/>
+as CML: <molecule id="sg1" atomRefs="a0" role="DataSgroup" fieldName="NAME" x="0" y="0" dataDetached="false" fieldData="value"/>
+setSGroupDisplay(attached): x=0.0, y=0.0, display=True
+new value as CML: <molecule id="sg1" atomRefs="a0" role="DataSgroup" fieldName="NAME" fieldData="value"/>
+as CML: <molecule id="sg1" atomRefs="a0" role="DataSgroup" fieldName="NAME" x="0" y="0" dataDetached="false" placement="Relative" fieldData="value"/>
+setSGroupLocation(relative): x=0.0, y=0.0, display=True, placement=False
+new value as CML: <molecule id="sg1" atomRefs="a0" role="DataSgroup" fieldName="NAME" fieldData="value"/>
+as CML: <molecule id="sg1" atomRefs="a0" role="DataSgroup" fieldName="NAME" x="0" y="0" dataDetached="false" tag="t" fieldData="value"/>
+setSGroupTag(t): x=0.0, y=0.0, display=True, tag=t
+new value as CML: <molecule id="sg1" atomRefs="a0" role="DataSgroup" fieldName="NAME" fieldData="value"/>
+as CML: <molecule id="sg1" atomRefs="a0" role="DataSgroup" fieldName="NAME" x="0" y="0" dataDetached="false" fieldData="value"/>
+setSGroupTagAlign(9): x=0.0, y=0.0, display=True
 ****** Find SGroups by properties ********
 
   -INDIGO-01000000002D

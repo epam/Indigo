@@ -132,6 +132,63 @@
                 ],
                 "fieldData": "1",
                 "dataFieldDescription": {
+                    "fieldName": "DETACHED_BY_DATA_DETACHED",
+                    "fieldValueType": "TEXT",
+                    "queryType": "DATA"
+                },
+                "dataDisplayInformation": {
+                    "position": {
+                        "x": 5.0,
+                        "y": 6.0
+                    },
+                    "display": "DETACHED",
+                    "placement": "ABSOLUTE",
+                    "displayUnits": false,
+                    "displayedChars": 0,
+                    "daspPosition": 1
+                },
+                "fieldName": "DETACHED_BY_DATA_DETACHED",
+                "x": 5.0,
+                "y": 6.0
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
+                "dataFieldDescription": {
+                    "fieldName": "ATTACHED_WITHOUT_POSITION",
+                    "fieldValueType": "TEXT",
+                    "queryType": "DATA"
+                },
+                "dataDisplayInformation": {
+                    "position": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "display": "ATTACHED",
+                    "placement": "ABSOLUTE",
+                    "displayUnits": false,
+                    "displayedChars": 0,
+                    "daspPosition": 1
+                },
+                "fieldName": "ATTACHED_WITHOUT_POSITION",
+                "x": 0.0,
+                "y": 0.0,
+                "display": true
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
+                "dataFieldDescription": {
                     "fieldName": "PLACEMENT_TRUE_IS_ABSOLUTE",
                     "fieldValueType": "TEXT",
                     "queryType": "DATA"
@@ -158,7 +215,7 @@
                 ],
                 "fieldData": "1",
                 "dataFieldDescription": {
-                    "fieldName": "",
+                    "fieldName": "TAG_WITHOUT_POSITION",
                     "fieldValueType": "TEXT",
                     "queryType": "DATA"
                 },
@@ -171,11 +228,53 @@
                     "placement": "ABSOLUTE",
                     "displayUnits": false,
                     "displayedChars": 0,
+                    "fieldTag": "t",
                     "daspPosition": 1
                 },
-                "fieldName": "",
+                "fieldName": "TAG_WITHOUT_POSITION",
                 "x": 0.0,
-                "y": 0.0
+                "y": 0.0,
+                "tag": "t"
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "1",
+                "dataFieldDescription": {
+                    "fieldName": "CHARACTERS_WITHOUT_POSITION",
+                    "fieldValueType": "TEXT",
+                    "queryType": "DATA"
+                },
+                "dataDisplayInformation": {
+                    "position": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "display": "DETACHED",
+                    "placement": "ABSOLUTE",
+                    "displayUnits": false,
+                    "displayedChars": 5,
+                    "daspPosition": 1
+                },
+                "fieldName": "CHARACTERS_WITHOUT_POSITION",
+                "x": 0.0,
+                "y": 0.0,
+                "displayedChars": 5
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "1",
+                "dataFieldDescription": {
+                    "fieldName": "",
+                    "fieldValueType": "TEXT",
+                    "queryType": "DATA"
+                },
+                "fieldName": ""
             },
             {
                 "type": "DAT",

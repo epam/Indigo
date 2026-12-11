@@ -91,10 +91,7 @@
                 "fieldData": "data,;:|{}$value",
                 "fieldName": "name,;:|{}$field",
                 "fieldType": "unit,;:|{}$text",
-                "queryOp": "query,;:|{}$op",
-                "x": 0.0,
-                "y": 0.0,
-                "display": true
+                "queryOp": "query,;:|{}$op"
             }
         ]
     }

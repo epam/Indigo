@@ -98,6 +98,31 @@
                     2
                 ],
                 "fieldData": "1",
+                "fieldName": "DETACHED_BY_DATA_DETACHED",
+                "x": 5.0,
+                "y": 6.0
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
+                "fieldName": "ATTACHED_WITHOUT_POSITION",
+                "x": 0.0,
+                "y": 0.0,
+                "display": true
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0,
+                    1,
+                    2
+                ],
+                "fieldData": "1",
                 "fieldName": "PLACEMENT_TRUE_IS_ABSOLUTE",
                 "x": 1.0,
                 "y": 2.0
@@ -108,9 +133,29 @@
                     0
                 ],
                 "fieldData": "1",
-                "fieldName": "",
+                "fieldName": "TAG_WITHOUT_POSITION",
                 "x": 0.0,
-                "y": 0.0
+                "y": 0.0,
+                "tag": "t"
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "1",
+                "fieldName": "CHARACTERS_WITHOUT_POSITION",
+                "x": 0.0,
+                "y": 0.0,
+                "displayedChars": 5
+            },
+            {
+                "type": "DAT",
+                "atoms": [
+                    0
+                ],
+                "fieldData": "1",
+                "fieldName": ""
             },
             {
                 "type": "DAT",
