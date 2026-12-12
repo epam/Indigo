@@ -1,11 +1,14 @@
 #include "molecule/mm_expand.h"
 
 #include "graph/graph.h"
+#include "layout/metalayout.h"
 #include "math/algebra.h"
 #include "molecule/ket_document.h"
 #include "molecule/molecule.h"
+#include "molecule/monomer_commons.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <map>
@@ -15,15 +18,23 @@
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace indigo
 {
     namespace
     {
-        constexpr float DEFAULT_DIMENSION = 3.f;
-        constexpr float CONNECTION_LENGTH = 1.f;
+        constexpr float FALLBACK_MONOMER_SPAN = 3.f;
+        constexpr float DEFAULT_ORIENTATION_WEIGHT = 1.f;
+        constexpr float PREFERRED_PORT_ORIENTATION_WEIGHT = 2.f;
+        constexpr float MIN_PRESERVED_LINK_LENGTH_FACTOR = 0.5f;
+        constexpr float MAX_PRESERVED_LINK_LENGTH_FACTOR = 2.f;
+        constexpr float MIN_BACKBONE_FORWARD_STEP = EPSILON * 2;
+        constexpr double FULL_TURN_RADIANS = 2.0 * M_PI;
+        constexpr double RING_START_ANGLE = M_PI / 2;
 
+        // The anchor is the atom that makes the bond. Leaving-group geometry guides orientation but is not a bond endpoint.
         struct Port
         {
             int atom;
@@ -33,12 +44,13 @@ namespace indigo
             std::vector<int> leaving_atoms;
         };
 
+        // One read-only geometry entry per template; each occurrence owns its own displayed copy and pose.
         struct Geometry
         {
             std::unique_ptr<TGroup> group;
             Vec2f center;
             std::unordered_map<std::string, Port> ports;
-            float dimension = DEFAULT_DIMENSION;
+            float dimension = FALLBACK_MONOMER_SPAN;
         };
 
         struct Neighbor
@@ -60,9 +72,11 @@ namespace indigo
             std::vector<Neighbor> neighbors;
             std::unordered_set<int> removed_atoms;
             bool movable = false;
+            // Layout uses a centered origin even when an identity transform leaves the displayed copy in template coordinates.
             bool centered_without_transform = false;
         };
 
+        // Recover the displayed template center from the stored KET pose before using it as a layout seed.
         Vec2f inputPosition(const Occurrence& item)
         {
             auto position = item.monomer->position().value_or(Vec2f(0, 0));
@@ -104,11 +118,11 @@ namespace indigo
                     leaving_atoms.assign(leaving->begin(), leaving->end());
                 result.ports.emplace(entry.first, Port{ap.attachment_atom(), anchor, leaving_point, outward, std::move(leaving_atoms)});
             }
-            auto left = leaving_positions.find("R1"), right = leaving_positions.find("R2");
+            auto left = leaving_positions.find(kAttachmentPointR1), right = leaving_positions.find(kAttachmentPointR2);
             if (left != leaving_positions.end() && right != leaving_positions.end())
-                result.dimension = std::max(CONNECTION_LENGTH, (right->second - left->second).length());
+                result.dimension = std::max(LayoutOptions::DEFAULT_BOND_LENGTH, (right->second - left->second).length());
             else if (leaving_positions.size() == 1)
-                result.dimension = std::max(CONNECTION_LENGTH, 2.f * (leaving_positions.begin()->second - result.center).length());
+                result.dimension = std::max(LayoutOptions::DEFAULT_BOND_LENGTH, 2.f * (leaving_positions.begin()->second - result.center).length());
             return result;
         }
 
@@ -123,13 +137,13 @@ namespace indigo
 
         std::optional<Vec2f> preferredDirection(const std::string& first, const std::string& second)
         {
-            if (first == "R2" && second == "R1")
+            if (first == kAttachmentPointR2 && second == kAttachmentPointR1)
                 return Vec2f(1, 0);
-            if (first == "R1" && second == "R2")
+            if (first == kAttachmentPointR1 && second == kAttachmentPointR2)
                 return Vec2f(-1, 0);
-            if (first == "R3" && second == "R1")
+            if (first == kAttachmentPointR3 && second == kAttachmentPointR1)
                 return Vec2f(0, -1);
-            if (first == "R1" && second == "R3")
+            if (first == kAttachmentPointR1 && second == kAttachmentPointR3)
                 return Vec2f(0, 1);
             return std::nullopt;
         }
@@ -147,7 +161,8 @@ namespace indigo
             for (auto flip : {Transformation::FlipType::none, Transformation::FlipType::vertical})
             {
                 float dot = 0, cross = 0;
-                auto fit = [&](Vec2f vector, const Vec2f& target, float weight = 1.f) {
+                // The summed dot and cross terms give the best rotation for this reflection via atan2.
+                auto fit = [&](Vec2f vector, const Vec2f& target, float weight = DEFAULT_ORIENTATION_WEIGHT) {
                     if (!vector.normalize())
                         return;
                     if (flip == Transformation::FlipType::vertical)
@@ -173,19 +188,19 @@ namespace indigo
                     }
                 if (backbone)
                 {
-                    const auto* r1 = findPort(occurrence, "R1");
-                    const auto* r2 = findPort(occurrence, "R2");
-                    const auto* r3 = findPort(occurrence, "R3");
+                    const auto* r1 = findPort(occurrence, kAttachmentPointR1);
+                    const auto* r2 = findPort(occurrence, kAttachmentPointR2);
+                    const auto* r3 = findPort(occurrence, kAttachmentPointR3);
                     if (r1 && r2)
                     {
                         axis = r2->anchor - r1->anchor;
                         Vec2f leaving_axis = r2->leaving.value_or(r2->anchor) - r1->leaving.value_or(r1->anchor);
                         if (is_zero(axis.lengthSqr()))
                             axis = leaving_axis;
-                        fit(leaving_axis, Vec2f(1, 0), 2.f);
+                        fit(leaving_axis, Vec2f(1, 0), PREFERRED_PORT_ORIENTATION_WEIGHT);
                     }
                     else if (const auto* port = r1 ? r1 : r2)
-                        fit(port->anchor - occurrence.geometry->center, Vec2f(r1 ? -1.f : 1.f, 0), 2.f);
+                        fit(port->anchor - occurrence.geometry->center, Vec2f(r1 ? -1.f : 1.f, 0), PREFERRED_PORT_ORIENTATION_WEIGHT);
                     if (r1 && r1->leaving)
                         fit(*r1->leaving - r1->anchor, Vec2f(-1, 0));
                     if (r2 && r2->leaving)
@@ -193,19 +208,20 @@ namespace indigo
                     if (r3)
                     {
                         Vec2f center = r1 && r2 ? (r1->anchor + r2->anchor) * 0.5f : occurrence.geometry->center;
-                        fit(r3->anchor - center, Vec2f(0, -1), 2.f);
+                        fit(r3->anchor - center, Vec2f(0, -1), PREFERRED_PORT_ORIENTATION_WEIGHT);
                     }
                 }
                 if (branch)
-                    if (const auto* r1 = findPort(occurrence, "R1"))
+                    if (const auto* r1 = findPort(occurrence, kAttachmentPointR1))
                     {
-                        fit(r1->anchor - occurrence.geometry->center, Vec2f(0, 1), 2.f);
+                        fit(r1->anchor - occurrence.geometry->center, Vec2f(0, 1), PREFERRED_PORT_ORIENTATION_WEIGHT);
                         fit(r1->outward, Vec2f(0, 1));
                     }
                 double score = HYPOT(static_cast<double>(dot), static_cast<double>(cross));
                 float rotation = ATAN2(cross, dot);
                 if (axis.normalize())
                 {
+                    // Lock the backbone axis to +X and use the remaining preferences only to score the pose.
                     if (flip == Transformation::FlipType::vertical)
                         axis.y = -axis.y;
                     rotation = -ATAN2(axis.y, axis.x);
@@ -231,10 +247,18 @@ namespace indigo
             return offset;
         }
 
+        void updateDisplayedPose(Occurrence& item)
+        {
+            // Wrap before checking for an identity transform: a full turn can change which origin is used.
+            if (item.movable && std::abs(item.transform.rotate) > _2FLOAT(M_PI))
+                item.transform.rotate = _2FLOAT(std::remainder(static_cast<double>(item.transform.rotate), FULL_TURN_RADIANS));
+            item.displayed = item.geometry->group->fragment->applyTransformation(item.transform, Vec2f(0, 0));
+            item.centered_without_transform = item.movable && !item.transform.hasTransformation();
+        }
+
         void setDisplayedPose(Occurrence& item, const Vec2f& anchor, const Port* port)
         {
-            item.displayed = item.geometry->group->fragment->applyTransformation(item.transform, Vec2f(0, 0));
-            item.centered_without_transform = !item.transform.hasTransformation();
+            updateDisplayedPose(item);
             item.position = anchor - portOffset(item, port);
         }
 
@@ -244,6 +268,7 @@ namespace indigo
             std::vector<std::pair<Vec2f, Vec2f>> bonds;
         };
 
+        // Collision checks use world-space geometry without the leaving atoms of occupied ports.
         Footprint footprint(const Occurrence& item)
         {
             Footprint result;
@@ -265,20 +290,20 @@ namespace indigo
 
         bool overlaps(const Footprint& first, const Footprint& second)
         {
-            constexpr float clearance = 0.25f;
+            constexpr float MIN_GEOMETRY_CLEARANCE = 0.25f;
             for (const auto& a : first.atoms)
             {
                 for (const auto& b : second.atoms)
-                    if ((a - b).lengthSqr() < clearance * clearance)
+                    if ((a - b).lengthSqr() < MIN_GEOMETRY_CLEARANCE * MIN_GEOMETRY_CLEARANCE)
                         return true;
                 for (const auto& bond : second.bonds)
-                    if (Vec2f::distPointSegment(a, bond.first, bond.second) < clearance)
+                    if (Vec2f::distPointSegment(a, bond.first, bond.second) < MIN_GEOMETRY_CLEARANCE)
                         return true;
             }
             for (const auto& bond : first.bonds)
             {
                 for (const auto& atom : second.atoms)
-                    if (Vec2f::distPointSegment(atom, bond.first, bond.second) < clearance)
+                    if (Vec2f::distPointSegment(atom, bond.first, bond.second) < MIN_GEOMETRY_CLEARANCE)
                         return true;
                 for (const auto& other : second.bonds)
                     if (Vec2f::segmentsIntersectInternal(bond.first, bond.second, other.first, other.second))
@@ -329,6 +354,7 @@ namespace indigo
             {
                 if (!acceptable[c])
                     continue;
+                // Judge the input layout by clearance and link length, not by the default orientation for new layouts.
                 Footprint links;
                 for (int v : chains[c])
                 {
@@ -349,12 +375,14 @@ namespace indigo
                         auto a = item.position + portOffset(item, edge.port);
                         auto b = next.position + portOffset(next, edge.opposite);
                         float length = (b - a).length();
-                        if (length < 0.5f * CONNECTION_LENGTH || length > 2.f * CONNECTION_LENGTH)
+                        if (length < MIN_PRESERVED_LINK_LENGTH_FACTOR * LayoutOptions::DEFAULT_BOND_LENGTH ||
+                            length > MAX_PRESERVED_LINK_LENGTH_FACTOR * LayoutOptions::DEFAULT_BOND_LENGTH)
                             acceptable[c] = false;
                         Footprint link;
                         link.bonds.emplace_back(a, b);
                         if (crosses(link, links))
                             acceptable[c] = false;
+                        // A link may touch its own endpoint fragments, but it must clear unrelated fragments.
                         for (int other : chains[c])
                             if (other == v || other == edge.index ? crosses(link, shapes[other]) : overlaps(link, shapes[other]))
                                 acceptable[c] = false;
@@ -368,7 +396,7 @@ namespace indigo
             {
                 auto faces = [&](int v, int partner) {
                     const auto& item = occurrences[v];
-                    const auto* port = findPort(item, "R1");
+                    const auto* port = findPort(item, kAttachmentPointR1);
                     if (!item.displayed || !port || shapes[v].atoms.empty() || shapes[partner].atoms.empty())
                         return false;
                     Vec2f center(0, 0), other(0, 0);
@@ -392,6 +420,7 @@ namespace indigo
                                     if (overlaps(shapes[v], shapes[w]))
                                         acceptable[d] = false;
             bool changed;
+            // Propagate a rejected layout across hydrogen links so paired strands can be laid out together.
             do
             {
                 changed = false;
@@ -416,6 +445,7 @@ namespace indigo
             }
         }
 
+        // Alternate terminal branches inside and outside, trying the opposite side if the preferred side is crowded.
         bool placeRingBranches(const std::vector<int>& order, const Vec2f& center, double radius, std::vector<Occurrence>& occurrences,
                                std::vector<bool>& placed, const std::vector<bool>& in_ring)
         {
@@ -426,7 +456,8 @@ namespace indigo
                 const auto& parent = occurrences[order[i]];
                 const auto& next = occurrences[order[(i + 1) % order.size()]];
                 occupied.push_back(footprint(parent));
-                links.bonds.emplace_back(parent.position + portOffset(parent, findPort(parent, "R2")), next.position + portOffset(next, findPort(next, "R1")));
+                links.bonds.emplace_back(parent.position + portOffset(parent, findPort(parent, kAttachmentPointR2)),
+                                         next.position + portOffset(next, findPort(next, kAttachmentPointR1)));
             }
 
             bool prefer_inside = false;
@@ -434,15 +465,15 @@ namespace indigo
             for (size_t i = 0; i < order.size(); ++i)
             {
                 auto& parent = occurrences[order[i]];
-                const auto* r3 = findPort(parent, "R3");
+                const auto* r3 = findPort(parent, kAttachmentPointR3);
                 for (const auto& edge : parent.neighbors)
                 {
                     auto& branch = occurrences[edge.index];
                     if (placed[edge.index] || in_ring[edge.index] || !branch.movable || !edge.port || edge.port != r3 || !edge.directed ||
                         edge.direction.y >= 0 || !edge.opposite || branch.neighbors.size() != 1)
                         continue;
-                    const auto* r1 = findPort(parent, "R1");
-                    const auto* r2 = findPort(parent, "R2");
+                    const auto* r1 = findPort(parent, kAttachmentPointR1);
+                    const auto* r2 = findPort(parent, kAttachmentPointR2);
                     Vec2f left = parent.position + portOffset(parent, r1), right = parent.position + portOffset(parent, r2);
                     auto saved_transform = parent.transform;
                     for (bool inside : {prefer_inside, !prefer_inside})
@@ -472,7 +503,7 @@ namespace indigo
                         branch.transform = {};
                         if (!is_zero(facing.lengthSqr()))
                             branch.transform.rotate = ATAN2(-direction.y, -direction.x) - ATAN2(facing.y, facing.x);
-                        auto endpoint = anchor + direction * CONNECTION_LENGTH;
+                        auto endpoint = anchor + direction * LayoutOptions::DEFAULT_BOND_LENGTH;
                         setDisplayedPose(branch, endpoint, edge.opposite);
                         auto child_shape = footprint(branch);
                         auto parent_shape = footprint(parent);
@@ -517,15 +548,16 @@ namespace indigo
             for (int i = cycle.begin(); i != cycle.end(); i = cycle.next(i))
                 members.insert(cycle[i]);
             const int start = *std::min_element(members.begin(), members.end());
+            // Recover the directed R2-to-R1 order; the graph's cycle order alone does not encode port direction.
             std::vector<int> order;
             std::vector<double> spans;
-            double diameter = CONNECTION_LENGTH;
+            double diameter = LayoutOptions::DEFAULT_BOND_LENGTH;
             int current = start;
             do
             {
                 const auto& item = occurrences[current];
-                const auto* r1 = findPort(item, "R1");
-                const auto* r2 = findPort(item, "R2");
+                const auto* r1 = findPort(item, kAttachmentPointR1);
+                const auto* r2 = findPort(item, kAttachmentPointR2);
                 if (!r1 || !r2)
                     return false;
                 int next = -1, incoming = 0;
@@ -553,6 +585,7 @@ namespace indigo
             if (current != start || order.size() != members.size())
                 return false;
 
+            // The rigid R1–R2 spans and the inter-monomer bonds are chords whose angles must add up to one turn.
             auto arc = [](double chord, double radius) { return 2 * std::asin(std::min(1.0, chord / (2 * radius))); };
             auto sweep = [&](double radius, double bond) {
                 double result = order.size() * arc(bond, radius);
@@ -560,51 +593,51 @@ namespace indigo
                     result += arc(span, radius);
                 return result;
             };
-            std::vector<int> branches;
-            for (int v : order)
-                for (const auto& edge : occurrences[v].neighbors)
-                    if (!members.count(edge.index) && !placed[edge.index] && edge.port && edge.port == findPort(occurrences[v], "R3") && edge.directed &&
-                        edge.direction.y < 0 && edge.opposite && occurrences[edge.index].movable && occurrences[edge.index].neighbors.size() == 1)
-                        branches.push_back(edge.index);
-
-            for (float spacing : {1.f, 1.5f, 2.f, 3.f, 4.f})
-            {
-                double bond = spacing * CONNECTION_LENGTH;
-                double max_chord = std::max(diameter, bond);
-                double low = max_chord / 2;
-                // If one template dominates the circumference, spread the extra distance across the links.
-                if (sweep(low, bond) <= 2 * M_PI)
+            auto bisect = [](double low, double high, auto raiseLowerBound) {
+                // A fixed budget bounds runtime even if rounding stalls progress. In exact arithmetic,
+                // 48 halvings leave roughly 3.6e-15 of the original interval width.
+                constexpr int BISECTION_ITERATIONS = 48;
+                for (int i = 0; i < BISECTION_ITERATIONS; ++i)
                 {
-                    double upper = diameter;
-                    for (int i = 0; i < 48; ++i)
-                    {
-                        double mid = (bond + upper) / 2;
-                        if (sweep(low, mid) <= 2 * M_PI)
-                            bond = mid;
-                        else
-                            upper = mid;
-                    }
-                    bond = std::min(diameter, upper + EPSILON * diameter);
-                }
-                double high = max_chord * order.size();
-                for (int i = 0; i < 48; ++i)
-                {
-                    double mid = (low + high) / 2;
-                    if (sweep(mid, bond) > 2 * M_PI)
+                    const double mid = (low + high) / 2;
+                    if (raiseLowerBound(mid))
                         low = mid;
                     else
                         high = mid;
                 }
+                return std::pair{low, high};
+            };
+            std::vector<int> branches;
+            for (int v : order)
+                for (const auto& edge : occurrences[v].neighbors)
+                    if (!members.count(edge.index) && !placed[edge.index] && edge.port && edge.port == findPort(occurrences[v], kAttachmentPointR3) &&
+                        edge.directed && edge.direction.y < 0 && edge.opposite && occurrences[edge.index].movable &&
+                        occurrences[edge.index].neighbors.size() == 1)
+                        branches.push_back(edge.index);
+
+            constexpr std::array RING_SPACING_MULTIPLIERS{1.f, 1.5f, 2.f, 3.f, 4.f};
+            for (float spacing : RING_SPACING_MULTIPLIERS)
+            {
+                double bond = spacing * LayoutOptions::DEFAULT_BOND_LENGTH;
+                const double max_chord = std::max(diameter, bond);
+                const double min_radius = max_chord / 2;
+                // If one template dominates the circumference, spread the extra distance across the links.
+                if (sweep(min_radius, bond) <= FULL_TURN_RADIANS)
+                {
+                    const double upper = bisect(bond, diameter, [&](double length) { return sweep(min_radius, length) <= FULL_TURN_RADIANS; }).second;
+                    bond = std::min(diameter, upper + EPSILON * diameter);
+                }
+                const auto [low, high] = bisect(min_radius, max_chord * order.size(), [&](double radius) { return sweep(radius, bond) > FULL_TURN_RADIANS; });
                 const double radius = (low + high) / 2;
-                double angle = M_PI / 2;
+                double angle = RING_START_ANGLE;
                 auto point = [&]() { return Vec2f(_2FLOAT(radius * std::cos(angle)), _2FLOAT(radius * std::sin(angle))); };
                 Vec2f mean(0, 0);
                 for (size_t i = 0; i < order.size(); ++i)
                 {
                     auto& item = occurrences[order[i]];
                     item.transform = {};
-                    const auto* r1 = findPort(item, "R1");
-                    const auto* r2 = findPort(item, "R2");
+                    const auto* r1 = findPort(item, kAttachmentPointR1);
+                    const auto* r2 = findPort(item, kAttachmentPointR2);
                     Vec2f left = point();
                     const double half_arc = arc(spans[i], radius) / 2;
                     Vec2f outward(_2FLOAT(std::cos(angle - half_arc)), _2FLOAT(std::sin(angle - half_arc)));
@@ -617,7 +650,7 @@ namespace indigo
                         axis = r2->leaving.value_or(r2->anchor) - r1->leaving.value_or(r1->anchor);
                     // For clockwise traversal the exterior is on the left of the R1-to-R2 chord.
                     Vec2f side = item.geometry->center - (r1->anchor + r2->anchor) * 0.5f;
-                    if (const auto* r3 = findPort(item, "R3"))
+                    if (const auto* r3 = findPort(item, kAttachmentPointR3))
                         side = r3->anchor - (r1->anchor + r2->anchor) * 0.5f;
                     if (Vec2f::cross(axis, side) < -EPSILON)
                     {
@@ -627,8 +660,7 @@ namespace indigo
                     Vec2f tangent(outward.y, -outward.x);
                     if (!is_zero(axis.length()))
                         item.transform.rotate = ATAN2(tangent.y, tangent.x) - ATAN2(axis.y, axis.x);
-                    item.displayed = item.geometry->group->fragment->applyTransformation(item.transform, Vec2f(0, 0));
-                    item.centered_without_transform = !item.transform.hasTransformation();
+                    updateDisplayedPose(item);
                     item.position = (left + right - portOffset(item, r1) - portOffset(item, r2)) * 0.5f;
                     mean += item.position;
                 }
@@ -636,8 +668,10 @@ namespace indigo
                 Vec2f translation = center - mean * (1.f / order.size());
                 for (int v : order)
                     occurrences[v].position += translation;
-                if (branches.empty() || placeRingBranches(order, translation, radius, occurrences, placed, in_ring) || is_equal(spacing, 4.f))
+                if (branches.empty() || placeRingBranches(order, translation, radius, occurrences, placed, in_ring) ||
+                    is_equal(spacing, RING_SPACING_MULTIPLIERS.back()))
                     break;
+                // Discard branch poses tied to this circle before retrying with longer backbone links.
                 for (int v : branches)
                 {
                     placed[v] = false;
@@ -704,9 +738,9 @@ namespace indigo
                     auto& item = occurrences[v];
                     item.position.scale(-1.f);
                     item.transform.rotate += _2FLOAT(M_PI);
-                    item.displayed = item.geometry->group->fragment->applyTransformation(item.transform, Vec2f(0, 0));
-                    item.centered_without_transform = !item.transform.hasTransformation();
+                    updateDisplayedPose(item);
                 }
+                // Use one translation for the whole strand: align paired R1 atoms on average, then leave a gap between visible bounds.
                 float dx = 0;
                 auto attachmentX = [&](int v) {
                     const auto& item = occurrences[v];
@@ -728,7 +762,7 @@ namespace indigo
                 for (int v : strands[lower])
                     for (const auto& p : footprint(occurrences[v]).atoms)
                         lower_top = std::max(lower_top, p.y);
-                Vec2f translation(dx, upper_bottom - lower_top - CONNECTION_LENGTH);
+                Vec2f translation(dx, upper_bottom - lower_top - LayoutOptions::DEFAULT_BOND_LENGTH);
                 for (int v : strands[lower])
                     occurrences[v].position += translation;
                 packed_links.push_back(group.second.front());
@@ -775,6 +809,7 @@ namespace indigo
                 box.upper.max(upper);
             }
             std::vector<int> packed;
+            // Treat components containing fixed occurrences as obstacles; shift each movable component only as far right as needed.
             for (int i = 0; i < count; ++i)
                 if (!bounds[i].movable)
                     packed.push_back(i);
@@ -790,11 +825,12 @@ namespace indigo
                     for (int j : packed)
                     {
                         const auto& other = bounds[j];
-                        if (box.lower.y >= other.upper.y + CONNECTION_LENGTH || box.upper.y <= other.lower.y - CONNECTION_LENGTH ||
-                            box.lower.x + box.shift >= other.upper.x + other.shift + CONNECTION_LENGTH ||
-                            box.upper.x + box.shift <= other.lower.x + other.shift - CONNECTION_LENGTH)
+                        if (box.lower.y >= other.upper.y + LayoutOptions::DEFAULT_BOND_LENGTH ||
+                            box.upper.y <= other.lower.y - LayoutOptions::DEFAULT_BOND_LENGTH ||
+                            box.lower.x + box.shift >= other.upper.x + other.shift + LayoutOptions::DEFAULT_BOND_LENGTH ||
+                            box.upper.x + box.shift <= other.lower.x + other.shift - LayoutOptions::DEFAULT_BOND_LENGTH)
                             continue;
-                        float shift = other.upper.x + other.shift + CONNECTION_LENGTH - box.lower.x;
+                        float shift = other.upper.x + other.shift + LayoutOptions::DEFAULT_BOND_LENGTH - box.lower.x;
                         if (shift > box.shift + EPSILON)
                         {
                             box.shift = shift;
@@ -846,6 +882,7 @@ namespace indigo
             }
         }
 
+        // Keep hydrogen links out of the covalent graph so they cannot create false rings.
         bool has_external_connections = false;
         std::vector<std::pair<int, int>> hydrogen_links;
         for (const auto& connection : mol.connections())
@@ -890,6 +927,7 @@ namespace indigo
         }
 
         preserveExistingChains(graph, hydrogen_links, occurrences);
+        // Place movable rings first. Already placed and fixed occurrences then seed the covalent walk.
         std::vector<bool> placed(ids.size()), ring_position(ids.size()), in_ring(ids.size());
         for (int c = 0, count = graph.sssrCount(); c < count; ++c)
         {
@@ -899,14 +937,14 @@ namespace indigo
             Vec2f center(0, 0);
             float radius = 0;
             bool free = true;
-            double step = 2 * M_PI / cycle.size();
+            double step = FULL_TURN_RADIANS / cycle.size();
             for (int i = cycle.begin(); i != cycle.end(); i = cycle.next(i))
             {
                 int v = cycle[i];
                 in_ring[v] = true;
                 free &= occurrences[v].movable && !placed[v];
                 center += occurrences[v].position;
-                float dimension = occurrences[v].geometry ? occurrences[v].geometry->dimension : DEFAULT_DIMENSION;
+                float dimension = occurrences[v].geometry ? occurrences[v].geometry->dimension : FALLBACK_MONOMER_SPAN;
                 radius = std::max(radius, _2FLOAT(dimension / (2 * std::sin(step / 2))));
             }
             if (!free)
@@ -934,10 +972,7 @@ namespace indigo
                 else if (item.monomer)
                     item.transform = item.monomer->getTransformation();
                 if (item.geometry)
-                {
-                    item.displayed = item.geometry->group->fragment->applyTransformation(item.transform, Vec2f(0, 0));
-                    item.centered_without_transform = item.movable && !item.transform.hasTransformation();
-                }
+                    updateDisplayedPose(item);
             }
             if (placed[i] || !item.movable)
             {
@@ -965,16 +1000,18 @@ namespace indigo
                     auto& next = occurrences[edge.index];
                     if (edge.directed)
                     {
+                        // Place attachment atom to attachment atom, not center to center.
                         auto offset = portOffset(item, edge.port) - portOffset(next, edge.opposite);
-                        float length = CONNECTION_LENGTH;
+                        float length = LayoutOptions::DEFAULT_BOND_LENGTH;
+                        // Keep the backbone centers in sequence order even when their port offsets oppose the link direction.
                         if (is_zero(edge.direction.y) && item.movable && !in_ring[current] && !in_ring[edge.index])
-                            length = std::max(length, EPSILON * 2 - Vec2f::dot(offset, edge.direction));
+                            length = std::max(length, MIN_BACKBONE_FORWARD_STEP - Vec2f::dot(offset, edge.direction));
                         next.position = item.position + offset + edge.direction * length;
                     }
                     else
                     {
-                        float du = item.geometry ? item.geometry->dimension : DEFAULT_DIMENSION;
-                        float dv = next.geometry ? next.geometry->dimension : DEFAULT_DIMENSION;
+                        float du = item.geometry ? item.geometry->dimension : FALLBACK_MONOMER_SPAN;
+                        float dv = next.geometry ? next.geometry->dimension : FALLBACK_MONOMER_SPAN;
                         next.position = item.position + edge.direction * ((du + dv) * 0.5f);
                     }
                     placed[edge.index] = true;
@@ -985,6 +1022,7 @@ namespace indigo
 
         if (!selected_only && !has_external_connections)
         {
+            // Join successfully arranged duplexes for packing only, after all ring and strand layout is finished.
             for (auto [a, b] : placeHydrogenPairedBranches(graph, hydrogen_links, in_ring, occurrences))
                 graph.addEdge(a, b);
             separateComponents(graph, occurrences);
@@ -994,6 +1032,7 @@ namespace indigo
             if (item.movable)
             {
                 setKetBoolProp(*item.monomer, expanded, true);
+                // Convert the centered layout origin back to the KET position for an untransformed template.
                 if (item.centered_without_transform)
                     item.position -= item.geometry->center;
                 item.monomer->setPosition(item.position);

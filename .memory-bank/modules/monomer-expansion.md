@@ -37,6 +37,8 @@ their orientation differs from the default for new layout.
 
 - `core/indigo-core/molecule/src/base_molecule_properties.cpp#BaseMolecule::applyTransformation`
   applies reflection before rotation. An identity transform does not center the source template.
+  Wrap new rotations to `[-π, π]` before building displayed geometry, since wrapping a full turn
+  can make the transform effectively identity. Preserved poses keep their original rotation.
 - `core/indigo-core/molecule/src/base_molecule_properties.cpp#BaseMolecule::getAtomBoundingBox`
   follows KET `expanded` (`DisplayOption::Expanded` in the molecule). For a resolved, unambiguous,
   nonempty expanded fragment, measure it after applying the occurrence transform and position.

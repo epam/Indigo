@@ -18,7 +18,7 @@ TEST_F(IndigoCoreTest, MonomerExpansionPreservesAcceptableChainsAndRepairsCollap
             "templates":[{"$ref":"monomerTemplate-T"}],"connections":[
                 {"connectionType":"single","endpoint1":{"monomerId":"a","attachmentPointId":"R2"},"endpoint2":{"monomerId":"b","attachmentPointId":"R1"}},
                 {"connectionType":"single","endpoint1":{"monomerId":"c","attachmentPointId":"R2"},"endpoint2":{"monomerId":"d","attachmentPointId":"R1"}}]},
-        "a":{"type":"monomer","id":"0","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":4},"transformation":{"rotate":1.5707963}},
+        "a":{"type":"monomer","id":"0","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":4},"transformation":{"rotate":7.8539816}},
         "b":{"type":"monomer","id":"1","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":6},"transformation":{"rotate":1.5707963}},
         "c":{"type":"monomer","id":"2","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":5}},
         "d":{"type":"monomer","id":"3","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":5}},
@@ -30,13 +30,14 @@ TEST_F(IndigoCoreTest, MonomerExpansionPreservesAcceptableChainsAndRepairsCollap
     KetDocumentJsonLoader loader;
     loader.parseJson(json, document);
     auto monomer = [&](const char* id) -> const KetMonomer& { return static_cast<const KetMonomer&>(*document.getMonomerById(id)); };
-    auto pose = monomer("0").getTransformation();
+    const Transformation poses[] = {monomer("0").getTransformation(), monomer("1").getTransformation()};
     for (int attempt = 0; attempt < 2; ++attempt)
     {
         SCOPED_TRACE(attempt);
         indigoExpand(document);
         for (const char* id : {"0", "1"})
         {
+            const auto& pose = poses[id[0] - '0'];
             EXPECT_FLOAT_EQ(12.f, monomer(id).position()->x);
             EXPECT_FLOAT_EQ(id[0] == '0' ? 4.f : 6.f, monomer(id).position()->y);
             EXPECT_FLOAT_EQ(pose.rotate, monomer(id).getTransformation().rotate);
@@ -178,7 +179,8 @@ TEST_F(IndigoCoreTest, MonomerExpansionPlacesRingAttachmentsClockwise)
         "branch-a":{"type":"monomer","id":"55","alias":"B","templateId":"B","position":{"x":2,"y":1}},
         "branch-c":{"type":"monomer","id":"66","alias":"B","templateId":"B","position":{"x":-2,"y":1}},
         "monomerTemplate-B":{"type":"monomerTemplate","id":"B","class":"Base","alias":"B",
-            "atoms":[{"label":"C","location":[0,0,0]}],
+            "atoms":[{"label":"C","location":[2,1,0]},{"label":"C","location":[2.5,1,0]}],
+            "bonds":[{"type":1,"atoms":[0,1]}],
             "attachmentPoints":[{"attachmentAtom":0,"type":"left"}]
         },
         "monomerTemplate-T":{"type":"monomerTemplate","id":"T","class":"CHEM","alias":"T",
@@ -198,6 +200,11 @@ TEST_F(IndigoCoreTest, MonomerExpansionPlacesRingAttachmentsClockwise)
         return displayed->getAtomXyz(atom).projectZ();
     };
     auto check_ring = [&]() {
+        for (const auto& id : document.monomersIds())
+        {
+            const auto& monomer = static_cast<const KetMonomer&>(*document.getMonomerById(id));
+            EXPECT_LE(std::abs(monomer.getTransformation().rotate), _2FLOAT(M_PI)) << id;
+        }
         std::vector<Vec2f> points;
         Vec2f center(0, 0);
         for (const char* id : {"11", "22", "33", "44"})

@@ -893,7 +893,7 @@
         "alias": "A",
         "templateId": "A___Adenine",
         "transformation": {
-            "rotate": -4.599218
+            "rotate": 1.683967
         }
     },
     "monomer2": {
@@ -964,7 +964,7 @@
         "alias": "T",
         "templateId": "T___Thymine",
         "transformation": {
-            "rotate": -5.437094
+            "rotate": 0.846092
         }
     },
     "monomer7": {
@@ -1049,7 +1049,7 @@
         "alias": "U",
         "templateId": "U___Uracil",
         "transformation": {
-            "rotate": -6.065412
+            "rotate": 0.217773
         }
     },
     "monomer13": {
@@ -1177,7 +1177,7 @@
         "alias": "T",
         "templateId": "T___Thymine",
         "transformation": {
-            "rotate": -3.866297
+            "rotate": 2.416888
         }
     },
     "monomer22": {
@@ -1247,7 +1247,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": -3.742442,
+            "rotate": 2.540743,
             "flip": "vertical"
         }
     },
@@ -1262,7 +1262,7 @@
         "alias": "U",
         "templateId": "U___Uracil",
         "transformation": {
-            "rotate": -4.494616
+            "rotate": 1.788570
         }
     },
     "monomer28": {
@@ -1285,12 +1285,12 @@
         "expanded": true,
         "position": {
             "x": 6.353187,
-            "y": -22.754942
+            "y": -22.754940
         },
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": 3.863829
+            "rotate": -2.419356
         }
     },
     "monomer30": {
@@ -1332,7 +1332,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": 1.912424,
+            "rotate": 1.912425,
             "flip": "vertical"
         }
     },
@@ -1341,13 +1341,13 @@
         "id": "33",
         "expanded": true,
         "position": {
-            "x": 3.410959,
+            "x": 3.410958,
             "y": -17.134205
         },
         "alias": "C",
         "templateId": "C___Cytosine",
         "transformation": {
-            "rotate": -5.122934
+            "rotate": 1.160251
         }
     },
     "monomer34": {
@@ -1375,7 +1375,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": 3.235511
+            "rotate": -3.047674
         }
     },
     "monomer36": {
@@ -1432,7 +1432,7 @@
         "alias": "G",
         "templateId": "G___Guanine",
         "transformation": {
-            "rotate": -5.541696
+            "rotate": 0.741489
         }
     },
     "monomer40": {
@@ -1559,7 +1559,7 @@
         "alias": "C",
         "templateId": "C___Cytosine",
         "transformation": {
-            "rotate": -3.552138
+            "rotate": 2.731047
         }
     },
     "monomer49": {
@@ -1639,12 +1639,12 @@
         "expanded": true,
         "position": {
             "x": -3.041478,
-            "y": 11.269751
+            "y": 11.269752
         },
         "alias": "G",
         "templateId": "G___Guanine",
         "transformation": {
-            "rotate": -3.970900
+            "rotate": 2.312285
         }
     },
     "monomer55": {
