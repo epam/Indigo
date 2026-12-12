@@ -62,16 +62,12 @@
         "type": "monomer",
         "id": "1",
         "position": {
-            "x": 4.482000,
-            "y": -1.250000
+            "x": 3.482000,
+            "y": -0.250000
         },
         "expanded": true,
         "transformation": {
             "rotate": -1.000000,
-            "shift": {
-                "x": -1.000000,
-                "y": 1.000000
-            },
             "flip": "horizontal"
         },
         "alias": "D",

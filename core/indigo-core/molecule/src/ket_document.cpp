@@ -151,6 +151,36 @@ void KetDocument::setOptions(const LoaderOptions& opts)
     _cached_molecule.reset(); // a stale conversion would keep the old model
 }
 
+void KetDocument::updateMolecule()
+{
+    if (!_cached_molecule)
+        return;
+
+    // The KET saver writes monomers in document order, and the molecule loader inserts them in that order.
+    auto id = _monomers_ids.begin();
+    for (int v : _cached_molecule->vertices())
+    {
+        if (!_cached_molecule->isTemplateAtom(v))
+            continue;
+        if (id == _monomers_ids.end())
+            throw Error("Cannot update molecule: monomer count changed");
+        const auto& monomer = *_monomers.at(*id++);
+        if (const auto& position = monomer.position())
+            _cached_molecule->setAtomXyz(v, position->x, position->y, 0.f);
+        if (monomer.monomerType() == KetBaseMonomer::MonomerType::Monomer)
+        {
+            const auto& occurrence = static_cast<const KetMonomer&>(monomer);
+            _cached_molecule->setTemplateAtomTransform(v, occurrence.getTransformation());
+            const auto display = !hasKetBoolProp(occurrence, expanded)     ? DisplayOption::Undefined
+                                 : isKetBoolPropTrue(occurrence, expanded) ? DisplayOption::Expanded
+                                                                           : DisplayOption::Contracted;
+            _cached_molecule->setTemplateAtomDisplayOption(v, display);
+        }
+    }
+    if (id != _monomers_ids.end())
+        throw Error("Cannot update molecule: monomer count changed");
+}
+
 BaseMolecule& KetDocument::getBaseMolecule()
 {
     if (!_cached_molecule)
@@ -172,6 +202,101 @@ BaseMolecule& KetDocument::getBaseMolecule()
     }
     return *_cached_molecule;
 }
+
+/* Commented for now. 2DO: Uncomment after full monomer-micromolecule layout integration
+for memory-bank:
+`core/indigo-core/molecule/src/ket_document.cpp#KetDocument::updateLayout` writes cached layout
+coordinates and bond stereo back to KET objects. Match bonds through each molecule node's local atom
+indices and preserve the wedge's starting endpoint; remove stale `stereo` when the cached bond has no
+direction. Both KET savers fold legacy shifts into `position`, preserving `rotate` and `flip`.
+
+void KetDocument::updateLayout()
+{
+    if (!_cached_molecule)
+        return;
+    auto id = _monomers_ids.begin();
+    std::vector<int> atoms;
+    for (int v : _cached_molecule->vertices())
+    {
+        if (!_cached_molecule->isTemplateAtom(v))
+        {
+            atoms.push_back(v);
+            continue;
+        }
+        if (id == _monomers_ids.end())
+            throw Error("Cannot update layout: monomer count changed");
+        auto& monomer = *_monomers.at(*id++);
+        monomer.setPosition(_cached_molecule->getAtomXyz(v));
+        if (monomer.monomerType() == KetBaseMonomer::MonomerType::Monomer)
+            static_cast<KetMonomer&>(monomer).setTransformation(_cached_molecule->getTemplateAtomTransform(v));
+    }
+    if (id != _monomers_ids.end())
+        throw Error("Cannot update layout: monomer count changed");
+    size_t atom_index = 0;
+    for (auto& molecule : _json_molecules.GetArray())
+    {
+        const size_t atom_offset = atom_index;
+        for (auto& atom : molecule["atoms"].GetArray())
+        {
+            if (atom_index == atoms.size())
+                throw Error("Cannot update layout: atom count changed");
+            const auto& pos = _cached_molecule->getAtomXyz(atoms[atom_index++]);
+            rapidjson::Value location(rapidjson::kArrayType);
+            location.PushBack(pos.x, _json_document.GetAllocator());
+            location.PushBack(pos.y, _json_document.GetAllocator());
+            location.PushBack(pos.z, _json_document.GetAllocator());
+            if (atom.HasMember("location"))
+                atom["location"] = std::move(location);
+            else
+                atom.AddMember("location", location, _json_document.GetAllocator());
+        }
+        if (!molecule.HasMember("bonds"))
+            continue;
+        for (auto& bond : molecule["bonds"].GetArray())
+        {
+            auto& endpoints = bond["atoms"];
+            if (endpoints.Size() != 2 || bond.HasMember("customQuery"))
+                continue;
+            const int first = endpoints[0].GetInt(), second = endpoints[1].GetInt();
+            const size_t atom_count = atom_index - atom_offset;
+            if (first < 0 || second < 0 || static_cast<size_t>(first) >= atom_count || static_cast<size_t>(second) >= atom_count)
+                throw Error("Cannot update layout: invalid bond endpoints");
+            const int begin = atoms[atom_offset + first];
+            const int index = _cached_molecule->findEdgeIndex(begin, atoms[atom_offset + second]);
+            if (index < 0)
+                throw Error("Cannot update layout: bond endpoints changed");
+
+            int stereo = BIOVIA_STEREO_NO;
+            if (_cached_molecule->cis_trans.isIgnored(index))
+                stereo = BIOVIA_STEREO_DOUBLE_CISTRANS;
+            else
+                switch (_cached_molecule->getBondDirection(index))
+                {
+                case BOND_UP:
+                    stereo = BIOVIA_STEREO_UP;
+                    break;
+                case BOND_DOWN:
+                    stereo = BIOVIA_STEREO_DOWN;
+                    break;
+                case BOND_EITHER:
+                    stereo = BIOVIA_STEREO_ETHER;
+                    break;
+                }
+
+            // Wedges are drawn from the first endpoint in KET.
+            if ((stereo == BIOVIA_STEREO_UP || stereo == BIOVIA_STEREO_DOWN || stereo == BIOVIA_STEREO_ETHER) && _cached_molecule->getEdge(index).beg != begin)
+                endpoints[0].Swap(endpoints[1]);
+
+            if (stereo == BIOVIA_STEREO_NO)
+                bond.EraseMember("stereo");
+            else if (bond.HasMember("stereo"))
+                bond["stereo"].SetInt(stereo);
+            else
+                bond.AddMember("stereo", stereo, _json_document.GetAllocator());
+        }
+    }
+}
+// */
 
 KetConnection& KetDocument::addConnection(const std::string& conn_type, KetConnectionEndPoint ep1, KetConnectionEndPoint ep2)
 {

@@ -264,6 +264,13 @@ of `rendering/` does not see a label turn from `CH3` to `H3C`: when the rule cha
 every PNG test stayed green on the old references. See
 [adr/implicit-hydrogen-side-one-rule-in-the-core.md](adr/implicit-hydrogen-side-one-rule-in-the-core.md).
 
+## Monomer expansion
+
+**A22 — Expanded monomer transforms belong to occurrences, not shared templates.**
+`core/indigo-core/molecule/src/mm_expand.cpp#indigoExpand` changes the occurrence's pose. Changing
+the template instead silently moves every occurrence that shares it. See
+[modules/monomer-expansion.md](modules/monomer-expansion.md) for layout and serialization details.
+
 ## Language & platform
 
 **A9 — C++17, no C++20.**

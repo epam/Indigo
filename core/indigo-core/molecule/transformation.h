@@ -124,9 +124,19 @@ namespace indigo
             return true;
         }
 
+        bool hasRotationOrFlip() const
+        {
+            return std::fabs(rotate) > EPS_ZERO || flip != FlipType::none;
+        }
+
+        bool hasShift() const
+        {
+            return std::fabs(shift.x) > EPS_ZERO || std::fabs(shift.y) > EPS_ZERO;
+        }
+
         const bool hasTransformation() const
         {
-            return std::fabs(rotate) > EPS_ZERO || std::fabs(shift.x) > EPS_ZERO || std::fabs(shift.y) > EPS_ZERO || flip != FlipType::none;
+            return hasRotationOrFlip() || hasShift();
         }
 
         float rotate;

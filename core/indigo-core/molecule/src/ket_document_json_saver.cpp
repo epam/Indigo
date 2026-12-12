@@ -327,7 +327,7 @@ void KetDocumentJsonSaver::saveMonomer(JsonWriter& writer, const KetMonomer& mon
     saveStr(writer, "alias", monomer.alias());
     saveStr(writer, "templateId", monomer.templateId());
     const auto& transform = monomer.getTransformation();
-    if (transform.rotate != 0 || transform.shift.x != 0 || transform.shift.y != 0)
+    if (transform.hasTransformation())
     {
         writer.Key("transformation");
         writer.StartObject();
@@ -348,7 +348,7 @@ void KetDocumentJsonSaver::saveMonomer(JsonWriter& writer, const KetMonomer& mon
         }
         if (transform.flip != Transformation::FlipType::none)
         {
-            writer.Key("shift");
+            writer.Key("flip");
             writer.String(transform.getFlip());
         }
         writer.EndObject(); // transform
