@@ -47,8 +47,8 @@ Loading a molfile or an SDF entry; `molfile()` / `saveMolfile` with the option `
 
 - V2000 ⇄ V3000, `clone()`, `merge` and the components of a structure keep the repeat pattern, the bracket style and
   the label.
-- KET keeps the repeat pattern of every type above and the round brackets of every type but a data S-group
-  ([ket-sgroups.md](ket-sgroups.md)).
+- KET keeps the repeat pattern of every type above and the round brackets of every type but a data S-group; it
+  keeps the label of a repeating unit and a superatom only ([ket-sgroups.md](ket-sgroups.md)).
 
 ## Limitations
 

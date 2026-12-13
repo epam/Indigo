@@ -36,11 +36,15 @@ brackets-on-data-sgroup-2000.mol:SUCCEED
 brackets-on-data-sgroup-3000.mol:SUCCEED
 *** A query component takes no bracket type ***
 brackets-on-query-component.ket:SUCCEED
+*** Curly brackets to CDXML and CML, which write them square ***
+polymer-types-curly-brackets.cdxml:SUCCEED
+polymer-types-curly-brackets.cml:SUCCEED
 *** A bracket style KET has no name for ***
-bracket-styles-v3000.ket:SUCCEED
 bracket-styles-v3000-style-5.ket:SUCCEED
 *** Input that is rejected ***
+rejected-type-unknown: molecule json loader: S-group #0 of molecule #0 has type 'XXX', which is not a KET S-group type
 rejected-bracket-type-unknown: molecule json loader: S-group #0 of molecule #0 has 'brackets.opening.type' "round", which is not a bracket type
+rejected-closing-type-unknown: molecule json loader: S-group #0 of molecule #0 has 'brackets.closing.type' "round", which is not a bracket type
 rejected-branch-type-unknown: molecule json loader: S-group #0 of molecule #0 has 'brackets.branch.type' "round", which is not a bracket type
 rejected-bracket-type-not-string: molecule json loader: S-group #0 of molecule #0 has 'brackets.opening.type' 1, which is not a string
 rejected-brackets-not-object: molecule json loader: S-group #0 of molecule #0 has 'brackets' that is not an object

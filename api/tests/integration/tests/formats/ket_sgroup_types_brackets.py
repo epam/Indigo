@@ -68,7 +68,7 @@ for v2000_file, v3000_file in [
         print("read from %s" % filename)
         check(filename, lambda name: mol_to_ket_to_mol(name, v2000_file))
 
-# data S-groups with round brackets: KET keeps no bracket type for them
+# data S-groups with round brackets: KET keeps no brackets for them
 filename = "data-sgroups-round-brackets-v2000"
 check(filename, lambda name: mol_to_ket_to_mol(name, name))
 
@@ -78,9 +78,9 @@ for filename in [
     # them square
     "polymer-types-curly-brackets",
     "polymer-types-without-connectivity",
-    # square brackets written out, brackets without a type, an opening and
-    # a closing bracket of different types, an opening bracket alone, and
-    # round brackets with a branch bracket and positions
+    # square brackets written out, round brackets, brackets without a
+    # type, an opening and a closing bracket of different types, an opening
+    # bracket alone, and round brackets with a branch bracket and positions
     "bracket-type-forms",
     # the subtype Ketcher writes for these types, which only a copolymer
     # takes
@@ -102,10 +102,18 @@ check(
     ),
 )
 
+print("*** Curly brackets to CDXML and CML, which write them square ***")
+filename = "polymer-types-curly-brackets"
+mol = indigo.loadMoleculeFromFile(path(filename + ".ket"))
+check(
+    filename,
+    lambda name: compare_diff(ref_path, name + ".cdxml", mol.cdxml()),
+)
+check(filename, lambda name: compare_diff(ref_path, name + ".cml", mol.cml()))
+
 print("*** A bracket style KET has no name for ***")
 filename = "bracket-styles-v3000"
 mol = indigo.loadMoleculeFromFile(path(filename + ".mol"))
-check(filename, lambda name: compare_diff(ref_path, name + ".ket", mol.json()))
 mol.getRepeatingUnit(0).setSGroupBrackets(
     5, 0.433, -0.5, 0.433, 1.0, 2.165, 1.0, 2.165, -0.5
 )
@@ -116,7 +124,9 @@ check(
 
 print("*** Input that is rejected ***")
 for filename in [
+    "rejected-type-unknown",
     "rejected-bracket-type-unknown",
+    "rejected-closing-type-unknown",
     "rejected-branch-type-unknown",
     "rejected-bracket-type-not-string",
     "rejected-brackets-not-object",

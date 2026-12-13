@@ -1468,8 +1468,7 @@ namespace
         return brk_style;
     }
 
-    // An S-group keeps one bracket style: that of its opening and closing brackets when they agree, square otherwise.
-    // The branch bracket is checked but not kept, and no position is read.
+    // An S-group holds one bracket style, so brackets of different types read as square; bracket positions are not read
     int readBracketStyle(const Value& brackets, const std::string& name)
     {
         using Error = MoleculeJsonLoader::Error;
@@ -1704,8 +1703,7 @@ void MoleculeJsonLoader::parseSGroups(const rapidjson::Value& sgroups, BaseMolec
 
         if (SGroup::typeHasConnectivity(sg_type) && s.HasMember(KetKeyConnectivity))
             sgroup.connectivity = SGroup::getConnectivity(s[KetKeyConnectivity].GetString());
-        if (entry.brk_style != SGroup::BRACKET_STYLE_SQUARE)
-            sgroup.brk_style = entry.brk_style;
+        sgroup.brk_style = entry.brk_style;
 
         // add specific parameters
         switch (sg_type)

@@ -76,8 +76,8 @@ namespace indigo
     inline constexpr const char* KetKeyMultiplier = "mul";
     inline constexpr const char* KetSGroupQueryComponent = "queryComponent"; // value of KetKeyType, a query feature
 
-    // The brackets of an S-group other than a data S-group or a query component, since KET 2.1. Each bracket carries
-    // its KetKeyType, one of the names below; an absent bracket or type is square.
+    // The brackets of an S-group other than a data S-group or a query component. Each bracket carries its KetKeyType,
+    // one of the names below; an absent bracket or type is square.
     inline constexpr const char* KetKeyBrackets = "brackets";
     inline constexpr const char* KetKeyOpening = "opening";
     inline constexpr const char* KetKeyClosing = "closing";

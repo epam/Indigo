@@ -60,9 +60,7 @@
                     1
                 ],
                 "fieldData": "x",
-                "fieldName": "note",
-                "x": 0.000,
-                "y": 0.000
+                "fieldName": "note"
             }
         ]
     },
@@ -117,9 +115,7 @@
                     1
                 ],
                 "fieldData": "x",
-                "fieldName": "note",
-                "x": 0.000,
-                "y": 0.000
+                "fieldName": "note"
             }
         ]
     }

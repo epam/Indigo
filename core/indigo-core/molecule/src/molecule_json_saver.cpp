@@ -177,7 +177,7 @@ static void saveSGroupAtoms(const Array<int>& atoms, JsonWriter& writer)
     writer.EndArray();
 }
 
-// Square brackets, and a style KET has no name for, are written without the key, as KET was before it
+// KET reads a group without the key as square, so square brackets are not written
 static void saveBrackets(const SGroup& sgroup, JsonWriter& writer)
 {
     const int brk_style = sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE);

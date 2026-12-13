@@ -79,8 +79,9 @@ Export:
 - WHEN an S-group has no brackets THEN they are computed first, by the rules of
   [sgroup-brackets.md](./sgroup-brackets.md). A group whose atoms all stand at one point gets none: it is written
   without bracket graphics, with all its crossing bonds together.
-- Each bracket is written as a bracket graphic, `Square` or `Round` by the style, and the group refers to it with
-  the crossing bonds that pass through it; a crossing bond that crosses no bracket goes with the nearest one.
+- Each bracket is written as a bracket graphic, `Round` for round brackets and `Square` for any other style, curly
+  included, and the group refers to it with the crossing bonds that pass through it; a crossing bond that crosses no
+  bracket goes with the nearest one.
 - A bracket graphic runs so that the inside of the group, the middle of all its brackets, lies on the right of the
   way from its first end to its second, page y down, whatever order the S-group stores: so ChemDraw writes them, the
   opening bracket upwards and the closing one downwards. A group with one bracket keeps its order.
@@ -93,7 +94,8 @@ Export:
 - MOL V3000 → CDXML or CDX → MOL V3000 and KET → CDXML or CDX → KET keep, for every S-group of the five types with
   atoms: type, copolymer subtype, label, repeat pattern, component order, parent (but for the groups of a loop of
   parents), atoms and crossing bonds. The MOL round trips keep the brackets and their style too, each bracket turned
-  so that the inside of its group lies on its right; the drawing as a whole may come back shifted.
+  so that the inside of its group lies on its right; the drawing as a whole may come back shifted. The KET round
+  trips keep round brackets round since Indigo 1.52; curly ones come back square.
 - A file with neither bracketed groups nor bracket graphics is read as before, and a structure without S-groups of
   the five types is written as before. A bracket graphic alone can now fail a load that used to pass: the error
   cases above.
