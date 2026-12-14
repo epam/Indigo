@@ -99,7 +99,7 @@ namespace
         return std::count_if(bonds.begin(), bonds.end(), [&mol, order](int bond_idx) { return mol.getBondOrder(bond_idx) == order; });
     }
 
-    // The attachment groups of each atom, in the order the groups are iterated.
+    // The attachment groups of each atom, ascending: the groups are iterated in index order.
     std::vector<std::vector<int>> groupsOfAtoms(Molecule& mol)
     {
         std::vector<std::vector<int>> groups_of_atom(mol.vertexEnd());
@@ -110,13 +110,13 @@ namespace
         return groups_of_atom;
     }
 
-    // The first group, in the order the groups are iterated, that holds every one of the atoms; -1 when none does.
-    // Only the groups of the first atom can, so the cost is linear in the atoms and the groups each one is in.
+    // The first group, in index order, that holds every one of the atoms; -1 when none does. Only the groups of the first
+    // atom can, so a system costs its atoms times the groups of its first atom times the logarithm of the groups of an atom.
     int groupHoldingAll(const std::vector<int>& atoms, const std::vector<std::vector<int>>& groups_of_atom)
     {
         const auto is_in_group = [&groups_of_atom](int atom_idx, int group_idx) {
             const std::vector<int>& groups = groups_of_atom[atom_idx];
-            return std::find(groups.begin(), groups.end(), group_idx) != groups.end();
+            return std::binary_search(groups.begin(), groups.end(), group_idx);
         };
         for (int group_idx : groups_of_atom[atoms.front()])
             if (std::all_of(atoms.begin(), atoms.end(), [&](int atom_idx) { return is_in_group(atom_idx, group_idx); }))

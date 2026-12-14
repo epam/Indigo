@@ -38,7 +38,7 @@ feature file must stay true across a refactor.
 - [implicit-hydrogen-position.md](./implicit-hydrogen-position.md) — the side of an atom symbol its implicit
   hydrogens are drawn on, where a radical and a charge stand next to them, and what that does to brackets
 - [electron-delocalisation.md](./electron-delocalisation.md) — pi systems: which atoms take part, how their
-  electrons are counted, what is reported for each system
+  electrons are counted, what is reported for each system, and how a system is delocalised onto its attachment group
 
 ## Worth writing next
 

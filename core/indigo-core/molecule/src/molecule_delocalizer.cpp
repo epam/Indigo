@@ -34,7 +34,7 @@ namespace
 {
     using PiSystem = MoleculePiSystems::PiSystem;
 
-    // Shown to the user as is.
+    // The user reads this text after the prefix of MoleculeDelocalizer::Error.
     constexpr const char* ELECTRON_LOCALISATION_IMPOSSIBLE = "Electron localisation is not possible for this structure.";
 
     struct AtomState

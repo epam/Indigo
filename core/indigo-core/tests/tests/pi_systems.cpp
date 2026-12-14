@@ -88,22 +88,6 @@ protected:
             atoms.push_back(system.atoms);
         return atoms;
     }
-
-    // A chain of three atoms joined by double bonds, as a ketene or carbon dioxide; atoms 0, 1, 2.
-    static void makeHeterocumulene(Molecule& mol, int first_element, int central_element, int last_element)
-    {
-        mol.addAtom(first_element);
-        mol.addAtom(central_element);
-        mol.addAtom(last_element);
-        mol.addBond(0, 1, BOND_DOUBLE);
-        mol.addBond(1, 2, BOND_DOUBLE);
-    }
-
-    static void place(Molecule& mol, int atom_idx, float x, float y)
-    {
-        mol.setAtomXyz(atom_idx, x, y, 0);
-        mol.have_xyz = true;
-    }
 };
 
 TEST_F(IndigoCorePiSystemsTest, saturatedCarbonHasNoLonePairAndNoEmptyOrbital)
@@ -686,11 +670,11 @@ TEST_F(IndigoCorePiSystemsTest, alleneIsTwoSystemsThatShareItsCentralCarbon)
 TEST_F(IndigoCorePiSystemsTest, keteneAndCarbonDioxideAreSplitAtTheirCarbon)
 {
     Molecule ketene;
-    makeHeterocumulene(ketene, ELEM_C, ELEM_C, ELEM_O);
+    addHeterocumulene(ketene, ELEM_C, ELEM_C, ELEM_O);
     EXPECT_EQ((std::vector<std::vector<int>>{{0, 1}, {1, 2}}), atomsOfSystems(ketene));
 
     Molecule carbon_dioxide;
-    makeHeterocumulene(carbon_dioxide, ELEM_O, ELEM_C, ELEM_O);
+    addHeterocumulene(carbon_dioxide, ELEM_O, ELEM_C, ELEM_O);
     EXPECT_EQ((std::vector<std::vector<int>>{{0, 1}, {1, 2}}), atomsOfSystems(carbon_dioxide));
 }
 
@@ -785,7 +769,7 @@ TEST_F(IndigoCorePiSystemsTest, chargeOfASharedAtomIsCountedInTheUpperSystem)
 {
     // Diazomethane, C=[N+]=[N-]: the carbon above the nitrogens and to their right; the height decides first.
     Molecule mol;
-    makeHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
+    addHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
     mol.setAtomCharge(1, 1);
     mol.setAtomCharge(2, -1);
     place(mol, 0, 2, 2);
@@ -804,7 +788,7 @@ TEST_F(IndigoCorePiSystemsTest, chargeOfASharedAtomFollowsTheCanvasNotTheAtomOrd
 {
     // The same diazomethane upside down: the terminal nitrogen is on top now.
     Molecule mol;
-    makeHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
+    addHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
     mol.setAtomCharge(1, 1);
     mol.setAtomCharge(2, -1);
     place(mol, 0, 0, 0);
@@ -822,7 +806,7 @@ TEST_F(IndigoCorePiSystemsTest, chargeOfASharedAtomFollowsTheCanvasNotTheAtomOrd
 TEST_F(IndigoCorePiSystemsTest, atTheSameHeightTheLeftSystemCountsTheSharedAtom)
 {
     Molecule mol;
-    makeHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
+    addHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
     mol.setAtomCharge(1, 1);
     mol.setAtomCharge(2, -1);
     place(mol, 0, 2, 0);
@@ -840,7 +824,7 @@ TEST_F(IndigoCorePiSystemsTest, sharedAtomItselfDoesNotDecideWhichSystemCountsIt
     // The shared nitrogen on top, the terminal nitrogen below it on the right, the carbon on the left:
     // the systems are compared by the carbon and the terminal nitrogen.
     Molecule mol;
-    makeHeterocumulene(mol, ELEM_N, ELEM_N, ELEM_C);
+    addHeterocumulene(mol, ELEM_N, ELEM_N, ELEM_C);
     mol.setAtomCharge(0, -1);
     mol.setAtomCharge(1, 1);
     place(mol, 0, 2, 0);
@@ -857,7 +841,7 @@ TEST_F(IndigoCorePiSystemsTest, sharedAtomItselfDoesNotDecideWhichSystemCountsIt
 TEST_F(IndigoCorePiSystemsTest, withoutCoordinatesTheSystemWithTheLowerAtomCountsTheSharedAtom)
 {
     Molecule mol;
-    makeHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
+    addHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
     mol.setAtomCharge(1, 1);
     mol.setAtomCharge(2, -1);
 

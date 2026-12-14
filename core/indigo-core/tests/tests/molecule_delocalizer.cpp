@@ -85,19 +85,18 @@ protected:
         return mol.attachment_groups.group(group_idx);
     }
 
-    // Diazomethane, C=[N+]=[N-], drawn top down: atoms 0, 1, 2 and bonds 0, 1. The nitrogen in the middle is
-    // shared by the pi systems C=N and N=N.
+    // Diazomethane, C=[N+]=[N-]: atoms 0, 1, 2 and bonds 0, 1 on a vertical line, the carbon at carbon_y and the
+    // terminal nitrogen at terminal_nitrogen_y. The nitrogen in the middle is shared by the pi systems C=N and N=N.
     static void addDiazomethane(Molecule& mol, float carbon_y, float terminal_nitrogen_y)
     {
-        const int carbon = mol.addAtom(ELEM_C);
-        const int nitrogen = addCharged(mol, ELEM_N, 1);
-        const int terminal_nitrogen = addCharged(mol, ELEM_N, -1);
-        mol.addBond(carbon, nitrogen, BOND_DOUBLE);
-        mol.addBond(nitrogen, terminal_nitrogen, BOND_DOUBLE);
-        mol.setAtomXyz(carbon, 0, carbon_y, 0);
-        mol.setAtomXyz(nitrogen, 0, (carbon_y + terminal_nitrogen_y) / 2, 0);
-        mol.setAtomXyz(terminal_nitrogen, 0, terminal_nitrogen_y, 0);
-        mol.have_xyz = true;
+        const int carbon = addHeterocumulene(mol, ELEM_C, ELEM_N, ELEM_N);
+        const int nitrogen = carbon + 1;
+        const int terminal_nitrogen = carbon + 2;
+        mol.setAtomCharge(nitrogen, 1);
+        mol.setAtomCharge(terminal_nitrogen, -1);
+        place(mol, carbon, 0, carbon_y);
+        place(mol, nitrogen, 0, (carbon_y + terminal_nitrogen_y) / 2);
+        place(mol, terminal_nitrogen, 0, terminal_nitrogen_y);
     }
 };
 
@@ -433,12 +432,8 @@ TEST_F(IndigoCoreDelocalizerTest, alleneWhollyInOneGroupIsLeftUnchanged)
 TEST_F(IndigoCoreDelocalizerTest, carbonDioxideBoundThroughOneDoubleBond)
 {
     Molecule mol;
-    const int first_oxygen = mol.addAtom(ELEM_O);
-    const int carbon = mol.addAtom(ELEM_C);
-    const int second_oxygen = mol.addAtom(ELEM_O);
-    mol.addBond(first_oxygen, carbon, BOND_DOUBLE);
-    mol.addBond(carbon, second_oxygen, BOND_DOUBLE);
-    addGroup(mol, {first_oxygen, carbon});
+    const int first_oxygen = addHeterocumulene(mol, ELEM_O, ELEM_C, ELEM_O);
+    addGroup(mol, {first_oxygen, first_oxygen + 1});
 
     EXPECT_EQ(1, delocalize(mol));
     EXPECT_EQ(BOND_AROMATIC, mol.getBondOrder(0));
@@ -479,11 +474,7 @@ TEST_F(IndigoCoreDelocalizerTest, radicalOfASharedAtomStaysWhenTheOtherSystemCou
     // C=P=C with a radical on the phosphorus; without coordinates the system of atoms 0 and 1 counts it, so
     // for the system of atoms 1 and 2 it is the other system's.
     Molecule mol;
-    mol.addAtom(ELEM_C);
-    mol.addAtom(ELEM_P);
-    mol.addAtom(ELEM_C);
-    mol.addBond(0, 1, BOND_DOUBLE);
-    mol.addBond(1, 2, BOND_DOUBLE);
+    addHeterocumulene(mol, ELEM_C, ELEM_P, ELEM_C);
     mol.setAtomRadical(1, RADICAL_DOUBLET);
     const int group = addGroup(mol, {1, 2});
 
@@ -491,4 +482,32 @@ TEST_F(IndigoCoreDelocalizerTest, radicalOfASharedAtomStaysWhenTheOtherSystemCou
     EXPECT_EQ(0, groupOf(mol, group).radical());
     EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(1));
     EXPECT_EQ(BOND_AROMATIC, mol.getBondOrder(1));
+}
+
+TEST_F(IndigoCoreDelocalizerTest, groupMayHoldAtomsOutsideEveryPiSystem)
+{
+    // Methylcyclopentadienide whose group holds the methyl carbon too.
+    Molecule mol;
+    addCyclopentadienide(mol);
+    const int methyl = mol.addAtom(ELEM_C);
+    mol.addBond(0, methyl, BOND_SINGLE);
+    const int group = addGroup(mol, {0, 1, 2, 3, 4, methyl});
+
+    EXPECT_EQ(1, delocalize(mol));
+    EXPECT_EQ(-1, groupOf(mol, group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, twoRadicalAtomsOfASystemLeftUnchangedRaiseNoError)
+{
+    // Atoms 0 and 3 are radicals next to the double bond 1=2: no group holds the system, then a group holds it
+    // but only three of its atoms are selected.
+    Molecule mol;
+    addChain(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
+    mol.setAtomRadical(0, RADICAL_DOUBLET);
+    mol.setAtomRadical(3, RADICAL_DOUBLET);
+
+    EXPECT_EQ(0, delocalize(mol));
+    addGroup(mol, {0, 1, 2, 3});
+    EXPECT_EQ(0, delocalize(mol, {0, 1, 2}));
+    expectBondOrders(mol, {1}, BOND_DOUBLE);
 }

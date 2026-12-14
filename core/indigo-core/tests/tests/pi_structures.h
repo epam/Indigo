@@ -81,6 +81,23 @@ namespace pi_structures
         return first;
     }
 
+    // Three atoms joined by two double bonds, as a ketene, carbon dioxide or diazomethane.
+    inline int addHeterocumulene(Molecule& mol, int first_element, int central_element, int last_element)
+    {
+        const int first = mol.addAtom(first_element);
+        const int central = mol.addAtom(central_element);
+        const int last = mol.addAtom(last_element);
+        mol.addBond(first, central, indigo::BOND_DOUBLE);
+        mol.addBond(central, last, indigo::BOND_DOUBLE);
+        return first;
+    }
+
+    inline void place(Molecule& mol, int atom_idx, float x, float y)
+    {
+        mol.setAtomXyz(atom_idx, x, y, 0);
+        mol.have_xyz = true;
+    }
+
     inline int addGroup(Molecule& mol, const std::vector<int>& atoms)
     {
         const int group_idx = mol.attachment_groups.addGroup();
