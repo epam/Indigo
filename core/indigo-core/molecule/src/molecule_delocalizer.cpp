@@ -37,6 +37,12 @@ namespace
     // The user reads this text after the prefix of MoleculeDelocalizer::Error.
     constexpr const char* ELECTRON_LOCALISATION_IMPOSSIBLE = "Electron localisation is not possible for this structure.";
 
+    struct AtomHydrogens
+    {
+        int atom_idx;
+        int implicit_h;
+    };
+
     struct AtomState
     {
         int atom_idx;
@@ -48,8 +54,8 @@ namespace
     struct Delocalisation
     {
         const PiSystem* system;
-        std::vector<AtomState> atoms; // as they are to be once the system is delocalised
-        int radical = 0;              // of the one radical atom, or 0
+        std::vector<AtomHydrogens> atoms; // the hydrogen count each atom of the system keeps
+        int radical = 0;                  // of the one radical atom the system counts, or 0
     };
 
     std::vector<bool> selectionMask(Molecule& mol, const Array<int>& selected_atoms)
@@ -110,17 +116,11 @@ namespace
             const std::optional<int> implicit_h = pi_systems.implicitHydrogens(atom_idx);
             if (!implicit_h)
                 return false;
+            plan.atoms.push_back({atom_idx, *implicit_h});
 
-            // The charge and the radical of a foreign atom are the other system's and stay on the atom.
+            // The radical of a foreign atom is the other system's.
             const int radical = mol.getAtomRadical_NoThrow(atom_idx, 0);
-            if (hasAtom(system.foreign_atoms, atom_idx))
-            {
-                plan.atoms.push_back({atom_idx, mol.getAtomCharge(atom_idx), radical, *implicit_h});
-                continue;
-            }
-
-            plan.atoms.push_back({atom_idx, 0, 0, *implicit_h});
-            if (radical != 0)
+            if (radical != 0 && !hasAtom(system.foreign_atoms, atom_idx))
                 plan.radical = radical;
         }
         return true;
@@ -130,11 +130,22 @@ namespace
     {
         const PiSystem& system = *plan.system;
 
+        // A foreign atom keeps the charge and the radical it has when the plan is applied, not when it was made: when both
+        // systems of the atom are delocalised, the one that counts them may have moved them onto its group already.
+        std::vector<AtomState> atoms;
+        for (const AtomHydrogens& atom : plan.atoms)
+        {
+            const bool is_foreign = hasAtom(system.foreign_atoms, atom.atom_idx);
+            const int charge = is_foreign ? mol.getAtomCharge(atom.atom_idx) : 0;
+            const int radical = is_foreign ? mol.getAtomRadical_NoThrow(atom.atom_idx, 0) : 0;
+            atoms.push_back({atom.atom_idx, charge, radical, atom.implicit_h});
+        }
+
         // Changing a bond order or a charge drops the cached hydrogens and radical of the atom,
         // so the atoms get their own values last.
         for (int bond_idx : system.bonds)
             mol.setBondOrder(bond_idx, BOND_AROMATIC);
-        for (const AtomState& atom : plan.atoms)
+        for (const AtomState& atom : atoms)
         {
             mol.setAtomCharge(atom.atom_idx, atom.charge);
             mol.setAtomRadical(atom.atom_idx, atom.radical);

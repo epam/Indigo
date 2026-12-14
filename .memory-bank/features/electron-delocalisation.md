@@ -72,7 +72,8 @@ Delocalisation of a pi system, over a selection of atoms (an empty selection sel
   ketene or carbon dioxide is held through one of its double bonds THEN that bond becomes aromatic and the
   other stays double. WHEN all three atoms are in the group THEN neither system is delocalised.
 - WHEN an atom of the system is foreign to it — shared with a system that counts its charge and radical —
-  THEN the atom keeps both, and the group takes neither.
+  THEN the atom keeps both, and the group takes neither. WHEN both systems of the atom are delocalised at once
+  THEN its charge and radical move once, onto the group of the system that counts them.
 - WHEN a pi system fails any of these conditions THEN it is left unchanged, and that is not an error.
 - WHEN a pi system that meets them has two or more atoms with a radical THEN the operation fails with
   `Electron localisation is not possible for this structure.` and changes nothing, other pi systems
@@ -99,3 +100,7 @@ The result is the number of pi systems delocalised.
 - A d- or f-block atom bonded to the core can join through its lone pairs.
 - A pi system with an atom whose hydrogen count cannot be worked out (an invalid valence, or an aromatic atom of
   a ring with no Kekule structure whose count is not stored) is not delocalised.
+- A shared atom is told by its two double bonds. Once one of its systems is delocalised, the atom has an aromatic
+  bond and a double bond, so the other system joins the delocalised one and reaches beyond its group: two calls,
+  one per system, leave the second system unchanged, where one call delocalises both. A cumulene delocalised in
+  full is one system that no group holds, so delocalising it again counts nothing.

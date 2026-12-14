@@ -484,6 +484,52 @@ TEST_F(IndigoCoreDelocalizerTest, radicalOfASharedAtomStaysWhenTheOtherSystemCou
     EXPECT_EQ(BOND_AROMATIC, mol.getBondOrder(1));
 }
 
+TEST_F(IndigoCoreDelocalizerTest, bothSystemsOfASharedAtomMoveItsChargeOnce)
+{
+    // The carbon on top: the system C=N counts the charge of the shared nitrogen.
+    Molecule mol;
+    addDiazomethane(mol, 2, 0);
+    const int carbon_group = addGroup(mol, {0, 1});
+    const int nitrogen_group = addGroup(mol, {1, 2});
+
+    EXPECT_EQ(2, delocalize(mol));
+    EXPECT_EQ(1, groupOf(mol, carbon_group).charge());
+    EXPECT_EQ(-1, groupOf(mol, nitrogen_group).charge());
+    EXPECT_EQ(0, mol.getAtomCharge(1));
+}
+
+TEST_F(IndigoCoreDelocalizerTest, bothSystemsOfASharedAtomMoveItsRadicalOnce)
+{
+    // C=P=C with a radical on the phosphorus, which the system of atoms 0 and 1 counts.
+    Molecule mol;
+    addHeterocumulene(mol, ELEM_C, ELEM_P, ELEM_C);
+    mol.setAtomRadical(1, RADICAL_DOUBLET);
+    const int first_group = addGroup(mol, {0, 1});
+    const int second_group = addGroup(mol, {1, 2});
+
+    EXPECT_EQ(2, delocalize(mol));
+    EXPECT_EQ(RADICAL_DOUBLET, groupOf(mol, first_group).radical());
+    EXPECT_EQ(0, groupOf(mol, second_group).radical());
+    EXPECT_EQ(0, mol.getAtomRadical(1));
+}
+
+TEST_F(IndigoCoreDelocalizerTest, secondSystemOfASharedAtomIsLeftUnchangedOnceTheFirstIsDelocalised)
+{
+    // The terminal nitrogen on top. Once C=N is delocalised, the middle nitrogen has an aromatic bond and a double bond
+    // and is no longer shared: N=N joins the delocalised system, which reaches beyond the group of the nitrogens.
+    Molecule mol;
+    addDiazomethane(mol, 0, 2);
+    addGroup(mol, {0, 1});
+    const int nitrogen_group = addGroup(mol, {1, 2});
+
+    EXPECT_EQ(1, delocalize(mol, {0, 1}));
+    EXPECT_EQ(0, delocalize(mol, {1, 2}));
+    EXPECT_EQ(BOND_DOUBLE, mol.getBondOrder(1));
+    EXPECT_EQ(1, mol.getAtomCharge(1));
+    EXPECT_EQ(-1, mol.getAtomCharge(2));
+    EXPECT_EQ(0, groupOf(mol, nitrogen_group).charge());
+}
+
 TEST_F(IndigoCoreDelocalizerTest, groupMayHoldAtomsOutsideEveryPiSystem)
 {
     // Methylcyclopentadienide whose group holds the methyl carbon too.
