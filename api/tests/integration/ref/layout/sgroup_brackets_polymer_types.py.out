@@ -1,0 +1,14 @@
+*** Generic and polymer-type groups without brackets get them on load, layout() and clean2d() ***
+sgroups/polymer-types-without-brackets-v2000.mol:SUCCEED
+sgroups/polymer-types-without-brackets-v3000.mol:SUCCEED
+sgroups/polymer-types-without-brackets-layout.mol:SUCCEED
+sgroups/polymer-types-without-brackets-layout.mol:SUCCEED
+sgroups/polymer-types-without-brackets-clean2d.mol:SUCCEED
+*** Loaded brackets are kept ***
+sgroups/polymer-types-brackets-from-file.mol:SUCCEED
+*** The brackets of a parent enclose those of its child ***
+sgroups/polymer-types-nested.mol:SUCCEED
+sgroups/polymer-types-nested-layout.mol:SUCCEED
+*** KET without brackets is written to MOL with brackets ***
+sgroups/generic-without-brackets-from-ket-v2000.mol:SUCCEED
+sgroups/generic-without-brackets-from-ket-v3000.mol:SUCCEED

@@ -57,6 +57,13 @@ bool SGroupNesting::isBracketed(int sgroup_type)
     case SGroup::SG_TYPE_COM:
     case SGroup::SG_TYPE_MIX:
     case SGroup::SG_TYPE_FOR:
+    case SGroup::SG_TYPE_GEN:
+    case SGroup::SG_TYPE_MON:
+    case SGroup::SG_TYPE_MER:
+    case SGroup::SG_TYPE_CRO:
+    case SGroup::SG_TYPE_MOD:
+    case SGroup::SG_TYPE_GRA:
+    case SGroup::SG_TYPE_ANY:
         return true;
     default:
         return false;

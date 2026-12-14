@@ -1,7 +1,8 @@
 # Brackets of polymer S-groups
 
-> **Read when:** a ticket is about where the brackets of a repeating unit, copolymer, component, mixture or
-> formulation stand, or when they appear or move.
+> **Read when:** a ticket is about where the brackets of a repeating unit, copolymer, component, mixture,
+> formulation, generic group or another polymer type (monomer, mer, crosslink, modification, graft, any) stand,
+> or when they appear or move.
 > **Skip when:** the question is about superatoms, multiple groups or data S-groups (those are
 > [sgroup-data-values.md](./sgroup-data-values.md)), or about how the brackets and labels look in a picture:
 > that is [sgroup-rendering.md](./sgroup-rendering.md).
@@ -16,6 +17,11 @@ left those of copolymers, components, mixtures and formulations where the atoms 
 moved no brackets at all. Brackets must show which atoms belong to a group, in the same place whichever way
 the structure arrived.
 
+Until Indigo 1.52 a generic group and the polymer types MON, MER, CRO, MOD, GRA and ANY got no brackets of their
+own: a MOL file without bracket coordinates left them without any, as a KET document left a generic group (KET does
+not carry the other six types), and brackets read from a file stayed where the atoms had been after `layout()` and
+`clean2d()`.
+
 ## Interface
 
 Nothing to call. Brackets are computed when a structure is loaded from MOL or KET, after `layout()` and after
@@ -26,9 +32,9 @@ way out ([cdx-sgroups.md](./cdx-sgroups.md)). `layout()` measures atom labels at
 
 ## Expected behaviour
 
-**When** a bracketed S-group (SRU, COP, COM, MIX, FOR) has no brackets or zero-length ones, **then** it gets
-two vertical brackets, 0.1 bond lengths left and right of the box of its atom labels, running from 0.3 below
-that box to 0.3 above it, the opening bracket on the left.
+**When** a bracketed S-group (SRU, COP, COM, MIX, FOR, and since Indigo 1.52 GEN, MON, MER, CRO, MOD, GRA and
+ANY) has no brackets or zero-length ones, **then** it gets two vertical brackets, 0.1 bond lengths left and right
+of the box of its atom labels, running from 0.3 below that box to 0.3 above it, the opening bracket on the left.
 
 **When** a group is nested in another, **then** the parent's brackets stand 0.4 left and right of the child's
 brackets and 0.3 above and below them, or 0.1 and 0.3 outside the parent's own atoms where those reach
@@ -50,14 +56,16 @@ scaled gets brackets anew by these rules, also with `layout-preserve-existing`; 
 types move and scale with their molecules.
 
 **When** a structure is saved to MOL, **then** zero-length brackets are not written, for any S-group type; a real
-bracket next to one is written, and a group read back with that one bracket keeps it: a generic or multiple group
-is then drawn with the renderer's own pair, a bracketed group with a pair placed by these rules in the picture
-only ([sgroup-rendering.md](./sgroup-rendering.md)).
+bracket next to one is written, and a group read back with that one bracket keeps it: a multiple group is then
+drawn with the renderer's own pair, a bracketed group, a generic one included, with a pair placed by these rules
+in the picture only ([sgroup-rendering.md](./sgroup-rendering.md)).
 
 ## Guarantees
 
 Deterministic for given coordinates. The two structures pictured in the ticket and the fourteen earlier
-mock-ups are pinned to four decimals.
+mock-ups are pinned to four decimals. A generic group and each of MON, MER, CRO, MOD, GRA and ANY are pinned as
+loaded and after `layout()` and `clean2d()`; a generic group, a monomer and a modification nested with a repeating
+unit, in four pairs; and a generic group read from KET.
 
 ## Limitations
 
@@ -68,11 +76,16 @@ mock-ups are pinned to four decimals.
   kept clear, and a one-atom group without a label gets brackets 0.6 long.
 - Labels are measured with an estimated glyph width, 0.7 of the font size per character; the font type is
   not consulted.
+- A picture draws a multiple group collapsed, and an atom of its unit can get a label there that the structure's
+  atom has not: a bracket placed next to that atom can run through the label.
 - Two groups with the same atoms and no parent link in the file get coinciding brackets.
 - A parent-link loop in a MOL file loads, but saving and cloning the structure still crash (pre-existing).
 - Rigid moves outside the layout (aligning atoms, the standardizer's centering, unfolding hydrogens) leave
   brackets behind. CXSMILES loads its groups without brackets, and so do CDX and CDXML for a group that has no
-  bracket graphics: a MOL converted from them has no `M  SDI` for such a group.
+  bracket graphics and for a generic group even when it has them: a MOL converted from them has no `M  SDI` for
+  such a group.
 - The layout of a reaction can put the components of a mixture so close that their brackets overlap.
 - A multiple group inside a bracketed group is not re-placed by `clean2d()`, so its parent may stretch to its
   old brackets.
+- Groups of the types MON, MER, CRO, MOD, GRA and ANY get brackets in the structure, but a picture does not draw
+  them ([sgroup-rendering.md](./sgroup-rendering.md)).

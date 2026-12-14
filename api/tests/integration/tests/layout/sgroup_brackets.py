@@ -76,7 +76,8 @@ print("*** Zero-length brackets are not written ***")
 indigo.setOption("molfile-saving-mode", "3000")
 compare_molfile("zero-brackets-v3000", load("zero-brackets.mol"))
 indigo.setOption("molfile-saving-mode", "auto")
-# The real bracket next to a zero-length one is written, for any S-group type
+# The real bracket next to a zero-length one is written; a bracketed group
+# gets a new pair in place of both
 for mode in ("2000", "3000"):
     indigo.setOption("molfile-saving-mode", mode)
     compare_molfile(

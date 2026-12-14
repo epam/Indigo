@@ -18,7 +18,7 @@ polymer-types-all-fields-v3000-3000.mol:SUCCEED
 polymer-types-all-fields-v3000-components.sdf:SUCCEED
 *** Read back ***
 polymer-types-all-fields-v2000-2000.mol:SUCCEED
-polymer-types-all-fields-v2000-3000.mol:SUCCEED
+polymer-types-all-fields-v3000-through-v2000-3000.mol:SUCCEED
 *** Repeat pattern values of the polymer types ***
 read from polymer-types-repeat-patterns-v2000
 polymer-types-repeat-patterns-v2000-2000.mol:SUCCEED

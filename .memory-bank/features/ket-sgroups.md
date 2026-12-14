@@ -93,8 +93,8 @@ Data S-groups (since Indigo 1.51):
 
 - MOL → KET → MOL keeps repeating units, copolymers, components, mixtures and formulations with their subtypes, repeat
   patterns, component order and nesting. KET carries no bracket coordinates: a bracketed group (SRU, COP, COM, MIX,
-  FOR) gets its brackets anew when the KET is loaded, nested inside those of its parent
-  ([sgroup-brackets.md](sgroup-brackets.md)); the brackets a MOL file had are not kept.
+  FOR, and since Indigo 1.52 a generic group) gets its brackets anew when the KET is loaded, nested inside those of
+  its parent ([sgroup-brackets.md](sgroup-brackets.md)); the brackets a MOL file had are not kept.
 - `id` is a reference inside one molecule node, not an identifier: a reader may renumber the groups once the
   references are resolved.
 - The atoms of an S-group are saved in one molecule node, also when a monomer joins them.

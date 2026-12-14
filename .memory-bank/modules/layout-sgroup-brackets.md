@@ -9,12 +9,13 @@ Verified on 2026-11-11.
 
 ## Responsibility
 
-Computes the two brackets of every **bracketed** S-group, SRU, COP, COM, MIX or FOR
-(`core/indigo-core/layout/src/sgroup_nesting.cpp#isBracketed`), from the coordinates of the atoms, and
-decides when a group gets new brackets. It does not draw them (render2d), does not place the brackets of a
-multiple group (`core/indigo-core/layout/src/molecule_layout.cpp#_placeSGroupBracketsHorizontal`) or of a
-superatom (the renderer's own rules), and looks at nothing outside the group: not at neighbouring atoms, not
-at the labels of nested groups.
+Computes the two brackets of every **bracketed** S-group: SRU, COP, COM, MIX, FOR, the generic group GEN and the
+polymer types MON, MER, CRO, MOD, GRA and ANY (`core/indigo-core/layout/src/sgroup_nesting.cpp#isBracketed`), from
+the coordinates of the atoms, and decides when a group gets new brackets. It does not draw them (render2d), does
+not place the brackets of a multiple group
+(`core/indigo-core/layout/src/molecule_layout.cpp#_placeSGroupBracketsHorizontal`) or of a superatom (the
+renderer's own rules), and looks at nothing outside the group: not at neighbouring atoms, not at the labels of
+nested groups.
 
 ## Public interface
 
@@ -99,5 +100,10 @@ be a child, never a parent.
   the unselected fragments the layout packs anew.
 - **References with layout coordinates are generated on Linux** (invariant A10). On an ARM Mac two `clean2d`
   references of `sgroup_brackets.py` differ in the fourth decimal.
+- **The list of bracketed types is shared.** `isBracketed` also decides which groups the renderer gives a pair
+  before drawing (`core/render2d/src/render_internal.cpp#_lacksBracketPair`) and which groups the CDX and CDXML
+  export places brackets for on its copy. A type added to the list gets a pair there too, and its parents make
+  room for it: the picture of the type changes where a drawer draws it, and the brackets of its parents change even
+  where the type itself is not drawn or not written.
 - The order of the two brackets is the convention of the files Indigo writes; nothing in Indigo reads it, the
   renderer finds the closing bracket by position (A12). Zero-length brackets are placeholders (A14).

@@ -1,0 +1,3 @@
+*** A generic group without a pair of brackets gets one placed by the layout ***
+sgroups/gen-cxsmiles.svg:SUCCEED
+sgroups/gen-one-bracket.svg:SUCCEED

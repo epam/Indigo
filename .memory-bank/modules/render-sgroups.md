@@ -62,7 +62,9 @@ change did not touch.
   `_precalcScale`; `_placeMissingBrackets` gives `SGroupLayout` one drawing unit in molecule coordinates
   (`1 / _scale`) as the bond length and the label font in the same coordinates, so the pair follows the drawn
   bond and `render-font-size`. A bracketed group with fewer than two brackets counts as having none
-  (`_lacksBracketPair`): its single bracket is cleared on the copy first.
+  (`_lacksBracketPair`): its single bracket is cleared on the copy first. A generic group is bracketed in this
+  sense (`SGroupNesting::isBracketed`), so it gets the layout's pair here too; `GenericGroupRenderer` falls back to
+  its own pair around the atoms only when the layout places none.
 - **A text item is placed by its top left corner** (`bbp`), after `setTextItemSize` has measured it:
   `SGroupCanvas::addText` measures, the caller places. Anything anchored at the bottom needs `bbsz.y`, so it
   cannot be placed before the measurement.
