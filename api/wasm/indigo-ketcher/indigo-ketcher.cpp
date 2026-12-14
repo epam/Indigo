@@ -685,7 +685,8 @@ namespace indigo
             "axo-labs",
             "chemical/x-axo-labs",
         };
-        if ((input_format == "ket" || input_format == "application/json") && outputFormat.size() > 0 && document_formats.count(outputFormat) > 0)
+        if ((input_format == "ket" || input_format == "chemical/x-indigo-ket" || input_format == "application/json") && outputFormat.size() > 0 &&
+            document_formats.count(outputFormat) > 0)
             use_document = true;
         IndigoKetcherObject iko = loadKETObject(data, options_copy, library, use_document);
 
