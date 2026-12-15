@@ -141,6 +141,9 @@ The result is the number of pi systems localised.
   full is one system that no group holds, so delocalising it again counts nothing.
 - A system whose charges cancelled when it was delocalised (a nitro group next to a carbanion) has no charge
   on its group, and fails a localisation when no neutral arrangement exists.
+- Localisation gives up, with the same error, after a million steps for one system — a placement of the charge
+  or a bond its search tries. A large charge spread over many atoms reaches it, as thirteen units on a ring of 28
+  carbons with no arrangement, where the number of placements to try grows exponentially with the ring.
 - The octet of a positively charged atom is counted from its remaining electrons and two for each bond; the
   count is provisional. Only the atoms that take the charge are required to have one.
 - Electronegativity is the Pauling scale; an element without a value comes last.

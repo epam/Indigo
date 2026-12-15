@@ -47,6 +47,19 @@ namespace
     // A triple bond: a single bond and two pi bonds.
     constexpr int MAX_PI_BONDS = 2;
 
+    // The steps the localisation of one system may take, each a placement of the charge or a bond the search tries: far
+    // beyond any real pi system, it keeps a large charge spread over many atoms from taking exponential time.
+    constexpr long LOCALISATION_STEP_LIMIT = 1000000;
+
+    // Takes one step of what is left; false when nothing is.
+    bool takeStep(long& steps_left)
+    {
+        if (steps_left == 0)
+            return false;
+        steps_left--;
+        return true;
+    }
+
     // An atom has an octet when its remaining electrons and two for each of its bonds make eight.
     constexpr int OCTET_ELECTRONS = 8;
 
@@ -269,8 +282,9 @@ namespace
     class PiBondSearch
     {
     public:
-        PiBondSearch(const std::vector<std::pair<int, int>>& bond_atoms, const std::vector<int>& allowed)
-            : _bond_atoms(bond_atoms), _allowed(allowed), _taken(allowed.size(), 0), _bonds_left(allowed.size(), 0), _pi_bonds(bond_atoms.size(), 0)
+        PiBondSearch(const std::vector<std::pair<int, int>>& bond_atoms, const std::vector<int>& allowed, long& steps_left)
+            : _bond_atoms(bond_atoms), _allowed(allowed), _steps_left(steps_left), _taken(allowed.size(), 0), _bonds_left(allowed.size(), 0),
+              _pi_bonds(bond_atoms.size(), 0)
         {
             for (const auto& [first, second] : _bond_atoms)
             {
@@ -303,6 +317,8 @@ namespace
         {
             if (bond == _bond_atoms.size())
                 return true;
+            if (!takeStep(_steps_left))
+                return false;
 
             const auto [first, second] = _bond_atoms[bond];
             _bonds_left[first]--;
@@ -326,6 +342,7 @@ namespace
 
         const std::vector<std::pair<int, int>>& _bond_atoms;
         const std::vector<int>& _allowed;
+        long& _steps_left;
         std::vector<int> _taken;
         std::vector<int> _bonds_left;
         std::vector<int> _pi_bonds;
@@ -407,7 +424,7 @@ namespace
             std::vector<int> chosen(_charge_units);
             for (int i = 0; i < _charge_units; i++)
                 chosen[i] = i;
-            while (true)
+            while (takeStep(_steps_left))
             {
                 Placement placement{_own_charge, std::vector<bool>(_system.atoms.size(), false), with_octet};
                 for (int position : chosen)
@@ -422,6 +439,7 @@ namespace
                 if (!_nextCombination(chosen, static_cast<int>(_charge_candidates.size())))
                     return false;
             }
+            return false;
         }
 
         int _sigmaConnectivity(int atom_idx, const std::vector<bool>& is_system_bond) const
@@ -515,7 +533,7 @@ namespace
                     return false;
             }
 
-            const std::optional<std::vector<int>> pi_bonds = PiBondSearch(_bond_atoms, allowed).run();
+            const std::optional<std::vector<int>> pi_bonds = PiBondSearch(_bond_atoms, allowed, _steps_left).run();
             if (!pi_bonds)
                 return false;
 
@@ -539,6 +557,7 @@ namespace
         std::vector<int> _radical_candidates;
         std::unordered_map<int, int> _local_of_atom;
         std::vector<int> _implicit_h;
+        mutable long _steps_left = LOCALISATION_STEP_LIMIT; // spent by the const search methods
         std::vector<int> _own_charge;
         std::vector<int> _own_radical;
         std::vector<int> _sigma_connectivity;

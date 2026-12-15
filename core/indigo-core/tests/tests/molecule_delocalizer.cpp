@@ -940,6 +940,23 @@ TEST_F(IndigoCoreDelocalizerTest, aromaticAtomGetsTheHydrogensOfItsKekuleStructu
     EXPECT_EQ(0, mol.getImplicitH(nitrogen));
 }
 
+TEST_F(IndigoCoreDelocalizerTest, largeChargeOverManyAtomsGivesUpWithTheError)
+{
+    // Thirteen negative units on a ring of 28 aromatic CH: no placement works, and C(28, 13) placements are far too
+    // many to try.
+    const int ring_size = 28;
+    Molecule mol;
+    addAromaticRing(mol, ring_size);
+    std::vector<int> ring;
+    for (int atom_idx = 0; atom_idx < ring_size; atom_idx++)
+        ring.push_back(atom_idx);
+    const int group = addGroup(mol, ring);
+    mol.attachment_groups.group(group).setCharge(-13);
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    EXPECT_EQ(-13, groupOf(mol, group).charge());
+}
+
 TEST_F(IndigoCoreDelocalizerTest, atomKeepsItsOwnCharge)
 {
     // Pyridinium with its NH+ as atom 5; the group has no charge.
