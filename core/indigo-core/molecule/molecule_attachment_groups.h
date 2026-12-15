@@ -89,8 +89,9 @@ namespace indigo
         void remapAnchorAtom(const Array<int>& atom_mapping);
 
         // The charge and the radical of the pi-system as a whole. They are the
-        // group's own, independent of the charges of its atoms, and nothing moves
-        // them onto an atom. The radical is encoded as for atoms: 0 for none, then
+        // group's own, independent of the charges of its atoms; only delocalisation
+        // moves a charge or a radical between the atoms and the group (MoleculeDelocalizer),
+        // nothing else does. The radical is encoded as for atoms: 0 for none, then
         // RADICAL_SINGLET, RADICAL_DOUBLET, RADICAL_TRIPLET; setRadical() throws on
         // anything else.
         int charge() const

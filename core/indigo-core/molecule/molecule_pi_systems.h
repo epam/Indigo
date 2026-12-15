@@ -50,9 +50,9 @@ namespace indigo
             // Atoms shared with another system that counts their charge and radical: of the systems of
             // such an atom the one whose first other atom on the canvas (BaseMolecule::isAtomBeforeOnCanvas) comes first.
             std::vector<int> foreign_atoms; // ascending
-            int attachment_group = -1;
-            int charge = 0;        // without the foreign atoms
-            int radical_atoms = 0; // without the foreign atoms
+            int attachment_group = -1;      // the first group that holds every atom of the system, or -1
+            int charge = 0;                 // without the foreign atoms
+            int radical_atoms = 0;          // without the foreign atoms
             bool has_triple_bond = false;
             bool delocalised = false; // the system has bonds, and every one is aromatic
         };
@@ -72,6 +72,11 @@ namespace indigo
         // electrons and accepted dative bonds. A d- or f-block atom never has one here.
         bool hasEmptyOrbital(int atom_idx) const;
 
+        // Implicit hydrogens; those of an aromatic atom whose degree does not tell them, as the nitrogen of pyridine, follow
+        // from the Kekule structure of its ring. Empty when unknown: an invalid valence, or such an atom in a ring with no
+        // Kekule structure.
+        std::optional<int> implicitHydrogens(int atom_idx) const;
+
     private:
         // The first two atoms of a system in the order of BaseMolecule::isAtomBeforeOnCanvas; -1 for an atom it has not.
         struct FirstAtoms
@@ -82,6 +87,8 @@ namespace indigo
 
         // Including implicit hydrogens, an aromatic bond at its Kekule order; empty when unknown.
         std::optional<int> _bondOrders(int atom_idx) const;
+        // Connectivity of an aromatic atom in the Kekule structure of its ring; 0 for any other atom and when the ring has none.
+        int _kekuleConnectivity(int atom_idx) const;
 
         bool _bringsElectronsOrOrbital(int atom_idx) const;
         void _findSystems();
@@ -89,8 +96,7 @@ namespace indigo
         void _collectSystemsOfTwoSharedAtoms(const std::vector<bool>& is_shared);
         void _assignSharedAtoms(const std::vector<bool>& is_shared);
         FirstAtoms _firstAtomsOnCanvas(const PiSystem& system) const;
-        void _describeSystem(PiSystem& system) const;
-        int _groupContaining(const std::vector<int>& atoms) const;
+        void _describeSystem(PiSystem& system, const std::vector<std::vector<int>>& groups_of_atom) const;
 
         Molecule& _mol;
         Array<int> _kekule_connectivity;
