@@ -344,7 +344,7 @@ namespace
     public:
         LocalisationSearch(Molecule& mol, const AromaticSystem& system)
             : _mol(mol), _system(system), _group(mol.attachment_groups.group(system.attachment_group)), _charge_units(std::abs(_group.charge())),
-              _charge_unit(_group.charge() < 0 ? -1 : 1)
+              _charge_unit(_group.charge() < 0 ? -1 : 1), _radicals(_group.radical() != 0 ? 1 : 0)
         {
             std::vector<bool> is_system_bond(mol.edgeEnd(), false);
             for (int bond_idx : system.bonds)
@@ -358,6 +358,8 @@ namespace
                 _own_charge.push_back(mol.getAtomCharge(atom_idx));
                 _own_radical.push_back(mol.getAtomRadical_NoThrow(atom_idx, 0));
                 _sigma_connectivity.push_back(_sigmaConnectivity(atom_idx, is_system_bond));
+                if (_own_radical.back() != 0 && !_isSharedWithAnotherSystem(atom_idx, is_system_bond))
+                    _radicals++;
             }
             for (int bond_idx : system.bonds)
             {
@@ -375,7 +377,7 @@ namespace
             if (std::any_of(_implicit_h.begin(), _implicit_h.end(), [](int implicit_h) { return implicit_h < 0; }))
                 return false;
 
-            if (_charge_units > static_cast<int>(_system.atoms.size()))
+            if (_radicals > 1 || _charge_units > static_cast<int>(_system.atoms.size()))
                 return false;
 
             // A positive charge goes first to atoms that have an octet with it, and to the others when none can.
@@ -433,6 +435,19 @@ namespace
                     connectivity += order;
             }
             return connectivity;
+        }
+
+        // An atom with a double bond outside the system belongs to another pi system as well, and that one counts its radical.
+        bool _isSharedWithAnotherSystem(int atom_idx, const std::vector<bool>& is_system_bond) const
+        {
+            const Vertex& vertex = _mol.getVertex(atom_idx);
+            for (int i = vertex.neiBegin(); i != vertex.neiEnd(); i = vertex.neiNext(i))
+            {
+                const int bond_idx = vertex.neiEdge(i);
+                if (!is_system_bond[bond_idx] && _mol.getBondOrder(bond_idx) == BOND_DOUBLE)
+                    return true;
+            }
+            return false;
         }
 
         static bool _nextCombination(std::vector<int>& chosen, int candidates)
@@ -516,6 +531,7 @@ namespace
         const AttachmentGroup& _group;
         const int _charge_units;
         const int _charge_unit; // the sign of the charge of the group
+        int _radicals;          // the radical of the group and the atoms with a radical this system counts
         std::vector<int> _charge_candidates;
         std::vector<int> _radical_candidates;
         std::unordered_map<int, int> _local_of_atom;
@@ -571,12 +587,10 @@ int MoleculeDelocalizer::localize(Molecule& mol, const Array<int>& selected_atom
     for (size_t system_idx : delocalised)
     {
         Localisation plan;
-        if (LocalisationSearch(mol, systems[system_idx]).run(plan))
-            plans.push_back(std::move(plan));
+        if (!LocalisationSearch(mol, systems[system_idx]).run(plan))
+            throw Error("%s", ELECTRON_LOCALISATION_IMPOSSIBLE);
+        plans.push_back(std::move(plan));
     }
-
-    if (!delocalised.empty() && plans.empty())
-        throw Error("%s", ELECTRON_LOCALISATION_IMPOSSIBLE);
 
     for (const Localisation& plan : plans)
         moveOntoAtoms(mol, plan);

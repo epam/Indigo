@@ -102,9 +102,14 @@ Localisation, over a selection of atoms in the same way:
 - WHEN the charge is two or more units THEN each unit goes to its own atom, trying the combinations in
   candidate order. WHEN the group has both a charge and a radical THEN the charge is placed first, and the
   radical goes to an atom that takes no charge unit.
-- WHEN some systems can be localised and others cannot THEN the first are localised, the rest are left as
-  they were, and there is no error. WHEN none can THEN the operation fails with
-  `Electron localisation is not possible for this structure.` and changes nothing.
+- WHEN one of the selected systems cannot be localised — no bond orders fit, the hydrogen count of an atom is
+  unknown, or the system has more than one radical — THEN the operation fails with
+  `Electron localisation is not possible for this structure.` and changes nothing, the systems that could be
+  localised included.
+- WHEN the group has a radical and an atom of the system has one of its own, or two atoms have one, THEN the
+  system has more than one radical. A singlet or a triplet on one atom or on the group is one radical. The
+  radical of an atom that keeps a double bond outside the system is not counted: the other pi system of that
+  atom counts it.
 - WHEN there is no such system THEN the molecule is returned unchanged. A neutral aromatic ring in a group
   gets a Kekule structure.
 
@@ -127,11 +132,13 @@ The result is the number of pi systems localised.
 - A singlet carbene is counted with no empty orbital; it still joins through its radical.
 - A d- or f-block atom bonded to the core can join through its lone pairs.
 - A pi system with an atom whose hydrogen count cannot be worked out (an invalid valence, or an aromatic atom of
-  a ring with no Kekule structure whose count is not stored) is not delocalised, and cannot be localised.
+  a ring with no Kekule structure whose count is not stored) is not delocalised, and fails a localisation.
 - A shared atom is told by its two double bonds. Once one of its systems is delocalised, the atom has an aromatic
   bond and a double bond, so the other system joins the delocalised one and reaches beyond its group: two calls,
   one per system, leave the second system unchanged, where one call delocalises both. A cumulene delocalised in
   full is one system that no group holds, so delocalising it again counts nothing.
+- A system whose charges cancelled when it was delocalised (a nitro group next to a carbanion) has no charge
+  on its group, and fails a localisation when no neutral arrangement exists.
 - The octet of a positively charged atom is counted from its remaining electrons and two for each bond; the
   count is provisional. Only the atoms that take the charge are required to have one.
 - Electronegativity is the Pauling scale; an element without a value comes last.

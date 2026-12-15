@@ -39,6 +39,8 @@ using namespace pi_structures;
 class IndigoCoreDelocalizerTest : public IndigoCoreTest
 {
 protected:
+    static constexpr const char* LOCALISATION_IMPOSSIBLE = "molecule delocalizer: Electron localisation is not possible for this structure.";
+
     static int delocalize(Molecule& mol, const std::vector<int>& selected_atoms = {})
     {
         Array<int> selection;
@@ -381,7 +383,7 @@ TEST_F(IndigoCoreDelocalizerTest, twoRadicalAtomsRaiseTheErrorAndChangeNothing)
     mol.setAtomRadical(3, RADICAL_DOUBLET);
     const int group = addGroup(mol, {0, 1, 2, 3});
 
-    EXPECT_EQ("molecule delocalizer: Electron localisation is not possible for this structure.", errorOf([&mol] { delocalize(mol); }));
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { delocalize(mol); }));
     expectBondOrders(mol, {1}, BOND_DOUBLE);
     EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(0));
     EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(3));
@@ -969,24 +971,95 @@ TEST_F(IndigoCoreDelocalizerTest, systemWithNoArrangementRaisesTheErrorAndChange
     addAromaticRing(mol, 6);
     const int group = addChargedGroup(mol, {0, 1, 2, 3, 4, 5}, -1);
 
-    EXPECT_EQ("molecule delocalizer: Electron localisation is not possible for this structure.", errorOf([&mol] { localize(mol); }));
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
     expectBondOrders(mol, {0, 1, 2, 3, 4, 5}, BOND_AROMATIC);
     EXPECT_EQ(-1, groupOf(mol, group).charge());
 }
 
-TEST_F(IndigoCoreDelocalizerTest, partlyLocalisableStructureIsReturnedWithoutError)
+TEST_F(IndigoCoreDelocalizerTest, oneSystemWithNoArrangementFailsTheWholeLocalisation)
 {
-    // A localisable cyclopentadienyl, atoms 0..4, and a benzene with -1, atoms 5..10.
+    // A localisable cyclopentadienyl, atoms 0..4, before a benzene with -1, atoms 5..10.
     Molecule mol;
     addAromaticRing(mol, 5);
     const int ring_group = addChargedGroup(mol, {0, 1, 2, 3, 4}, -1);
     addAromaticRing(mol, 6);
     const int benzene_group = addChargedGroup(mol, {5, 6, 7, 8, 9, 10}, -1);
 
-    EXPECT_EQ(1, localize(mol));
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    expectBondOrders(mol, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, BOND_AROMATIC);
+    expectCharges(mol, {0, 0, 0, 0, 0});
+    EXPECT_EQ(-1, groupOf(mol, ring_group).charge());
+    EXPECT_EQ(-1, groupOf(mol, benzene_group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, systemLeftOutOfTheSelectionDoesNotFailTheLocalisation)
+{
+    // The same two rings; only the cyclopentadienyl is selected.
+    Molecule mol;
+    addAromaticRing(mol, 5);
+    const int ring_group = addChargedGroup(mol, {0, 1, 2, 3, 4}, -1);
+    addAromaticRing(mol, 6);
+    addChargedGroup(mol, {5, 6, 7, 8, 9, 10}, -1);
+
+    EXPECT_EQ(1, localize(mol, {0, 1, 2, 3, 4}));
     EXPECT_EQ(0, groupOf(mol, ring_group).charge());
     expectBondOrders(mol, {5, 6, 7, 8, 9, 10}, BOND_AROMATIC);
-    EXPECT_EQ(-1, groupOf(mol, benzene_group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, radicalOfTheGroupAndOfAnAtomFailTheLocalisation)
+{
+    // CH2~CH~CH~C(CH3) with a radical on the last carbon of the chain and another on the group:
+    // CH2*-CH=CH-C*(CH3) would be valid.
+    Molecule mol;
+    addAromaticChain(mol, {2, 1, 1, 0});
+    mol.addBond(3, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.setImplicitH(3, 0);
+    mol.setAtomRadical(3, RADICAL_DOUBLET);
+    const int group = addGroup(mol, {0, 1, 2, 3});
+    mol.attachment_groups.group(group).setRadical(RADICAL_DOUBLET);
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    expectBondOrders(mol, {0, 1, 2}, BOND_AROMATIC);
+    EXPECT_EQ(RADICAL_DOUBLET, groupOf(mol, group).radical());
+    EXPECT_EQ(0, mol.getAtomRadical(0));
+}
+
+TEST_F(IndigoCoreDelocalizerTest, twoAtomsWithARadicalFailTheLocalisation)
+{
+    // CH~CH~CH~CH with radicals on both ends and none on the group: CH*-CH=CH-CH* would be valid.
+    Molecule mol;
+    addAromaticChain(mol, {1, 1, 1, 1});
+    mol.setAtomRadical(0, RADICAL_DOUBLET);
+    mol.setAtomRadical(3, RADICAL_DOUBLET);
+    addGroup(mol, {0, 1, 2, 3});
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    expectBondOrders(mol, {0, 1, 2}, BOND_AROMATIC);
+}
+
+TEST_F(IndigoCoreDelocalizerTest, radicalOfAnAtomSharedWithAnotherSystemIsNotCounted)
+{
+    // C=P=C-C with radicals on the phosphorus and on the last carbon. The system of atoms 0 and 1 counts the
+    // radical of the phosphorus, so the system of atoms 1, 2 and 3 has one radical and comes back as it was.
+    Molecule mol;
+    mol.addAtom(ELEM_C);
+    mol.addAtom(ELEM_P);
+    mol.addAtom(ELEM_C);
+    mol.addAtom(ELEM_C);
+    mol.addBond(0, 1, BOND_DOUBLE);
+    mol.addBond(1, 2, BOND_DOUBLE);
+    mol.addBond(2, 3, BOND_SINGLE);
+    mol.setAtomRadical(1, RADICAL_DOUBLET);
+    mol.setAtomRadical(3, RADICAL_DOUBLET);
+    const int group = addGroup(mol, {1, 2, 3});
+
+    ASSERT_EQ(1, delocalize(mol));
+    ASSERT_EQ(RADICAL_DOUBLET, groupOf(mol, group).radical());
+    EXPECT_EQ(1, localize(mol));
+    EXPECT_EQ(0, groupOf(mol, group).radical());
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(1));
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(3));
+    expectOrders(mol, {BOND_DOUBLE, BOND_DOUBLE, BOND_SINGLE});
 }
 
 TEST_F(IndigoCoreDelocalizerTest, localisationIsLimitedToTheSelectedSystems)
