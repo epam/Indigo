@@ -66,6 +66,7 @@ Element::Element()
 {
     _initAllPeriodic();
     _initAllIsotopes();
+    _initAllElectronegativities();
 }
 
 void Element::_initPeriodic(int element, const char* name, int period, int group)
@@ -453,9 +454,123 @@ void Element::_initAllIsotopes()
     _initDefaultIsotopes();
 }
 
+// Pauling scale. An element without a line here has no value on it.
+void Element::_initAllElectronegativities()
+{
+#define EN(elem, value) _element_parameters.at(ELEM_##elem).electronegativity = value
+
+    EN(H, 2.20);
+    EN(Li, 0.98);
+    EN(Be, 1.57);
+    EN(B, 2.04);
+    EN(C, 2.55);
+    EN(N, 3.04);
+    EN(O, 3.44);
+    EN(F, 3.98);
+    EN(Na, 0.93);
+    EN(Mg, 1.31);
+    EN(Al, 1.61);
+    EN(Si, 1.90);
+    EN(P, 2.19);
+    EN(S, 2.58);
+    EN(Cl, 3.16);
+    EN(K, 0.82);
+    EN(Ca, 1.00);
+    EN(Sc, 1.36);
+    EN(Ti, 1.54);
+    EN(V, 1.63);
+    EN(Cr, 1.66);
+    EN(Mn, 1.55);
+    EN(Fe, 1.83);
+    EN(Co, 1.88);
+    EN(Ni, 1.91);
+    EN(Cu, 1.90);
+    EN(Zn, 1.65);
+    EN(Ga, 1.81);
+    EN(Ge, 2.01);
+    EN(As, 2.18);
+    EN(Se, 2.55);
+    EN(Br, 2.96);
+    EN(Kr, 3.00);
+    EN(Rb, 0.82);
+    EN(Sr, 0.95);
+    EN(Y, 1.22);
+    EN(Zr, 1.33);
+    EN(Nb, 1.6);
+    EN(Mo, 2.16);
+    EN(Tc, 1.9);
+    EN(Ru, 2.2);
+    EN(Rh, 2.28);
+    EN(Pd, 2.20);
+    EN(Ag, 1.93);
+    EN(Cd, 1.69);
+    EN(In, 1.78);
+    EN(Sn, 1.96);
+    EN(Sb, 2.05);
+    EN(Te, 2.1);
+    EN(I, 2.66);
+    EN(Xe, 2.6);
+    EN(Cs, 0.79);
+    EN(Ba, 0.89);
+    EN(La, 1.10);
+    EN(Ce, 1.12);
+    EN(Pr, 1.13);
+    EN(Nd, 1.14);
+    EN(Pm, 1.15);
+    EN(Sm, 1.17);
+    EN(Eu, 1.15);
+    EN(Gd, 1.20);
+    EN(Tb, 1.1);
+    EN(Dy, 1.22);
+    EN(Ho, 1.23);
+    EN(Er, 1.24);
+    EN(Tm, 1.25);
+    EN(Yb, 1.15);
+    EN(Lu, 1.27);
+    EN(Hf, 1.3);
+    EN(Ta, 1.5);
+    EN(W, 2.36);
+    EN(Re, 1.9);
+    EN(Os, 2.2);
+    EN(Ir, 2.20);
+    EN(Pt, 2.28);
+    EN(Au, 2.54);
+    EN(Hg, 2.00);
+    EN(Tl, 1.62);
+    EN(Pb, 2.33);
+    EN(Bi, 2.02);
+    EN(Po, 2.0);
+    EN(At, 2.2);
+    EN(Fr, 0.7);
+    EN(Ra, 0.9);
+    EN(Ac, 1.1);
+    EN(Th, 1.3);
+    EN(Pa, 1.5);
+    EN(U, 1.38);
+    EN(Np, 1.36);
+    EN(Pu, 1.28);
+    EN(Am, 1.3);
+    EN(Cm, 1.3);
+    EN(Bk, 1.3);
+    EN(Cf, 1.3);
+    EN(Es, 1.3);
+    EN(Fm, 1.3);
+    EN(Md, 1.3);
+    EN(No, 1.3);
+
+#undef EN
+}
+
 double Element::getStandardAtomicWeight(int element)
 {
     return _instance()._getStandardAtomicWeight(element);
+}
+
+std::optional<double> Element::electronegativity(int element)
+{
+    if (element < ELEM_MIN || element >= ELEM_MAX)
+        return std::nullopt;
+    return _instance()._element_parameters.at(element).electronegativity;
 }
 
 int Element::getDefaultIsotope(int element)
