@@ -32,6 +32,7 @@
 
 namespace indigo
 {
+    class AttachmentGroupsOfAtoms;
     class Molecule;
 
     // Pi systems of a molecule and the electron counts of its atoms that decide membership.
@@ -96,7 +97,7 @@ namespace indigo
         void _collectSystemsOfTwoSharedAtoms(const std::vector<bool>& is_shared);
         void _assignSharedAtoms(const std::vector<bool>& is_shared);
         FirstAtoms _firstAtomsOnCanvas(const PiSystem& system) const;
-        void _describeSystem(PiSystem& system, const std::vector<std::vector<int>>& groups_of_atom) const;
+        void _describeSystem(PiSystem& system, const AttachmentGroupsOfAtoms& groups_of_atoms) const;
 
         Molecule& _mol;
         Array<int> _kekule_connectivity;

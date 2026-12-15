@@ -41,6 +41,11 @@ namespace indigo
         // system with more than one radical atom or on a selected atom that does not exist.
         static int delocalize(Molecule& mol, const Array<int>& selected_atoms);
 
+        // Localises each wholly selected pi system of aromatic bonds that lies in one attachment group holding no other
+        // such system: the charge and the radical of the group go onto its atoms, and the bonds get single, double or
+        // triple orders that suit them. Returns how many; throws, changing nothing, when none of them can be localised.
+        static int localize(Molecule& mol, const Array<int>& selected_atoms);
+
         DECL_ERROR;
     };
 }

@@ -4,8 +4,8 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found and how they are delocalised. Localisation back onto the atoms, the
-     API and the picture are not implemented yet. -->
+<!-- STUB: covers how pi systems are found, delocalised and localised. The API and the picture are not
+     implemented yet. -->
 
 ## Problem
 
@@ -16,7 +16,7 @@ atom, whether it can take part.
 
 ## Interface
 
-None outside the core yet: delocalisation, and the pi systems it works on, are not public.
+None outside the core yet: delocalisation, localisation and the pi systems they work on are not public.
 
 ## Expected behaviour
 
@@ -83,12 +83,36 @@ Delocalisation of a pi system, over a selection of atoms (an empty selection sel
 
 The result is the number of pi systems delocalised.
 
+Localisation, over a selection of atoms in the same way:
+
+- WHEN atoms joined by aromatic bonds are all selected AND one attachment group holds all of them AND no other
+  such system THEN the charge and the radical of the group go back onto atoms, the group loses both, and the
+  bonds between the atoms get single, double or triple orders under which every atom keeps its hydrogen count
+  and has a valid valence. Atoms keep a charge or a radical of their own.
+- WHEN the group has a negative charge or a radical THEN the most electronegative atom is tried first; a
+  positive charge tries the least electronegative atom first. Between equal atoms the topmost one comes first,
+  then the leftmost, and without coordinates the lowest index.
+- WHEN a candidate leaves no valid bond orders THEN the next one is tried, so an allyl anion drawn with its
+  central carbon on top takes the charge on a terminal carbon. A propargyl anion keeps its triple bond or
+  takes the allenyl form, depending on the atom chosen.
+- WHEN the charge is two or more units THEN each unit goes to its own atom, trying the combinations in
+  candidate order. WHEN the group has both a charge and a radical THEN the charge is placed first, and the
+  radical goes to an atom that takes no charge unit.
+- WHEN some systems can be localised and others cannot THEN the first are localised, the rest are left as
+  they were, and there is no error. WHEN none can THEN the operation fails with
+  `Electron localisation is not possible for this structure.` and changes nothing.
+- WHEN there is no such system THEN the molecule is returned unchanged. A neutral aromatic ring in a group
+  gets a Kekule structure.
+
+The result is the number of pi systems localised.
+
 ## Guarantees
 
 - Atoms and bonds of a system are in ascending index order, and systems are ordered by their atoms: by the
   lowest atom, then by the next one.
 - The answer is a snapshot of the molecule: any edit invalidates it.
-- Delocalisation keeps the total charge of atoms and groups and the number of radical electrons.
+- Delocalisation and localisation keep the total charge of atoms and groups and the number of radical
+  electrons; delocalising and then localising gives back a valid structure with the same hydrogen counts.
 
 ## Limitations
 
@@ -99,8 +123,11 @@ The result is the number of pi systems delocalised.
 - A singlet carbene is counted with no empty orbital; it still joins through its radical.
 - A d- or f-block atom bonded to the core can join through its lone pairs.
 - A pi system with an atom whose hydrogen count cannot be worked out (an invalid valence, or an aromatic atom of
-  a ring with no Kekule structure whose count is not stored) is not delocalised.
+  a ring with no Kekule structure whose count is not stored) is not delocalised, and cannot be localised.
 - A shared atom is told by its two double bonds. Once one of its systems is delocalised, the atom has an aromatic
   bond and a double bond, so the other system joins the delocalised one and reaches beyond its group: two calls,
   one per system, leave the second system unchanged, where one call delocalises both. A cumulene delocalised in
   full is one system that no group holds, so delocalising it again counts nothing.
+- A positive charge goes to the least electronegative atom even where another atom would complete every
+  octet (an iminium becomes C+ next to an amine); the rule is still being worded.
+- Electronegativity is the Pauling scale; an element without a value comes last.

@@ -382,3 +382,20 @@ TEST_F(IndigoCoreAttachmentGroupsTest, ClearRemovesEverything)
     EXPECT_TRUE(mol.attachment_groups.isEmpty());
     EXPECT_EQ(0, mol.attachment_groups.groupCount());
 }
+
+TEST_F(IndigoCoreAttachmentGroupsTest, GroupHoldingAllAtomsIsTheFirstThatHoldsEveryOne)
+{
+    Molecule mol;
+    makeRingAndMetal(mol);
+    const int part_of_ring = mol.attachment_groups.addGroup();
+    mol.attachment_groups.group(part_of_ring).setAtoms({0, 1});
+    const int ring = addRingGroup(mol);
+    addRingGroup(mol);
+
+    const AttachmentGroupsOfAtoms groups_of_atoms(mol.attachment_groups, mol.vertexEnd());
+    EXPECT_EQ(part_of_ring, groups_of_atoms.groupHoldingAll({1, 0}));
+    EXPECT_EQ(ring, groups_of_atoms.groupHoldingAll({0, 1, 2}));
+    EXPECT_EQ(ring, groups_of_atoms.groupHoldingAll({4, 3, 2, 1, 0}));
+    EXPECT_EQ(-1, groups_of_atoms.groupHoldingAll({0, 5}));
+    EXPECT_EQ(-1, groups_of_atoms.groupHoldingAll({}));
+}
