@@ -281,7 +281,6 @@ void CdxmlBracketedGroupWriter::_setUsageAndRepeatPattern(XMLElement& element, c
     element.SetAttribute("PolymerRepeatPattern", kCDXPropPolymerRepeatPatternIDToStr.at(pattern).c_str());
 }
 
-// Every style but round is written square: the CDX and CDXML readers read curly brackets as square
 const char* CdxmlBracketedGroupWriter::_bracketType(const SGroup& sgroup)
 {
     const CDXBracketType type =

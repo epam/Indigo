@@ -441,7 +441,7 @@ void MoleculeJsonSaver::saveSGroup(BaseMolecule& mol, const SGroupInfo& info, Js
         writer.Key(KetKeyConnectivity);
         writer.String(SGroup::connectivityToString(sgroup.connectivity));
     }
-    if (sgroup.sgroup_type != SGroup::SG_TYPE_DAT)
+    if (ketTypeHasBrackets(sgroup.sgroup_type))
         saveBrackets(sgroup, writer);
 
     if (id != NO_KET_ID)

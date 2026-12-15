@@ -132,6 +132,9 @@ for filename in [
     "rejected-brackets-not-object",
     "rejected-bracket-not-object",
     "rejected-connectivity-unknown-graft",
+    "rejected-connectivity-lowercase",
+    "rejected-subtype-lowercase",
+    "rejected-bracket-type-capitalized",
 ]:
     try:
         indigo.loadMoleculeFromFile(path(filename + ".ket"))

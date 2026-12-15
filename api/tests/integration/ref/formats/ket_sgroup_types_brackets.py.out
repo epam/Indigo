@@ -47,6 +47,9 @@ rejected-bracket-type-unknown: molecule json loader: S-group #0 of molecule #0 h
 rejected-closing-type-unknown: molecule json loader: S-group #0 of molecule #0 has 'brackets.closing.type' "round", which is not a bracket type
 rejected-branch-type-unknown: molecule json loader: S-group #0 of molecule #0 has 'brackets.branch.type' "round", which is not a bracket type
 rejected-bracket-type-not-string: molecule json loader: S-group #0 of molecule #0 has 'brackets.opening.type' 1, which is not a string
-rejected-brackets-not-object: molecule json loader: S-group #0 of molecule #0 has 'brackets' that is not an object
-rejected-bracket-not-object: molecule json loader: S-group #0 of molecule #0 has 'brackets.opening' that is not an object
+rejected-brackets-not-object: molecule json loader: S-group #0 of molecule #0 has 'brackets' "curly", which is not an object
+rejected-bracket-not-object: molecule json loader: S-group #0 of molecule #0 has 'brackets.opening' "curly", which is not an object
 rejected-connectivity-unknown-graft: molecule json loader: S-group #0 of molecule #0 has 'connectivity' "XX", which is not a repeat pattern
+rejected-connectivity-lowercase: molecule json loader: S-group #0 of molecule #0 has 'connectivity' "ht", which is not a repeat pattern
+rejected-subtype-lowercase: molecule json loader: S-group #0 of molecule #0 has 'subtype' "ran", which is not a copolymer subtype
+rejected-bracket-type-capitalized: molecule json loader: S-group #0 of molecule #0 has 'brackets.opening.type' "Curly", which is not a bracket type

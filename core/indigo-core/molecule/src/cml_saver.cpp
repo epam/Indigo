@@ -653,7 +653,7 @@ XMLElement* CmlSaver::_addSgroupElement(XMLElement* molecule, const SGroupInfo& 
         XMLElement* brks = _doc->NewElement("MBracket");
         sg->LinkEndChild(brks);
 
-        const int brk_style = sgroup.brk_style.value_or(0);
+        const int brk_style = sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE);
         if (brk_style == SGroup::BRACKET_STYLE_ROUND)
             brks->SetAttribute("type", "ROUND");
         else

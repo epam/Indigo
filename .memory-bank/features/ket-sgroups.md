@@ -34,8 +34,9 @@ or the REST service.
   atom listed twice, an empty `atoms` while it is not a data S-group, no `mul` or one outside 1–1000 on a multiple
   group, an `id` used twice or below 0, a `parentId` naming no group, a cycle of parents, `componentOrder` on another
   type or below 1, `id` or `parentId` on a query component, a `connectivity` or `subtype` that is not a string, or a
-  repeat pattern or copolymer subtype the `SGroup` tables do not name THEN the document fails to load, and the message
-  names the group by its position in `sgroups` (from 0), its `id` and the molecule node.
+  repeat pattern other than `HT`, `HH`, `EU` or a copolymer subtype other than `ALT`, `RAN`, `BLO`, in capitals
+  (Indigo 1.51 took them in any case) THEN the document fails to load, and the message names the group by its
+  position in `sgroups` (from 0), its `id` and the molecule node.
 - WHEN a repeating unit, a copolymer, one of the six types above or a generic group is read or saved THEN it carries
   `connectivity`; a group saved without a repeat pattern gets `EU`, and a group read without the key is `EU`. A
   generic group carries it since Indigo 1.52, and one whose `connectivity` is not a repeat pattern, which Indigo 1.51
@@ -57,10 +58,10 @@ Bracket type (since Indigo 1.52):
 - WHEN the opening and the closing bracket have different types THEN the group reads as square, without an error.
 - WHEN `brackets` is given to a data S-group or a query component THEN it is dropped unchecked, like any key outside
   the contract.
-- WHEN `brackets` or one of its brackets is not an object, or a `type` is not a string or none of the three names,
-  the `branch` bracket's included, THEN the document fails to load; the message names the key, and for a `type`
-  its value too: `S-group #0 of molecule #0 has 'brackets.opening' that is not an object`,
-  `S-group #0 of molecule #0 has 'brackets.opening.type' "round", which is not a bracket type`.
+- WHEN `brackets` or one of its brackets is not an object, or a `type` is not a string or none of the three names
+  in lower case, the `branch` bracket's included, THEN the document fails to load; the message names the key and
+  its value: `S-group #0 of molecule #0 has 'brackets.opening' "curly", which is not an object`,
+  `S-group #0 of molecule #0 has 'brackets.opening.type' "Curly", which is not a bracket type`.
 - WHEN a group with round or curly brackets is saved THEN it carries `brackets` with that type on its `opening` and
   `closing` bracket. A square group, a style KET has no name for and a data S-group are saved without the key, so
   the KET of a structure with square brackets is as before Indigo 1.52.

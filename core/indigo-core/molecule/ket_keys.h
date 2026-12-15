@@ -83,6 +83,11 @@ namespace indigo
     inline constexpr const char* KetKeyClosing = "closing";
     inline constexpr const char* KetKeyBranch = "branch";
 
+    inline bool ketTypeHasBrackets(int sg_type)
+    {
+        return sg_type != SGroup::SG_TYPE_DAT;
+    }
+
     struct KetBracketType
     {
         int brk_style;
