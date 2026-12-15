@@ -926,6 +926,20 @@ TEST_F(IndigoCoreDelocalizerTest, neutralRingInAGroupGetsAKekuleStructure)
     expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE});
 }
 
+TEST_F(IndigoCoreDelocalizerTest, aromaticAtomGetsTheHydrogensOfItsKekuleStructureWhenLocalised)
+{
+    // Pyridine drawn with aromatic bonds: the degree of the nitrogen does not tell its hydrogens.
+    Molecule mol;
+    const int nitrogen = addAromaticRing(mol, 6) + 5;
+    mol.resetAtom(nitrogen, ELEM_N);
+    ASSERT_EQ(-1, mol.getImplicitH_NoThrow(nitrogen, -1));
+    addGroup(mol, {0, 1, 2, 3, 4, 5});
+
+    EXPECT_EQ(1, localize(mol));
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE});
+    EXPECT_EQ(0, mol.getImplicitH(nitrogen));
+}
+
 TEST_F(IndigoCoreDelocalizerTest, atomKeepsItsOwnCharge)
 {
     // Pyridinium with its NH+ as atom 5; the group has no charge.

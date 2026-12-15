@@ -342,7 +342,7 @@ namespace
     class LocalisationSearch
     {
     public:
-        LocalisationSearch(Molecule& mol, const AromaticSystem& system)
+        LocalisationSearch(Molecule& mol, const MoleculePiSystems& pi_systems, const AromaticSystem& system)
             : _mol(mol), _system(system), _group(mol.attachment_groups.group(system.attachment_group)), _charge_units(std::abs(_group.charge())),
               _charge_unit(_group.charge() < 0 ? -1 : 1), _radicals(_group.radical() != 0 ? 1 : 0)
         {
@@ -354,7 +354,7 @@ namespace
             {
                 const int atom_idx = system.atoms[local];
                 _local_of_atom[atom_idx] = static_cast<int>(local);
-                _implicit_h.push_back(mol.getImplicitH_NoThrow(atom_idx, -1));
+                _implicit_h.push_back(pi_systems.implicitHydrogens(atom_idx).value_or(UNKNOWN_HYDROGENS));
                 _own_charge.push_back(mol.getAtomCharge(atom_idx));
                 _own_radical.push_back(mol.getAtomRadical_NoThrow(atom_idx, 0));
                 _sigma_connectivity.push_back(_sigmaConnectivity(atom_idx, is_system_bond));
@@ -374,7 +374,7 @@ namespace
 
         bool run(Localisation& plan)
         {
-            if (std::any_of(_implicit_h.begin(), _implicit_h.end(), [](int implicit_h) { return implicit_h < 0; }))
+            if (std::any_of(_implicit_h.begin(), _implicit_h.end(), [](int implicit_h) { return implicit_h == UNKNOWN_HYDROGENS; }))
                 return false;
 
             if (_radicals > 1 || _charge_units > static_cast<int>(_system.atoms.size()))
@@ -389,6 +389,9 @@ namespace
     private:
         // In place of the atom that takes the radical of the group, when the group has none.
         static constexpr int NO_ATOM = -1;
+
+        // In place of the hydrogen count of an atom when it cannot be worked out.
+        static constexpr int UNKNOWN_HYDROGENS = -1;
 
         // The charges of the atoms once the units of the group are placed.
         struct Placement
@@ -582,12 +585,13 @@ int MoleculeDelocalizer::localize(Molecule& mol, const Array<int>& selected_atom
     const std::vector<bool> is_selected = selectionMask(mol, selected_atoms);
     const std::vector<AromaticSystem> systems = findAromaticSystems(mol);
     const std::vector<size_t> delocalised = systemsInTheirOwnGroup(mol, systems, is_selected);
+    const MoleculePiSystems pi_systems(mol);
 
     std::vector<Localisation> plans;
     for (size_t system_idx : delocalised)
     {
         Localisation plan;
-        if (!LocalisationSearch(mol, systems[system_idx]).run(plan))
+        if (!LocalisationSearch(mol, pi_systems, systems[system_idx]).run(plan))
             throw Error("%s", ELECTRON_LOCALISATION_IMPOSSIBLE);
         plans.push_back(std::move(plan));
     }

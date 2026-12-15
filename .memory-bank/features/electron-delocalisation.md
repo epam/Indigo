@@ -88,7 +88,9 @@ Localisation, over a selection of atoms in the same way:
 - WHEN atoms joined by aromatic bonds are all selected AND one attachment group holds all of them AND no other
   such system THEN the charge and the radical of the group go back onto atoms, the group loses both, and the
   bonds between the atoms get single, double or triple orders under which every atom keeps its hydrogen count
-  and has a valid valence. Atoms keep a charge or a radical of their own.
+  and has a valid valence. Atoms keep a charge or a radical of their own. An aromatic atom whose degree does not
+  tell its hydrogens, as the nitrogen of a pyridine drawn with aromatic bonds, keeps those of the Kekule structure
+  of its ring.
 - WHEN the group has a negative charge or a radical THEN the most electronegative atom is tried first; a
   positive charge tries the least electronegative atom first. Between equal atoms the topmost one comes first,
   then the leftmost, and without coordinates the lowest index.
