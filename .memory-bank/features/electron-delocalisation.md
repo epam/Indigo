@@ -92,6 +92,10 @@ Localisation, over a selection of atoms in the same way:
 - WHEN the group has a negative charge or a radical THEN the most electronegative atom is tried first; a
   positive charge tries the least electronegative atom first. Between equal atoms the topmost one comes first,
   then the leftmost, and without coordinates the lowest index.
+- WHEN the group has a positive charge THEN it goes first to atoms that have an octet with it — the remaining
+  electrons of the atom and two for each of its bonds make eight — in the same order, and to the others only
+  when no such arrangement exists. An iminium takes its charge on nitrogen, an oxocarbenium and an acylium on
+  oxygen, an allyl cation on a carbon. A negative charge does not look for an octet.
 - WHEN a candidate leaves no valid bond orders THEN the next one is tried, so an allyl anion drawn with its
   central carbon on top takes the charge on a terminal carbon. A propargyl anion keeps its triple bond or
   takes the allenyl form, depending on the atom chosen.
@@ -128,6 +132,6 @@ The result is the number of pi systems localised.
   bond and a double bond, so the other system joins the delocalised one and reaches beyond its group: two calls,
   one per system, leave the second system unchanged, where one call delocalises both. A cumulene delocalised in
   full is one system that no group holds, so delocalising it again counts nothing.
-- A positive charge goes to the least electronegative atom even where another atom would complete every
-  octet (an iminium becomes C+ next to an amine); the rule is still being worded.
+- The octet of a positively charged atom is counted from its remaining electrons and two for each bond; the
+  count is provisional. Only the atoms that take the charge are required to have one.
 - Electronegativity is the Pauling scale; an element without a value comes last.

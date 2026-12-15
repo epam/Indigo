@@ -47,6 +47,9 @@ namespace
     // A triple bond: a single bond and two pi bonds.
     constexpr int MAX_PI_BONDS = 2;
 
+    // An atom has an octet when its remaining electrons and two for each of its bonds make eight.
+    constexpr int OCTET_ELECTRONS = 8;
+
     struct AtomHydrogens
     {
         int atom_idx;
@@ -240,7 +243,13 @@ namespace
         return systems;
     }
 
-    // Bit k is set when the atom, with this charge and radical and its hydrogens fixed, takes k pi bonds.
+    // The bit of a number of pi bonds in the set of the numbers an atom allows.
+    constexpr int piBondsBit(int pi_bonds)
+    {
+        return 1 << pi_bonds;
+    }
+
+    // The numbers of pi bonds the atom takes with this charge and radical and its hydrogens fixed, as piBondsBit.
     int allowedPiBonds(Molecule& mol, int atom_idx, int charge, int radical, int sigma_connectivity, int implicit_h)
     {
         int allowed = 0;
@@ -250,7 +259,7 @@ namespace
             if (Element::calcValence(mol.getAtomNumber(atom_idx), charge, radical, sigma_connectivity + pi_bonds, valence, hydrogens, false, nullptr,
                                      mol.getValenceMode()) &&
                 hydrogens == implicit_h)
-                allowed |= 1 << pi_bonds;
+                allowed |= piBondsBit(pi_bonds);
         }
         return allowed;
     }
@@ -282,10 +291,10 @@ namespace
         bool _canStillFit(int atom) const
         {
             if (_bonds_left[atom] == 0)
-                return (_allowed[atom] >> _taken[atom]) & 1;
+                return (_allowed[atom] & piBondsBit(_taken[atom])) != 0;
             const int reachable_max = _taken[atom] + MAX_PI_BONDS * _bonds_left[atom];
             for (int pi_bonds = _taken[atom]; pi_bonds <= std::min(reachable_max, MAX_PI_BONDS); pi_bonds++)
-                if ((_allowed[atom] >> pi_bonds) & 1)
+                if (_allowed[atom] & piBondsBit(pi_bonds))
                     return true;
             return false;
         }
@@ -333,7 +342,9 @@ namespace
     class LocalisationSearch
     {
     public:
-        LocalisationSearch(Molecule& mol, const AromaticSystem& system) : _mol(mol), _system(system)
+        LocalisationSearch(Molecule& mol, const AromaticSystem& system)
+            : _mol(mol), _system(system), _group(mol.attachment_groups.group(system.attachment_group)), _charge_units(std::abs(_group.charge())),
+              _charge_unit(_group.charge() < 0 ? -1 : 1)
         {
             std::vector<bool> is_system_bond(mol.edgeEnd(), false);
             for (int bond_idx : system.bonds)
@@ -353,6 +364,10 @@ namespace
                 const Edge& edge = mol.getEdge(bond_idx);
                 _bond_atoms.emplace_back(_local_of_atom[edge.beg], _local_of_atom[edge.end]);
             }
+
+            // A negative charge and a radical go to the most electronegative atom first, a positive charge to the least.
+            _charge_candidates = orderByElectronegativity(mol, system.atoms, _charge_unit < 0);
+            _radical_candidates = orderByElectronegativity(mol, system.atoms, true);
         }
 
         bool run(Localisation& plan)
@@ -360,39 +375,50 @@ namespace
             if (std::any_of(_implicit_h.begin(), _implicit_h.end(), [](int implicit_h) { return implicit_h < 0; }))
                 return false;
 
-            const AttachmentGroup& group = _mol.attachment_groups.group(_system.attachment_group);
-            const int charge_units = std::abs(group.charge());
-            const int charge_unit = group.charge() < 0 ? -1 : 1;
-            if (charge_units > static_cast<int>(_system.atoms.size()))
+            if (_charge_units > static_cast<int>(_system.atoms.size()))
                 return false;
 
-            // A negative charge and a radical go to the most electronegative atom first, a positive charge to the least.
-            const std::vector<int> charge_candidates = orderByElectronegativity(_mol, _system.atoms, charge_unit < 0);
-            const std::vector<int> radical_candidates = orderByElectronegativity(_mol, _system.atoms, true);
+            // A positive charge goes first to atoms that have an octet with it, and to the others when none can.
+            if (_group.charge() > 0 && _placeCharge(true, plan))
+                return true;
+            return _placeCharge(false, plan);
+        }
 
-            // Combinations of charge_units candidates, in candidate order.
-            std::vector<int> chosen(charge_units);
-            for (int i = 0; i < charge_units; i++)
+    private:
+        // In place of the atom that takes the radical of the group, when the group has none.
+        static constexpr int NO_ATOM = -1;
+
+        // The charges of the atoms once the units of the group are placed.
+        struct Placement
+        {
+            std::vector<int> charges;
+            std::vector<bool> takes_a_unit;
+            bool with_octet; // an atom that takes a unit must have an octet
+        };
+
+        // Tries the combinations of as many candidates as the charge has units, in candidate order.
+        bool _placeCharge(bool with_octet, Localisation& plan) const
+        {
+            std::vector<int> chosen(_charge_units);
+            for (int i = 0; i < _charge_units; i++)
                 chosen[i] = i;
             while (true)
             {
-                std::vector<int> charges(_own_charge);
-                std::vector<bool> takes_a_charge(_system.atoms.size(), false);
+                Placement placement{_own_charge, std::vector<bool>(_system.atoms.size(), false), with_octet};
                 for (int position : chosen)
                 {
-                    const int local = _local_of_atom.at(charge_candidates[position]);
-                    charges[local] += charge_unit;
-                    takes_a_charge[local] = true;
+                    const int local = _local_of_atom.at(_charge_candidates[position]);
+                    placement.charges[local] += _charge_unit;
+                    placement.takes_a_unit[local] = true;
                 }
 
-                if (_tryRadicals(charges, takes_a_charge, group.radical(), radical_candidates, plan))
+                if (_tryRadicals(placement, plan))
                     return true;
-                if (!_nextCombination(chosen, static_cast<int>(charge_candidates.size())))
+                if (!_nextCombination(chosen, static_cast<int>(_charge_candidates.size())))
                     return false;
             }
         }
 
-    private:
         int _sigmaConnectivity(int atom_idx, const std::vector<bool>& is_system_bond) const
         {
             int connectivity = 0;
@@ -424,32 +450,49 @@ namespace
         }
 
         // The radical goes to an atom that takes no charge unit of the group.
-        bool _tryRadicals(const std::vector<int>& charges, const std::vector<bool>& takes_a_charge, int radical, const std::vector<int>& radical_candidates,
-                          Localisation& plan) const
+        bool _tryRadicals(const Placement& placement, Localisation& plan) const
         {
-            if (radical == 0)
-                return _tryArrangement(charges, -1, 0, plan);
-            for (int atom_idx : radical_candidates)
+            if (_group.radical() == 0)
+                return _tryArrangement(placement, NO_ATOM, plan);
+            for (int atom_idx : _radical_candidates)
             {
                 const int local = _local_of_atom.at(atom_idx);
-                if (!takes_a_charge[local] && _tryArrangement(charges, local, radical, plan))
+                if (!placement.takes_a_unit[local] && _tryArrangement(placement, local, plan))
                     return true;
             }
             return false;
         }
 
-        int _radicalOf(int local, int radical_local, int radical) const
+        // radical_local takes the radical of the group.
+        int _radicalOf(int local, int radical_local) const
         {
-            return local == radical_local ? radical : _own_radical[local];
+            return local == radical_local ? _group.radical() : _own_radical[local];
         }
 
-        bool _tryArrangement(const std::vector<int>& charges, int radical_local, int radical, Localisation& plan) const
+        // The numbers of pi bonds with which the atom has an octet, as piBondsBit: the electrons left after its
+        // bonds and two for each bond are the electrons before the bonds and one for each bond.
+        int _octetPiBonds(int local, int charge, int radical) const
         {
+            const int electrons_without_pi_bonds =
+                MoleculePiSystems::electronsBeforeBonds(_mol, _system.atoms[local], charge, radical) + _sigma_connectivity[local] + _implicit_h[local];
+            int octet = 0;
+            for (int pi_bonds = 0; pi_bonds <= MAX_PI_BONDS; pi_bonds++)
+                if (electrons_without_pi_bonds + pi_bonds == OCTET_ELECTRONS)
+                    octet |= piBondsBit(pi_bonds);
+            return octet;
+        }
+
+        bool _tryArrangement(const Placement& placement, int radical_local, Localisation& plan) const
+        {
+            const std::vector<int>& charges = placement.charges;
             std::vector<int> allowed;
             for (size_t local = 0; local < _system.atoms.size(); local++)
             {
-                allowed.push_back(allowedPiBonds(_mol, _system.atoms[local], charges[local], _radicalOf(static_cast<int>(local), radical_local, radical),
-                                                 _sigma_connectivity[local], _implicit_h[local]));
+                const int atom_radical = _radicalOf(static_cast<int>(local), radical_local);
+                int pi_bonds = allowedPiBonds(_mol, _system.atoms[local], charges[local], atom_radical, _sigma_connectivity[local], _implicit_h[local]);
+                if (placement.with_octet && placement.takes_a_unit[local])
+                    pi_bonds &= _octetPiBonds(static_cast<int>(local), charges[local], atom_radical);
+                allowed.push_back(pi_bonds);
                 if (allowed.back() == 0)
                     return false;
             }
@@ -464,12 +507,17 @@ namespace
                 plan.bonds.push_back({_system.bonds[i], BOND_SINGLE + (*pi_bonds)[i]});
             plan.atoms.clear();
             for (size_t local = 0; local < _system.atoms.size(); local++)
-                plan.atoms.push_back({_system.atoms[local], charges[local], _radicalOf(static_cast<int>(local), radical_local, radical), _implicit_h[local]});
+                plan.atoms.push_back({_system.atoms[local], charges[local], _radicalOf(static_cast<int>(local), radical_local), _implicit_h[local]});
             return true;
         }
 
         Molecule& _mol;
         const AromaticSystem& _system;
+        const AttachmentGroup& _group;
+        const int _charge_units;
+        const int _charge_unit; // the sign of the charge of the group
+        std::vector<int> _charge_candidates;
+        std::vector<int> _radical_candidates;
         std::unordered_map<int, int> _local_of_atom;
         std::vector<int> _implicit_h;
         std::vector<int> _own_charge;

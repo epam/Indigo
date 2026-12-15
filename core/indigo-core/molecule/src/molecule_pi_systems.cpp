@@ -335,9 +335,13 @@ std::optional<int> MoleculePiSystems::remainingElectrons(int atom_idx) const
     if (!bond_orders)
         return std::nullopt;
 
-    const int donor_bonds = dative::bondBalance(_mol, atom_idx).donor;
-    return dative::valenceElectrons(_mol.getAtomNumber(atom_idx)) - _mol.getAtomCharge(atom_idx) - *bond_orders - radicalElectrons(_mol, atom_idx) -
-           ELECTRONS_PER_PAIR * donor_bonds;
+    return electronsBeforeBonds(_mol, atom_idx, _mol.getAtomCharge(atom_idx), _mol.getAtomRadical_NoThrow(atom_idx, 0)) - *bond_orders;
+}
+
+int MoleculePiSystems::electronsBeforeBonds(Molecule& mol, int atom_idx, int charge, int radical)
+{
+    return dative::valenceElectrons(mol.getAtomNumber(atom_idx)) - charge - Element::radicalElectrons(radical) -
+           ELECTRONS_PER_PAIR * dative::bondBalance(mol, atom_idx).donor;
 }
 
 bool MoleculePiSystems::hasLonePair(int atom_idx) const

@@ -636,9 +636,12 @@ TEST_F(IndigoCoreDelocalizerTest, tropyliumGivesItsChargeToOneCarbon)
     expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
 }
 
-TEST_F(IndigoCoreDelocalizerTest, positiveChargeGoesToTheLeastElectronegativeAtom)
+// A positive charge goes first to an atom that has an octet with it.
+
+TEST_F(IndigoCoreDelocalizerTest, iminiumTakesItsChargeOnNitrogen)
 {
-    // Formaldiminium, H2C~NH2 with +1 on the group: the carbon takes it.
+    // Formaldiminium, H2C~NH2 with +1 on the group: the nitrogen has an octet with four bonds, the carbon
+    // would be left with a sextet.
     Molecule mol;
     const int carbon = mol.addAtom(ELEM_C);
     const int nitrogen = mol.addAtom(ELEM_N);
@@ -648,8 +651,154 @@ TEST_F(IndigoCoreDelocalizerTest, positiveChargeGoesToTheLeastElectronegativeAto
     addChargedGroup(mol, {carbon, nitrogen}, 1);
 
     EXPECT_EQ(1, localize(mol));
-    expectCharges(mol, {1, 0});
-    expectOrders(mol, {BOND_SINGLE});
+    expectCharges(mol, {0, 1});
+    expectOrders(mol, {BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, oxocarbeniumTakesItsChargeOnOxygen)
+{
+    // H2C~OH with +1 on the group.
+    Molecule mol;
+    const int carbon = mol.addAtom(ELEM_C);
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(carbon, oxygen, BOND_AROMATIC);
+    mol.setImplicitH(carbon, 2);
+    mol.setImplicitH(oxygen, 1);
+    addChargedGroup(mol, {carbon, oxygen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 1});
+    expectOrders(mol, {BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, acyliumTakesItsChargeOnOxygenWithATripleBond)
+{
+    // H3C-C~O with +1 on the group of the carbonyl carbon and the oxygen.
+    Molecule mol;
+    const int methyl = mol.addAtom(ELEM_C);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(methyl, carbon, BOND_SINGLE);
+    mol.addBond(carbon, oxygen, BOND_AROMATIC);
+    mol.setImplicitH(carbon, 0);
+    mol.setImplicitH(oxygen, 0);
+    addChargedGroup(mol, {carbon, oxygen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 0, 1});
+    expectOrders(mol, {BOND_SINGLE, BOND_TRIPLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, ofTwoAtomsWithAnOctetTheLessElectronegativeTakesTheCharge)
+{
+    // H2N~CH~OH with +1 on the group: both the nitrogen and the oxygen would have an octet.
+    Molecule mol;
+    const int nitrogen = mol.addAtom(ELEM_N);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(nitrogen, carbon, BOND_AROMATIC);
+    mol.addBond(carbon, oxygen, BOND_AROMATIC);
+    mol.setImplicitH(nitrogen, 2);
+    mol.setImplicitH(carbon, 1);
+    mol.setImplicitH(oxygen, 1);
+    addChargedGroup(mol, {nitrogen, carbon, oxygen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {1, 0, 0});
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, amidiniumTakesItsChargeOnTheFirstOfItsNitrogens)
+{
+    // H2N~CH~NH2 with +1 on the group, no coordinates: the nitrogen with the lower index.
+    Molecule mol;
+    const int first_nitrogen = mol.addAtom(ELEM_N);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int second_nitrogen = mol.addAtom(ELEM_N);
+    mol.addBond(first_nitrogen, carbon, BOND_AROMATIC);
+    mol.addBond(carbon, second_nitrogen, BOND_AROMATIC);
+    mol.setImplicitH(first_nitrogen, 2);
+    mol.setImplicitH(carbon, 1);
+    mol.setImplicitH(second_nitrogen, 2);
+    addChargedGroup(mol, {first_nitrogen, carbon, second_nitrogen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {1, 0, 0});
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, tenElectronsAreNotAnOctet)
+{
+    // (CH3)2S(=O)~NH2 with +1 on the group: sulfur, the less electronegative atom, would have ten electrons
+    // with the charge, so the nitrogen takes it with eight.
+    Molecule mol;
+    const int sulfur = mol.addAtom(ELEM_S);
+    const int nitrogen = mol.addAtom(ELEM_N);
+    mol.addBond(sulfur, nitrogen, BOND_AROMATIC);
+    mol.addBond(sulfur, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.addBond(sulfur, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.addBond(sulfur, mol.addAtom(ELEM_O), BOND_DOUBLE);
+    mol.setImplicitH(sulfur, 0);
+    mol.setImplicitH(nitrogen, 2);
+    addChargedGroup(mol, {sulfur, nitrogen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 1, 0, 0, 0});
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, onlyTheAtomThatTakesTheChargeNeedsAnOctet)
+{
+    // H2N~CH~CH2 whose last carbon has +1 of its own, and +1 on the group: the nitrogen takes the charge of the
+    // group with an octet, although the charged carbon has none.
+    Molecule mol;
+    const int nitrogen = mol.addAtom(ELEM_N);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int charged_carbon = addCharged(mol, ELEM_C, 1);
+    mol.addBond(nitrogen, carbon, BOND_AROMATIC);
+    mol.addBond(carbon, charged_carbon, BOND_AROMATIC);
+    mol.setImplicitH(nitrogen, 2);
+    mol.setImplicitH(carbon, 1);
+    mol.setImplicitH(charged_carbon, 2);
+    addChargedGroup(mol, {nitrogen, carbon, charged_carbon}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {1, 0, 1});
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, withoutAnOctetThePositiveChargeGoesToTheLeastElectronegativeAtom)
+{
+    // An allyl cation, H2C~CH~CH2 with +1 on the group: no carbon can have an octet.
+    Molecule mol;
+    addAromaticChain(mol, {2, 1, 2});
+    addChargedGroup(mol, {0, 1, 2}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {1, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, negativeChargeDoesNotLookForAnOctet)
+{
+    // (CH3)2S~CH~CH2 with -1 on the group: sulfur, the most electronegative atom, takes the charge with ten
+    // electrons, although the last carbon would have an octet with it.
+    Molecule mol;
+    const int sulfur = mol.addAtom(ELEM_S);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int last_carbon = mol.addAtom(ELEM_C);
+    mol.addBond(sulfur, carbon, BOND_AROMATIC);
+    mol.addBond(carbon, last_carbon, BOND_AROMATIC);
+    mol.addBond(sulfur, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.addBond(sulfur, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.setImplicitH(sulfur, 0);
+    mol.setImplicitH(carbon, 1);
+    mol.setImplicitH(last_carbon, 2);
+    addChargedGroup(mol, {sulfur, carbon, last_carbon}, -1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {-1, 0, 0, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE});
 }
 
 TEST_F(IndigoCoreDelocalizerTest, enolateChargeGoesToOxygen)
