@@ -1144,6 +1144,7 @@ namespace
         std::string name; // for messages
         bool query_component = false;
         int sg_type = NO_SGROUP;
+        int brk_style = SGroup::BRACKET_STYLE_SQUARE;
         std::unordered_set<int> atoms;
         int parent = NO_SGROUP;  // position of the parent in "sgroups"
         int created = NO_SGROUP; // the S-group made of the item
@@ -1155,11 +1156,26 @@ namespace
         return idx >= 0 && idx < mol.edgeEnd() && mol.hasEdge(idx);
     }
 
-    // A type is named exactly as the S-group type table spells it; the table itself ignores case. -1 for anything else
+    // A name is spelled exactly as its table in SGroup spells it; the table itself ignores case. -1 for anything else
+    int exactCode(int (*codeOf)(const char*), const char* (*nameOf)(int), const char* name)
+    {
+        const int code = codeOf(name);
+        return code >= 0 && std::strcmp(nameOf(code), name) == 0 ? code : -1;
+    }
+
     int exactSGroupType(const char* name)
     {
-        const int sg_type = SGroup::getType(name);
-        return sg_type >= 0 && std::strcmp(SGroup::typeToString(sg_type), name) == 0 ? sg_type : -1;
+        return exactCode(SGroup::getType, SGroup::typeToString, name);
+    }
+
+    int exactConnectivity(const char* name)
+    {
+        return exactCode(SGroup::getConnectivity, SGroup::connectivityToString, name);
+    }
+
+    int exactSubtype(const char* name)
+    {
+        return exactCode(SGroup::getSubtype, SGroup::subtypeToString, name);
     }
 
     std::string jsonText(const Value& value)
@@ -1189,8 +1205,8 @@ namespace
     const char* const NOT_AN_OBJECT = "is not an object";
     const char* const NOT_A_SINGLE_CHARACTER = "is not a single character";
 
-    // "S-group #0 of molecule #0 has 'queryOp' "QBETWEEN", which is not a valid query operator"
-    void rejectDataKey(const std::string& sgroup_name, const char* key, const Value& value, const char* reason)
+    // "S-group #0 of molecule #0 has 'brackets.opening' "curly", which is not an object"
+    void rejectKey(const std::string& sgroup_name, const char* key, const Value& value, const char* reason)
     {
         throw MoleculeJsonLoader::Error("%s has '%s' %s, which %s", sgroup_name.c_str(), key, jsonText(value).c_str(), reason);
     }
@@ -1199,7 +1215,7 @@ namespace
     void checkDataKey(const Value& holder, const char* key, const std::string& sgroup_name, bool (*holds)(const Value&), const char* reason)
     {
         if (holder.HasMember(key) && !holds(holder[key]))
-            rejectDataKey(sgroup_name, key, holder[key], reason);
+            rejectKey(sgroup_name, key, holder[key], reason);
     }
 
     // "dataDisplayInformation.daspPosition": a field of a KET 2.1 object, as a message names it
@@ -1212,7 +1228,7 @@ namespace
                           const char* reason)
     {
         if (object.HasMember(field) && !holds(object[field]))
-            rejectDataKey(sgroup_name, objectField(object_key, field).c_str(), object[field], reason);
+            rejectKey(sgroup_name, objectField(object_key, field).c_str(), object[field], reason);
     }
 
     bool isString(const Value& value)
@@ -1259,9 +1275,9 @@ namespace
     void checkDisplayCoordinate(const Value& value, const char* key, const std::string& sgroup_name)
     {
         if (!value.IsNumber())
-            rejectDataKey(sgroup_name, key, value, "is not a number");
+            rejectKey(sgroup_name, key, value, "is not a number");
         if (!DataSGroup::keepsDisplayCoordinate(value.GetDouble()))
-            rejectDataKey(sgroup_name, key, value, DataSGroup::NOT_KEPT_DISPLAY_COORDINATE);
+            rejectKey(sgroup_name, key, value, DataSGroup::NOT_KEPT_DISPLAY_COORDINATE);
     }
 
     // The contexts of a data S-group in the KET contract, in their exact case
@@ -1330,7 +1346,7 @@ namespace
             checkDataKey(s, key, sgroup_name, isString, NOT_A_STRING);
         if (s.HasMember(KetKeyContext) && std::none_of(std::begin(DATA_CONTEXTS), std::end(DATA_CONTEXTS),
                                                        [&](const char* context) { return std::strcmp(context, s[KetKeyContext].GetString()) == 0; }))
-            rejectDataKey(sgroup_name, KetKeyContext, s[KetKeyContext], "is not a valid context");
+            rejectKey(sgroup_name, KetKeyContext, s[KetKeyContext], "is not a valid context");
         if (s.HasMember(KetKeyDataFieldDescription))
             checkDataFieldDescription(s, sgroup_name);
         else
@@ -1448,6 +1464,40 @@ namespace
             dsg.dasp_pos = object[KetKeyDaspPosition].GetInt();
     }
 
+    bool isBracketType(const Value& value)
+    {
+        return value.IsString() && ketBracketStyle(value.GetString()) >= 0;
+    }
+
+    void checkBracket(const Value& brackets, const char* key, const std::string& sgroup_name)
+    {
+        checkObjectField(brackets, KetKeyBrackets, key, sgroup_name, isObject, NOT_AN_OBJECT);
+        if (!brackets.HasMember(key))
+            return;
+        const std::string bracket_key = objectField(KetKeyBrackets, key);
+        checkObjectField(brackets[key], bracket_key.c_str(), KetKeyType, sgroup_name, isString, NOT_A_STRING);
+        checkObjectField(brackets[key], bracket_key.c_str(), KetKeyType, sgroup_name, isBracketType, "is not a bracket type");
+    }
+
+    int checkedBracketStyle(const Value& brackets, const char* key, const std::string& sgroup_name)
+    {
+        checkBracket(brackets, key, sgroup_name);
+        if (!brackets.HasMember(key) || !brackets[key].HasMember(KetKeyType))
+            return SGroup::BRACKET_STYLE_SQUARE;
+        return ketBracketStyle(brackets[key][KetKeyType].GetString());
+    }
+
+    // An S-group holds one bracket style, so brackets of different types read as square; bracket positions are not read
+    int readBracketStyle(const Value& brackets, const std::string& sgroup_name)
+    {
+        if (!brackets.IsObject())
+            rejectKey(sgroup_name, KetKeyBrackets, brackets, NOT_AN_OBJECT);
+        const int opening = checkedBracketStyle(brackets, KetKeyOpening, sgroup_name);
+        const int closing = checkedBracketStyle(brackets, KetKeyClosing, sgroup_name);
+        checkBracket(brackets, KetKeyBranch, sgroup_name);
+        return opening == closing ? opening : SGroup::BRACKET_STYLE_SQUARE;
+    }
+
     KetSGroupEntry readSGroupEntry(const Value& s, std::string name, BaseMolecule& mol)
     {
         using Error = MoleculeJsonLoader::Error;
@@ -1460,7 +1510,7 @@ namespace
         if (!entry.query_component)
         {
             entry.sg_type = exactSGroupType(type_name);
-            if (!isKetSGroupType(entry.sg_type))
+            if (entry.sg_type < 0)
                 throw Error("%s has type '%s', which is not a KET S-group type", entry.name.c_str(), type_name);
         }
 
@@ -1524,12 +1574,14 @@ namespace
                 throw Error("%s has '%s' %s, which is not a string", entry.name.c_str(), key, jsonText(s[key]).c_str());
         }
         // Only where the type takes the key: elsewhere it is outside the contract and dropped, as any such key
-        if (SGroup::typeHasConnectivity(entry.sg_type) && s.HasMember(KetKeyConnectivity) && SGroup::getConnectivity(s[KetKeyConnectivity].GetString()) < 0)
+        if (SGroup::typeHasConnectivity(entry.sg_type) && s.HasMember(KetKeyConnectivity) && exactConnectivity(s[KetKeyConnectivity].GetString()) < 0)
             throw Error("%s has '%s' %s, which is not a repeat pattern", entry.name.c_str(), KetKeyConnectivity, jsonText(s[KetKeyConnectivity]).c_str());
-        if (entry.sg_type == SGroup::SG_TYPE_COP && s.HasMember(KetKeySubtype) && SGroup::getSubtype(s[KetKeySubtype].GetString()) < 0)
+        if (entry.sg_type == SGroup::SG_TYPE_COP && s.HasMember(KetKeySubtype) && exactSubtype(s[KetKeySubtype].GetString()) < 0)
             throw Error("%s has '%s' %s, which is not a copolymer subtype", entry.name.c_str(), KetKeySubtype, jsonText(s[KetKeySubtype]).c_str());
         if (entry.sg_type == SGroup::SG_TYPE_DAT)
             checkDataSGroupKeys(s, entry.name);
+        if (!entry.query_component && ketTypeHasBrackets(entry.sg_type) && s.HasMember(KetKeyBrackets))
+            entry.brk_style = readBracketStyle(s[KetKeyBrackets], entry.name);
         return entry;
     }
 
@@ -1669,6 +1721,7 @@ void MoleculeJsonLoader::parseSGroups(const rapidjson::Value& sgroups, BaseMolec
 
         if (SGroup::typeHasConnectivity(sg_type) && s.HasMember(KetKeyConnectivity))
             sgroup.connectivity = SGroup::getConnectivity(s[KetKeyConnectivity].GetString());
+        sgroup.brk_style = entry.brk_style;
 
         // add specific parameters
         switch (sg_type)

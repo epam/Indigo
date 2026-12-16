@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000" LabelFont="3" CaptionFont="4">
+    <fonttable id="1">
+        <font id="2" charset="utf-8" name="Arial"/>
+        <font id="3" charset="utf-8" name="Times New Roman"/>
+    </fonttable>
+    <colortable>
+        <color r="1" g="1" b="1"/>
+        <color r="0" g="0" b="0"/>
+        <color r="1" g="0" b="0"/>
+        <color r="1" g="1" b="0"/>
+        <color r="0" g="1" b="0"/>
+        <color r="0" g="1" b="1"/>
+        <color r="0" g="0" b="1"/>
+        <color r="1" g="0" b="1"/>
+        <color r="0.5" g="0.5" b="0.5"/>
+    </colortable>
+    <page HeightPages="1" WidthPages="1" BoundingBox="0.000000 780.000000 60.000000 -0.000000">
+        <fragment id="4">
+            <n id="77" NodeType="Fragment" BondOrdering="80 82">
+                <fragment id="78" ConnectionOrder="79 81">
+                    <n id="46" p="30.000000 780.000000"/>
+                    <n id="79" NodeType="ExternalConnectionPoint"/>
+                    <n id="81" NodeType="ExternalConnectionPoint"/>
+                    <b id="83" B="79" E="46"/>
+                    <b id="84" B="81" E="46"/>
+                </fragment>
+                <t LabelJustification="Left" LabelAlignment="Above">
+                    <s>X</s>
+                </t>
+            </n>
+            <n id="5" p="0.000000 -0.000000"/>
+            <n id="6" p="30.000000 -0.000000"/>
+            <n id="7" p="60.000000 -0.000000"/>
+            <n id="8" p="0.000000 60.000000"/>
+            <n id="9" p="30.000000 60.000000"/>
+            <n id="10" p="60.000000 60.000000"/>
+            <n id="11" p="0.000000 120.000000"/>
+            <n id="12" p="30.000000 120.000000"/>
+            <n id="13" p="60.000000 120.000000"/>
+            <n id="14" p="0.000000 180.000000"/>
+            <n id="15" p="30.000000 180.000000"/>
+            <n id="16" p="60.000000 180.000000"/>
+            <n id="17" p="0.000000 240.000000"/>
+            <n id="18" p="30.000000 240.000000"/>
+            <n id="19" p="60.000000 240.000000"/>
+            <n id="20" p="0.000000 300.000000"/>
+            <n id="21" p="30.000000 300.000000"/>
+            <n id="22" p="60.000000 300.000000"/>
+            <n id="23" p="0.000000 360.000000"/>
+            <n id="24" p="30.000000 360.000000"/>
+            <n id="25" p="60.000000 360.000000"/>
+            <n id="26" p="0.000000 420.000000"/>
+            <n id="27" p="30.000000 420.000000"/>
+            <n id="28" p="60.000000 420.000000"/>
+            <n id="29" p="0.000000 480.000000"/>
+            <n id="30" p="30.000000 480.000000"/>
+            <n id="31" p="60.000000 480.000000"/>
+            <n id="32" p="0.000000 540.000000"/>
+            <n id="33" p="30.000000 540.000000"/>
+            <n id="34" p="60.000000 540.000000"/>
+            <n id="35" p="0.000000 600.000000"/>
+            <n id="36" p="30.000000 600.000000"/>
+            <n id="37" p="60.000000 600.000000"/>
+            <n id="38" p="0.000000 660.000000"/>
+            <n id="39" p="30.000000 660.000000"/>
+            <n id="40" p="60.000000 660.000000"/>
+            <n id="41" p="0.000000 720.000000"/>
+            <n id="42" p="30.000000 720.000000"/>
+            <n id="43" p="60.000000 720.000000"/>
+            <n id="44" p="30.000000 720.000000"/>
+            <n id="45" p="0.000000 780.000000"/>
+            <n id="47" p="60.000000 780.000000"/>
+            <b id="48" B="5" E="6"/>
+            <b id="49" B="6" E="7"/>
+            <b id="50" B="8" E="9"/>
+            <b id="51" B="9" E="10"/>
+            <b id="52" B="11" E="12"/>
+            <b id="53" B="12" E="13"/>
+            <b id="54" B="14" E="15"/>
+            <b id="55" B="15" E="16"/>
+            <b id="56" B="17" E="18"/>
+            <b id="57" B="18" E="19"/>
+            <b id="58" B="20" E="21"/>
+            <b id="59" B="21" E="22"/>
+            <b id="60" B="23" E="24"/>
+            <b id="61" B="24" E="25"/>
+            <b id="62" B="26" E="27"/>
+            <b id="63" B="27" E="28"/>
+            <b id="64" B="29" E="30"/>
+            <b id="65" B="30" E="31"/>
+            <b id="66" B="32" E="33"/>
+            <b id="67" B="33" E="34"/>
+            <b id="68" B="35" E="36"/>
+            <b id="69" B="36" E="37"/>
+            <b id="70" B="38" E="39"/>
+            <b id="71" B="39" E="40"/>
+            <b id="72" B="41" E="42"/>
+            <b id="73" B="42" E="44"/>
+            <b id="74" B="44" E="43"/>
+            <b id="80" B="45" E="77"/>
+            <b id="82" B="47" E="77"/>
+        </fragment>
+        <graphic id="85" BoundingBox="22.799999 17.400002 22.799999 -25.800001" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="86" BoundingBox="45.599998 -25.800001 45.599998 17.400002" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+            <objecttag TagType="String" Name="bracketusage" Value="n">
+                <t p="49.349998 19.600002">
+                    <s font="3" size="7.5" color="0">n</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="87" BoundingBox="22.799999 77.399994 22.799999 34.200005" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="88" BoundingBox="45.599998 34.200005 45.599998 77.399994" GraphicType="Bracket" BracketType="Square" BracketUsage="Copolymer" PolymerRepeatPattern="HeadToTail">
+            <objecttag TagType="String" Name="bracketusage" Value="co">
+                <t p="49.349998 79.599991">
+                    <s font="3" size="7.5" color="0">co</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="89" BoundingBox="22.799999 557.400024 22.799999 514.199951" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="90" BoundingBox="45.599998 514.199951 45.599998 557.400024" GraphicType="Bracket" BracketType="Square" BracketUsage="Component">
+            <objecttag TagType="String" Name="bracketusage" Value="c">
+                <t p="49.349998 559.600037">
+                    <s font="3" size="7.5" color="0">c</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="91" BoundingBox="22.799999 617.400024 22.799999 574.199951" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="92" BoundingBox="45.599998 574.199951 45.599998 617.400024" GraphicType="Bracket" BracketType="Square" BracketUsage="MixtureUnordered">
+            <objecttag TagType="String" Name="bracketusage" Value="mix">
+                <t p="49.349998 619.600037">
+                    <s font="3" size="7.5" color="0">mix</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="93" BoundingBox="22.799999 677.400024 22.799999 634.199951" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="94" BoundingBox="45.599998 634.199951 45.599998 677.400024" GraphicType="Bracket" BracketType="Square" BracketUsage="MixtureOrdered">
+            <objecttag TagType="String" Name="bracketusage" Value="f">
+                <t p="49.349998 679.600037">
+                    <s font="3" size="7.5" color="0">f</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <bracketedgroup id="95" BracketedObjectIDs="6" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail" SRULabel="n">
+            <bracketattachment id="96" GraphicID="85">
+                <crossingbond id="97" BondID="48" InnerAtomID="6"/>
+            </bracketattachment>
+            <bracketattachment id="98" GraphicID="86">
+                <crossingbond id="99" BondID="49" InnerAtomID="6"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="100" BracketedObjectIDs="9" BracketUsage="Copolymer" PolymerRepeatPattern="HeadToTail">
+            <bracketattachment id="101" GraphicID="87">
+                <crossingbond id="102" BondID="50" InnerAtomID="9"/>
+            </bracketattachment>
+            <bracketattachment id="103" GraphicID="88">
+                <crossingbond id="104" BondID="51" InnerAtomID="9"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="105" BracketedObjectIDs="33" BracketUsage="Component">
+            <bracketattachment id="106" GraphicID="89">
+                <crossingbond id="107" BondID="66" InnerAtomID="33"/>
+            </bracketattachment>
+            <bracketattachment id="108" GraphicID="90">
+                <crossingbond id="109" BondID="67" InnerAtomID="33"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="110" BracketedObjectIDs="36" BracketUsage="MixtureUnordered">
+            <bracketattachment id="111" GraphicID="91">
+                <crossingbond id="112" BondID="68" InnerAtomID="36"/>
+            </bracketattachment>
+            <bracketattachment id="113" GraphicID="92">
+                <crossingbond id="114" BondID="69" InnerAtomID="36"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="115" BracketedObjectIDs="39" BracketUsage="MixtureOrdered">
+            <bracketattachment id="116" GraphicID="93">
+                <crossingbond id="117" BondID="70" InnerAtomID="39"/>
+            </bracketattachment>
+            <bracketattachment id="118" GraphicID="94">
+                <crossingbond id="119" BondID="71" InnerAtomID="39"/>
+            </bracketattachment>
+        </bracketedgroup>
+    </page>
+</CDXML>

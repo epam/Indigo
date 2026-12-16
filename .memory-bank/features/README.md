@@ -20,8 +20,9 @@ feature file must stay true across a refactor.
   option, the failure contract, and why a client may show a different number
 - [haptic-bonds.md](./haptic-bonds.md) — bonds whose endpoint is a set of atoms: what round-trips
   today (KET, rendering) and what does not (V3000, the C API, layout)
-- [ket-sgroups.md](./ket-sgroups.md) — S-groups in KET: component, mixture and formulation, nesting by `parentId`
-  or by atom containment, the field and display objects of a data S-group, what makes a document fail to load
+- [ket-sgroups.md](./ket-sgroups.md) — S-groups in KET: component, mixture, formulation and the polymer types,
+  nesting by `parentId` or by atom containment, the repeat pattern and the bracket type, the field and display
+  objects of a data S-group, what makes a document fail to load
 - [cdx-sgroups.md](./cdx-sgroups.md) — polymer S-groups in CDX and CDXML: which bracketed groups are read and
   written, where brackets, style and labels come from, what a round trip keeps and what it does not
 - [molfile-data-sgroups.md](./molfile-data-sgroups.md) — data S-groups in molfiles: what the reader rejects and

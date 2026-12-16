@@ -19,6 +19,8 @@
 #ifndef __ket_keys__
 #define __ket_keys__
 
+#include <cstring>
+
 #include "molecule/molecule_sgroups.h"
 
 // Field names of the KET wire format, shared by its readers and writers.
@@ -74,6 +76,48 @@ namespace indigo
     inline constexpr const char* KetKeyMultiplier = "mul";
     inline constexpr const char* KetSGroupQueryComponent = "queryComponent"; // value of KetKeyType, a query feature
 
+    // The brackets of an S-group other than a data S-group or a query component. Each bracket carries its KetKeyType,
+    // one of the names below; an absent bracket or type is square.
+    inline constexpr const char* KetKeyBrackets = "brackets";
+    inline constexpr const char* KetKeyOpening = "opening";
+    inline constexpr const char* KetKeyClosing = "closing";
+    inline constexpr const char* KetKeyBranch = "branch";
+
+    inline bool ketTypeHasBrackets(int sg_type)
+    {
+        return sg_type != SGroup::SG_TYPE_DAT;
+    }
+
+    struct KetBracketType
+    {
+        int brk_style;
+        const char* name;
+    };
+    inline constexpr KetBracketType KetBracketTypes[] = {
+        {SGroup::BRACKET_STYLE_SQUARE, "square"}, {SGroup::BRACKET_STYLE_ROUND, "parenthetic"}, {SGroup::BRACKET_STYLE_CURLY, "curly"}};
+
+    // -1 for a name outside the list
+    inline int ketBracketStyle(const char* name)
+    {
+        for (const KetBracketType& type : KetBracketTypes)
+        {
+            if (std::strcmp(type.name, name) == 0)
+                return type.brk_style;
+        }
+        return -1;
+    }
+
+    // nullptr for a style KET has no name for
+    inline const char* ketBracketName(int brk_style)
+    {
+        for (const KetBracketType& type : KetBracketTypes)
+        {
+            if (type.brk_style == brk_style)
+                return type.name;
+        }
+        return nullptr;
+    }
+
     // The value of a data S-group, and what it belongs to.
     inline constexpr const char* KetKeyFieldData = "fieldData";
     inline constexpr const char* KetKeyContext = "context";
@@ -116,26 +160,6 @@ namespace indigo
     inline constexpr const char* KetKeyDataDetachedV2_0 = "dataDetached";         // dataDisplayInformation.display, read only
     inline constexpr const char* KetKeyDisplayedCharsV2_0 = KetKeyDisplayedChars; // dataDisplayInformation.displayedChars
     inline constexpr const char* KetKeyTagV2_0 = "tag";                           // dataDisplayInformation.fieldTag
-
-    // The S-group types KET carries; the others are refused by its reader and its writer.
-    inline bool isKetSGroupType(int sg_type)
-    {
-        switch (sg_type)
-        {
-        case SGroup::SG_TYPE_GEN:
-        case SGroup::SG_TYPE_MUL:
-        case SGroup::SG_TYPE_SRU:
-        case SGroup::SG_TYPE_SUP:
-        case SGroup::SG_TYPE_DAT:
-        case SGroup::SG_TYPE_COP:
-        case SGroup::SG_TYPE_COM:
-        case SGroup::SG_TYPE_MIX:
-        case SGroup::SG_TYPE_FOR:
-            return true;
-        default:
-            return false;
-        }
-    }
 
     // The fragments of an R-group node.
     inline constexpr const char* KetKeyFragments = "fragments";
