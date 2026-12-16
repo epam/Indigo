@@ -32,7 +32,7 @@ pull request's workflow runs by itself; everything else is yours to run.
 | `api/dotnet/` | `dotnet test api/dotnet/tests`; the harness under IronPython | the MSTest tests on Linux, .NET 6; the harness under IronPython on Windows |
 | `api/http/` | `pytest` in `api/http/`, on Linux, with the wheel of your build installed — `requirements.txt` pins `epam.indigo` from PyPI | static analysis only (§2) |
 | `api/wasm/` | the `indigo-ketcher-package` target, which runs `npm test` | the same target |
-| `bingo/postgres/`, `bingo/oracle/` | `pytest --db <engine>` from `bingo/tests/`, the engine in Docker | PostgreSQL 14–18 and Oracle, on Linux |
+| `bingo/postgres/`, `bingo/oracle/` | `pytest --db <engine>` from `bingo/tests/`, the engine in Docker | PostgreSQL 15–18 and Oracle, on Linux |
 | `bingo/bingo-elastic/` | `pytest tests` and `mvn test` in its folders, with a live Elasticsearch | both, on Linux |
 | `api/tests/integration/` | `/indigo-reference-tests` | the harness under all three interpreters |
 
