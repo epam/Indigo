@@ -18,9 +18,8 @@ moved no brackets at all. Brackets must show which atoms belong to a group, in t
 the structure arrived.
 
 Until Indigo 1.52 a generic group and the polymer types MON, MER, CRO, MOD, GRA and ANY got no brackets of their
-own: a MOL file without bracket coordinates left them without any, as a KET document left a generic group (KET does
-not carry the other six types), and brackets read from a file stayed where the atoms had been after `layout()` and
-`clean2d()`.
+own: a MOL file without bracket coordinates or a KET document left them without any, and brackets read from a file
+stayed where the atoms had been after `layout()` and `clean2d()`.
 
 ## Interface
 
@@ -65,7 +64,7 @@ in the picture only ([sgroup-rendering.md](./sgroup-rendering.md)).
 Deterministic for given coordinates. The two structures pictured in the ticket and the fourteen earlier
 mock-ups are pinned to four decimals. A generic group and each of MON, MER, CRO, MOD, GRA and ANY are pinned as
 loaded and after `layout()` and `clean2d()`; a generic group, a monomer and a modification nested with a repeating
-unit, in four pairs; and a generic group read from KET.
+unit, in four pairs; and a generic group and each of MON, MER, CRO, MOD, GRA and ANY read from KET.
 
 ## Limitations
 
