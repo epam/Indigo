@@ -284,7 +284,7 @@ void CdxmlBracketedGroupWriter::_setUsageAndRepeatPattern(XMLElement& element, c
 const char* CdxmlBracketedGroupWriter::_bracketType(const SGroup& sgroup)
 {
     const CDXBracketType type =
-        sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE) == SGroup::BRACKET_STYLE_SQUARE ? kCDXBracketType_Square : kCDXBracketType_Round;
+        sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE) == SGroup::BRACKET_STYLE_ROUND ? kCDXBracketType_Round : kCDXBracketType_Square;
     return kCDXPropBracketTypeIDToStr.at(type).c_str();
 }
 
