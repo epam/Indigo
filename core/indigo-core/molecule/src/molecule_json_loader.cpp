@@ -1479,8 +1479,9 @@ namespace
         checkObjectField(brackets[key], bracket_key.c_str(), KetKeyType, sgroup_name, isBracketType, "is not a bracket type");
     }
 
-    int checkedBracketStyle(const Value& brackets, const char* key)
+    int checkedBracketStyle(const Value& brackets, const char* key, const std::string& sgroup_name)
     {
+        checkBracket(brackets, key, sgroup_name);
         if (!brackets.HasMember(key) || !brackets[key].HasMember(KetKeyType))
             return SGroup::BRACKET_STYLE_SQUARE;
         return ketBracketStyle(brackets[key][KetKeyType].GetString());
@@ -1491,10 +1492,10 @@ namespace
     {
         if (!brackets.IsObject())
             rejectKey(sgroup_name, KetKeyBrackets, brackets, NOT_AN_OBJECT);
-        for (const char* key : {KetKeyOpening, KetKeyClosing, KetKeyBranch})
-            checkBracket(brackets, key, sgroup_name);
-        const int opening = checkedBracketStyle(brackets, KetKeyOpening);
-        return opening == checkedBracketStyle(brackets, KetKeyClosing) ? opening : SGroup::BRACKET_STYLE_SQUARE;
+        const int opening = checkedBracketStyle(brackets, KetKeyOpening, sgroup_name);
+        const int closing = checkedBracketStyle(brackets, KetKeyClosing, sgroup_name);
+        checkBracket(brackets, KetKeyBranch, sgroup_name);
+        return opening == closing ? opening : SGroup::BRACKET_STYLE_SQUARE;
     }
 
     KetSGroupEntry readSGroupEntry(const Value& s, std::string name, BaseMolecule& mol)
