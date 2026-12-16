@@ -143,9 +143,10 @@ component and still prints as dot-separated SMILES.
   cannot go stale when the ligand moves. The anchor atom is not an exception: it is a reference to
   an atom a file drew the group with, not a coordinate, and a group whose anchor is gone is still a
   valid group.
-- **The charge and the radical of a group belong to no atom.** Nothing moves them onto a member
-  atom, and what is computed from atoms — the gross formula, the mass, implicit hydrogens, the
-  valence check — does not see them.
+- **The charge and the radical of a group belong to no atom.** Only delocalisation moves a charge
+  or a radical between the atoms and the group ([electron-delocalisation.md](./electron-delocalisation.md));
+  loading, saving, copying, merging, layout and aromatisation never do. What is computed from atoms —
+  the gross formula, the mass, implicit hydrogens, the valence check — does not see them.
 - Endpoints are validated on creation
   (`core/indigo-core/molecule/base_molecule.h#_checkHapticEndpoint`); an endpoint naming a
   nonexistent atom or group is rejected rather than stored.

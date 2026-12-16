@@ -130,7 +130,7 @@ raises instead of returning breaks every cross-engine comparison.
 
 ```bash
 docker build --tag epmlsop/bingo-postgres:latest \
-  -f bingo/postgres/Dockerfile --build-arg BINGO_PG_VERSION=14 .
+  -f bingo/postgres/Dockerfile --build-arg BINGO_PG_VERSION=18 .
 docker run -d -p 5432:5432 -e "POSTGRES_PASSWORD=password" epmlsop/bingo-postgres:latest
 
 docker run -p 9200:9200 \
