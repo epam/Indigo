@@ -788,6 +788,48 @@ TEST(DataSGroupFieldValues, DisplayDefaultsAndTheTag)
     EXPECT_EQ(1, data.daspPosition());
 }
 
+// ---- display information: the dataDisplayInformation of KET 2.1 -------------
+
+TEST(DataSGroupDisplayInformation, DefaultsAreDetachedAndAbsoluteAtTheOrigin)
+{
+    DataSGroup data;
+    data.detached = false;
+    data.relative = true;
+
+    data.setDisplayDefaults();
+    EXPECT_TRUE(data.detached);
+    EXPECT_FALSE(data.relative);
+    EXPECT_FALSE(data.hasDisplayInformation());
+
+    data.detached = false;
+    data.relative = true;
+    data.setDisplayInformationDefaults();
+    ASSERT_TRUE(data.hasDisplayInformation());
+    EXPECT_TRUE(data.detached);
+    EXPECT_FALSE(data.relative);
+    EXPECT_EQ(0.0f, data.displayPosition().x);
+    EXPECT_EQ(0.0f, data.displayPosition().y);
+}
+
+TEST(DataSGroupDisplayInformation, EnsuringItKeepsTheFlagsAndAPosition)
+{
+    DataSGroup data;
+    data.detached = false;
+    data.relative = true;
+
+    data.ensureDisplayInformation();
+    ASSERT_TRUE(data.hasDisplayInformation());
+    EXPECT_FALSE(data.detached);
+    EXPECT_TRUE(data.relative);
+    EXPECT_EQ(0.0f, data.displayPosition().x);
+    EXPECT_EQ(0.0f, data.displayPosition().y);
+
+    data.display_pos.set(Vec2f(2.0f, 3.0f));
+    data.ensureDisplayInformation();
+    EXPECT_EQ(2.0f, data.displayPosition().x);
+    EXPECT_EQ(3.0f, data.displayPosition().y);
+}
+
 TEST(DataSGroupFieldValues, TextOfAClearedArrayIsEmpty)
 {
     Array<char> text;

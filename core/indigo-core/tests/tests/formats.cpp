@@ -208,7 +208,9 @@ TEST_F(IndigoCoreFormatsTest, smiles_data_sgroups)
     ASSERT_STREQ(dsg.description.ptr(), "unit");
     ASSERT_TRUE(dsg.tag.has_value());
     ASSERT_EQ(dsg.tag.value(), 't');
-    ASSERT_FALSE(dsg.display_pos.has_value());
+    // (-1) attaches the value to its atoms: display information, without a position of its own
+    ASSERT_FALSE(dsg.detached);
+    ASSERT_TRUE(dsg.hasDisplayInformation());
     ASSERT_EQ(dsg.atoms.size(), 4);
     ASSERT_EQ(dsg.atoms.at(0), 3);
     ASSERT_EQ(dsg.atoms.at(1), 2);

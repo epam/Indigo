@@ -700,38 +700,41 @@ XMLElement* CmlSaver::_addSgroupElement(XMLElement* molecule, const SGroupInfo& 
             sg->SetAttribute("queryOp", queryoper);
         }
 
-        if (dsg.display_pos.has_value())
+        // the display attributes are the fields of dataDisplayInformation of KET 2.1: written for a value with display
+        // information only, each away from its default
+        if (dsg.hasDisplayInformation())
         {
             const Vec2f& display_pos = dsg.display_pos.value();
             sg->SetAttribute("x", display_pos.x);
             sg->SetAttribute("y", display_pos.y);
-        }
 
-        if (!dsg.detached)
-        {
-            sg->SetAttribute("dataDetached", "false");
-        }
+            if (!dsg.detached)
+            {
+                sg->SetAttribute("dataDetached", "false");
+            }
 
-        if (dsg.relative)
-        {
-            sg->SetAttribute("placement", "Relative");
-        }
+            if (dsg.relative)
+            {
+                sg->SetAttribute("placement", "Relative");
+            }
 
-        if (dsg.display_units)
-        {
-            sg->SetAttribute("unitsDisplayed", "Unit displayed");
-        }
+            if (dsg.display_units)
+            {
+                sg->SetAttribute("unitsDisplayed", "Unit displayed");
+            }
 
-        char tag = dsg.tag.value_or(0);
-        if (tag != 0 && tag != ' ')
-        {
-            sg->SetAttribute("tag", tag);
-        }
+            if (dsg.hasTag())
+            {
+                // a character, not the number of its code
+                const char tag[] = {dsg.tag.value(), '\0'};
+                sg->SetAttribute("tag", tag);
+            }
 
-        const int num_chars = dsg.displayedChars();
-        if (num_chars > 0)
-        {
-            sg->SetAttribute("displayedChars", num_chars);
+            const int num_chars = dsg.displayedChars();
+            if (num_chars > 0)
+            {
+                sg->SetAttribute("displayedChars", num_chars);
+            }
         }
 
         if (dsg.data.size() > 0 && dsg.data[0] != 0)

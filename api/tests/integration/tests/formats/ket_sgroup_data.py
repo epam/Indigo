@@ -59,8 +59,25 @@ compare_diff(ref_path, filename + "-saved.ket", mol.json())
 indigo.setOption("molfile-saving-mode", "2000")
 molfile = mol.molfile()
 compare_diff(ref_path, filename + "-2000.mol", molfile)
+# a molfile always has a display record, so a value without display
+# information comes back from it with a position
 compare_diff(
-    ref_path, filename + "-saved.ket", indigo.loadMolecule(molfile).json()
+    ref_path,
+    filename + "-from-molfile.ket",
+    indigo.loadMolecule(molfile).json(),
+)
+# the keys of each group in the form of KET 2.1 read as the keys of KET 2.0
+compare_diff(
+    ref_path,
+    filename + "-saved.ket",
+    indigo.loadMoleculeFromFile(path(filename + "-as-objects")).json(),
+)
+# CML writes the display of a value with display information only, and any
+# display attribute it reads gives the value display information
+cml = mol.cml()
+compare_diff(ref_path, filename + ".cml", cml)
+compare_diff(
+    ref_path, filename + "-from-cml.ket", indigo.loadMolecule(cml).json()
 )
 
 print("*** Contexts of data, saved, cloned and merged ***")
@@ -103,6 +120,7 @@ for filename in (
     "rejected-tag-two-characters",
     "rejected-x-four-decimals-lost",
     "rejected-x-not-number",
+    "rejected-y-not-number",
 ):
     try:
         indigo.loadMoleculeFromFile(path(filename))
@@ -163,13 +181,15 @@ compare_diff(
     filename + "-from-molfile-2.1.ket",
     indigo.loadMolecule(molfile).json(),
 )
-# a 2.0 document written as 2.1: the objects with every default filled in
+# a 2.0 document written as 2.1: the objects with every default filled in;
+# the same document in the form of KET 2.1 is written the same
 filename = "data-placement-and-display"
-compare_diff(
-    ref_path,
-    filename + "-saved-2.1.ket",
-    indigo.loadMoleculeFromFile(path(filename)).json(),
-)
+for source in (filename, filename + "-as-objects"):
+    compare_diff(
+        ref_path,
+        filename + "-saved-2.1.ket",
+        indigo.loadMoleculeFromFile(path(source)).json(),
+    )
 
 # a kind of the value or a query type outside the names is kept as it is, in 2.1 as in 2.0,
 # and read back as it is; a molfile refuses it

@@ -285,6 +285,24 @@ int DataSGroup::daspPosition() const
     return dasp_pos.value_or(DEFAULT_DASP_POSITION);
 }
 
+void DataSGroup::setDisplayDefaults()
+{
+    detached = true;
+    relative = false;
+}
+
+void DataSGroup::setDisplayInformationDefaults()
+{
+    setDisplayDefaults();
+    display_pos.set(Vec2f(0, 0));
+}
+
+void DataSGroup::ensureDisplayInformation()
+{
+    if (!hasDisplayInformation())
+        display_pos.set(Vec2f(0, 0));
+}
+
 bool DataSGroup::hasTag() const
 {
     const char character = tag.value_or(' ');

@@ -2663,6 +2663,46 @@ M  END
     </molecule>
 </cml>
 
+sg-display-without-coordinates.xml
+
+  -INDIGO-01000000002D
+
+  2  1  0  0  0  0  0  0  0  0999 V2000
+    0.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.5400    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0
+  1  2  1  0  0  0  0
+M  STY  3   1 DAT   2 DAT   3 DAT
+M  SLB  3   1   1   2   2   3   3
+M  SAL   1  1   1
+M  SDT   1 ATTACHED                                                             
+M  SDD   1     0.0000    0.0000    AA    ALL  1       1  
+M  SED   1 1
+M  SAL   2  1   2
+M  SDT   2 TAGGED                                                               
+M  SDD   2     0.0000    0.0000    DA    ALL  1    t  1  
+M  SED   2 2
+M  SAL   3  2   1   2
+M  SDT   3 NOTHING_OF_DISPLAY                                                   
+M  SDD   3     0.0000    0.0000    DA    ALL  1       1  
+M  SED   3 3
+M  END
+
+<?xml version="1.0" encoding="UTF-8"?>
+<cml>
+    <molecule>
+        <atomArray>
+            <atom id="a0" elementType="C" x2="0" y2="0"/>
+            <atom id="a1" elementType="O" x2="1.54" y2="0"/>
+        </atomArray>
+        <bondArray>
+            <bond atomRefs2="a0 a1" order="1"/>
+        </bondArray>
+        <molecule id="sg1" atomRefs="a0" role="DataSgroup" fieldName="ATTACHED" x="0" y="0" dataDetached="false" fieldData="1"/>
+        <molecule id="sg2" atomRefs="a1" role="DataSgroup" fieldName="TAGGED" x="0" y="0" tag="t" fieldData="2"/>
+        <molecule id="sg3" atomRefs="a0 a1" role="DataSgroup" fieldName="NOTHING_OF_DISPLAY" fieldData="3"/>
+    </molecule>
+</cml>
+
 shvo catal.mrv
 
   -INDIGO-01000000003D

@@ -1518,6 +1518,7 @@ CEXPORT int indigoSetSGroupDisplay(int sgroup, const char* option)
                 dsg.detached = true;
             else
                 throw IndigoError("indigoSetSgroupDisplay(): invalid option string");
+            dsg.ensureDisplayInformation();
         }
 
         return 1;
@@ -1539,6 +1540,7 @@ CEXPORT int indigoSetSGroupLocation(int sgroup, const char* option)
                 dsg.relative = true;
             else
                 throw IndigoError("indigoSetSgroupLocation(): invalid option string");
+            dsg.ensureDisplayInformation();
         }
 
         return 1;
@@ -1555,6 +1557,7 @@ CEXPORT int indigoSetSGroupTag(int sgroup, const char* tag)
         if (tag != 0 && tag[0] != 0)
         {
             dsg.tag = tag[0];
+            dsg.ensureDisplayInformation();
         }
 
         return 1;
@@ -1571,6 +1574,7 @@ CEXPORT int indigoSetSGroupTagAlign(int sgroup, int tag_align)
         if (tag_align > 0 && tag_align < 10)
         {
             dsg.dasp_pos = tag_align;
+            dsg.ensureDisplayInformation();
         }
 
         return 1;

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cml>
+    <molecule>
+        <atomArray>
+            <atom id="a0" elementType="C" x2="10" y2="0"/>
+            <atom id="a1" elementType="C" x2="12" y2="0"/>
+            <atom id="a2" elementType="C" x2="14" y2="0"/>
+        </atomArray>
+        <bondArray>
+            <bond atomRefs2="a0 a1" order="1"/>
+            <bond atomRefs2="a1 a2" order="1"/>
+        </bondArray>
+        <molecule id="sg1" atomRefs="a1 a2" role="GenericSgroup">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+            <molecule id="sg10" role="DataSgroup" fieldName="RELATIVE_TO_PARENT_ATOMS" x="2" y="2" placement="Relative" fieldData="1">
+                <MBracket type="SQUARE">
+                    <MPoint x="0" y="0"/>
+                    <MPoint x="0" y="0"/>
+                    <MPoint x="0" y="0"/>
+                    <MPoint x="0" y="0"/>
+                </MBracket>
+            </molecule>
+        </molecule>
+        <molecule id="sg2" atomRefs="a0 a1 a2" role="DataSgroup" fieldName="RELATIVE_ATTACHED" x="3" y="2" dataDetached="false" placement="Relative" fieldData="1">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg3" atomRefs="a0 a1 a2" role="DataSgroup" fieldName="ATTACHED_BY_DATA_DETACHED" x="5" y="6" dataDetached="false" fieldData="1">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg4" atomRefs="a0 a1 a2" role="DataSgroup" fieldName="DETACHED_BY_DATA_DETACHED" x="5" y="6" fieldData="1">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg5" atomRefs="a0 a1 a2" role="DataSgroup" fieldName="ATTACHED_WITHOUT_POSITION" x="0" y="0" dataDetached="false" fieldData="1">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg6" atomRefs="a0 a1 a2" role="DataSgroup" fieldName="PLACEMENT_TRUE_IS_ABSOLUTE" x="1" y="2" fieldData="1">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg7" atomRefs="a0" role="DataSgroup" fieldName="TAG_WITHOUT_POSITION" x="0" y="0" tag="t" fieldData="1">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg8" atomRefs="a0" role="DataSgroup" fieldName="CHARACTERS_WITHOUT_POSITION" x="0" y="0" displayedChars="5" fieldData="1">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg9" atomRefs="a0" role="DataSgroup" fieldData="1">
+            <MBracket type="SQUARE">
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+                <MPoint x="0" y="0"/>
+            </MBracket>
+        </molecule>
+    </molecule>
+</cml>
