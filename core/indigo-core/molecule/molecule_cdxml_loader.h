@@ -948,7 +948,7 @@ namespace indigo
         std::vector<int> _attachment_nodes;
         std::unordered_map<int, int> _id_to_group_idx;
         std::vector<Vec2f> _pluses;
-        std::unordered_map<int, std::pair<std::pair<Vec3f, Vec3f>, int>> _arrows;
+        std::map<int, std::pair<std::pair<Vec3f, Vec3f>, int>> _arrows;
         std::vector<std::pair<std::pair<Vec2f, Vec2f>, int>> _graphic_arrows;
         std::unordered_set<int> _retro_arrows_graph_id;
         std::vector<ImageDescriptor> _images;
