@@ -3,6 +3,7 @@ US06174985-20010116-C00003.ket:SUCCEED
 US06837803-20050104-C00001.ket:SUCCEED
 arom64.ket:SUCCEED
 arrow64.ket:SUCCEED
+arrow_tail_head.ket:SUCCEED
 CDXML loader: Not a molecule. Found 73 arrows.
 *** Try as Reaction ***
 arrows.ket:SUCCEED
