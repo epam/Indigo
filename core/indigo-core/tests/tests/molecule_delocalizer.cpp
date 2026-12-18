@@ -16,8 +16,9 @@
  * limitations under the License.
  ***************************************************************************/
 
-// Delocalisation of pi systems onto their attachment groups. Expected charges, radicals and
-// hydrogen counts are those of the structure as the test builds it.
+// Delocalisation of pi systems onto their attachment groups and localisation back onto their atoms.
+// Expected charges, radicals, bond orders and hydrogen counts are worked out by hand for the
+// structure as the test builds it.
 
 #include <gtest/gtest.h>
 
@@ -38,6 +39,8 @@ using namespace pi_structures;
 class IndigoCoreDelocalizerTest : public IndigoCoreTest
 {
 protected:
+    static constexpr const char* LOCALISATION_IMPOSSIBLE = "molecule delocalizer: Electron localisation is not possible for this structure.";
+
     static int delocalize(Molecule& mol, const std::vector<int>& selected_atoms = {})
     {
         Array<int> selection;
@@ -46,17 +49,54 @@ protected:
         return MoleculeDelocalizer::delocalize(mol, selection);
     }
 
-    static std::string errorOf(Molecule& mol, const std::vector<int>& selected_atoms = {})
+    static int localize(Molecule& mol, const std::vector<int>& selected_atoms = {})
+    {
+        Array<int> selection;
+        for (int atom_idx : selected_atoms)
+            selection.push(atom_idx);
+        return MoleculeDelocalizer::localize(mol, selection);
+    }
+
+    template <typename Operation>
+    static std::string errorOf(Operation operation)
     {
         try
         {
-            delocalize(mol, selected_atoms);
+            operation();
         }
         catch (const Exception& error)
         {
             return error.message();
         }
         return "";
+    }
+
+    // Aromatic chain of carbons with the given hydrogen counts, the form a delocalised open chain takes.
+    static int addAromaticChain(Molecule& mol, const std::vector<int>& implicit_h)
+    {
+        const int first = addChain(mol, std::vector<int>(implicit_h.size() - 1, BOND_AROMATIC));
+        for (size_t i = 0; i < implicit_h.size(); i++)
+            mol.setImplicitH(first + static_cast<int>(i), implicit_h[i]);
+        return first;
+    }
+
+    static int addChargedGroup(Molecule& mol, const std::vector<int>& atoms, int charge)
+    {
+        const int group_idx = addGroup(mol, atoms);
+        mol.attachment_groups.group(group_idx).setCharge(charge);
+        return group_idx;
+    }
+
+    static void expectCharges(Molecule& mol, const std::vector<int>& charges)
+    {
+        for (size_t atom_idx = 0; atom_idx < charges.size(); atom_idx++)
+            EXPECT_EQ(charges[atom_idx], mol.getAtomCharge(static_cast<int>(atom_idx))) << "atom " << atom_idx;
+    }
+
+    static void expectOrders(Molecule& mol, const std::vector<int>& orders)
+    {
+        for (size_t bond_idx = 0; bond_idx < orders.size(); bond_idx++)
+            EXPECT_EQ(orders[bond_idx], mol.getBondOrder(static_cast<int>(bond_idx))) << "bond " << bond_idx;
     }
 
     static void expectBondOrders(Molecule& mol, const std::vector<int>& bonds, int order)
@@ -343,7 +383,7 @@ TEST_F(IndigoCoreDelocalizerTest, twoRadicalAtomsRaiseTheErrorAndChangeNothing)
     mol.setAtomRadical(3, RADICAL_DOUBLET);
     const int group = addGroup(mol, {0, 1, 2, 3});
 
-    EXPECT_EQ("molecule delocalizer: Electron localisation is not possible for this structure.", errorOf(mol));
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { delocalize(mol); }));
     expectBondOrders(mol, {1}, BOND_DOUBLE);
     EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(0));
     EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(3));
@@ -361,7 +401,7 @@ TEST_F(IndigoCoreDelocalizerTest, errorLeavesTheOtherSystemsUnchanged)
     mol.setAtomRadical(8, RADICAL_DOUBLET);
     addGroup(mol, {5, 6, 7, 8});
 
-    EXPECT_FALSE(errorOf(mol).empty());
+    EXPECT_FALSE(errorOf([&mol] { delocalize(mol); }).empty());
     expectBondOrders(mol, {0, 2}, BOND_DOUBLE);
     EXPECT_EQ(-1, mol.getAtomCharge(4));
     EXPECT_EQ(0, groupOf(mol, ring_group).charge());
@@ -400,7 +440,7 @@ TEST_F(IndigoCoreDelocalizerTest, selectedAtomThatDoesNotExistIsRejected)
     addCyclopentadienide(mol);
     addGroup(mol, {0, 1, 2, 3, 4});
 
-    EXPECT_EQ("molecule delocalizer: selected atom 42 does not exist", errorOf(mol, {0, 42}));
+    EXPECT_EQ("molecule delocalizer: selected atom 42 does not exist", errorOf([&mol] { delocalize(mol, {0, 42}); }));
     expectBondOrders(mol, {0, 2}, BOND_DOUBLE);
 }
 
@@ -556,4 +596,585 @@ TEST_F(IndigoCoreDelocalizerTest, twoRadicalAtomsOfASystemLeftUnchangedRaiseNoEr
     addGroup(mol, {0, 1, 2, 3});
     EXPECT_EQ(0, delocalize(mol, {0, 1, 2}));
     expectBondOrders(mol, {1}, BOND_DOUBLE);
+}
+
+TEST_F(IndigoCoreDelocalizerTest, cyclopentadienylGetsItsChargeBackOnOneCarbon)
+{
+    Molecule mol;
+    addAromaticRing(mol, 5);
+    const int group = addChargedGroup(mol, {0, 1, 2, 3, 4}, -1);
+
+    EXPECT_EQ(1, localize(mol));
+    // Without coordinates the first of the equal carbons, atom 0, takes the charge.
+    expectCharges(mol, {-1, 0, 0, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
+    expectImplicitH(mol, {1, 1, 1, 1, 1});
+    EXPECT_EQ(0, groupOf(mol, group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, delocalisedAndLocalisedCyclopentadienideKeepsItsChargeAndHydrogens)
+{
+    Molecule mol;
+    addCyclopentadienide(mol);
+    const int group = addGroup(mol, {0, 1, 2, 3, 4});
+    delocalize(mol);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {-1, 0, 0, 0, 0});
+    expectImplicitH(mol, {1, 1, 1, 1, 1});
+    EXPECT_EQ(0, groupOf(mol, group).charge());
+    for (int atom_idx = 0; atom_idx < 5; atom_idx++)
+        EXPECT_GE(mol.getAtomValence_NoThrow(atom_idx, -1), 0) << "atom " << atom_idx;
+}
+
+TEST_F(IndigoCoreDelocalizerTest, tropyliumGivesItsChargeToOneCarbon)
+{
+    Molecule mol;
+    addAromaticRing(mol, 7);
+    addChargedGroup(mol, {0, 1, 2, 3, 4, 5, 6}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {1, 0, 0, 0, 0, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
+}
+
+// A positive charge goes first to an atom that has an octet with it.
+
+TEST_F(IndigoCoreDelocalizerTest, iminiumTakesItsChargeOnNitrogen)
+{
+    // Formaldiminium, H2C~NH2 with +1 on the group: the nitrogen has an octet with four bonds, the carbon
+    // would be left with a sextet.
+    Molecule mol;
+    const int carbon = mol.addAtom(ELEM_C);
+    const int nitrogen = mol.addAtom(ELEM_N);
+    mol.addBond(carbon, nitrogen, BOND_AROMATIC);
+    mol.setImplicitH(carbon, 2);
+    mol.setImplicitH(nitrogen, 2);
+    addChargedGroup(mol, {carbon, nitrogen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 1});
+    expectOrders(mol, {BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, oxocarbeniumTakesItsChargeOnOxygen)
+{
+    // H2C~OH with +1 on the group.
+    Molecule mol;
+    const int carbon = mol.addAtom(ELEM_C);
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(carbon, oxygen, BOND_AROMATIC);
+    mol.setImplicitH(carbon, 2);
+    mol.setImplicitH(oxygen, 1);
+    addChargedGroup(mol, {carbon, oxygen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 1});
+    expectOrders(mol, {BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, acyliumTakesItsChargeOnOxygenWithATripleBond)
+{
+    // H3C-C~O with +1 on the group of the carbonyl carbon and the oxygen.
+    Molecule mol;
+    const int methyl = mol.addAtom(ELEM_C);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(methyl, carbon, BOND_SINGLE);
+    mol.addBond(carbon, oxygen, BOND_AROMATIC);
+    mol.setImplicitH(carbon, 0);
+    mol.setImplicitH(oxygen, 0);
+    addChargedGroup(mol, {carbon, oxygen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 0, 1});
+    expectOrders(mol, {BOND_SINGLE, BOND_TRIPLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, ofTwoAtomsWithAnOctetTheLessElectronegativeTakesTheCharge)
+{
+    // H2N~CH~OH with +1 on the group: both the nitrogen and the oxygen would have an octet.
+    Molecule mol;
+    const int nitrogen = mol.addAtom(ELEM_N);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(nitrogen, carbon, BOND_AROMATIC);
+    mol.addBond(carbon, oxygen, BOND_AROMATIC);
+    mol.setImplicitH(nitrogen, 2);
+    mol.setImplicitH(carbon, 1);
+    mol.setImplicitH(oxygen, 1);
+    addChargedGroup(mol, {nitrogen, carbon, oxygen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {1, 0, 0});
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, amidiniumTakesItsChargeOnTheFirstOfItsNitrogens)
+{
+    // H2N~CH~NH2 with +1 on the group, no coordinates: the nitrogen with the lower index.
+    Molecule mol;
+    const int first_nitrogen = mol.addAtom(ELEM_N);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int second_nitrogen = mol.addAtom(ELEM_N);
+    mol.addBond(first_nitrogen, carbon, BOND_AROMATIC);
+    mol.addBond(carbon, second_nitrogen, BOND_AROMATIC);
+    mol.setImplicitH(first_nitrogen, 2);
+    mol.setImplicitH(carbon, 1);
+    mol.setImplicitH(second_nitrogen, 2);
+    addChargedGroup(mol, {first_nitrogen, carbon, second_nitrogen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {1, 0, 0});
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, tenElectronsAreNotAnOctet)
+{
+    // (CH3)2S(=O)~NH2 with +1 on the group: sulfur, the less electronegative atom, would have ten electrons
+    // with the charge, so the nitrogen takes it with eight.
+    Molecule mol;
+    const int sulfur = mol.addAtom(ELEM_S);
+    const int nitrogen = mol.addAtom(ELEM_N);
+    mol.addBond(sulfur, nitrogen, BOND_AROMATIC);
+    mol.addBond(sulfur, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.addBond(sulfur, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.addBond(sulfur, mol.addAtom(ELEM_O), BOND_DOUBLE);
+    mol.setImplicitH(sulfur, 0);
+    mol.setImplicitH(nitrogen, 2);
+    addChargedGroup(mol, {sulfur, nitrogen}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 1, 0, 0, 0});
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, onlyTheAtomThatTakesTheChargeNeedsAnOctet)
+{
+    // H2N~CH~CH2 whose last carbon has +1 of its own, and +1 on the group: the nitrogen takes the charge of the
+    // group with an octet, although the charged carbon has none.
+    Molecule mol;
+    const int nitrogen = mol.addAtom(ELEM_N);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int charged_carbon = addCharged(mol, ELEM_C, 1);
+    mol.addBond(nitrogen, carbon, BOND_AROMATIC);
+    mol.addBond(carbon, charged_carbon, BOND_AROMATIC);
+    mol.setImplicitH(nitrogen, 2);
+    mol.setImplicitH(carbon, 1);
+    mol.setImplicitH(charged_carbon, 2);
+    addChargedGroup(mol, {nitrogen, carbon, charged_carbon}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {1, 0, 1});
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, withoutAnOctetThePositiveChargeGoesToTheLeastElectronegativeAtom)
+{
+    // An allyl cation, H2C~CH~CH2 with +1 on the group: no carbon can have an octet.
+    Molecule mol;
+    addAromaticChain(mol, {2, 1, 2});
+    addChargedGroup(mol, {0, 1, 2}, 1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {1, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, negativeChargeDoesNotLookForAnOctet)
+{
+    // (CH3)2S~CH~CH2 with -1 on the group: sulfur, the most electronegative atom, takes the charge with ten
+    // electrons, although the last carbon would have an octet with it.
+    Molecule mol;
+    const int sulfur = mol.addAtom(ELEM_S);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int last_carbon = mol.addAtom(ELEM_C);
+    mol.addBond(sulfur, carbon, BOND_AROMATIC);
+    mol.addBond(carbon, last_carbon, BOND_AROMATIC);
+    mol.addBond(sulfur, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.addBond(sulfur, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.setImplicitH(sulfur, 0);
+    mol.setImplicitH(carbon, 1);
+    mol.setImplicitH(last_carbon, 2);
+    addChargedGroup(mol, {sulfur, carbon, last_carbon}, -1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {-1, 0, 0, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, enolateChargeGoesToOxygen)
+{
+    // CH2~CH~O with -1 on the group.
+    Molecule mol;
+    addAromaticChain(mol, {2, 1});
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(1, oxygen, BOND_AROMATIC);
+    mol.setImplicitH(oxygen, 0);
+    addChargedGroup(mol, {0, 1, oxygen}, -1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 0, -1});
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, carboxylateChargeGoesToOneOxygen)
+{
+    // Atoms: 0 methyl, 1 carboxyl carbon, 2 and 3 oxygens; bonds: 0 C-C, 1 C~O, 2 C~O.
+    Molecule mol;
+    addChain(mol, {BOND_SINGLE});
+    mol.addBond(1, mol.addAtom(ELEM_O), BOND_AROMATIC);
+    mol.addBond(1, mol.addAtom(ELEM_O), BOND_AROMATIC);
+    for (int atom_idx : {1, 2, 3})
+        mol.setImplicitH(atom_idx, 0);
+    addChargedGroup(mol, {1, 2, 3}, -1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 0, -1, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, allylAnionDrawnWithTheCentralCarbonOnTopTakesTheChargeOnATerminalCarbon)
+{
+    // The central carbon is the first candidate and has no arrangement; the left terminal carbon is next.
+    Molecule mol;
+    addAromaticChain(mol, {2, 1, 2});
+    mol.setAtomXyz(0, Vec3f(-1, 0, 0));
+    mol.setAtomXyz(1, Vec3f(0, 1, 0));
+    mol.setAtomXyz(2, Vec3f(1, 0, 0));
+    mol.have_xyz = true;
+    addChargedGroup(mol, {0, 1, 2}, -1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {-1, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, propargylAnionOnItsCHTakesTheAllenylForm)
+{
+    // HC~C~CH2 with -1: without coordinates atom 0 takes the charge, HC(-)=C=CH2.
+    Molecule mol;
+    addAromaticChain(mol, {1, 0, 2});
+    addChargedGroup(mol, {0, 1, 2}, -1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {-1, 0, 0});
+    expectOrders(mol, {BOND_DOUBLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, propargylAnionOnItsCH2KeepsTheTripleBond)
+{
+    // The CH2 drawn on top takes the charge: HC#C-CH2(-).
+    Molecule mol;
+    addAromaticChain(mol, {1, 0, 2});
+    mol.setAtomXyz(0, Vec3f(-1, 0, 0));
+    mol.setAtomXyz(1, Vec3f(0, 0, 0));
+    mol.setAtomXyz(2, Vec3f(1, 1, 0));
+    mol.have_xyz = true;
+    addChargedGroup(mol, {0, 1, 2}, -1);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 0, -1});
+    expectOrders(mol, {BOND_TRIPLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, cyclooctatetraenidePlacesOneChargePerAtom)
+{
+    Molecule mol;
+    addAromaticRing(mol, 8);
+    addChargedGroup(mol, {0, 1, 2, 3, 4, 5, 6, 7}, -2);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {-1, -1, 0, 0, 0, 0, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, radicalGoesBackOntoAnAtom)
+{
+    Molecule mol;
+    addAromaticChain(mol, {2, 1, 2});
+    const int group = addGroup(mol, {0, 1, 2});
+    mol.attachment_groups.group(group).setRadical(RADICAL_DOUBLET);
+
+    EXPECT_EQ(1, localize(mol));
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(0));
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE});
+    EXPECT_EQ(0, groupOf(mol, group).radical());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, chargeIsPlacedBeforeTheRadical)
+{
+    // Butadiene radical anion, CH2~CH~CH~CH2 with -1 and a radical: the charge on atom 0, the radical on atom 1.
+    Molecule mol;
+    addAromaticChain(mol, {2, 1, 1, 2});
+    const int group = addChargedGroup(mol, {0, 1, 2, 3}, -1);
+    mol.attachment_groups.group(group).setRadical(RADICAL_DOUBLET);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {-1, 0, 0, 0});
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(1));
+    expectOrders(mol, {BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, neutralRingInAGroupGetsAKekuleStructure)
+{
+    Molecule mol;
+    addAromaticRing(mol, 6);
+    addGroup(mol, {0, 1, 2, 3, 4, 5});
+
+    EXPECT_EQ(1, localize(mol));
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, aromaticAtomGetsTheHydrogensOfItsKekuleStructureWhenLocalised)
+{
+    // Pyridine drawn with aromatic bonds: the degree of the nitrogen does not tell its hydrogens.
+    Molecule mol;
+    const int nitrogen = addAromaticRing(mol, 6) + 5;
+    mol.resetAtom(nitrogen, ELEM_N);
+    ASSERT_EQ(-1, mol.getImplicitH_NoThrow(nitrogen, -1));
+    addGroup(mol, {0, 1, 2, 3, 4, 5});
+
+    EXPECT_EQ(1, localize(mol));
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE});
+    EXPECT_EQ(0, mol.getImplicitH(nitrogen));
+}
+
+TEST_F(IndigoCoreDelocalizerTest, largeChargeOverManyAtomsGivesUpWithTheError)
+{
+    // Thirteen negative units on a ring of 28 aromatic CH: no placement works, and C(28, 13) placements are far too
+    // many to try.
+    const int ring_size = 28;
+    Molecule mol;
+    addAromaticRing(mol, ring_size);
+    std::vector<int> ring;
+    for (int atom_idx = 0; atom_idx < ring_size; atom_idx++)
+        ring.push_back(atom_idx);
+    const int group = addGroup(mol, ring);
+    mol.attachment_groups.group(group).setCharge(-13);
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    EXPECT_EQ(-13, groupOf(mol, group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, atomKeepsItsOwnCharge)
+{
+    // Pyridinium with its NH+ as atom 5; the group has no charge.
+    Molecule mol;
+    for (int i = 0; i < 5; i++)
+        mol.addAtom(ELEM_C);
+    const int nitrogen = addCharged(mol, ELEM_N, 1);
+    for (int i = 0; i < 6; i++)
+        mol.addBond(i, (i + 1) % 6, BOND_AROMATIC);
+    for (int i = 0; i < 6; i++)
+        mol.setImplicitH(i, 1);
+    addGroup(mol, {0, 1, 2, 3, 4, nitrogen});
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, 0, 0, 0, 0, 1});
+    expectImplicitH(mol, {1, 1, 1, 1, 1, 1});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, aromaticRingOutsideAnyGroupIsLeftUnchanged)
+{
+    Molecule mol;
+    addAromaticRing(mol, 6);
+
+    EXPECT_EQ(0, localize(mol));
+    expectBondOrders(mol, {0, 1, 2, 3, 4, 5}, BOND_AROMATIC);
+}
+
+TEST_F(IndigoCoreDelocalizerTest, groupHoldingTwoAromaticSystemsIsLeftUnchanged)
+{
+    Molecule mol;
+    addAromaticRing(mol, 6);
+    addAromaticRing(mol, 6);
+    addChargedGroup(mol, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, -1);
+
+    EXPECT_EQ(0, localize(mol));
+    expectBondOrders(mol, {0, 5, 6, 11}, BOND_AROMATIC);
+}
+
+TEST_F(IndigoCoreDelocalizerTest, systemWithNoArrangementRaisesTheErrorAndChangesNothing)
+{
+    // Benzene with -1 on its group has no Lewis structure.
+    Molecule mol;
+    addAromaticRing(mol, 6);
+    const int group = addChargedGroup(mol, {0, 1, 2, 3, 4, 5}, -1);
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    expectBondOrders(mol, {0, 1, 2, 3, 4, 5}, BOND_AROMATIC);
+    EXPECT_EQ(-1, groupOf(mol, group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, oneSystemWithNoArrangementFailsTheWholeLocalisation)
+{
+    // A localisable cyclopentadienyl, atoms 0..4, before a benzene with -1, atoms 5..10.
+    Molecule mol;
+    addAromaticRing(mol, 5);
+    const int ring_group = addChargedGroup(mol, {0, 1, 2, 3, 4}, -1);
+    addAromaticRing(mol, 6);
+    const int benzene_group = addChargedGroup(mol, {5, 6, 7, 8, 9, 10}, -1);
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    expectBondOrders(mol, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, BOND_AROMATIC);
+    expectCharges(mol, {0, 0, 0, 0, 0});
+    EXPECT_EQ(-1, groupOf(mol, ring_group).charge());
+    EXPECT_EQ(-1, groupOf(mol, benzene_group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, systemLeftOutOfTheSelectionDoesNotFailTheLocalisation)
+{
+    // The same two rings; only the cyclopentadienyl is selected.
+    Molecule mol;
+    addAromaticRing(mol, 5);
+    const int ring_group = addChargedGroup(mol, {0, 1, 2, 3, 4}, -1);
+    addAromaticRing(mol, 6);
+    addChargedGroup(mol, {5, 6, 7, 8, 9, 10}, -1);
+
+    EXPECT_EQ(1, localize(mol, {0, 1, 2, 3, 4}));
+    EXPECT_EQ(0, groupOf(mol, ring_group).charge());
+    expectBondOrders(mol, {5, 6, 7, 8, 9, 10}, BOND_AROMATIC);
+}
+
+TEST_F(IndigoCoreDelocalizerTest, radicalOfTheGroupAndOfAnAtomFailTheLocalisation)
+{
+    // CH2~CH~CH~C(CH3) with a radical on the last carbon of the chain and another on the group:
+    // CH2*-CH=CH-C*(CH3) would be valid.
+    Molecule mol;
+    addAromaticChain(mol, {2, 1, 1, 0});
+    mol.addBond(3, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.setImplicitH(3, 0);
+    mol.setAtomRadical(3, RADICAL_DOUBLET);
+    const int group = addGroup(mol, {0, 1, 2, 3});
+    mol.attachment_groups.group(group).setRadical(RADICAL_DOUBLET);
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    expectBondOrders(mol, {0, 1, 2}, BOND_AROMATIC);
+    EXPECT_EQ(RADICAL_DOUBLET, groupOf(mol, group).radical());
+    EXPECT_EQ(0, mol.getAtomRadical(0));
+}
+
+TEST_F(IndigoCoreDelocalizerTest, twoAtomsWithARadicalFailTheLocalisation)
+{
+    // CH~CH~CH~CH with radicals on both ends and none on the group: CH*-CH=CH-CH* would be valid.
+    Molecule mol;
+    addAromaticChain(mol, {1, 1, 1, 1});
+    mol.setAtomRadical(0, RADICAL_DOUBLET);
+    mol.setAtomRadical(3, RADICAL_DOUBLET);
+    addGroup(mol, {0, 1, 2, 3});
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    expectBondOrders(mol, {0, 1, 2}, BOND_AROMATIC);
+}
+
+TEST_F(IndigoCoreDelocalizerTest, radicalOfAnAtomSharedWithAnotherSystemIsNotCounted)
+{
+    // C=P=C-C with radicals on the phosphorus and on the last carbon. The system of atoms 0 and 1 counts the
+    // radical of the phosphorus, so the system of atoms 1, 2 and 3 has one radical and comes back as it was.
+    Molecule mol;
+    mol.addAtom(ELEM_C);
+    mol.addAtom(ELEM_P);
+    mol.addAtom(ELEM_C);
+    mol.addAtom(ELEM_C);
+    mol.addBond(0, 1, BOND_DOUBLE);
+    mol.addBond(1, 2, BOND_DOUBLE);
+    mol.addBond(2, 3, BOND_SINGLE);
+    mol.setAtomRadical(1, RADICAL_DOUBLET);
+    mol.setAtomRadical(3, RADICAL_DOUBLET);
+    const int group = addGroup(mol, {1, 2, 3});
+
+    ASSERT_EQ(1, delocalize(mol));
+    ASSERT_EQ(RADICAL_DOUBLET, groupOf(mol, group).radical());
+    EXPECT_EQ(1, localize(mol));
+    EXPECT_EQ(0, groupOf(mol, group).radical());
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(1));
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(3));
+    expectOrders(mol, {BOND_DOUBLE, BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, localisationIsLimitedToTheSelectedSystems)
+{
+    Molecule mol;
+    addAromaticRing(mol, 5);
+    const int first_group = addChargedGroup(mol, {0, 1, 2, 3, 4}, -1);
+    addAromaticRing(mol, 5);
+    const int second_group = addChargedGroup(mol, {5, 6, 7, 8, 9}, -1);
+
+    EXPECT_EQ(1, localize(mol, {5, 6, 7, 8, 9}));
+    expectBondOrders(mol, {0, 1, 2, 3, 4}, BOND_AROMATIC);
+    EXPECT_EQ(-1, groupOf(mol, first_group).charge());
+    EXPECT_EQ(0, groupOf(mol, second_group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, structureWithoutDelocalisedSystemsIsReturnedUnchanged)
+{
+    Molecule mol;
+    addCyclopentadienide(mol);
+    addGroup(mol, {0, 1, 2, 3, 4});
+
+    EXPECT_EQ(0, localize(mol));
+    expectBondOrders(mol, {0, 2}, BOND_DOUBLE);
+    EXPECT_EQ(-1, mol.getAtomCharge(4));
+}
+
+TEST_F(IndigoCoreDelocalizerTest, radicalGoesToTheMostElectronegativeAtom)
+{
+    // CH2~CH~O with a radical on the group: the oxygen takes it, CH2=CH-O*.
+    Molecule mol;
+    addAromaticChain(mol, {2, 1});
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(1, oxygen, BOND_AROMATIC);
+    mol.setImplicitH(oxygen, 0);
+    const int group = addGroup(mol, {0, 1, oxygen});
+    mol.attachment_groups.group(group).setRadical(RADICAL_DOUBLET);
+
+    EXPECT_EQ(1, localize(mol));
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(oxygen));
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, radicalTakesAnAtomWithoutTheCharge)
+{
+    // HC~CH~CH2 with -1 and a radical: the charge on atom 0 and the radical on atom 2, HC(-)=CH-CH2*.
+    // Atom 0 could hold both, which is not what the operation does.
+    Molecule mol;
+    addAromaticChain(mol, {1, 1, 2});
+    const int group = addChargedGroup(mol, {0, 1, 2}, -1);
+    mol.attachment_groups.group(group).setRadical(RADICAL_DOUBLET);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {-1, 0, 0});
+    EXPECT_EQ(0, mol.getAtomRadical(0));
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(2));
+    expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, atomKeepsItsOwnRadical)
+{
+    // CH2*~CH~CH2 drawn with the radical on atom 0; the group has neither charge nor radical.
+    Molecule mol;
+    addAromaticChain(mol, {2, 1, 2});
+    mol.setAtomRadical(0, RADICAL_DOUBLET);
+    addGroup(mol, {0, 1, 2});
+
+    EXPECT_EQ(1, localize(mol));
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(0));
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE});
+}
+
+TEST_F(IndigoCoreDelocalizerTest, radicalKeepsItsTypeOnTheAtom)
+{
+    // Vinylcarbene, CH2~CH~CH with a singlet or a triplet on the group: the CH takes it, CH2=CH-CH:.
+    for (int radical : {RADICAL_SINGLET, RADICAL_TRIPLET})
+    {
+        Molecule mol;
+        addAromaticChain(mol, {2, 1, 1});
+        const int group = addGroup(mol, {0, 1, 2});
+        mol.attachment_groups.group(group).setRadical(radical);
+
+        EXPECT_EQ(1, localize(mol)) << "radical " << radical;
+        EXPECT_EQ(radical, mol.getAtomRadical(2)) << "radical " << radical;
+        expectOrders(mol, {BOND_DOUBLE, BOND_SINGLE});
+    }
 }

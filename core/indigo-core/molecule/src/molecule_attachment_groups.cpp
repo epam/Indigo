@@ -239,3 +239,25 @@ void MoleculeAttachmentGroups::mergeWithSubmolecule(const MoleculeAttachmentGrou
             removeGroup(idx);
     }
 }
+
+AttachmentGroupsOfAtoms::AttachmentGroupsOfAtoms(const MoleculeAttachmentGroups& groups, int vertex_end) : _groups_of_atom(vertex_end)
+{
+    for (int group_idx = groups.begin(); group_idx != groups.end(); group_idx = groups.next(group_idx))
+        for (int atom_idx : groups.group(group_idx).atoms())
+            _groups_of_atom[atom_idx].push_back(group_idx);
+}
+
+int AttachmentGroupsOfAtoms::groupHoldingAll(const std::vector<int>& atoms) const
+{
+    if (atoms.empty())
+        return -1;
+
+    const auto is_in_group = [this](int atom_idx, int group_idx) {
+        const std::vector<int>& groups = _groups_of_atom[atom_idx];
+        return std::binary_search(groups.begin(), groups.end(), group_idx);
+    };
+    for (int group_idx : _groups_of_atom[atoms.front()])
+        if (std::all_of(atoms.begin(), atoms.end(), [&](int atom_idx) { return is_in_group(atom_idx, group_idx); }))
+            return group_idx;
+    return -1;
+}
