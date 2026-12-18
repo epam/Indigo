@@ -28,8 +28,6 @@ namespace indigo
         constexpr float FALLBACK_MONOMER_SPAN = 3.f;
         constexpr float DEFAULT_ORIENTATION_WEIGHT = 1.f;
         constexpr float PREFERRED_PORT_ORIENTATION_WEIGHT = 2.f;
-        constexpr float MIN_PRESERVED_LINK_LENGTH_FACTOR = 0.5f;
-        constexpr float MAX_PRESERVED_LINK_LENGTH_FACTOR = 2.f;
         constexpr float MIN_BACKBONE_FORWARD_STEP = EPSILON * 2;
         constexpr double FULL_TURN_RADIANS = 2.0 * M_PI;
         constexpr double RING_START_ANGLE = M_PI / 2;
@@ -319,130 +317,6 @@ namespace indigo
                     if (Vec2f::segmentsIntersectInternal(a.first, a.second, b.first, b.second))
                         return true;
             return false;
-        }
-
-        void preserveExistingChains(Graph& graph, const std::vector<std::pair<int, int>>& hydrogen_links, std::vector<Occurrence>& occurrences)
-        {
-            const int count = graph.countComponents();
-            const auto& components = graph.getDecomposition();
-            std::vector<std::vector<int>> chains(count);
-            std::vector<bool> acceptable(count, true);
-            std::vector<Footprint> shapes(occurrences.size());
-            for (int v : graph.vertices())
-            {
-                auto& item = occurrences[v];
-                const int component = components[v];
-                chains[component].push_back(v);
-                if (!item.geometry || !item.monomer->position() || !isKetBoolPropTrue(*item.monomer, expanded) || !std::isfinite(item.position.x) ||
-                    !std::isfinite(item.position.y))
-                {
-                    acceptable[component] = false;
-                    continue;
-                }
-                item.transform = item.monomer->getTransformation();
-                if (std::isfinite(item.transform.rotate) && std::isfinite(item.transform.shift.x) && std::isfinite(item.transform.shift.y))
-                {
-                    item.displayed = item.geometry->group->fragment->applyTransformation(item.transform, Vec2f(0, 0));
-                    item.position = *item.monomer->position();
-                    shapes[v] = footprint(item);
-                }
-                else
-                    acceptable[component] = false;
-            }
-
-            for (int c = 0; c < count; ++c)
-            {
-                if (!acceptable[c])
-                    continue;
-                // Judge the input layout by clearance and link length, not by the default orientation for new layouts.
-                Footprint links;
-                for (int v : chains[c])
-                {
-                    const auto& item = occurrences[v];
-                    for (int other : chains[c])
-                        if (other < v && overlaps(shapes[v], shapes[other]))
-                            acceptable[c] = false;
-                    for (const auto& edge : item.neighbors)
-                    {
-                        if (edge.index <= v)
-                            continue;
-                        const auto& next = occurrences[edge.index];
-                        if (!edge.port || !edge.opposite)
-                        {
-                            acceptable[c] = false;
-                            continue;
-                        }
-                        auto a = item.position + portOffset(item, edge.port);
-                        auto b = next.position + portOffset(next, edge.opposite);
-                        float length = (b - a).length();
-                        if (length < MIN_PRESERVED_LINK_LENGTH_FACTOR * LayoutOptions::DEFAULT_BOND_LENGTH ||
-                            length > MAX_PRESERVED_LINK_LENGTH_FACTOR * LayoutOptions::DEFAULT_BOND_LENGTH)
-                            acceptable[c] = false;
-                        Footprint link;
-                        link.bonds.emplace_back(a, b);
-                        if (crosses(link, links))
-                            acceptable[c] = false;
-                        // A link may touch its own endpoint fragments, but it must clear unrelated fragments.
-                        for (int other : chains[c])
-                            if (other == v || other == edge.index ? crosses(link, shapes[other]) : overlaps(link, shapes[other]))
-                                acceptable[c] = false;
-                        links.bonds.emplace_back(a, b);
-                    }
-                }
-            }
-
-            // Keep duplexes together when either strand needs layout. Already facing partners can stay in place.
-            for (auto [a, b] : hydrogen_links)
-            {
-                auto faces = [&](int v, int partner) {
-                    const auto& item = occurrences[v];
-                    const auto* port = findPort(item, kAttachmentPointR1);
-                    if (!item.displayed || !port || shapes[v].atoms.empty() || shapes[partner].atoms.empty())
-                        return false;
-                    Vec2f center(0, 0), other(0, 0);
-                    for (const auto& p : shapes[v].atoms)
-                        center += p;
-                    for (const auto& p : shapes[partner].atoms)
-                        other += p;
-                    center.scale(1.f / shapes[v].atoms.size());
-                    other.scale(1.f / shapes[partner].atoms.size());
-                    return Vec2f::dot(item.position + portOffset(item, port) - center, other - center) < -EPSILON;
-                };
-                if (!faces(a, b) || !faces(b, a) || overlaps(shapes[a], shapes[b]))
-                    acceptable[components[a]] = acceptable[components[b]] = false;
-            }
-            for (int c = 0; c < count; ++c)
-                if (acceptable[c])
-                    for (int d = c + 1; d < count; ++d)
-                        if (acceptable[d])
-                            for (int v : chains[c])
-                                for (int w : chains[d])
-                                    if (overlaps(shapes[v], shapes[w]))
-                                        acceptable[d] = false;
-            bool changed;
-            // Propagate a rejected layout across hydrogen links so paired strands can be laid out together.
-            do
-            {
-                changed = false;
-                for (auto [a, b] : hydrogen_links)
-                    if (acceptable[components[a]] != acceptable[components[b]])
-                    {
-                        acceptable[components[a]] = acceptable[components[b]] = false;
-                        changed = true;
-                    }
-            } while (changed);
-
-            for (int v : graph.vertices())
-            {
-                auto& item = occurrences[v];
-                if (acceptable[components[v]])
-                    item.movable = false;
-                else if (item.movable && item.geometry)
-                {
-                    item.position = inputPosition(item);
-                    item.displayed.reset();
-                }
-            }
         }
 
         // Alternate terminal branches inside and outside, trying the opposite side if the preferred side is crowded.
@@ -855,6 +729,19 @@ namespace indigo
             const auto& monomer = *mol.getMonomerById(id);
             return monomer.monomerType() == KetBaseMonomer::MonomerType::Monomer && isKetBoolPropTrue(static_cast<const KetMonomer&>(monomer), selected);
         });
+        std::set<std::string> new_expansions;
+        for (const auto& id : ids)
+        {
+            const auto& monomer = *mol.getMonomerById(id);
+            if (monomer.monomerType() != KetBaseMonomer::MonomerType::Monomer)
+                continue;
+            const auto& occurrence = static_cast<const KetMonomer&>(monomer);
+            if (!isKetBoolPropTrue(occurrence, expanded) && (!selected_only || isKetBoolPropTrue(occurrence, selected)))
+                new_expansions.insert(id);
+        }
+        if (new_expansions.empty())
+            return;
+
         std::unordered_map<std::string, Geometry> geometries;
         std::unordered_map<std::string, int> indices;
         std::vector<Occurrence> occurrences(ids.size());
@@ -869,16 +756,15 @@ namespace indigo
             if (monomer.monomerType() != KetBaseMonomer::MonomerType::Monomer)
                 continue;
             item.monomer = &static_cast<KetMonomer&>(monomer);
-            item.movable = !selected_only || isKetBoolPropTrue(*item.monomer, selected);
+            const bool already_expanded = isKetBoolPropTrue(*item.monomer, expanded);
+            item.movable = new_expansions.count(ids[i]) != 0;
             const auto& tmpl = mol.templates().at(item.monomer->templateId());
-            if (!tmpl.atoms().empty() && (item.movable || isKetBoolPropTrue(*item.monomer, expanded)))
+            if (!tmpl.atoms().empty() && (item.movable || already_expanded))
             {
                 auto found = geometries.find(item.monomer->templateId());
                 if (found == geometries.end())
                     found = geometries.emplace(item.monomer->templateId(), readGeometry(tmpl)).first;
                 item.geometry = &found->second;
-                if (item.movable)
-                    item.position = inputPosition(item);
             }
         }
 
@@ -926,7 +812,6 @@ namespace indigo
                 graph.addEdge(a, b);
         }
 
-        preserveExistingChains(graph, hydrogen_links, occurrences);
         // Place movable rings first. Already placed and fixed occurrences then seed the covalent walk.
         std::vector<bool> placed(ids.size()), ring_position(ids.size()), in_ring(ids.size());
         for (int c = 0, count = graph.sssrCount(); c < count; ++c)
@@ -1038,6 +923,6 @@ namespace indigo
                 item.monomer->setPosition(item.position);
                 item.monomer->setTransformation(item.transform);
             }
-        mol.updateMolecule();
+        mol.updateMolecule(&new_expansions);
     }
 } // namespace indigo

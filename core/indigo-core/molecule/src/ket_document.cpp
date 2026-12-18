@@ -151,7 +151,7 @@ void KetDocument::setOptions(const LoaderOptions& opts)
     _cached_molecule.reset(); // a stale conversion would keep the old model
 }
 
-void KetDocument::updateMolecule()
+void KetDocument::updateMolecule(const std::set<std::string>* monomer_ids)
 {
     if (!_cached_molecule)
         return;
@@ -164,7 +164,10 @@ void KetDocument::updateMolecule()
             continue;
         if (id == _monomers_ids.end())
             throw Error("Cannot update molecule: monomer count changed");
-        const auto& monomer = *_monomers.at(*id++);
+        const auto& monomer_id = *id++;
+        if (monomer_ids && !monomer_ids->count(monomer_id))
+            continue;
+        const auto& monomer = *_monomers.at(monomer_id);
         if (const auto& position = monomer.position())
             _cached_molecule->setAtomXyz(v, position->x, position->y, 0.f);
         if (monomer.monomerType() == KetBaseMonomer::MonomerType::Monomer)

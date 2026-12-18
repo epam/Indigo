@@ -11,7 +11,7 @@
 
 using namespace indigo;
 
-TEST_F(IndigoCoreTest, MonomerExpansionPreservesAcceptableChainsAndRepairsCollapsedLinks)
+TEST_F(IndigoCoreTest, MonomerExpansionMovesOnlyUnexpandedOccurrences)
 {
     const char* json = R"({
         "root":{"nodes":[{"$ref":"a"},{"$ref":"b"},{"$ref":"c"},{"$ref":"d"}],
@@ -19,9 +19,9 @@ TEST_F(IndigoCoreTest, MonomerExpansionPreservesAcceptableChainsAndRepairsCollap
                 {"connectionType":"single","endpoint1":{"monomerId":"a","attachmentPointId":"R2"},"endpoint2":{"monomerId":"b","attachmentPointId":"R1"}},
                 {"connectionType":"single","endpoint1":{"monomerId":"c","attachmentPointId":"R2"},"endpoint2":{"monomerId":"d","attachmentPointId":"R1"}}]},
         "a":{"type":"monomer","id":"0","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":4},"transformation":{"rotate":7.8539816}},
-        "b":{"type":"monomer","id":"1","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":6},"transformation":{"rotate":1.5707963}},
-        "c":{"type":"monomer","id":"2","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":5}},
-        "d":{"type":"monomer","id":"3","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":5}},
+        "b":{"type":"monomer","id":"1","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":4},"transformation":{"rotate":1.5707963}},
+        "c":{"type":"monomer","id":"2","alias":"T","templateId":"T","expanded":true,"position":{"x":12,"y":5},"transformation":{"flip":"vertical","shift":{"x":1,"y":2}}},
+        "d":{"type":"monomer","id":"3","alias":"T","templateId":"T","position":{"x":12,"y":5}},
         "monomerTemplate-T":{"type":"monomerTemplate","id":"T","class":"CHEM","alias":"T",
             "atoms":[{"label":"C","location":[-0.5,0,0]},{"label":"C","location":[0.5,0,0]}],
             "bonds":[{"type":1,"atoms":[0,1]}],"attachmentPoints":[{"attachmentAtom":0,"type":"left"},{"attachmentAtom":1,"type":"right"}]}
@@ -30,22 +30,29 @@ TEST_F(IndigoCoreTest, MonomerExpansionPreservesAcceptableChainsAndRepairsCollap
     KetDocumentJsonLoader loader;
     loader.parseJson(json, document);
     auto monomer = [&](const char* id) -> const KetMonomer& { return static_cast<const KetMonomer&>(*document.getMonomerById(id)); };
-    const Transformation poses[] = {monomer("0").getTransformation(), monomer("1").getTransformation()};
+    const Transformation poses[] = {monomer("0").getTransformation(), monomer("1").getTransformation(), monomer("2").getTransformation()};
+    auto& cached = document.getBaseMolecule();
+    cached.setAtomXyz(2, 12.f, 5.f, 3.f);
     for (int attempt = 0; attempt < 2; ++attempt)
     {
         SCOPED_TRACE(attempt);
         indigoExpand(document);
-        for (const char* id : {"0", "1"})
+        for (const char* id : {"0", "1", "2"})
         {
             const auto& pose = poses[id[0] - '0'];
             EXPECT_FLOAT_EQ(12.f, monomer(id).position()->x);
-            EXPECT_FLOAT_EQ(id[0] == '0' ? 4.f : 6.f, monomer(id).position()->y);
+            EXPECT_FLOAT_EQ(id[0] == '2' ? 5.f : 4.f, monomer(id).position()->y);
             EXPECT_FLOAT_EQ(pose.rotate, monomer(id).getTransformation().rotate);
             EXPECT_EQ(pose.flip, monomer(id).getTransformation().flip);
+            EXPECT_FLOAT_EQ(pose.shift.x, monomer(id).getTransformation().shift.x);
+            EXPECT_FLOAT_EQ(pose.shift.y, monomer(id).getTransformation().shift.y);
         }
-        EXPECT_GT(monomer("2").position()->x, 12.f);
-        EXPECT_NEAR(2.f, monomer("3").position()->x - monomer("2").position()->x, 1e-4f);
-        EXPECT_NEAR(monomer("2").position()->y, monomer("3").position()->y, 1e-4f);
+        EXPECT_FLOAT_EQ(3.f, cached.getAtomXyz(2).z);
+        EXPECT_FLOAT_EQ(15.f, monomer("3").position()->x);
+        EXPECT_FLOAT_EQ(7.f, monomer("3").position()->y);
+        EXPECT_EQ(DisplayOption::Expanded, cached.getTemplateAtomDisplayOption(3));
+        EXPECT_FLOAT_EQ(15.f, cached.getAtomXyz(3).x);
+        EXPECT_FLOAT_EQ(7.f, cached.getAtomXyz(3).y);
     }
 }
 
@@ -240,7 +247,13 @@ TEST_F(IndigoCoreTest, MonomerExpansionPlacesRingAttachmentsClockwise)
     auto transform = fixed.getTransformation();
     auto& moving = static_cast<KetMonomer&>(*document.getMonomerById("22"));
     setKetBoolProp(moving, selected, true);
+    const auto selected_position = moving.position().value();
+    const auto selected_transform = moving.getTransformation();
     indigoExpand(document);
+    EXPECT_FLOAT_EQ(selected_position.x, moving.position()->x);
+    EXPECT_FLOAT_EQ(selected_position.y, moving.position()->y);
+    EXPECT_FLOAT_EQ(selected_transform.rotate, moving.getTransformation().rotate);
+    EXPECT_EQ(selected_transform.flip, moving.getTransformation().flip);
     EXPECT_FLOAT_EQ(position.x, fixed.position()->x);
     EXPECT_FLOAT_EQ(position.y, fixed.position()->y);
     EXPECT_FLOAT_EQ(transform.rotate, fixed.getTransformation().rotate);

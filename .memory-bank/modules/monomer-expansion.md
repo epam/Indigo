@@ -8,9 +8,9 @@
 The C API entry `api/c/indigo/src/indigo_molecule_operations.cpp#indigoExpandMonomers` uses the KET
 document expansion path, implemented by `core/indigo-core/molecule/src/mm_expand.cpp#indigoExpand`.
 Expansion sets occurrence display flags and lays out rigid fragments; shared templates retain their
-geometry (invariant A22). Fixed occurrences are not rewritten. Already-expanded chains with clear
-fragments and reasonable covalent link lengths keep their input positions and transforms, even if
-their orientation differs from the default for new layout.
+geometry (invariant A22). Already-expanded occurrences are fixed, even when selected or poorly
+placed. They provide attachment anchors for newly expanded neighbors. With nothing new to expand,
+the operation leaves both the document and cached molecule unchanged.
 
 ## Layout
 
@@ -44,7 +44,8 @@ their orientation differs from the default for new layout.
   nonempty expanded fragment, measure it after applying the occurrence transform and position.
   Otherwise, measure the alias at the monomer position, or just the point if labels are not measured.
 - After updating the occurrence layout, call `core/indigo-core/molecule/src/ket_document.cpp#KetDocument::updateMolecule`
-  to synchronize positions, transforms, and display flags in place. It does not create a cache or
+  with the newly expanded monomer IDs to synchronize only those positions, transforms, and display
+  flags in place. It does not create a cache or
   invalidate existing molecule references.
 - Both KET JSON savers keep `transformation.shift` separate from `position`:
   `core/indigo-core/molecule/src/ket_document_json_saver.cpp#KetDocumentJsonSaver::saveMonomer` and
@@ -54,5 +55,5 @@ their orientation differs from the default for new layout.
 ## Verification
 
 The core tests in `core/indigo-core/tests/tests/monomer_expansion_direction.cpp` assert displayed
-attachment geometry, fixed occurrences, and preservation of acceptable input layouts. The
+attachment geometry, fixed occurrences, and preservation of already-expanded layouts. The
 `api/tests/integration/tests/formats/expand_monomers.py` test covers serialized KET output.

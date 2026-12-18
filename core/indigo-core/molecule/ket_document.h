@@ -150,7 +150,7 @@ namespace indigo
         };
 
         BaseMolecule& getBaseMolecule();
-        void updateMolecule();
+        void updateMolecule(const std::set<std::string>* monomer_ids = nullptr);
 
         /* Commented for now. 2DO: Uncomment after full monomer-micromolecule layout integration
         void updateLayout();
