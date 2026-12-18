@@ -2308,7 +2308,7 @@ void MoleculeCdxmlLoader::_parseArrow(BaseCDXElement& elem)
         auto no_arrow = [](std::string head_str) -> bool {
             if (head_str.size() == 0)
                 return true;
-            auto& it = kCDXProp_Arrow_ArrowHeadStrToInt.find(head_str);
+            auto it = kCDXProp_Arrow_ArrowHeadStrToInt.find(head_str);
             return it == kCDXProp_Arrow_ArrowHeadStrToInt.end() || it->first == "None";
         };
 
