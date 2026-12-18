@@ -207,10 +207,10 @@ atoms one by one constructs `SGroupLayout` before the move and calls `update()` 
 anew and moves each value the way its atoms moved. The reaction and pathway layouts do both, since their scale changes
 the margins; `update()` leaves a value that a whole-molecule move has already carried, because the fit of a single
 atom has no scale to give it. A mover that does neither leaves brackets and values where the atoms were, and only a
-drawing shows it. Known gaps: `update()` places only the bracketed types (SRU, COP,
-COM, MIX, FOR), so `layout()` and `clean2d()` leave the brackets of a generic group or a superatom where its atoms
-were; and `indigoAlignAtoms`, the centering of the standardizer and the unfolding of hydrogens move atoms without
-either call.
+drawing shows it. Known gaps: `update()` places only the bracketed types
+(`core/indigo-core/layout/src/sgroup_nesting.cpp#isBracketed`), so `layout()` and `clean2d()` leave the brackets of
+a superatom where its atoms were, and `clean2d()` those of a multiple group; and `indigoAlignAtoms`, the centering of
+the standardizer and the unfolding of hydrogens move atoms without either call.
 
 **A14 — A zero-length bracket is a placeholder, not a bracket.**
 The KET loader writes a `(0,0)-(0,0)` pair for every group, because the format carries no bracket coordinates,
@@ -219,11 +219,11 @@ and the CXSMILES loader leaves such pairs too, as the CDXML loader does for a gr
 (`core/indigo-core/molecule/molecule_sgroups.h#hasBrackets`): one zero-length bracket means the group has none,
 and the layout replaces them. The MOL savers skip each zero-length bracket and keep the real ones next to it
 (`core/indigo-core/molecule/src/molfile_saver.cpp#isZeroLengthBracket`); `transformPositions` moves the real
-brackets of a group and leaves its placeholders; the renderer draws the real brackets of a generic or multiple
-group when it has at least two and a pair of its own otherwise
-(`core/render2d/src/render_sgroups.cpp#_storedOrPairAroundAtoms`), and gives a bracketed group without brackets
-a pair by the layout's rules on its own copy of the molecule before drawing
-(`core/render2d/src/render_internal.cpp#_placeMissingBrackets`). Code that tests `brackets.size() > 0` instead
+brackets of a group and leaves its placeholders; the renderer first gives a bracketed group, a generic one
+included, that lacks a pair of real brackets a pair by the layout's rules on its own copy of the molecule
+(`core/render2d/src/render_internal.cpp#_placeMissingBrackets`); a generic or multiple group still left with fewer
+than two is drawn with a pair of the renderer's own
+(`core/render2d/src/render_sgroups.cpp#_storedOrPairAroundAtoms`). Code that tests `brackets.size() > 0` instead
 takes a bracket at the origin for a real one: the CML saver writes placeholders out that way.
 
 ## S-group data fields

@@ -28,7 +28,8 @@ brackets, none of zero length, **then** they are drawn where they are, in any di
 without bracket graphics, a structure built through the API), **then** it is drawn with a pair placed by the rules of
 [sgroup-brackets.md](./sgroup-brackets.md), at the font and in the label mode of the rendering; the structure
 itself is not changed. The margins of those rules are measured in the bond length of the drawing, so the pair
-does not depend on the bond length of the input.
+does not depend on the bond length of the input. Since Indigo 1.52 a generic group gets its pair the same way; its
+hooks stay 0.15 of the bracket's length.
 
 **When** a bracket of a bracketed group or of a multiple group is drawn, **then** its hooks are 0.15 bond lengths
 long, perpendicular to the bracket and turned towards the centre of the group's atoms. When such a group has
@@ -89,7 +90,8 @@ coordinates.
   differ from the pair the renderer places for the same structure read from CXSMILES.
 - Nothing keeps a label clear of the bracket of a neighbouring group, or a bracket clear of a label standing
   within its margin.
-- A generic or multiple group whose file has fewer than two real brackets gets the renderer's own pair, three
-  line widths outside its atom labels, as before, not the pair of the layout's rules.
+- A multiple group whose file has fewer than two real brackets gets the renderer's own pair, three line widths
+  outside its atom labels, as before, not the pair of the layout's rules.
+- Groups of the types MON, MER, CRO, MOD, GRA and ANY are not drawn, neither their brackets nor a label.
 - The picture of an unnamed superatom no longer reserves room for its empty label, so it is a little smaller
   than before.

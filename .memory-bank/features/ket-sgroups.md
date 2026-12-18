@@ -111,8 +111,9 @@ Data S-groups (since Indigo 1.51):
 - MOL → KET → MOL keeps repeating units, copolymers, monomers, mers, crosslinks, modifications, grafts, any
   polymers, components, mixtures and formulations with their subtypes, repeat patterns, component order and nesting,
   and the round brackets of every group but a data S-group. KET carries no bracket coordinates: a bracketed group
-  (SRU, COP, COM, MIX, FOR) gets its brackets anew when the KET is loaded, nested inside those of its parent
-  ([sgroup-brackets.md](sgroup-brackets.md)); the bracket coordinates a MOL file had are not kept.
+  (SRU, COP, COM, MIX, FOR, and since Indigo 1.52 GEN, MON, MER, CRO, MOD, GRA and ANY) gets its brackets anew when
+  the KET is loaded, nested inside those of its parent ([sgroup-brackets.md](sgroup-brackets.md)); the bracket
+  coordinates a MOL file had are not kept.
 - KET → KET keeps curly brackets; a molfile, CDX, CDXML and CML write them square
   ([molfile-bracketed-sgroups.md](molfile-bracketed-sgroups.md), [cdx-sgroups.md](cdx-sgroups.md)).
 - `id` is a reference inside one molecule node, not an identifier: a reader may renumber the groups once the
@@ -127,8 +128,8 @@ Data S-groups (since Indigo 1.51):
   atom sets lose their parent.
 - A group keeps one bracket style: different opening and closing types read as square, the `branch` bracket is
   checked but not kept, and no bracket `position` is read.
-- A monomer, mer, crosslink, modification, graft, any polymer, generic group and superatom get no brackets when a KET
-  is loaded: a molfile written from that structure has no bracket coordinates for them.
+- A superatom gets no brackets when a KET is loaded: a molfile written from that structure has no bracket coordinates
+  for it.
 - A data S-group carries no brackets in KET: a molfile written after KET has neither the style nor the coordinates
   of its brackets.
 - KET keeps a label only on a repeating unit (`subscript`) and a superatom (its name): the label a molfile gives a
