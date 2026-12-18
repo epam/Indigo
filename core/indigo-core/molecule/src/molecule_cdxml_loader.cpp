@@ -2304,6 +2304,13 @@ void MoleculeCdxmlLoader::_parseArrow(BaseCDXElement& elem)
     if (!_retro_arrows_graph_id.count(arrow_id))
     {
         auto ar_type = ReactionComponent::ARROW_BASIC;
+
+        if (arrow_head.size() == 0 && arrow_tail.size() != 0) // no arrow at head and arrow at tail - swap direction
+        {
+            std::swap(arrow_head, arrow_tail);
+            std::swap(begin_pos, end_pos);
+        }
+
         if (arrow_tail.size() == 0)
         {
             if (arrow_head == "Full")
