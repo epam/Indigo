@@ -215,7 +215,7 @@ namespace indigo
                         fit(r1->anchor - occurrence.geometry->center, Vec2f(0, 1), PREFERRED_PORT_ORIENTATION_WEIGHT);
                         fit(r1->outward, Vec2f(0, 1));
                     }
-                double score = HYPOT(static_cast<double>(dot), static_cast<double>(cross));
+                double score = HYPOT(dot, cross);
                 float rotation = ATAN2(cross, dot);
                 if (axis.normalize())
                 {
