@@ -25,6 +25,13 @@ a formatting mistake blocks a merge as surely as a compile error.
 
 ## C++
 
+For floating-point comparisons, use `is_zero(x)` for zero checks and `is_equal(a, b)` for
+equality instead of `==` or inline epsilon checks. Use `!is_zero(x)` and `!is_equal(a, b)` in
+place of the corresponding `!=` checks. Both constexpr helpers in
+`core/indigo-core/common/math/algebra.h#is_zero` and `core/indigo-core/common/math/algebra.h#is_equal`
+have `float` and `double` overloads with an inclusive `EPSILON` tolerance by default. Keep exact
+comparisons for integers.
+
 Formatting is fixed by `.clang-format`, and the settings worth knowing before you wonder why the
 formatter moved something:
 

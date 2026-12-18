@@ -149,8 +149,8 @@
         "expanded": true,
         "selected": true,
         "position": {
-            "x": 1.250000,
-            "y": -1.250000
+            "x": -7.740002,
+            "y": -1.000000
         },
         "alias": "A",
         "templateId": "A___Alanine"
@@ -161,16 +161,13 @@
         "expanded": true,
         "selected": true,
         "position": {
-            "x": 2.750000,
-            "y": -1.250000
+            "x": -5.008002,
+            "y": -2.250000
         },
         "alias": "C",
         "templateId": "C___Cysteine",
         "transformation": {
-            "shift": {
-                "x": 1.964000,
-                "y": 0.000000
-            }
+            "flip": "vertical"
         }
     },
     "monomer2": {
@@ -179,16 +176,13 @@
         "expanded": true,
         "selected": true,
         "position": {
-            "x": 4.250000,
-            "y": -1.250000
+            "x": -2.276002,
+            "y": -2.500000
         },
         "alias": "D",
         "templateId": "D___Aspartic acid",
         "transformation": {
-            "shift": {
-                "x": 3.927999,
-                "y": 0.000000
-            }
+            "flip": "vertical"
         }
     },
     "monomer3": {
@@ -197,16 +191,13 @@
         "expanded": true,
         "selected": true,
         "position": {
-            "x": 5.750000,
-            "y": -1.250000
+            "x": 0.455998,
+            "y": -3.000000
         },
         "alias": "E",
         "templateId": "E___Glutamic acid",
         "transformation": {
-            "shift": {
-                "x": 5.891999,
-                "y": 0.000000
-            }
+            "flip": "vertical"
         }
     },
     "monomer4": {
@@ -215,17 +206,13 @@
         "expanded": true,
         "selected": true,
         "position": {
-            "x": 7.250000,
-            "y": -1.250000
+            "x": 2.756442,
+            "y": 0.000499
         },
         "alias": "F",
         "templateId": "F___Phenylalanine",
         "transformation": {
-            "rotate": -0.000866,
-            "shift": {
-                "x": 7.856000,
-                "y": 0.000000
-            }
+            "rotate": -0.001155
         }
     },
     "monomer5": {
@@ -234,17 +221,11 @@
         "expanded": true,
         "selected": true,
         "position": {
-            "x": 8.750000,
-            "y": -1.250000
+            "x": 5.919999,
+            "y": -1.500000
         },
         "alias": "G",
-        "templateId": "G___Glycine",
-        "transformation": {
-            "shift": {
-                "x": 9.820000,
-                "y": 0.000000
-            }
-        }
+        "templateId": "G___Glycine"
     },
     "monomer6": {
         "type": "monomer",
@@ -252,16 +233,13 @@
         "expanded": true,
         "selected": true,
         "position": {
-            "x": 10.250000,
-            "y": -1.250000
+            "x": 8.292999,
+            "y": -2.808000
         },
         "alias": "H",
         "templateId": "H___Histidine",
         "transformation": {
-            "shift": {
-                "x": 11.784000,
-                "y": 0.000000
-            }
+            "flip": "vertical"
         }
     },
     "monomer7": {
@@ -270,16 +248,13 @@
         "expanded": true,
         "selected": true,
         "position": {
-            "x": 11.750000,
-            "y": -1.250000
+            "x": 11.025000,
+            "y": -2.808000
         },
         "alias": "H",
         "templateId": "H___Histidine",
         "transformation": {
-            "shift": {
-                "x": 13.748001,
-                "y": 0.000000
-            }
+            "flip": "vertical"
         }
     },
     "monomer8": {
@@ -290,13 +265,7 @@
             "y": -1.250000
         },
         "alias": "H",
-        "templateId": "H___Histidine",
-        "transformation": {
-            "shift": {
-                "x": 15.480001,
-                "y": 0.000000
-            }
-        }
+        "templateId": "H___Histidine"
     },
     "monomerTemplate-A___Alanine": {
         "type": "monomerTemplate",

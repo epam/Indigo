@@ -1,3 +1,8 @@
 *** Expand monomers ***
+expand_monomer_group_templates.ket:SUCCEED
 expand_monomers.ket:SUCCEED
 expand_monomers_no_selection.ket:SUCCEED
+expand_monomers_rna.ket:SUCCEED
+expand_monomers_rna_double.ket:SUCCEED
+expand_peptides_ring.ket:SUCCEED
+expand_rna_ring.ket:SUCCEED

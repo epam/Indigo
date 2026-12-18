@@ -24,13 +24,17 @@ print("*** Expand monomers ***")
 root = joinPathPy("molecules/", __file__)
 ref = joinPathPy("ref/", __file__)
 
-lib = indigo.loadMonomerLibraryFromFile(
-    os.path.join(ref, "monomer_library.ket")
-)
+lib_path = os.path.join(ref, "monomer_library.ket")
+lib = indigo.loadMonomerLibraryFromFile(lib_path)
 
 files = {
+    "expand_monomer_group_templates",
     "expand_monomers",
     "expand_monomers_no_selection",
+    "expand_monomers_rna",
+    "expand_monomers_rna_double",
+    "expand_peptides_ring",
+    "expand_rna_ring",
 }
 
 for filename in sorted(files):
