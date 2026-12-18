@@ -2305,7 +2305,14 @@ void MoleculeCdxmlLoader::_parseArrow(BaseCDXElement& elem)
     {
         auto ar_type = ReactionComponent::ARROW_BASIC;
 
-        if (arrow_head.size() == 0 && arrow_tail.size() != 0) // no arrow at head and arrow at tail - swap direction
+        auto no_arrow = [](std::string head_str) -> bool {
+            if (head_str.size() == 0)
+                return true;
+            auto& it = kCDXProp_Arrow_ArrowHeadStrToInt.find(head_str);
+            return it == kCDXProp_Arrow_ArrowHeadStrToInt.end() || it->first == "None";
+        };
+
+        if (no_arrow(arrow_head) && !no_arrow(arrow_tail)) // no arrow at head and arrow at tail - swap direction
         {
             std::swap(arrow_head, arrow_tail);
             std::swap(begin_pos, end_pos);
