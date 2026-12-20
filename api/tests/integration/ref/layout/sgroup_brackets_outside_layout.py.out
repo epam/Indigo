@@ -1,0 +1,17 @@
+*** Brackets and values follow the atoms that unfoldHydrogens(), foldHydrogens(), alignAtoms() and standardize() move, add or remove ***
+sgroups/groups-moved-outside-layout-unfolded.mol:SUCCEED
+sgroups/groups-moved-outside-layout-unfolded-folded.mol:SUCCEED
+sgroups/groups-moved-outside-layout-aligned.mol:SUCCEED
+sgroups/groups-moved-outside-layout-centered.mol:SUCCEED
+*** After unfoldHydrogens() a group is nested in the smallest group that holds its atoms with their hydrogens ***
+sgroups/unit-in-two-copolymers-unfolded.mol:SUCCEED
+*** foldHydrogens() and normalize() place anew the brackets of a group that loses hydrogens, normalize() around the atoms it neutralizes ***
+sgroups/unit-with-an-explicit-hydrogen-folded.mol:SUCCEED
+sgroups/unit-with-an-explicit-hydrogen-normalized.mol:SUCCEED
+*** foldHydrogens() removes a value with the hydrogen it is on ***
+sgroups/value-of-a-hydrogen-folded.mol:SUCCEED
+*** A group loaded without brackets gets them from unfoldHydrogens(), foldHydrogens(), normalize() and alignAtoms() ***
+sgroups/generic-group-from-cxsmiles-unfolded.mol:SUCCEED
+sgroups/generic-group-from-cxsmiles-folded.mol:SUCCEED
+sgroups/generic-group-from-cxsmiles-normalized.mol:SUCCEED
+sgroups/generic-group-from-cxsmiles-aligned.mol:SUCCEED

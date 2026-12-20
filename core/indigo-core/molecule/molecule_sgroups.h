@@ -581,6 +581,7 @@ namespace indigo
 
     private:
         bool _cmpIndices(Array<int>& t_inds, Array<int>& q_inds);
+        static bool _isDataOfBond(const SGroup& sgroup);
         // The groups whose resolved parent is the group at sgroup_idx. A structure in which no group names a parent
         // costs one pass and no allocation: removing many groups is quadratic in the number of groups either way.
         std::vector<int> _childrenOf(int sgroup_idx);

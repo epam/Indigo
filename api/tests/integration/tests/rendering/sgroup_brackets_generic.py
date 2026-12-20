@@ -18,10 +18,12 @@ molecules_path = joinPathPy("molecules/sgroups/", __file__)
 ref_path = joinPathPy("ref/", __file__)
 
 
-def compare_svg(filename):
-    mol = indigo.loadMoleculeFromFile(os.path.join(molecules_path, filename))
+def load(filename):
+    return indigo.loadMoleculeFromFile(os.path.join(molecules_path, filename))
+
+
+def compare_svg(name, mol):
     svg = "".join(chr(b & 0xFF) for b in renderer.renderToBuffer(mol))
-    name = os.path.splitext(filename)[0]
     compare_diff(ref_path, "sgroups/" + name + ".svg", svg)
 
 
@@ -30,7 +32,12 @@ print(
     " layout ***"
 )
 for filename in ("gen-cxsmiles.smi", "gen-one-bracket.mol"):
-    compare_svg(filename)
+    compare_svg(os.path.splitext(filename)[0], load(filename))
+
+print("*** A generic group gets new brackets when hydrogens are unfolded ***")
+mol = load("gen-on-chain.mol")
+mol.unfoldHydrogens()
+compare_svg("gen-on-chain-unfolded", mol)
 
 if isIronPython():
     renderer.Dispose()

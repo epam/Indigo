@@ -26,6 +26,7 @@
 #include "indigo_mapping.h"
 #include "indigo_molecule.h"
 #include "indigo_monomer_library.h"
+#include "layout/sgroup_layout.h"
 #include "molecule/canonical_smiles_saver.h"
 #include "molecule/elements.h"
 #include "molecule/hybridization.h"
@@ -625,6 +626,12 @@ CEXPORT float indigoAlignAtoms(int molecule, int natoms, int* atom_ids, float* d
 
         for (i = mol.vertexBegin(); i != mol.vertexEnd(); i = mol.vertexNext(i))
             mol.getAtomXyz(i).transformPoint(matr);
+        mol.sgroups.transformPositions([&matr](Vec2f& point) {
+            Vec3f moved(point.x, point.y, 0.f);
+            moved.transformPoint(matr);
+            point.set(moved.x, moved.y);
+        });
+        SGroupLayout(mol).update();
 
         return (float)(sqrt(sqsum / natoms));
     }

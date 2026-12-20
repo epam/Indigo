@@ -102,6 +102,8 @@ Data S-groups (since Indigo 1.51):
   places it. `dataDetached` is read but no longer written.
 - WHEN a data S-group has `context` (`Fragment`, `Atom`, `Bond`, `Group`, `Multifragment`) THEN it is kept through
   KET, CMF and a copy of the structure.
+- WHEN hydrogens are unfolded THEN a data S-group with `context` `Bond` keeps its atoms, the two ends of its bond,
+  since Indigo 1.52; every other group gains the new hydrogens of its atoms.
 - WHEN a KET value lies outside what a molfile holds — an operator outside the nine, a field name over 30 characters,
   a display coordinate beyond ten columns — THEN the KET loads; writing the molfile fails
   ([molfile-data-sgroups.md](molfile-data-sgroups.md)).

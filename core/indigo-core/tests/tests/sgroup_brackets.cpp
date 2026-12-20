@@ -188,6 +188,22 @@ TEST_F(IndigoCoreSGroupBracketsTest, Nesting_EqualAtomsWithoutLink_AreNotNested)
     EXPECT_TRUE(nesting.children(second).empty());
 }
 
+TEST_F(IndigoCoreSGroupBracketsTest, Nesting_AtomListedTwice_CountsOnce)
+{
+    Molecule mol;
+    zigzag(mol, 6);
+    const int copolymer = addGroup(mol, SGroup::SG_TYPE_COP, {0, 1, 2, 3});
+    const int unit = addGroup(mol, SGroup::SG_TYPE_SRU, {1, 1, 1, 2});
+    const int mixture = addGroup(mol, SGroup::SG_TYPE_MIX, {4, 5});
+    const int generic = addGroup(mol, SGroup::SG_TYPE_GEN, {4, 4, 5});
+
+    const SGroupNesting nesting(mol);
+
+    EXPECT_EQ(std::vector<int>({unit}), nesting.children(copolymer));
+    EXPECT_TRUE(nesting.children(mixture).empty());
+    EXPECT_TRUE(nesting.children(generic).empty());
+}
+
 TEST_F(IndigoCoreSGroupBracketsTest, Nesting_ParentLinksInALoop_AreCut)
 {
     Molecule mol;

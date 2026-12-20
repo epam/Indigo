@@ -1239,11 +1239,18 @@ void MoleculeSGroups::registerUnfoldedHydrogen(int idx, int new_h_idx)
     for (int i : _sgroups.indices())
     {
         SGroup& sg = _sgroups.at(i);
-        if (sg.atoms.find(idx) != -1)
+        if (sg.atoms.find(idx) != -1 && !_isDataOfBond(sg))
         {
             sg.atoms.push(new_h_idx);
         }
     }
+}
+
+bool MoleculeSGroups::_isDataOfBond(const SGroup& sgroup)
+{
+    if (sgroup.sgroup_type != SGroup::SG_TYPE_DAT)
+        return false;
+    return strcmp(DataSGroup::textOf(static_cast<const DataSGroup&>(sgroup).context), "Bond") == 0;
 }
 
 int MoleculeSGroups::findSGroupById(int id)

@@ -24,7 +24,6 @@
 #include <vector>
 
 #include "layout/metalayout.h"
-#include "layout/sgroup_nesting.h"
 #include "math/algebra.h"
 #include "molecule/elements.h"
 
@@ -38,6 +37,7 @@ namespace indigo
     class BaseMolecule;
     class DataSGroup;
     class SGroup;
+    class SGroupNesting;
 
     // Keeps what is drawn on S-groups in place when the atoms move. Two vertical brackets stand around a group: a margin
     // outside the boxes of its atom labels, a space outside the brackets of the groups nested in it, whichever reaches
@@ -59,9 +59,10 @@ namespace indigo
                               float bond_length = LayoutOptions::DEFAULT_BOND_LENGTH);
         static float labelFontSizeInAngstroms(const LayoutOptions& options);
 
-        // Places brackets for the groups that have none and for those whose atoms moved since construction. The
-        // brackets of the other groups stay as they are, even when they no longer enclose those of their children.
-        // Moves the values whose reference atoms moved since construction, unless a whole-molecule move has carried them.
+        // Places brackets for the groups that have none, for those whose atoms moved since construction and for those
+        // that gained or lost atoms since then. The brackets of the other groups stay as they are, even when they no longer
+        // enclose those of their children. Moves the values whose reference atoms moved since construction, unless a
+        // whole-molecule move has carried them.
         void update();
 
         // Replaces the brackets of the group with a pair on the left and right sides of the box.
@@ -72,23 +73,28 @@ namespace indigo
         void _moveValues();
         void _moveValue(DataSGroup& value, const SGroup& reference) const;
 
+        bool _needsBrackets(int sgroup_idx) const;
         bool _hasMoved(const SGroup& sgroup) const;
+        bool _hasGainedAtoms(const SGroup& sgroup) const;
+        bool _hasLostAtoms(int sgroup_idx) const;
         static bool _standApart(const Vec2f& first, const Vec2f& second);
         Vec2f _position(int atom) const;
+        std::optional<Vec2f> _initialPosition(int atom) const;
 
         const SGroup* _referenceGroup(const DataSGroup& value, int parent) const;
         Transform3f _fitOfAtoms(const SGroup& sgroup) const;
 
         bool _allAtomsAtOnePoint() const;
-        Rect2f _bracketsBox(int sgroup_idx) const;
+        Rect2f _bracketsBox(const SGroupNesting& nesting, int sgroup_idx) const;
         Rect2f _atomsBox(const SGroup& sgroup) const;
 
         static std::optional<Rect2f> _spannedByBrackets(const SGroup& sgroup);
         static Rect2f _enlarged(const Rect2f& box, float horizontal, float vertical);
 
         BaseMolecule& _molecule;
-        SGroupNesting _nesting;
-        std::vector<Vec2f> _initialAtoms;
+        // Empty for an index that held no atom: the pool gives the index of a removed atom to the next one added
+        std::vector<std::optional<Vec2f>> _initialAtoms;
+        std::vector<int> _initialAtomCounts;
         std::map<int, Vec2f> _initialValues;
         float _fontSize;
         LABEL_MODE _labelMode;

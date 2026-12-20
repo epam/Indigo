@@ -22,7 +22,8 @@ nested groups.
 One class, two calls and a static helper, shared with the values of data S-groups
 ([layout-sgroup-data.md](./layout-sgroup-data.md)). `SGroupLayout layout(molecule, font_size, label_mode, bond_length)` remembers
 where the atoms stand; `layout.update()` places brackets for the groups that have none (`SGroup::hasBrackets()` is false) and
-for those whose own atoms moved since construction
+for those whose own atoms moved since construction, for those that gained atoms, an atom whose index held none at
+construction, and for those that hold fewer atoms than at construction
 (`core/indigo-core/layout/sgroup_layout.h#void update()`). The font size is in the coordinates of
 the molecule and defaults to the renderer's font at the default bond length
 (`core/indigo-core/layout/sgroup_layout.h#DEFAULT_FONT_SIZE`), the label mode to terminal-hetero.
@@ -37,6 +38,10 @@ Callers:
 | `ReactionLayout::make`, `PathwayLayout::make`: the metalayout's move and scale of whole molecules | before `Metalayout::process()` / `buildLayoutTree()` | after `process()` / `applyLayout()` | the same options |
 | `MoleculeRenderInternal::_placeMissingBrackets`: a drawing of a bracketed group without a pair of brackets | at once, on the renderer's copy of the molecule | at once | the font and the bond length of the drawing, its `render-label-mode` |
 | `MoleculeCdxmlSaver::saveMoleculeFragment`: the export to CDX and CDXML | at once, on the saver's copy of the molecule | at once: only groups without brackets change | default |
+| `UnfoldAndLayoutHydrogens`: `unfoldHydrogens()` and `foldUnfoldHydrogens()` of a molecule, a reaction or a pathway | before the hydrogens are added | after they are laid out | default |
+| `_foldHydrogens` (`api/c/indigo/src/indigo_misc.cpp#_foldHydrogens`): `foldHydrogens()` and `foldUnfoldHydrogens()` of a molecule, a reaction or a pathway | before the hydrogens are removed | after | default |
+| `indigoNormalize`: `normalize()` | before the hydrogens are removed | after the charges are neutralized | default |
+| `indigoAlignAtoms` | after the atoms and, through `transformPositions`, the brackets and values have moved | at once: only groups without brackets change | default |
 
 `SGroupLayout::setBrackets(sgroup, box)` (`core/indigo-core/layout/sgroup_layout.h#setBrackets`) replaces the
 brackets of a group with the pair on the left and right sides of a box, in the order of invariant A12. `update()`
@@ -47,7 +52,8 @@ places every pair through it, and the CDXML reader calls it for a pair bracket g
 brackets along through `core/indigo-core/molecule/molecule_sgroups.h#transformPositions` (invariant A13), with the
 positions of data values ([layout-sgroup-data.md](./layout-sgroup-data.md)); that is what the brackets of the other
 S-group types get, and what the reaction and pathway layouts then override for the bracketed types, because a scale
-changes the margins.
+changes the margins. `indigoAlignAtoms` calls `transformPositions` itself and keeps what it carried, and the
+standardizer centres through `offsetCoordinates`.
 
 ## How a group is placed
 
@@ -77,6 +83,12 @@ the smallest bracketed group strictly containing them
 (`core/indigo-core/layout/src/sgroup_nesting.cpp#_findParent`). Two groups with the same atoms and no parent
 link are **not** nested, and their brackets coincide. A parent loop from the file is cut. A multiple group can
 be a child, never a parent.
+
+`update()` builds the nesting only when a group needs brackets, from the groups as they are then: after
+`unfoldHydrogens()` a group is nested by its atoms with their hydrogens, which can change its parent. The atoms of
+each group are sorted once, an atom listed twice counted once, and the parent of a group is looked for only among the
+bracketed groups that hold its smallest atom (`core/indigo-core/layout/src/sgroup_nesting.cpp#_findParent`), so
+groups side by side cost time linear in their atoms; the depth of a group is a walk up its parents.
 
 ## Constraints & traps
 

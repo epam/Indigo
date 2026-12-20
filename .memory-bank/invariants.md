@@ -207,10 +207,18 @@ atoms one by one constructs `SGroupLayout` before the move and calls `update()` 
 anew and moves each value the way its atoms moved. The reaction and pathway layouts do both, since their scale changes
 the margins; `update()` leaves a value that a whole-molecule move has already carried, because the fit of a single
 atom has no scale to give it. A mover that does neither leaves brackets and values where the atoms were, and only a
-drawing shows it. Known gaps: `update()` places only the bracketed types
-(`core/indigo-core/layout/src/sgroup_nesting.cpp#isBracketed`), so `layout()` and `clean2d()` leave the brackets of
-a superatom where its atoms were, and `clean2d()` those of a multiple group; and `indigoAlignAtoms`, the centering of
-the standardizer and the unfolding of hydrogens move atoms without either call.
+drawing shows it. `indigoAlignAtoms` carries brackets and values through `transformPositions` and then places only
+the brackets of the groups that have none (`api/c/indigo/src/indigo_molecule_operations.cpp#indigoAlignAtoms`); the
+standardizer centres through `offsetCoordinates`. Unfolding and folding hydrogens move no atom but add atoms to the
+groups or remove them, so both are wrapped in `SGroupLayout`
+(`api/c/indigo/src/indigo_misc.cpp#UnfoldAndLayoutHydrogens`, `api/c/indigo/src/indigo_misc.cpp#_foldHydrogens`), and
+`normalize()` wraps its folding together with the neutralization of charges
+(`api/c/indigo/src/indigo_misc.cpp#indigoNormalize`): `update()` places the brackets of a group that gained or lost
+atoms anew, and of a group that has none. Known gaps: `update()` places only the bracketed types
+(`core/indigo-core/layout/src/sgroup_nesting.cpp#isBracketed`), so `layout()` and `clean2d()` leave the brackets of a
+superatom where its atoms were, and `clean2d()` those of a multiple group; unfolding hydrogens adds them to a
+superatom or a multiple group without moving its brackets, so the new hydrogens stand outside them, and folding leaves
+its brackets as wide as they were; and `indigoSetXYZ` moves an atom without either call.
 
 **A14 — A zero-length bracket is a placeholder, not a bracket.**
 The KET loader writes a `(0,0)-(0,0)` pair for every group, because the format carries no bracket coordinates,

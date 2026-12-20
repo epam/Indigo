@@ -18,26 +18,35 @@
 
 #include "layout/sgroup_layout.h"
 
+#include <algorithm>
 #include <cmath>
 
+#include "layout/sgroup_nesting.h"
 #include "molecule/base_molecule.h"
 
 using namespace indigo;
 
 SGroupLayout::SGroupLayout(BaseMolecule& molecule, float font_size, LABEL_MODE label_mode, float bond_length)
-    : _molecule(molecule), _nesting(molecule), _fontSize(font_size), _labelMode(label_mode), _bondLength(bond_length)
+    : _molecule(molecule), _fontSize(font_size), _labelMode(label_mode), _bondLength(bond_length)
 {
     MoleculeSGroups& sgroups = molecule.sgroups;
+    bool has_bracketed = false;
+    _initialAtomCounts.assign(sgroups.end(), 0);
     for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
     {
         const SGroup& sgroup = sgroups.getSGroup(i);
+        if (SGroupNesting::isBracketed(sgroup.sgroup_type))
+        {
+            has_bracketed = true;
+            _initialAtomCounts[i] = sgroup.atoms.size();
+        }
         if (sgroup.sgroup_type != SGroup::SG_TYPE_DAT)
             continue;
         const DataSGroup& value = static_cast<const DataSGroup&>(sgroup);
         if (value.display_pos.has_value())
             _initialValues.emplace(i, value.display_pos.value());
     }
-    if (_nesting.bracketedDeepestFirst().empty() && _initialValues.empty())
+    if (!has_bracketed && _initialValues.empty())
         return;
     _initialAtoms.resize(molecule.vertexEnd());
     for (int i = molecule.vertexBegin(); i != molecule.vertexEnd(); i = molecule.vertexNext(i))
@@ -57,17 +66,22 @@ void SGroupLayout::update()
 
 void SGroupLayout::_placeBrackets()
 {
-    std::vector<int> to_place;
-    for (int sgroup_idx : _nesting.bracketedDeepestFirst())
+    MoleculeSGroups& sgroups = _molecule.sgroups;
+    std::vector<bool> to_place(sgroups.end(), false);
+    bool any_to_place = false;
+    for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
     {
-        const SGroup& sgroup = _molecule.sgroups.getSGroup(sgroup_idx);
-        if (!sgroup.hasBrackets() || _hasMoved(sgroup))
-            to_place.push_back(sgroup_idx);
+        if (!_needsBrackets(i))
+            continue;
+        to_place[i] = true;
+        any_to_place = true;
     }
-    if (to_place.empty() || _allAtomsAtOnePoint())
+    if (!any_to_place || _allAtomsAtOnePoint())
         return;
-    for (int sgroup_idx : to_place)
-        setBrackets(_molecule.sgroups.getSGroup(sgroup_idx), _bracketsBox(sgroup_idx));
+    const SGroupNesting nesting(_molecule);
+    for (int sgroup_idx : nesting.bracketedDeepestFirst())
+        if (to_place[sgroup_idx])
+            setBrackets(sgroups.getSGroup(sgroup_idx), _bracketsBox(nesting, sgroup_idx));
 }
 
 void SGroupLayout::_moveValues()
@@ -77,6 +91,9 @@ void SGroupLayout::_moveValues()
     const std::vector<int> parents = _molecule.sgroups.resolveParents();
     for (const auto& [sgroup_idx, initial] : _initialValues)
     {
+        // Removing atoms removes a group whose atoms all went
+        if (!_molecule.sgroups.hasSGroup(sgroup_idx))
+            continue;
         DataSGroup& value = static_cast<DataSGroup&>(_molecule.sgroups.getSGroup(sgroup_idx));
         const SGroup* reference = _referenceGroup(value, parents[sgroup_idx]);
         if (reference == nullptr || !_hasMoved(*reference))
@@ -90,17 +107,38 @@ void SGroupLayout::_moveValues()
 
 void SGroupLayout::_moveValue(DataSGroup& value, const SGroup& reference) const
 {
-    Vec3f point = value.displayPoint([this](int atom) { return _initialAtoms.at(atom); });
+    Vec3f point = value.displayPoint([this](int atom) { return _initialPosition(atom).value_or(_position(atom)); });
     point.transformPoint(_fitOfAtoms(reference));
     value.setDisplayPoint(point.projectZ(), [this](int atom) { return _position(atom); });
+}
+
+bool SGroupLayout::_needsBrackets(int sgroup_idx) const
+{
+    const SGroup& sgroup = _molecule.sgroups.getSGroup(sgroup_idx);
+    if (!SGroupNesting::isBracketed(sgroup.sgroup_type) || sgroup.atoms.size() == 0)
+        return false;
+    return !sgroup.hasBrackets() || _hasMoved(sgroup) || _hasGainedAtoms(sgroup) || _hasLostAtoms(sgroup_idx);
 }
 
 bool SGroupLayout::_hasMoved(const SGroup& sgroup) const
 {
     for (int atom : sgroup.atoms)
-        if (_standApart(_position(atom), _initialAtoms.at(atom)))
+    {
+        const std::optional<Vec2f> initial = _initialPosition(atom);
+        if (initial.has_value() && _standApart(_position(atom), *initial))
             return true;
+    }
     return false;
+}
+
+bool SGroupLayout::_hasGainedAtoms(const SGroup& sgroup) const
+{
+    return std::any_of(sgroup.atoms.begin(), sgroup.atoms.end(), [this](int atom) { return !_initialPosition(atom).has_value(); });
+}
+
+bool SGroupLayout::_hasLostAtoms(int sgroup_idx) const
+{
+    return sgroup_idx < static_cast<int>(_initialAtomCounts.size()) && _molecule.sgroups.getSGroup(sgroup_idx).atoms.size() < _initialAtomCounts[sgroup_idx];
 }
 
 bool SGroupLayout::_standApart(const Vec2f& first, const Vec2f& second)
@@ -113,6 +151,13 @@ Vec2f SGroupLayout::_position(int atom) const
     Vec2f position;
     Vec2f::projectZ(position, _molecule.getAtomXyz(atom));
     return position;
+}
+
+std::optional<Vec2f> SGroupLayout::_initialPosition(int atom) const
+{
+    if (atom < 0 || atom >= static_cast<int>(_initialAtoms.size()))
+        return std::nullopt;
+    return _initialAtoms[atom];
 }
 
 const SGroup* SGroupLayout::_referenceGroup(const DataSGroup& value, int parent) const
@@ -134,11 +179,14 @@ Transform3f SGroupLayout::_fitOfAtoms(const SGroup& sgroup) const
     after.reserve(sgroup.atoms.size());
     for (int atom : sgroup.atoms)
     {
-        before.emplace_back(_initialAtoms.at(atom));
+        const std::optional<Vec2f> initial = _initialPosition(atom);
+        if (!initial.has_value())
+            continue;
+        before.emplace_back(*initial);
         after.emplace_back(_position(atom));
     }
     Transform3f fit;
-    fit.bestFit(sgroup.atoms.size(), before.data(), after.data(), nullptr);
+    fit.bestFit(static_cast<int>(before.size()), before.data(), after.data(), nullptr);
     return fit;
 }
 
@@ -156,10 +204,10 @@ bool SGroupLayout::_allAtomsAtOnePoint() const
     return true;
 }
 
-Rect2f SGroupLayout::_bracketsBox(int sgroup_idx) const
+Rect2f SGroupLayout::_bracketsBox(const SGroupNesting& nesting, int sgroup_idx) const
 {
     Rect2f box = _enlarged(_atomsBox(_molecule.sgroups.getSGroup(sgroup_idx)), HORIZONTAL_MARGIN * _bondLength, VERTICAL_MARGIN * _bondLength);
-    for (int child_idx : _nesting.children(sgroup_idx))
+    for (int child_idx : nesting.children(sgroup_idx))
         if (const std::optional<Rect2f> child_brackets = _spannedByBrackets(_molecule.sgroups.getSGroup(child_idx)))
             box.extend(_enlarged(*child_brackets, HORIZONTAL_SPACE * _bondLength, VERTICAL_SPACE * _bondLength));
     return box;
