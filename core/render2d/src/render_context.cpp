@@ -1049,21 +1049,115 @@ void RenderContext::_drawGraphItem(GraphItem& gi)
     cairoCheckStatus();
 }
 
+namespace
+{
+    // A point of a round or a curly bracket is given by its distance along the bracket line from p0 and its distance
+    // inwards from the line, towards the hook tips. The shape stands outwards of the line by a share of the hook, so
+    // that half of it lies inside the line and half outside.
+    class BracketFrame
+    {
+    public:
+        static constexpr float SHIFT_OUTWARDS = 0.5f;
+
+        static bool fits(const RenderItemBracket& bracket)
+        {
+            Vec2f along;
+            along.diff(bracket.p1, bracket.p0);
+            return bracket.width > 0 && along.length() > 0;
+        }
+
+        explicit BracketFrame(const RenderItemBracket& bracket) : _origin(bracket.p0), _inward(bracket.n), _hook(bracket.width)
+        {
+            _along.diff(bracket.p1, bracket.p0);
+            _span = _along.length();
+            _along.scale(1 / _span);
+        }
+
+        float span() const
+        {
+            return _span;
+        }
+
+        float hook() const
+        {
+            return _hook;
+        }
+
+        Vec2f at(float along, float inward) const
+        {
+            Vec2f point = _origin;
+            point.addScaled(_along, along);
+            point.addScaled(_inward, inward - SHIFT_OUTWARDS * _hook);
+            return point;
+        }
+
+    private:
+        Vec2f _origin, _along, _inward;
+        float _span, _hook;
+    };
+
+    // The handles of a cubic Bezier that draws a quarter of a circle, as a share of its radius
+    constexpr float QUARTER_CIRCLE_HANDLE = 0.5523f;
+} // namespace
+
 void RenderContext::drawBracket(RenderItemBracket& bracket)
 {
     setSingleSource(bracket.color);
     setLineWidth(_settings.unit);
 
     Vec2f p;
-    moveTo(bracket.q0);
-    lineTo(bracket.p0);
-    lineTo(bracket.p1);
-    lineTo(bracket.q1);
+    const bool shaped = BracketFrame::fits(bracket);
+    if (shaped && bracket.style == SGroup::BRACKET_STYLE_ROUND)
+        _roundBracketPath(bracket);
+    else if (shaped && bracket.style == SGroup::BRACKET_STYLE_CURLY)
+        _curlyBracketPath(bracket);
+    else
+    {
+        moveTo(bracket.q0);
+        lineTo(bracket.p0);
+        lineTo(bracket.p1);
+        lineTo(bracket.q1);
+    }
 
     checkPathNonEmpty();
     bbIncludePath(false);
     cairo_stroke(_cr);
     cairoCheckStatus();
+}
+
+// An arc of a circle from one hook tip through the middle of the bracket line to the other, in two cubic Beziers
+void RenderContext::_roundBracketPath(const RenderItemBracket& bracket)
+{
+    const BracketFrame frame(bracket);
+    const float half = frame.span() / 2, hook = frame.hook();
+    const float radius = (half * half + hook * hook) / (2 * hook);
+    // Each half of the arc turns by an angle a with tan(a / 2) = hook / half; a Bezier handle of an arc a long is
+    // 4 / 3 * tan(a / 4) of its radius
+    const float tan_half = hook / half;
+    const float handle = 4.0f / 3.0f * tan_half / (1 + std::sqrt(1 + tan_half * tan_half)) * radius;
+    const float handle_along = handle * (radius - hook) / radius, handle_out = handle * half / radius;
+
+    moveTo(frame.at(0, hook));
+    curveTo(frame.at(handle_along, hook - handle_out), frame.at(half - handle, 0), frame.at(half, 0));
+    curveTo(frame.at(half + handle, 0), frame.at(frame.span() - handle_along, hook - handle_out), frame.at(frame.span(), hook));
+}
+
+// A spine halfway between the bracket line and the hook tips, curls towards the hook tips at the ends and a point on
+// the line in the middle, all of them quarters of a circle as far as the bracket is long enough
+void RenderContext::_curlyBracketPath(const RenderItemBracket& bracket)
+{
+    const BracketFrame frame(bracket);
+    const float hook = frame.hook(), spine = hook / 2, span = frame.span(), middle = span / 2;
+    const float curl = std::min(spine, span / 4);
+    const float curl_handle = (1 - QUARTER_CIRCLE_HANDLE) * curl, spine_handle = QUARTER_CIRCLE_HANDLE * spine;
+
+    moveTo(frame.at(0, hook));
+    curveTo(frame.at(0, hook - spine_handle), frame.at(curl_handle, spine), frame.at(curl, spine));
+    lineTo(frame.at(middle - curl, spine));
+    curveTo(frame.at(middle - curl_handle, spine), frame.at(middle, spine_handle), frame.at(middle, 0));
+    curveTo(frame.at(middle, spine_handle), frame.at(middle + curl_handle, spine), frame.at(middle + curl, spine));
+    lineTo(frame.at(span - curl, spine));
+    curveTo(frame.at(span - curl_handle, spine), frame.at(span, hook - spine_handle), frame.at(span, hook));
 }
 
 void RenderContext::fillRect(double x, double y, double w, double h)
@@ -1724,6 +1818,12 @@ void RenderContext::lineToRel(const Vec2f& v)
 void RenderContext::moveTo(const Vec2f& v)
 {
     cairo_move_to(_cr, v.x, v.y);
+    cairoCheckStatus();
+}
+
+void RenderContext::curveTo(const Vec2f& control1, const Vec2f& control2, const Vec2f& end)
+{
+    cairo_curve_to(_cr, control1.x, control1.y, control2.x, control2.y, end.x, end.y);
     cairoCheckStatus();
 }
 

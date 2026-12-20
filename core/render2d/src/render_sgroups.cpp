@@ -57,6 +57,11 @@ Vec2f SGroupCanvas::atomsCentre(const Array<int>& atoms) const
     return centre;
 }
 
+bool SGroupCanvas::joinedByBond(int atom1, int atom2) const
+{
+    return _render._mol->findEdgeIndex(atom1, atom2) >= 0;
+}
+
 std::optional<Rect2f> SGroupCanvas::positionsBox(const Array<int>& atoms) const
 {
     if (atoms.size() == 0)
@@ -86,7 +91,7 @@ float SGroupCanvas::lineWidth() const
     return _render._settings.unit;
 }
 
-void SGroupCanvas::addBracket(const BracketLine& line, const Vec2f& hook_direction, float hook_length)
+void SGroupCanvas::addBracket(const BracketLine& line, const Vec2f& hook_direction, float hook_length, int style)
 {
     if (_items.bibegin < 0)
         _items.bibegin = _render._data.brackets.size();
@@ -98,6 +103,7 @@ void SGroupCanvas::addBracket(const BracketLine& line, const Vec2f& hook_directi
     bracket.width = hook_length;
     bracket.q0.lineCombin(bracket.p0, bracket.n, bracket.width);
     bracket.q1.lineCombin(bracket.p1, bracket.n, bracket.width);
+    bracket.style = style;
 }
 
 void SGroupCanvas::hideBrackets()
@@ -130,6 +136,18 @@ std::unique_ptr<SGroupRenderer> SGroupRenderer::create(const SGroup& sgroup)
         return std::make_unique<MixtureRenderer>();
     case SGroup::SG_TYPE_FOR:
         return std::make_unique<FormulationRenderer>();
+    case SGroup::SG_TYPE_MON:
+        return std::make_unique<MonomerRenderer>();
+    case SGroup::SG_TYPE_MER:
+        return std::make_unique<MerRenderer>();
+    case SGroup::SG_TYPE_CRO:
+        return std::make_unique<CrosslinkRenderer>();
+    case SGroup::SG_TYPE_MOD:
+        return std::make_unique<ModificationRenderer>();
+    case SGroup::SG_TYPE_GRA:
+        return std::make_unique<GraftRenderer>();
+    case SGroup::SG_TYPE_ANY:
+        return std::make_unique<AnyPolymerRenderer>();
     case SGroup::SG_TYPE_MUL:
         return std::make_unique<MultipleGroupRenderer>();
     case SGroup::SG_TYPE_GEN:
@@ -150,8 +168,9 @@ void SGroupRenderer::draw(const SGroup& sgroup, const std::optional<Rect2f>&, SG
         return;
     const Vec2f centre = canvas.atomsCentre(sgroup.atoms);
     const std::optional<float> pair_gap = brackets.pairGap();
+    const int style = sgroup.brk_style.value_or(SGroup::BRACKET_STYLE_SQUARE);
     for (const BracketLine& bracket : brackets.all())
-        canvas.addBracket(bracket, SGroupBrackets::hookDirection(bracket, centre), _hookLength(bracket, pair_gap));
+        canvas.addBracket(bracket, SGroupBrackets::hookDirection(bracket, centre), _hookLength(bracket, pair_gap), style);
 
     const BracketLine& closing = brackets.closing();
     const float offset = _labelOffset(canvas);
@@ -268,12 +287,7 @@ std::string BracketedGroupRenderer::_label(const SGroup& sgroup) const
     return SGroupBracketLabel::text(sgroup);
 }
 
-std::string RepeatingUnitRenderer::_repeatPattern(const SGroup& sgroup) const
-{
-    return _connectivityText(sgroup);
-}
-
-std::string CopolymerRenderer::_repeatPattern(const SGroup& sgroup) const
+std::string PatternedGroupRenderer::_repeatPattern(const SGroup& sgroup) const
 {
     return _connectivityText(sgroup);
 }
@@ -376,7 +390,14 @@ void DataSGroupRenderer::draw(const SGroup& sgroup, const std::optional<Rect2f>&
 
     if (!group.detached)
     {
-        if (group.atoms.size() > 0)
+        // The value of a single atom stays beside it: centred on the atom, the atom label would hide it
+        const bool one_bond = group.atoms.size() == 2 && canvas.joinedByBond(group.atoms[0], group.atoms[1]);
+        if (one_bond)
+        {
+            const Vec2f middle = canvas.atomsCentre(group.atoms);
+            item.bbp.set(middle.x - item.bbsz.x / 2, middle.y - item.bbsz.y / 2);
+        }
+        else if (group.atoms.size() > 0)
         {
             const int atom = group.atoms[0];
             item.bbp.set(canvas.atomBox(atom).right() + canvas.lineWidth() * 2, canvas.atomPosition(atom).y - item.bbsz.y / 2);

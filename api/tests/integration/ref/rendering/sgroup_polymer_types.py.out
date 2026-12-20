@@ -1,0 +1,9 @@
+*** The label and the repeat pattern of each polymer type ***
+sgroups/any-polymer.svg:SUCCEED
+sgroups/crosslink.svg:SUCCEED
+sgroups/graft.svg:SUCCEED
+sgroups/mer.svg:SUCCEED
+sgroups/mer-head-to-head.svg:SUCCEED
+sgroups/mer-head-to-tail.svg:SUCCEED
+sgroups/modification.svg:SUCCEED
+sgroups/monomer.svg:SUCCEED
