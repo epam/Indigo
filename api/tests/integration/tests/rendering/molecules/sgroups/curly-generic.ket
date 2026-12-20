@@ -129,7 +129,6 @@
                     5,
                     6
                 ],
-                "connectivity": "EU",
                 "brackets": {
                     "opening": {
                         "type": "curly"

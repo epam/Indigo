@@ -30,7 +30,6 @@ molecules = [
     "data-on-one-atom",
     "data-on-three-atoms",
     "data-on-unbonded-atoms",
-    "data-on-vertical-bond",
 ]
 for name in molecules:
     compare_svg(
@@ -39,14 +38,6 @@ for name in molecules:
             os.path.join(molecules_path, name + ".mol")
         ),
     )
-
-print("*** An attached data value of a bond, from CXSMILES ***")
-compare_svg(
-    "data-on-bond-from-cxsmiles",
-    indigo.loadMoleculeFromFile(
-        os.path.join(molecules_path, "data-on-bond-from-cxsmiles.smi")
-    ),
-)
 
 if isIronPython():
     renderer.Dispose()

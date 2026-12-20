@@ -1052,25 +1052,19 @@ void RenderContext::_drawGraphItem(GraphItem& gi)
 namespace
 {
     // A point of a round or a curly bracket is given by its distance along the bracket line from p0 and its distance
-    // inwards from the line, towards the hook tips. The shape stands outwards of the line by a share of the hook, so
-    // that half of it lies inside the line and half outside.
+    // inwards from the line, towards the hook tips; the shape is then moved outwards by a share of its depth. The depth
+    // is the hook, but not more than half the bracket, so that the shape of a short bracket keeps its length.
     class BracketFrame
     {
     public:
         static constexpr float SHIFT_OUTWARDS = 0.5f;
 
-        static bool fits(const RenderItemBracket& bracket)
-        {
-            Vec2f along;
-            along.diff(bracket.p1, bracket.p0);
-            return bracket.width > 0 && along.length() > 0;
-        }
-
-        explicit BracketFrame(const RenderItemBracket& bracket) : _origin(bracket.p0), _inward(bracket.n), _hook(bracket.width)
+        explicit BracketFrame(const RenderItemBracket& bracket) : _origin(bracket.p0), _inward(bracket.n)
         {
             _along.diff(bracket.p1, bracket.p0);
             _span = _along.length();
             _along.scale(1 / _span);
+            _depth = std::min(bracket.width, _span / 2);
         }
 
         float span() const
@@ -1078,22 +1072,22 @@ namespace
             return _span;
         }
 
-        float hook() const
+        float depth() const
         {
-            return _hook;
+            return _depth;
         }
 
         Vec2f at(float along, float inward) const
         {
             Vec2f point = _origin;
             point.addScaled(_along, along);
-            point.addScaled(_inward, inward - SHIFT_OUTWARDS * _hook);
+            point.addScaled(_inward, inward - SHIFT_OUTWARDS * _depth);
             return point;
         }
 
     private:
         Vec2f _origin, _along, _inward;
-        float _span, _hook;
+        float _span, _depth;
     };
 
     // The handles of a cubic Bezier that draws a quarter of a circle, as a share of its radius
@@ -1106,10 +1100,9 @@ void RenderContext::drawBracket(RenderItemBracket& bracket)
     setLineWidth(_settings.unit);
 
     Vec2f p;
-    const bool shaped = BracketFrame::fits(bracket);
-    if (shaped && bracket.style == SGroup::BRACKET_STYLE_ROUND)
+    if (bracket.style == SGroup::BRACKET_STYLE_ROUND)
         _roundBracketPath(bracket);
-    else if (shaped && bracket.style == SGroup::BRACKET_STYLE_CURLY)
+    else if (bracket.style == SGroup::BRACKET_STYLE_CURLY)
         _curlyBracketPath(bracket);
     else
     {
@@ -1125,39 +1118,37 @@ void RenderContext::drawBracket(RenderItemBracket& bracket)
     cairoCheckStatus();
 }
 
-// An arc of a circle from one hook tip through the middle of the bracket line to the other, in two cubic Beziers
+// In the frame: an arc of a circle from (0, depth) through (half, 0) to (span, depth)
 void RenderContext::_roundBracketPath(const RenderItemBracket& bracket)
 {
     const BracketFrame frame(bracket);
-    const float half = frame.span() / 2, hook = frame.hook();
-    const float radius = (half * half + hook * hook) / (2 * hook);
-    // Each half of the arc turns by an angle a with tan(a / 2) = hook / half; a Bezier handle of an arc a long is
+    const float half = frame.span() / 2, depth = frame.depth();
+    const float radius = (half * half + depth * depth) / (2 * depth);
+    // Each half of the arc turns by an angle a with tan(a / 2) = depth / half; a Bezier handle of an arc a long is
     // 4 / 3 * tan(a / 4) of its radius
-    const float tan_half = hook / half;
+    const float tan_half = depth / half;
     const float handle = 4.0f / 3.0f * tan_half / (1 + std::sqrt(1 + tan_half * tan_half)) * radius;
-    const float handle_along = handle * (radius - hook) / radius, handle_out = handle * half / radius;
+    const float handle_along = handle * (radius - depth) / radius, handle_out = handle * half / radius;
 
-    moveTo(frame.at(0, hook));
-    curveTo(frame.at(handle_along, hook - handle_out), frame.at(half - handle, 0), frame.at(half, 0));
-    curveTo(frame.at(half + handle, 0), frame.at(frame.span() - handle_along, hook - handle_out), frame.at(frame.span(), hook));
+    moveTo(frame.at(0, depth));
+    curveTo(frame.at(handle_along, depth - handle_out), frame.at(half - handle, 0), frame.at(half, 0));
+    curveTo(frame.at(half + handle, 0), frame.at(frame.span() - handle_along, depth - handle_out), frame.at(frame.span(), depth));
 }
 
-// A spine halfway between the bracket line and the hook tips, curls towards the hook tips at the ends and a point on
-// the line in the middle, all of them quarters of a circle as far as the bracket is long enough
+// In the frame: a spine at half the depth that curls to the depth at both ends and to 0 in the middle
 void RenderContext::_curlyBracketPath(const RenderItemBracket& bracket)
 {
     const BracketFrame frame(bracket);
-    const float hook = frame.hook(), spine = hook / 2, span = frame.span(), middle = span / 2;
-    const float curl = std::min(spine, span / 4);
-    const float curl_handle = (1 - QUARTER_CIRCLE_HANDLE) * curl, spine_handle = QUARTER_CIRCLE_HANDLE * spine;
+    const float depth = frame.depth(), spine = depth / 2, span = frame.span(), middle = span / 2;
+    const float curl_handle = (1 - QUARTER_CIRCLE_HANDLE) * spine, spine_handle = QUARTER_CIRCLE_HANDLE * spine;
 
-    moveTo(frame.at(0, hook));
-    curveTo(frame.at(0, hook - spine_handle), frame.at(curl_handle, spine), frame.at(curl, spine));
-    lineTo(frame.at(middle - curl, spine));
+    moveTo(frame.at(0, depth));
+    curveTo(frame.at(0, depth - spine_handle), frame.at(curl_handle, spine), frame.at(spine, spine));
+    lineTo(frame.at(middle - spine, spine));
     curveTo(frame.at(middle - curl_handle, spine), frame.at(middle, spine_handle), frame.at(middle, 0));
-    curveTo(frame.at(middle, spine_handle), frame.at(middle + curl_handle, spine), frame.at(middle + curl, spine));
-    lineTo(frame.at(span - curl, spine));
-    curveTo(frame.at(span - curl_handle, spine), frame.at(span, hook - spine_handle), frame.at(span, hook));
+    curveTo(frame.at(middle, spine_handle), frame.at(middle + curl_handle, spine), frame.at(middle + spine, spine));
+    lineTo(frame.at(span - spine, spine));
+    curveTo(frame.at(span - curl_handle, spine), frame.at(span, depth - spine_handle), frame.at(span, depth));
 }
 
 void RenderContext::fillRect(double x, double y, double w, double h)

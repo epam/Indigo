@@ -1,11 +1,11 @@
-*** Round brackets of every drawn type, from a molfile ***
+*** Round brackets, from a molfile ***
 sgroups/round-generic.svg:SUCCEED
 sgroups/round-horizontal.svg:SUCCEED
-sgroups/round-mer.svg:SUCCEED
 sgroups/round-mixture.svg:SUCCEED
 sgroups/round-multiple-group.svg:SUCCEED
 sgroups/round-nested.svg:SUCCEED
 sgroups/round-repeating-unit.svg:SUCCEED
+sgroups/round-short.svg:SUCCEED
 sgroups/round-single-atom.svg:SUCCEED
 sgroups/round-superatom.svg:SUCCEED
 *** Curly brackets, from KET ***

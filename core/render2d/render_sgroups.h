@@ -31,8 +31,8 @@ namespace indigo
     class MoleculeRenderInternal;
     class SGroup;
 
-    // What a drawer of S-groups gets from the drawing of the molecule: where the atoms are on the page, and a place
-    // for brackets and text. The items added belong to the S-group being drawn.
+    // What a drawer of S-groups gets from the drawing of the molecule: where the atoms are on the page and which of
+    // them are bonded, and a place for brackets and text. The items added belong to the S-group being drawn.
     class SGroupCanvas
     {
     public:

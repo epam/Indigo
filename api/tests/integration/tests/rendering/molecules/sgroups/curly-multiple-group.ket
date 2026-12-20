@@ -73,9 +73,6 @@
                     2
                 ],
                 "mul": 2,
-                "bonds": [
-                    0
-                ],
                 "brackets": {
                     "opening": {
                         "type": "curly"

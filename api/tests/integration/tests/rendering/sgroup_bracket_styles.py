@@ -25,15 +25,15 @@ def compare_svg(filename):
     compare_diff(ref_path, "sgroups/" + name + ".svg", svg)
 
 
-print("*** Round brackets of every drawn type, from a molfile ***")
+print("*** Round brackets, from a molfile ***")
 for name in [
     "round-generic",
     "round-horizontal",
-    "round-mer",
     "round-mixture",
     "round-multiple-group",
     "round-nested",
     "round-repeating-unit",
+    "round-short",
     "round-single-atom",
     "round-superatom",
 ]:

@@ -390,13 +390,13 @@ void DataSGroupRenderer::draw(const SGroup& sgroup, const std::optional<Rect2f>&
 
     if (!group.detached)
     {
-        // The value of a single atom stays beside it: centred on the atom, the atom label would hide it
         const bool one_bond = group.atoms.size() == 2 && canvas.joinedByBond(group.atoms[0], group.atoms[1]);
         if (one_bond)
         {
             const Vec2f middle = canvas.atomsCentre(group.atoms);
             item.bbp.set(middle.x - item.bbsz.x / 2, middle.y - item.bbsz.y / 2);
         }
+        // A value of one atom stays beside it: centred on the atom, the atom label would hide it
         else if (group.atoms.size() > 0)
         {
             const int atom = group.atoms[0];

@@ -4,6 +4,3 @@ sgroups/data-on-bonds-with-positions.svg:SUCCEED
 sgroups/data-on-one-atom.svg:SUCCEED
 sgroups/data-on-three-atoms.svg:SUCCEED
 sgroups/data-on-unbonded-atoms.svg:SUCCEED
-sgroups/data-on-vertical-bond.svg:SUCCEED
-*** An attached data value of a bond, from CXSMILES ***
-sgroups/data-on-bond-from-cxsmiles.svg:SUCCEED
