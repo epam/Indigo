@@ -623,8 +623,7 @@ TEST_F(IndigoCoreDelocalizerTest, delocalisedAndLocalisedCyclopentadienideKeepsI
     expectCharges(mol, {-1, 0, 0, 0, 0});
     expectImplicitH(mol, {1, 1, 1, 1, 1});
     EXPECT_EQ(0, groupOf(mol, group).charge());
-    for (int atom_idx = 0; atom_idx < 5; atom_idx++)
-        EXPECT_GE(mol.getAtomValence_NoThrow(atom_idx, -1), 0) << "atom " << atom_idx;
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
 }
 
 TEST_F(IndigoCoreDelocalizerTest, tropyliumGivesItsChargeToOneCarbon)
@@ -888,6 +887,28 @@ TEST_F(IndigoCoreDelocalizerTest, cyclooctatetraenidePlacesOneChargePerAtom)
     expectCharges(mol, {-1, -1, 0, 0, 0, 0, 0, 0});
     expectOrders(mol, {BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
 }
+
+TEST_F(IndigoCoreDelocalizerTest, cyclooctatetraenideWithItsFirstCandidatesOppositeTakesTheNextPair)
+{
+    // Ring order 0-2-4-6-1-3-5-7: atoms 0 and 1, the first pair of candidates, sit opposite each other and leave two
+    // chains of three carbons, which have no arrangement.
+    Molecule mol;
+    constexpr int ring_size = 8;
+    for (int i = 0; i < ring_size; i++)
+        mol.addAtom(ELEM_C);
+    const int ring[ring_size] = {0, 2, 4, 6, 1, 3, 5, 7};
+    for (int i = 0; i < ring_size; i++)
+        mol.addBond(ring[i], ring[(i + 1) % ring_size], BOND_AROMATIC);
+    for (int i = 0; i < ring_size; i++)
+        mol.setImplicitH(i, 1);
+    addChargedGroup(mol, {0, 1, 2, 3, 4, 5, 6, 7}, -2);
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {-1, 0, -1, 0, 0, 0, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
+}
+
+// Every atom keeps the lowest valence of its element with its charge when an arrangement gives it one.
 
 TEST_F(IndigoCoreDelocalizerTest, delocalisedAndLocalisedThiopheneKeepsADivalentSulfurWhereverItIsNumbered)
 {
