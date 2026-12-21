@@ -128,7 +128,8 @@ The result is the number of pi systems localised.
   lowest atom, then by the next one.
 - The answer is a snapshot of the molecule: any edit invalidates it.
 - Delocalisation and localisation keep the total charge of atoms and groups and the number of radical
-  electrons; delocalising and then localising gives back a valid structure with the same hydrogen counts.
+  electrons. Localising a system that kept its charge on its group gives back a valid structure with the same
+  hydrogen counts; a system whose charges cancelled may not localise (see Limitations).
 
 ## Limitations
 
@@ -144,8 +145,8 @@ The result is the number of pi systems localised.
   bond and a double bond, so the other system joins the delocalised one and reaches beyond its group: two calls,
   one per system, leave the second system unchanged, where one call delocalises both. A cumulene delocalised in
   full is one system that no group holds, so delocalising it again counts nothing.
-- A system whose charges cancelled when it was delocalised (a nitro group next to a carbanion) has no charge
-  on its group, and fails a localisation when no neutral arrangement exists.
+- A system whose charges cancelled when it was delocalised has no charge on its group, and fails a localisation
+  when no neutral arrangement exists: a nitromethane with its nitrogen and both oxygens in one group.
 - Localisation gives up, with the same error, after a million steps for one system — a placement of the charge
   or a bond its search tries. A large charge spread over many atoms reaches it, as thirteen units on a ring of 28
   carbons with no arrangement, where the number of placements to try grows exponentially with the ring.

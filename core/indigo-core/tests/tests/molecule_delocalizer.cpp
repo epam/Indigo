@@ -908,6 +908,29 @@ TEST_F(IndigoCoreDelocalizerTest, cyclooctatetraenideWithItsFirstCandidatesOppos
     expectOrders(mol, {BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
 }
 
+TEST_F(IndigoCoreDelocalizerTest, nitromethaneWhoseChargesCancelledIsNotLocalised)
+{
+    // CH3-N(+)(=O)-O(-) with the nitrogen and both oxygens in one group: delocalisation leaves the group no charge,
+    // and no neutral arrangement gives the nitrogen three bonds.
+    Molecule mol;
+    const int carbon = mol.addAtom(ELEM_C);
+    const int nitrogen = addCharged(mol, ELEM_N, 1);
+    const int oxygen = mol.addAtom(ELEM_O);
+    const int oxide = addCharged(mol, ELEM_O, -1);
+    mol.addBond(carbon, nitrogen, BOND_SINGLE);
+    mol.addBond(nitrogen, oxygen, BOND_DOUBLE);
+    mol.addBond(nitrogen, oxide, BOND_SINGLE);
+    mol.setImplicitH(carbon, 3);
+    for (int atom_idx : {nitrogen, oxygen, oxide})
+        mol.setImplicitH(atom_idx, 0);
+    const int group = addGroup(mol, {nitrogen, oxygen, oxide});
+    ASSERT_EQ(1, delocalize(mol));
+    ASSERT_EQ(0, groupOf(mol, group).charge());
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&mol] { localize(mol); }));
+    expectBondOrders(mol, {1, 2}, BOND_AROMATIC);
+}
+
 // Every atom keeps the lowest valence of its element with its charge when an arrangement gives it one.
 
 TEST_F(IndigoCoreDelocalizerTest, delocalisedAndLocalisedThiopheneKeepsADivalentSulfurWhereverItIsNumbered)
