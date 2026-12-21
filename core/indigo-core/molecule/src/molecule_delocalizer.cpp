@@ -277,6 +277,25 @@ namespace
         return allowed;
     }
 
+    // The numbers of pi bonds with which the atom keeps the lowest valence of its element with this charge and radical,
+    // as piBondsBit: a sulfur at two, a chlorine at one, a chloride with no bond.
+    int lowestValencePiBonds(Molecule& mol, int atom_idx, int charge, int radical, int sigma_connectivity)
+    {
+        const int element = mol.getAtomNumber(atom_idx);
+        int lowest_valence = 0, hydrogens = 0;
+        if (!Element::calcValence(element, charge, radical, 0, lowest_valence, hydrogens, false, nullptr, mol.getValenceMode()))
+            return 0;
+        int lowest = 0;
+        for (int pi_bonds = 0; pi_bonds <= MAX_PI_BONDS; pi_bonds++)
+        {
+            int valence = 0;
+            if (Element::calcValence(element, charge, radical, sigma_connectivity + pi_bonds, valence, hydrogens, false, nullptr, mol.getValenceMode()) &&
+                valence == lowest_valence)
+                lowest |= piBondsBit(pi_bonds);
+        }
+        return lowest;
+    }
+
     // Pi bonds (0 to MAX_PI_BONDS) for every bond between the atoms of a system, so that each atom
     // takes a number of them it allows; a depth-first search over the bonds.
     class PiBondSearch
@@ -397,10 +416,18 @@ namespace
             if (_radicals > 1 || _charge_units > static_cast<int>(_system.atoms.size()))
                 return false;
 
-            // A positive charge goes first to atoms that have an octet with it, and to the others when none can.
-            if (_group.charge() > 0 && _placeCharge(true, plan))
-                return true;
-            return _placeCharge(false, plan);
+            // An arrangement that leaves every atom at the lowest valence of its element comes first, so that a thiophene
+            // keeps a divalent sulfur and a chlorine does not take a charge with a double bond; any valid one comes only
+            // when none exists.
+            for (const bool lowest_valences : {true, false})
+            {
+                // A positive charge goes first to atoms that have an octet with it, and to the others when none can.
+                if (_group.charge() > 0 && _placeCharge({lowest_valences, true}, plan))
+                    return true;
+                if (_placeCharge({lowest_valences, false}, plan))
+                    return true;
+            }
+            return false;
         }
 
     private:
@@ -410,23 +437,30 @@ namespace
         // In place of the hydrogen count of an atom when it cannot be worked out.
         static constexpr int UNKNOWN_HYDROGENS = -1;
 
+        // What an arrangement must give the atoms besides valid valences.
+        struct Demands
+        {
+            bool lowest_valences; // every atom keeps the lowest valence of its element with its charge and radical
+            bool octet;           // an atom that takes a unit of the charge has an octet
+        };
+
         // The charges of the atoms once the units of the group are placed.
         struct Placement
         {
             std::vector<int> charges;
             std::vector<bool> takes_a_unit;
-            bool with_octet; // an atom that takes a unit must have an octet
+            Demands demands;
         };
 
         // Tries the combinations of as many candidates as the charge has units, in candidate order.
-        bool _placeCharge(bool with_octet, Localisation& plan) const
+        bool _placeCharge(Demands demands, Localisation& plan) const
         {
             std::vector<int> chosen(_charge_units);
             for (int i = 0; i < _charge_units; i++)
                 chosen[i] = i;
             while (takeStep(_steps_left))
             {
-                Placement placement{_own_charge, std::vector<bool>(_system.atoms.size(), false), with_octet};
+                Placement placement{_own_charge, std::vector<bool>(_system.atoms.size(), false), demands};
                 for (int position : chosen)
                 {
                     const int local = _local_of_atom.at(_charge_candidates[position]);
@@ -526,7 +560,9 @@ namespace
             {
                 const int atom_radical = _radicalOf(static_cast<int>(local), radical_local);
                 int pi_bonds = allowedPiBonds(_mol, _system.atoms[local], charges[local], atom_radical, _sigma_connectivity[local], _implicit_h[local]);
-                if (placement.with_octet && placement.takes_a_unit[local])
+                if (placement.demands.lowest_valences)
+                    pi_bonds &= lowestValencePiBonds(_mol, _system.atoms[local], charges[local], atom_radical, _sigma_connectivity[local]);
+                if (placement.demands.octet && placement.takes_a_unit[local])
                     pi_bonds &= _octetPiBonds(static_cast<int>(local), charges[local], atom_radical);
                 allowed.push_back(pi_bonds);
                 if (allowed.back() == 0)

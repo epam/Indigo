@@ -889,6 +889,50 @@ TEST_F(IndigoCoreDelocalizerTest, cyclooctatetraenidePlacesOneChargePerAtom)
     expectOrders(mol, {BOND_SINGLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
 }
 
+TEST_F(IndigoCoreDelocalizerTest, delocalisedAndLocalisedThiopheneKeepsADivalentSulfurWhereverItIsNumbered)
+{
+    constexpr int ring_size = 5;
+    for (int sulfur = 0; sulfur < ring_size; sulfur++)
+    {
+        SCOPED_TRACE(testing::Message() << "sulfur at " << sulfur);
+        // Bond i joins atoms i and i + 1: the two bonds of the sulfur are single, the two across from it double.
+        std::vector<int> orders(ring_size, BOND_SINGLE);
+        orders[(sulfur + 1) % ring_size] = BOND_DOUBLE;
+        orders[(sulfur + 3) % ring_size] = BOND_DOUBLE;
+        Molecule mol;
+        addRing(mol, orders);
+        mol.resetAtom(sulfur, ELEM_S);
+        for (int atom_idx = 0; atom_idx < ring_size; atom_idx++)
+            mol.setImplicitH(atom_idx, atom_idx == sulfur ? 0 : 1);
+        addGroup(mol, {0, 1, 2, 3, 4});
+        ASSERT_EQ(1, delocalize(mol));
+
+        EXPECT_EQ(1, localize(mol));
+        expectOrders(mol, orders);
+    }
+}
+
+TEST_F(IndigoCoreDelocalizerTest, chlorocyclopentadienideKeepsANeutralChlorineWithOneBond)
+{
+    // ClC1=CC=C[CH-]1 with the chlorine in the group of its ring: atom 0 the chlorine, then the ring, whose bonds
+    // come first. The chlorine is the first candidate for the charge but would need a double bond with it; of the
+    // equal carbons the one with the lowest index takes it.
+    Molecule mol;
+    const int chlorine = mol.addAtom(ELEM_Cl);
+    const int first = addCyclopentadienide(mol);
+    mol.addBond(chlorine, first, BOND_SINGLE);
+    mol.setImplicitH(chlorine, 0);
+    mol.setImplicitH(first, 0);
+    for (int atom_idx = first + 1; atom_idx < first + 5; atom_idx++)
+        mol.setImplicitH(atom_idx, 1);
+    addGroup(mol, {0, 1, 2, 3, 4, 5});
+    ASSERT_EQ(1, delocalize(mol));
+
+    EXPECT_EQ(1, localize(mol));
+    expectCharges(mol, {0, -1, 0, 0, 0, 0});
+    expectOrders(mol, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE, BOND_SINGLE});
+}
+
 TEST_F(IndigoCoreDelocalizerTest, radicalGoesBackOntoAnAtom)
 {
     Molecule mol;

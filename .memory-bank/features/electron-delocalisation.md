@@ -91,6 +91,11 @@ Localisation, over a selection of atoms in the same way:
   and has a valid valence. Atoms keep a charge or a radical of their own. An aromatic atom whose degree does not
   tell its hydrogens, as the nitrogen of a pyridine drawn with aromatic bonds, keeps those of the Kekule structure
   of its ring.
+- WHEN an arrangement leaves every atom at the lowest valence of its element with its charge and radical THEN it
+  is taken before any other, whatever the order of the atoms: a thiophene keeps a divalent sulfur, and a chlorine
+  in the group stays neutral with one bond rather than take a negative charge with a double bond. Only when no
+  such arrangement exists may an atom have a higher valence, as a sulfur that already has three bonds outside the
+  system.
 - WHEN the group has a negative charge or a radical THEN the most electronegative atom is tried first; a
   positive charge tries the least electronegative atom first. Between equal atoms the topmost one comes first,
   then the leftmost, and without coordinates the lowest index.
