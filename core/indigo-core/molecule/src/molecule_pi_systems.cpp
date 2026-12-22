@@ -98,31 +98,6 @@ namespace
     {
         return std::count_if(bonds.begin(), bonds.end(), [&mol, order](int bond_idx) { return mol.getBondOrder(bond_idx) == order; });
     }
-
-    // The attachment groups of each atom, ascending: the groups are iterated in index order.
-    std::vector<std::vector<int>> groupsOfAtoms(Molecule& mol)
-    {
-        std::vector<std::vector<int>> groups_of_atom(mol.vertexEnd());
-        const MoleculeAttachmentGroups& groups = mol.attachment_groups;
-        for (int group_idx = groups.begin(); group_idx != groups.end(); group_idx = groups.next(group_idx))
-            for (int atom_idx : groups.group(group_idx).atoms())
-                groups_of_atom[atom_idx].push_back(group_idx);
-        return groups_of_atom;
-    }
-
-    // The first group, in index order, that holds every one of the atoms; -1 when none does. Only the groups of the first
-    // atom can, so a system costs its atoms times the groups of its first atom times the logarithm of the groups of an atom.
-    int groupHoldingAll(const std::vector<int>& atoms, const std::vector<std::vector<int>>& groups_of_atom)
-    {
-        const auto is_in_group = [&groups_of_atom](int atom_idx, int group_idx) {
-            const std::vector<int>& groups = groups_of_atom[atom_idx];
-            return std::binary_search(groups.begin(), groups.end(), group_idx);
-        };
-        for (int group_idx : groups_of_atom[atoms.front()])
-            if (std::all_of(atoms.begin(), atoms.end(), [&](int atom_idx) { return is_in_group(atom_idx, group_idx); }))
-                return group_idx;
-        return -1;
-    }
 }
 
 MoleculePiSystems::MoleculePiSystems(Molecule& mol) : _mol(mol)
@@ -180,9 +155,9 @@ void MoleculePiSystems::_findSystems()
 
     std::sort(_systems.begin(), _systems.end(), [](const PiSystem& first, const PiSystem& second) { return first.atoms < second.atoms; });
     _assignSharedAtoms(is_shared);
-    const std::vector<std::vector<int>> groups_of_atom = groupsOfAtoms(_mol);
+    const AttachmentGroupsOfAtoms groups_of_atoms(_mol.attachment_groups, _mol.vertexEnd());
     for (PiSystem& system : _systems)
-        _describeSystem(system, groups_of_atom);
+        _describeSystem(system, groups_of_atoms);
 }
 
 // No walk starts from a shared atom, so a double bond between two of them is a system of its own.
@@ -298,7 +273,7 @@ MoleculePiSystems::PiSystem MoleculePiSystems::_collectSystem(int start_atom, co
     return system;
 }
 
-void MoleculePiSystems::_describeSystem(PiSystem& system, const std::vector<std::vector<int>>& groups_of_atom) const
+void MoleculePiSystems::_describeSystem(PiSystem& system, const AttachmentGroupsOfAtoms& groups_of_atoms) const
 {
     for (int atom_idx : system.atoms)
     {
@@ -312,7 +287,7 @@ void MoleculePiSystems::_describeSystem(PiSystem& system, const std::vector<std:
 
     system.has_triple_bond = countBondsOfOrder(_mol, system.bonds, BOND_TRIPLE) > 0;
     system.delocalised = !system.bonds.empty() && countBondsOfOrder(_mol, system.bonds, BOND_AROMATIC) == system.bonds.size();
-    system.attachment_group = groupHoldingAll(system.atoms, groups_of_atom);
+    system.attachment_group = groups_of_atoms.groupHoldingAll(system.atoms);
 }
 
 std::optional<int> MoleculePiSystems::_bondOrders(int atom_idx) const
@@ -360,9 +335,13 @@ std::optional<int> MoleculePiSystems::remainingElectrons(int atom_idx) const
     if (!bond_orders)
         return std::nullopt;
 
-    const int donor_bonds = dative::bondBalance(_mol, atom_idx).donor;
-    return dative::valenceElectrons(_mol.getAtomNumber(atom_idx)) - _mol.getAtomCharge(atom_idx) - *bond_orders - radicalElectrons(_mol, atom_idx) -
-           ELECTRONS_PER_PAIR * donor_bonds;
+    return electronsBeforeBonds(_mol, atom_idx, _mol.getAtomCharge(atom_idx), _mol.getAtomRadical_NoThrow(atom_idx, 0)) - *bond_orders;
+}
+
+int MoleculePiSystems::electronsBeforeBonds(Molecule& mol, int atom_idx, int charge, int radical)
+{
+    return dative::valenceElectrons(mol.getAtomNumber(atom_idx)) - charge - Element::radicalElectrons(radical) -
+           ELECTRONS_PER_PAIR * dative::bondBalance(mol, atom_idx).donor;
 }
 
 bool MoleculePiSystems::hasLonePair(int atom_idx) const

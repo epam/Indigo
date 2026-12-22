@@ -17,6 +17,8 @@
  ***************************************************************************/
 
 #include <cstring>
+#include <optional>
+#include <utility>
 
 #include <gtest/gtest.h>
 
@@ -630,4 +632,65 @@ TEST_F(ElementTest, SingletonInstanceStable)
     const auto& inst1 = Element::_instance();
     const auto& inst2 = Element::_instance();
     EXPECT_EQ(&inst1, &inst2);
+}
+
+// ============================================================================
+// 33. Electronegativity
+// ============================================================================
+
+namespace
+{
+    // 118 elements less He, Ne, Ar, Rn and the sixteen from Lr to Og.
+    constexpr int ELEMENTS_WITH_PAULING_VALUE = 98;
+}
+
+TEST_F(ElementTest, Electronegativity_PaulingValues)
+{
+    const std::pair<int, double> expected[] = {{ELEM_H, 2.20}, {ELEM_C, 2.55}, {ELEM_N, 3.04}, {ELEM_O, 3.44}, {ELEM_Fe, 1.83}, {ELEM_No, 1.3}};
+    for (const auto& [elem, value] : expected)
+    {
+        const std::optional<double> en = Element::electronegativity(elem);
+        ASSERT_TRUE(en.has_value()) << Element::toString(elem);
+        EXPECT_DOUBLE_EQ(value, *en) << Element::toString(elem);
+    }
+}
+
+TEST_F(ElementTest, Electronegativity_FluorineIsTheHighest)
+{
+    const double fluorine = Element::electronegativity(ELEM_F).value();
+    for (int elem = ELEM_MIN; elem < ELEM_MAX; elem++)
+    {
+        if (elem != ELEM_F)
+            EXPECT_LT(Element::electronegativity(elem).value_or(0), fluorine) << Element::toString(elem);
+    }
+}
+
+TEST_F(ElementTest, Electronegativity_RisesAlongTheSecondPeriod)
+{
+    for (int elem = ELEM_Li; elem < ELEM_F; elem++)
+        EXPECT_LT(Element::electronegativity(elem).value(), Element::electronegativity(elem + 1).value()) << Element::toString(elem);
+}
+
+TEST_F(ElementTest, Electronegativity_ElementsWithoutAValue)
+{
+    const int noble_gases_without_value[] = {ELEM_He, ELEM_Ne, ELEM_Ar, ELEM_Rn};
+    for (int elem : noble_gases_without_value)
+        EXPECT_FALSE(Element::electronegativity(elem).has_value()) << Element::toString(elem);
+    for (int elem = ELEM_Lr; elem < ELEM_MAX; elem++)
+        EXPECT_FALSE(Element::electronegativity(elem).has_value()) << Element::toString(elem);
+}
+
+TEST_F(ElementTest, Electronegativity_EveryOtherElementHasAValue)
+{
+    int with_value = 0;
+    for (int elem = ELEM_MIN; elem < ELEM_MAX; elem++)
+        with_value += Element::electronegativity(elem).has_value() ? 1 : 0;
+    EXPECT_EQ(ELEMENTS_WITH_PAULING_VALUE, with_value);
+}
+
+TEST_F(ElementTest, Electronegativity_NotAnElementHasNoValue)
+{
+    const int not_elements[] = {0, ELEM_PSEUDO, ELEM_RSITE, ELEM_TEMPLATE, ELEM_ATTPOINT, ELEM_ATOMLIST};
+    for (int type : not_elements)
+        EXPECT_FALSE(Element::electronegativity(type).has_value()) << type;
 }

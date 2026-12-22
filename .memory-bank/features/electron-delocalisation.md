@@ -4,8 +4,8 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found and how they are delocalised. Localisation back onto the atoms, the
-     API and the picture are not implemented yet. -->
+<!-- STUB: covers how pi systems are found, delocalised and localised. The API and the picture are not
+     implemented yet. -->
 
 ## Problem
 
@@ -16,7 +16,7 @@ atom, whether it can take part.
 
 ## Interface
 
-None outside the core yet: delocalisation, and the pi systems it works on, are not public.
+None outside the core yet: delocalisation, localisation and the pi systems they work on are not public.
 
 ## Expected behaviour
 
@@ -83,12 +83,53 @@ Delocalisation of a pi system, over a selection of atoms (an empty selection sel
 
 The result is the number of pi systems delocalised.
 
+Localisation, over a selection of atoms in the same way:
+
+- WHEN atoms joined by aromatic bonds are all selected AND one attachment group holds all of them AND no other
+  such system THEN the charge and the radical of the group go back onto atoms, the group loses both, and the
+  bonds between the atoms get single, double or triple orders under which every atom keeps its hydrogen count
+  and has a valid valence. Atoms keep a charge or a radical of their own. An aromatic atom whose degree does not
+  tell its hydrogens, as the nitrogen of a pyridine drawn with aromatic bonds, keeps those of the Kekule structure
+  of its ring.
+- WHEN an arrangement leaves every atom at the lowest valence of its element with its charge and radical THEN it
+  is taken before any other, whatever the order of the atoms: a thiophene keeps a divalent sulfur, and a chlorine
+  in the group stays neutral with one bond rather than take a negative charge with a double bond. Only when no
+  such arrangement exists may an atom have a higher valence, as a sulfur that already has three bonds outside the
+  system.
+- WHEN the group has a negative charge or a radical THEN the most electronegative atom is tried first; a
+  positive charge tries the least electronegative atom first. Between equal atoms the topmost one comes first,
+  then the leftmost, and without coordinates the lowest index.
+- WHEN the group has a positive charge THEN it goes first to atoms that have an octet with it — the remaining
+  electrons of the atom and two for each of its bonds make eight — in the same order, and to the others only
+  when no such arrangement exists. An iminium takes its charge on nitrogen, an oxocarbenium and an acylium on
+  oxygen, an allyl cation on a carbon. A negative charge does not look for an octet.
+- WHEN a candidate leaves no valid bond orders THEN the next one is tried, so an allyl anion drawn with its
+  central carbon on top takes the charge on a terminal carbon. A propargyl anion keeps its triple bond or
+  takes the allenyl form, depending on the atom chosen.
+- WHEN the charge is two or more units THEN each unit goes to its own atom, trying the combinations in
+  candidate order. WHEN the group has both a charge and a radical THEN the charge is placed first, and the
+  radical goes to an atom that takes no charge unit.
+- WHEN one of the selected systems cannot be localised — no bond orders fit, the hydrogen count of an atom is
+  unknown, or the system has more than one radical — THEN the operation fails with
+  `Electron localisation is not possible for this structure.` and changes nothing, the systems that could be
+  localised included.
+- WHEN the group has a radical and an atom of the system has one of its own, or two atoms have one, THEN the
+  system has more than one radical. A singlet or a triplet on one atom or on the group is one radical. The
+  radical of an atom that keeps a double bond outside the system is not counted: the other pi system of that
+  atom counts it.
+- WHEN there is no such system THEN the molecule is returned unchanged. A neutral aromatic ring in a group
+  gets a Kekule structure.
+
+The result is the number of pi systems localised.
+
 ## Guarantees
 
 - Atoms and bonds of a system are in ascending index order, and systems are ordered by their atoms: by the
   lowest atom, then by the next one.
 - The answer is a snapshot of the molecule: any edit invalidates it.
-- Delocalisation keeps the total charge of atoms and groups and the number of radical electrons.
+- Delocalisation and localisation keep the total charge of atoms and groups and the number of radical
+  electrons. Localising a system that kept its charge on its group gives back a valid structure with the same
+  hydrogen counts; a system whose charges cancelled may not localise (see Limitations).
 
 ## Limitations
 
@@ -99,8 +140,16 @@ The result is the number of pi systems delocalised.
 - A singlet carbene is counted with no empty orbital; it still joins through its radical.
 - A d- or f-block atom bonded to the core can join through its lone pairs.
 - A pi system with an atom whose hydrogen count cannot be worked out (an invalid valence, or an aromatic atom of
-  a ring with no Kekule structure whose count is not stored) is not delocalised.
+  a ring with no Kekule structure whose count is not stored) is not delocalised, and fails a localisation.
 - A shared atom is told by its two double bonds. Once one of its systems is delocalised, the atom has an aromatic
   bond and a double bond, so the other system joins the delocalised one and reaches beyond its group: two calls,
   one per system, leave the second system unchanged, where one call delocalises both. A cumulene delocalised in
   full is one system that no group holds, so delocalising it again counts nothing.
+- A system whose charges cancelled when it was delocalised has no charge on its group, and fails a localisation
+  when no neutral arrangement exists: a nitromethane with its nitrogen and both oxygens in one group.
+- Localisation gives up, with the same error, after a million steps for one system — a placement of the charge
+  or a bond its search tries. A large charge spread over many atoms reaches it, as thirteen units on a ring of 28
+  carbons with no arrangement, where the number of placements to try grows exponentially with the ring.
+- The octet of a positively charged atom is counted from its remaining electrons and two for each bond; the
+  count is provisional. Only the atoms that take the charge are required to have one.
+- Electronegativity is the Pauling scale; an element without a value comes last.
