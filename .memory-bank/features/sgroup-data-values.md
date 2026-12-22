@@ -1,7 +1,7 @@
 # Values of data S-groups after layout
 
 > **Read when:** a ticket is about where the value of a data S-group (a field and its data, such as a weight percent
-> or a note) stands after layout or clean-up.
+> or a note) stands after layout, clean-up, aligning atoms or the standardizer's centering.
 > **Skip when:** the question is about brackets, which is [sgroup-brackets.md](./sgroup-brackets.md), or about which
 > data fields a format keeps.
 
@@ -17,9 +17,9 @@ value where the atoms had been.
 
 ## Interface
 
-Nothing to call. Applies to `layout()` and `clean2d()` of a molecule, a selection, a reaction or a pathway, and to
-loading a pathway, which lays it out. The position is read from and saved to MOL V2000 (`M  SDD`) and V3000
-(`FIELDDISP`).
+Nothing to call. Applies to `layout()` and `clean2d()` of a molecule, a selection, a reaction or a pathway, to
+loading a pathway, which lays it out, and since Indigo 1.52 to `alignAtoms()` and the standardizer's centering. The
+position is read from and saved to MOL V2000 (`M  SDD`) and V3000 (`FIELDDISP`).
 
 ## Expected behaviour
 
@@ -48,6 +48,11 @@ would go, and stays an offset from the first atom of the group.
 molecule as the molecule is placed in the scheme, also with `layout-preserve-existing` and for a value of a single
 atom.
 
+**When** `alignAtoms()` moves a molecule or the standardizer centres it, **then** every value moves with it as its
+atoms do, since Indigo 1.52. **When** hydrogens are unfolded or folded, **then** a value stays where it was while
+the first atom of its group stays: the atoms of its group do not move. A value on a hydrogen that folding removes is
+removed with its group, as in earlier versions.
+
 **When** a value has no stored position, **then** nothing changes: the renderer draws it next to the group.
 
 ## Guarantees
@@ -55,7 +60,9 @@ atom.
 Deterministic for given coordinates. Pinned to four decimals: the three structures of the ticket; one molecule drawn
 turned, mirrored and at bond lengths 1.54 and 0.825; groups on a straight line before or after the layout; a reaction
 drawn at bond length 1.5, laid out as drawn and anew, also with a value of a single atom; a pathway; a clean-up of a
-selection.
+selection; a value of three atoms and a value of one atom after `unfoldHydrogens()`, after unfolding and folding,
+after `alignAtoms()` turns, shifts and mirrors them, and after the standardizer's centering; a relative value above a
+bond after `alignAtoms()` mirrors it; a value on a hydrogen that `foldHydrogens()` removes.
 
 ## Limitations
 
@@ -67,7 +74,8 @@ selection.
   value can come closer to its atoms or go farther from them.
 - After `clean2d()` of a strongly distorted drawing a value can stand a fraction of a bond length away from where a
   single best fit would put it.
-- Rigid moves outside the layout (aligning atoms, the standardizer's centering, unfolding hydrogens) leave values
-  behind, as they leave brackets.
+- `setXYZ()` leaves an absolute value where it was, as it leaves brackets.
+- A relative value keeps its offset when folding removes the hydrogen that is the first atom of its group: the
+  offset then counts from the next atom, and the value moves, as in earlier versions.
 - Ketcher (RC on Indigo 1.48.0-rc.1, checked on 2026-11-02) sends no value positions to Layout and Clean Up, so it
   places the values itself and does not show this behaviour.

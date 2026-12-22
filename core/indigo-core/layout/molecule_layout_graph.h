@@ -174,10 +174,11 @@ namespace indigo
 
         bool _flipped; // component was flipped after attaching
 
-        int max_iterations;
         // Default-initialized: a directly constructed layout graph (e.g.
-        // UnfoldAndLayoutHydrogens) must not read a garbage orientation in
-        // _refineCoordinates; MoleculeLayout assigns it explicitly.
+        // UnfoldAndLayoutHydrogens) must not read a garbage limit or orientation in
+        // _refineCoordinates; MoleculeLayout assigns both explicitly. 0 means no limit,
+        // as the layout-max-iterations option does by default.
+        int max_iterations = 0;
         LAYOUT_ORIENTATION layout_orientation = UNSPECIFIED;
 
         bool preserve_existing_layout;

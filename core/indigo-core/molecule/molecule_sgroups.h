@@ -293,6 +293,11 @@ namespace indigo
         static constexpr const char* INVALID_NUMBER = "is not a valid numeric value";
         // A writer's refusal of a value: the number of the group, the value, the reason
         static constexpr const char* REJECTED_FIELD_MESSAGE = "data S-group %d: '%s' %s";
+        // The contexts KET gives the data, spelled exactly: Fragment, Multifragment, Bond, Atom or Group
+        static bool isValidContext(const char* text);
+        static constexpr const char* INVALID_CONTEXT = "is not a valid context";
+        bool belongsToBond() const;
+
         // A NUMERIC field holding data rather than a query: each of its lines must be a number
         bool holdsNumbers() const;
         // The first line of the data that is not a number while the field holds numbers; an empty line is no value
@@ -581,6 +586,7 @@ namespace indigo
 
     private:
         bool _cmpIndices(Array<int>& t_inds, Array<int>& q_inds);
+        static bool _isDataOfBond(const SGroup& sgroup);
         // The groups whose resolved parent is the group at sgroup_idx. A structure in which no group names a parent
         // costs one pass and no allocation: removing many groups is quadratic in the number of groups either way.
         std::vector<int> _childrenOf(int sgroup_idx);

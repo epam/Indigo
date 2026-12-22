@@ -19,6 +19,7 @@
 #include "base_cpp/output.h"
 #include "base_cpp/scanner.h"
 #include "layout/molecule_layout.h"
+#include "layout/sgroup_layout.h"
 #include "molecule/elements.h"
 #include "molecule/icm_loader.h"
 #include "molecule/icm_saver.h"
@@ -457,6 +458,7 @@ CEXPORT const char* indigoCanonicalSmarts(int item)
 
 static void UnfoldAndLayoutHydrogens(BaseMolecule& bmol, bool only_selected, bool layout_hydrogens)
 {
+    SGroupLayout sgroup_layout(bmol);
     Array<int> markers;
     bmol.unfoldHydrogens(&markers, -1, true, only_selected);
     if (layout_hydrogens && markers.count(1) > 0) // If some hydrogens found - layout it
@@ -478,6 +480,7 @@ static void UnfoldAndLayoutHydrogens(BaseMolecule& bmol, bool only_selected, boo
             bmol.setAtomXyz(vert.ext_idx, vert.pos.x, vert.pos.y, 0.f);
         }
     }
+    sgroup_layout.update();
 }
 
 static bool MoleculeHasCoords(BaseMolecule& bmol)
@@ -674,6 +677,13 @@ static bool _removeHydrogens(BaseMolecule& mol, bool selected_only)
     return to_remove.size() > 0;
 }
 
+static void _foldHydrogens(BaseMolecule& mol, bool selected_only)
+{
+    SGroupLayout sgroup_layout(mol);
+    _removeHydrogens(mol, selected_only);
+    sgroup_layout.update();
+}
+
 CEXPORT int indigoFoldHydrogens(int item)
 {
     INDIGO_BEGIN
@@ -683,7 +693,7 @@ CEXPORT int indigoFoldHydrogens(int item)
         if (IndigoBaseMolecule::is(obj))
         {
             BaseMolecule& bmol = obj.getBaseMolecule();
-            _removeHydrogens(bmol, bmol.countSelectedAtoms() > 0);
+            _foldHydrogens(bmol, bmol.countSelectedAtoms() > 0);
         }
         else if (IndigoBaseReaction::is(obj))
         {
@@ -701,7 +711,7 @@ CEXPORT int indigoFoldHydrogens(int item)
                     }
                 }
                 for (int i = 0; i < pwr.getMoleculeCount(); ++i)
-                    _removeHydrogens(pwr.getMolecule(i), selected_only);
+                    _foldHydrogens(pwr.getMolecule(i), selected_only);
             }
             else
             {
@@ -713,7 +723,7 @@ CEXPORT int indigoFoldHydrogens(int item)
                     }
 
                 for (int i = rxn.begin(); i != rxn.end(); i = rxn.next(i))
-                    _removeHydrogens(rxn.getBaseMolecule(i), selected_only);
+                    _foldHydrogens(rxn.getBaseMolecule(i), selected_only);
             }
         }
         else
@@ -1237,6 +1247,7 @@ CEXPORT int indigoNormalize(int structure, const char* options)
         Molecule& mol = obj.getMolecule();
 
         bool changed = false;
+        SGroupLayout sgroup_layout(mol);
 
         // Fold hydrogens
         changed |= _removeHydrogens(mol, false);
@@ -1267,6 +1278,7 @@ CEXPORT int indigoNormalize(int structure, const char* options)
                 }
             }
         }
+        sgroup_layout.update();
 
         if (changed)
         {

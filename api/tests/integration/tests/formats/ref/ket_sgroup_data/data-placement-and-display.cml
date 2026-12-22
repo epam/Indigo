@@ -12,10 +12,10 @@
         </bondArray>
         <molecule id="sg1" atomRefs="a1 a2" role="GenericSgroup">
             <MBracket type="SQUARE">
-                <MPoint x="0" y="0"/>
-                <MPoint x="0" y="0"/>
-                <MPoint x="0" y="0"/>
-                <MPoint x="0" y="0"/>
+                <MPoint x="11.76" y="-0.58"/>
+                <MPoint x="11.76" y="0.86"/>
+                <MPoint x="14.8" y="0.86"/>
+                <MPoint x="14.8" y="-0.58"/>
             </MBracket>
             <molecule id="sg10" role="DataSgroup" fieldName="RELATIVE_TO_PARENT_ATOMS" x="2" y="2" placement="Relative" fieldData="1">
                 <MBracket type="SQUARE">

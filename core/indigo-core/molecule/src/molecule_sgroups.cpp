@@ -192,6 +192,8 @@ static const FieldValue& QUERY_TYPE_QUERY = QUERY_TYPES[1];
 static const FieldValue QUERY_OPERATORS[] = {{"=", "EQUAL"},          {"<>", "NOT_EQUAL"},      {"<", "LESS"},
                                              {"<=", "LESS_OR_EQUAL"}, {">", "GREATER"},         {">=", "GREATER_OR_EQUAL"},
                                              {"BETWEEN", "BETWEEN"},  {"CONTAINS", "CONTAINS"}, {"LIKE", "LIKE"}};
+static const char* const CONTEXTS[] = {"Fragment", "Multifragment", "Bond", "Atom", "Group"};
+static const char* const& BOND_CONTEXT = CONTEXTS[2];
 static constexpr int MIN_DASP_POSITION = 1;
 static constexpr int MAX_DASP_POSITION = 9;
 static constexpr int DEFAULT_DASP_POSITION = MIN_DASP_POSITION; // the first position, the default of a molfile and of KET
@@ -272,6 +274,16 @@ bool DataSGroup::isValidQueryType(const char* text)
 bool DataSGroup::isValidQueryOperator(const char* text)
 {
     return trimmed(text).empty() || queryOperatorValue(text) != nullptr;
+}
+
+bool DataSGroup::isValidContext(const char* text)
+{
+    return text != nullptr && std::any_of(std::begin(CONTEXTS), std::end(CONTEXTS), [text](const char* known) { return std::strcmp(known, text) == 0; });
+}
+
+bool DataSGroup::belongsToBond() const
+{
+    return std::strcmp(textOf(context), BOND_CONTEXT) == 0;
 }
 
 const char* DataSGroup::fieldTypeName(const char* text)
@@ -1239,11 +1251,18 @@ void MoleculeSGroups::registerUnfoldedHydrogen(int idx, int new_h_idx)
     for (int i : _sgroups.indices())
     {
         SGroup& sg = _sgroups.at(i);
-        if (sg.atoms.find(idx) != -1)
+        if (sg.atoms.find(idx) != -1 && !_isDataOfBond(sg))
         {
             sg.atoms.push(new_h_idx);
         }
     }
+}
+
+bool MoleculeSGroups::_isDataOfBond(const SGroup& sgroup)
+{
+    if (sgroup.sgroup_type != SGroup::SG_TYPE_DAT)
+        return false;
+    return static_cast<const DataSGroup&>(sgroup).belongsToBond();
 }
 
 int MoleculeSGroups::findSGroupById(int id)

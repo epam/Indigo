@@ -10,6 +10,8 @@ M  SPL  1   2   1
 M  SLB  2   1   1   2   3
 M  SCN  1   1 EU 
 M  SAL   1  2   1   2
+M  SDI   1  4   -0.8000   -0.8800   -0.8000    0.8800
+M  SDI   1  4    4.2000    0.8800    4.2000   -0.8800
 M  SDT   2 note                                                                 
 M  SDD   2     0.0000    0.0000    AA    ALL  1       1  
 M  SED   2 inner

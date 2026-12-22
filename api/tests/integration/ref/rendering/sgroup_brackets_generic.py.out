@@ -1,0 +1,5 @@
+*** A generic group without a pair of brackets gets one placed by the layout ***
+sgroups/gen-cxsmiles.svg:SUCCEED
+sgroups/gen-one-bracket.svg:SUCCEED
+*** A generic group gets new brackets when hydrogens are unfolded ***
+sgroups/gen-on-chain-unfolded.svg:SUCCEED

@@ -1,0 +1,4 @@
+*** A data S-group on a bond keeps its atoms in unfoldHydrogens() ***
+sgroups/data-sgroups-on-bonds-unfolded.ket:SUCCEED
+*** A data S-group takes the hydrogens of its atoms in unfoldHydrogens() whatever its context but Bond ***
+sgroups/data-sgroups-of-each-context-unfolded.ket:SUCCEED

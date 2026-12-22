@@ -201,8 +201,8 @@
 <path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 3.00002 2.743184 L 3.00002 2.256816 " transform="matrix(100, 0, 0, 100, 58.326173, 21.18164)"/>
 <path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 3.00002 1.743184 L 3.00002 1.256816 " transform="matrix(100, 0, 0, 100, 58.326173, 21.18164)"/>
 <path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 3.00002 0.743184 L 3.00002 0.256816 " transform="matrix(100, 0, 0, 100, 58.326173, 21.18164)"/>
-<path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0.168105 3.260488 L -0.207988 3.260488 L -0.207988 0.753184 L 0.168105 0.753184 " transform="matrix(100, 0, 0, 100, 58.326173, 21.18164)"/>
-<path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0.242832 0.753184 L 0.618926 0.753184 L 0.618926 3.260488 L 0.242832 3.260488 " transform="matrix(100, 0, 0, 100, 58.326173, 21.18164)"/>
+<path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0.234004 3.57998 L -0.23998 3.57998 L -0.23998 0.42002 L 0.234004 0.42002 " transform="matrix(100, 0, 0, 100, 58.326173, 21.18164)"/>
+<path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0.325996 0.42002 L 0.80002 0.42002 L 0.80002 3.57998 L 0.325996 3.57998 " transform="matrix(100, 0, 0, 100, 58.326173, 21.18164)"/>
 <g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
 <use xlink:href="#glyph-0-1" x="421.925781" y="346.964844"/>
 <use xlink:href="#glyph-0-2" x="438.779117" y="346.964844"/>
