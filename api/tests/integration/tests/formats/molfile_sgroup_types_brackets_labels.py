@@ -90,9 +90,10 @@ compare_diff(ref_path, ALL_FIELDS_V3000 + "-components.sdf", components)
 print("*** Read back ***")
 through_v3000 = indigo.loadMolecule(saved(load(ALL_FIELDS_V2000), V3000))
 compare(through_v3000, ALL_FIELDS_V2000, V2000)
-# V2000 leaves the multiple group without its label
+# V2000 leaves the multiple group without its label and rounds the brackets
+# computed on load to four decimals
 through_v2000 = indigo.loadMolecule(saved(load(ALL_FIELDS_V3000), V2000))
-compare(through_v2000, ALL_FIELDS_V2000, V3000)
+compare(through_v2000, ALL_FIELDS_V3000 + "-through-v2000", V3000)
 
 print("*** Repeat pattern values of the polymer types ***")
 # monomer, modification and generic head-to-tail; mer and graft

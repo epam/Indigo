@@ -9,6 +9,8 @@ M  STY  2   1 GEN   2 DAT
 M  SLB  2   1   1   2   3
 M  SCN  1   1 EU 
 M  SAL   1  1   1
+M  SDI   1  4   -0.8000   -0.5800   -0.8000    0.5800
+M  SDI   1  4    0.2400    0.5800    0.2400   -0.5800
 M  SBL   2  1   1
 M  SDT   2 note                                                                 
 M  SDD   2     0.0000    0.0000    AA    ALL  1       1  

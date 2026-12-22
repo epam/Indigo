@@ -32,6 +32,7 @@
 
 namespace indigo
 {
+    class AttachmentGroupsOfAtoms;
     class Molecule;
 
     // Pi systems of a molecule and the electron counts of its atoms that decide membership.
@@ -66,6 +67,10 @@ namespace indigo
         // pairs. Empty for a pseudoatom, an R-site, a template atom and an aromatic atom of a ring with no Kekule structure.
         std::optional<int> remainingElectrons(int atom_idx) const;
 
+        // The same count before the bonds are taken off, for an atom given another charge and radical than it has:
+        // the remaining electrons are these less the bond orders.
+        static int electronsBeforeBonds(Molecule& mol, int atom_idx, int charge, int radical);
+
         bool hasLonePair(int atom_idx) const;
 
         // A valence orbital of a main-group atom left free by its bonds, lone pairs, unpaired
@@ -96,7 +101,7 @@ namespace indigo
         void _collectSystemsOfTwoSharedAtoms(const std::vector<bool>& is_shared);
         void _assignSharedAtoms(const std::vector<bool>& is_shared);
         FirstAtoms _firstAtomsOnCanvas(const PiSystem& system) const;
-        void _describeSystem(PiSystem& system, const std::vector<std::vector<int>>& groups_of_atom) const;
+        void _describeSystem(PiSystem& system, const AttachmentGroupsOfAtoms& groups_of_atoms) const;
 
         Molecule& _mol;
         Array<int> _kekule_connectivity;

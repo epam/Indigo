@@ -26,6 +26,7 @@
 #include "indigo_mapping.h"
 #include "indigo_molecule.h"
 #include "indigo_monomer_library.h"
+#include "layout/sgroup_layout.h"
 #include "molecule/canonical_smiles_saver.h"
 #include "molecule/elements.h"
 #include "molecule/hybridization.h"
@@ -590,6 +591,18 @@ CEXPORT int indigoBond(int nei)
     INDIGO_END(-1);
 }
 
+static bool _turnsOrScales(const Transform3f& transform)
+{
+    for (const Vec3f& axis : {Vec3f(1.f, 0.f, 0.f), Vec3f(0.f, 1.f, 0.f)})
+    {
+        Vec3f moved = axis;
+        moved.transformVector(transform);
+        if (Vec3f::distSqr(moved, axis) > EPSILON)
+            return true;
+    }
+    return false;
+}
+
 CEXPORT float indigoAlignAtoms(int molecule, int natoms, int* atom_ids, float* desired_xyz)
 {
     INDIGO_BEGIN
@@ -625,6 +638,16 @@ CEXPORT float indigoAlignAtoms(int molecule, int natoms, int* atom_ids, float* d
 
         for (i = mol.vertexBegin(); i != mol.vertexEnd(); i = mol.vertexNext(i))
             mol.getAtomXyz(i).transformPoint(matr);
+        mol.sgroups.transformPositions([&matr](Vec2f& point) {
+            Vec3f moved(point.x, point.y, 0.f);
+            moved.transformPoint(matr);
+            point.set(moved.x, moved.y);
+        });
+        SGroupLayout sgroup_layout(mol);
+        if (_turnsOrScales(matr))
+            sgroup_layout.placeBracketsAnew();
+        else
+            sgroup_layout.update();
 
         return (float)(sqrt(sqsum / natoms));
     }

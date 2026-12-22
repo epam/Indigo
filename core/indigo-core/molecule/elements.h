@@ -277,6 +277,10 @@ namespace indigo
 
         static int getNumOuterElectrons(int element);
 
+        // Pauling electronegativity. Empty for an element the scale gives no value
+        // and for an atom type that is not an element (pseudoatom, R-site, template).
+        static std::optional<double> electronegativity(int element);
+
         Element(const Element&) = delete;
         Element(Element&&) = delete;
         Element& operator=(const Element&) = delete;
@@ -294,6 +298,7 @@ namespace indigo
         void _addElementIsotope(int element, int isotope, double mass, double isotopic_composition);
         void _initAllIsotopes();
         void _initDefaultIsotopes();
+        void _initAllElectronegativities();
 
         double _getStandardAtomicWeight(int element) const;
         double _getRelativeIsotopicMass(int element, int isotope) const;
@@ -313,6 +318,8 @@ namespace indigo
             int most_abundant_isotope;
             // Minimum and maximum isotope index
             int min_isotope_index, max_isotope_index;
+
+            std::optional<double> electronegativity;
         };
 
         // Isotopes mass key

@@ -38,10 +38,10 @@
                 </t>
             </objecttag>
         </graphic>
-        <graphic id="18" BoundingBox="27.000000 33.000000 27.000000 -9.000000" GraphicType="Bracket" BracketType="Square"/>
-        <graphic id="19" BoundingBox="123.000000 -9.000000 123.000000 33.000000" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+        <graphic id="18" BoundingBox="27.000000 42.000004 27.000000 -18.000000" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="19" BoundingBox="123.000000 -18.000000 123.000000 42.000004" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
             <objecttag TagType="String" Name="bracketusage" Value="b">
-                <t p="126.750000 35.200001">
+                <t p="126.750000 44.200005">
                     <s font="3" size="7.5" color="0">b</s>
                 </t>
             </objecttag>

@@ -35,11 +35,12 @@ feature file must stay true across a refactor.
 - [sgroup-rendering.md](./sgroup-rendering.md) — brackets, hooks, labels and repeat patterns of S-groups in a
   picture: which types are drawn, where the label stands, what stayed as it was
 - [sgroup-data-values.md](./sgroup-data-values.md) — values of data S-groups: how they follow their atoms in
-  layout and clean-up, and what Ketcher does not yet send
+  layout, clean-up, aligning atoms and centering, and what Ketcher does not yet send
 - [implicit-hydrogen-position.md](./implicit-hydrogen-position.md) — the side of an atom symbol its implicit
   hydrogens are drawn on, where a radical and a charge stand next to them, and what that does to brackets
 - [electron-delocalisation.md](./electron-delocalisation.md) — pi systems: which atoms take part, how their
-  electrons are counted, what is reported for each system, and how a system is delocalised onto its attachment group
+  electrons are counted, what is reported for each system, how a system is delocalised onto its attachment group
+  and how it is localised back
 
 ## Worth writing next
 

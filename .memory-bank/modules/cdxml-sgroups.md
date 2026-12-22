@@ -47,7 +47,7 @@ it.
 | `MoleculeCdxmlLoader::_addBracket` | every group of a molecule: the reader first, the older code for what it does not read |
 | `MoleculeCdxmlLoader::_parseCollections` | a group of the page that names an atom or an abbreviation of an R-group fragment and none of the molecule itself goes to the loader of that fragment, with the bracket graphics it refers to (`core/indigo-core/molecule/src/molecule_cdxml_loader.cpp#_rgroupFragmentLoaderWithAtomOf`) |
 | `ReactionCdxmlLoader::loadReaction` | each group of a tree on its own, to the reactant, product, intermediate or agent of the first atom or abbreviation it names itself or of the inner atom of one of its crossing bonds; a nested group in another molecule than its parent gets no parent (`core/indigo-core/reaction/src/reaction_cdxml_loader.cpp#_loadBracketedGroup`) |
-| `MoleculeCdxmlSaver::saveMoleculeFragment` | the saver's copy of the molecule, after `SGroupLayout(*mol).update()` has given brackets to the groups without them; the layout is built only when such a group exists, since building it costs groups² × atoms in `SGroupNesting` |
+| `MoleculeCdxmlSaver::saveMoleculeFragment` | the saver's copy of the molecule, after `SGroupLayout(*mol).update()` has given brackets to the groups without them; the layout is built only when such a group exists |
 
 The reader calls `SGroupLayout::setBrackets` for a pair graphic; the writer takes the closing bracket from
 `SGroupBrackets` and the label text from `SGroupBracketLabel`, both shared with the renderer

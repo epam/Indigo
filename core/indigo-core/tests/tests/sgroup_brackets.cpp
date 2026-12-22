@@ -88,11 +88,12 @@ protected:
 
 // ---- SGroupNesting -------------------------------------------------------------------------------------------
 
-TEST_F(IndigoCoreSGroupBracketsTest, Nesting_BracketedTypes_OnlyPolymerTypes)
+TEST_F(IndigoCoreSGroupBracketsTest, Nesting_BracketedTypes_PolymerAndGenericTypes)
 {
-    for (int type : {SGroup::SG_TYPE_SRU, SGroup::SG_TYPE_COP, SGroup::SG_TYPE_COM, SGroup::SG_TYPE_MIX, SGroup::SG_TYPE_FOR})
+    for (int type : {SGroup::SG_TYPE_SRU, SGroup::SG_TYPE_COP, SGroup::SG_TYPE_COM, SGroup::SG_TYPE_MIX, SGroup::SG_TYPE_FOR, SGroup::SG_TYPE_GEN,
+                     SGroup::SG_TYPE_MON, SGroup::SG_TYPE_MER, SGroup::SG_TYPE_CRO, SGroup::SG_TYPE_MOD, SGroup::SG_TYPE_GRA, SGroup::SG_TYPE_ANY})
         EXPECT_TRUE(SGroupNesting::isBracketed(type)) << type;
-    for (int type : {SGroup::SG_TYPE_GEN, SGroup::SG_TYPE_SUP, SGroup::SG_TYPE_MUL, SGroup::SG_TYPE_DAT})
+    for (int type : {SGroup::SG_TYPE_SUP, SGroup::SG_TYPE_MUL, SGroup::SG_TYPE_DAT})
         EXPECT_FALSE(SGroupNesting::isBracketed(type)) << type;
 }
 
@@ -185,6 +186,22 @@ TEST_F(IndigoCoreSGroupBracketsTest, Nesting_EqualAtomsWithoutLink_AreNotNested)
 
     EXPECT_TRUE(nesting.children(first).empty());
     EXPECT_TRUE(nesting.children(second).empty());
+}
+
+TEST_F(IndigoCoreSGroupBracketsTest, Nesting_AtomListedTwice_CountsOnce)
+{
+    Molecule mol;
+    zigzag(mol, 6);
+    const int copolymer = addGroup(mol, SGroup::SG_TYPE_COP, {0, 1, 2, 3});
+    const int unit = addGroup(mol, SGroup::SG_TYPE_SRU, {1, 1, 1, 2});
+    const int mixture = addGroup(mol, SGroup::SG_TYPE_MIX, {4, 5});
+    const int generic = addGroup(mol, SGroup::SG_TYPE_GEN, {4, 4, 5});
+
+    const SGroupNesting nesting(mol);
+
+    EXPECT_EQ(std::vector<int>({unit}), nesting.children(copolymer));
+    EXPECT_TRUE(nesting.children(mixture).empty());
+    EXPECT_TRUE(nesting.children(generic).empty());
 }
 
 TEST_F(IndigoCoreSGroupBracketsTest, Nesting_ParentLinksInALoop_AreCut)
@@ -336,11 +353,11 @@ TEST_F(IndigoCoreSGroupBracketsTest, Layout_NoBracketedGroups_ChangesNothing)
 {
     Molecule mol;
     zigzag(mol, 2);
-    SGroup& generic = mol.sgroups.getSGroup(addGroup(mol, SGroup::SG_TYPE_GEN, {0, 1}));
+    SGroup& superatom = mol.sgroups.getSGroup(addGroup(mol, SGroup::SG_TYPE_SUP, {0, 1}));
 
     SGroupLayout(mol, NO_FONT).update();
 
-    EXPECT_EQ(0, generic.brackets.size());
+    EXPECT_EQ(0, superatom.brackets.size());
 }
 
 TEST_F(IndigoCoreSGroupBracketsTest, Layout_AtomOutsideTheStructure_ThrowsWithMessage)

@@ -672,14 +672,8 @@ void MoleculeStandardizer::_centerMolecule(BaseMolecule& mol)
     mol_center.y = (mol_min.y + mol_max.y) / 2;
     mol_center.z = (mol_min.z + mol_max.z) / 2;
 
-    for (auto i : mol.vertices())
-    {
-        Vec3f& xyz = mol.getAtomXyz(i);
-        xyz.x -= mol_center.x;
-        xyz.y -= mol_center.y;
-        xyz.z -= mol_center.z;
-        mol.setAtomXyz(i, xyz);
-    }
+    mol.offsetCoordinates(Vec3f(-mol_center.x, -mol_center.y, -mol_center.z));
+    mol.updateEditRevision();
 }
 
 void MoleculeStandardizer::_removeSingleAtomFragments(BaseMolecule& mol)

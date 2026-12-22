@@ -19,7 +19,7 @@
 #ifndef __sgroup_nesting_h__
 #define __sgroup_nesting_h__
 
-#include <map>
+#include <unordered_map>
 #include <vector>
 
 #include "base_c/defs.h"
@@ -40,7 +40,7 @@ namespace indigo
         explicit SGroupNesting(BaseMolecule& molecule);
 
         const std::vector<int>& bracketedDeepestFirst() const;
-        std::vector<int> children(int sgroup_idx) const;
+        const std::vector<int>& children(int sgroup_idx) const;
 
         static bool isBracketed(int sgroup_type);
 
@@ -50,8 +50,14 @@ namespace indigo
         int _depth(int sgroup_idx) const;
 
         BaseMolecule& _molecule;
+        std::vector<int> _nested;
         std::vector<int> _bracketed;
-        std::map<int, int> _parents;
+        std::vector<std::vector<int>> _sortedAtoms;
+        // By the atom, not indexed: a group can name an atom outside the structure, which the layout reports only when it
+        // measures the atoms
+        std::unordered_map<int, std::vector<int>> _bracketedByAtom;
+        std::vector<int> _parents;
+        std::vector<std::vector<int>> _children;
     };
 } // namespace indigo
 

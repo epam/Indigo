@@ -89,9 +89,9 @@ namespace indigo
         void remapAnchorAtom(const Array<int>& atom_mapping);
 
         // The charge and the radical of the pi-system as a whole. They are the
-        // group's own, independent of the charges of its atoms; only delocalisation
-        // moves a charge or a radical between the atoms and the group (MoleculeDelocalizer),
-        // nothing else does. The radical is encoded as for atoms: 0 for none, then
+        // group's own, independent of the charges of its atoms; only delocalisation and
+        // localisation move a charge or a radical between the atoms and the group
+        // (MoleculeDelocalizer), nothing else does. The radical is encoded as for atoms: 0 for none, then
         // RADICAL_SINGLET, RADICAL_DOUBLET, RADICAL_TRIPLET; setRadical() throws on
         // anything else.
         int charge() const
@@ -192,6 +192,22 @@ namespace indigo
         void _checkGroup(int idx) const;
 
         PtrReusablePool<AttachmentGroup> _groups;
+    };
+
+    // The groups each atom is in, taken once, so that the group holding a set of atoms is found in time linear in the
+    // set. A snapshot: an edit of the groups invalidates it.
+    class DLLEXPORT AttachmentGroupsOfAtoms
+    {
+    public:
+        AttachmentGroupsOfAtoms(const MoleculeAttachmentGroups& groups, int vertex_end);
+
+        // The first group, in index order, that holds every one of the atoms; -1 when none does or there are no atoms.
+        // Only the groups of the first atom can, so a set costs its atoms times the groups of its first atom times the
+        // logarithm of the groups of an atom.
+        int groupHoldingAll(const std::vector<int>& atoms) const;
+
+    private:
+        std::vector<std::vector<int>> _groups_of_atom; // ascending: the groups are taken in index order
     };
 
 } // namespace indigo
