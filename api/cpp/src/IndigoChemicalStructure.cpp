@@ -43,6 +43,18 @@ void IndigoChemicalStructure::dearomatize()
     session()->_checkResult(indigoDearomatize(id()));
 }
 
+int IndigoChemicalStructure::delocalize()
+{
+    session()->setSessionId();
+    return session()->_checkResult(indigoDelocalize(id()));
+}
+
+int IndigoChemicalStructure::localize()
+{
+    session()->setSessionId();
+    return session()->_checkResult(indigoLocalize(id()));
+}
+
 void IndigoChemicalStructure::layout()
 {
     session()->setSessionId();

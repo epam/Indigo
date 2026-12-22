@@ -133,3 +133,12 @@ TEST(Molecule, molarRefractivity)
         EXPECT_NEAR(100.73, molecule.molarRefractivity(), 1e-2);
     }
 }
+
+TEST(Molecule, delocalizeAndLocalize)
+{
+    // The wrapper only binds the calls; a structure without an attachment group has nothing to process.
+    const auto& session = IndigoSession::create();
+    auto molecule = session->loadMolecule("[CH-]1C=CC=C1");
+    EXPECT_EQ(0, molecule.delocalize());
+    EXPECT_EQ(0, molecule.localize());
+}

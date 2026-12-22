@@ -1,5 +1,6 @@
 import os
 
+from indigo import IndigoException
 from tests import TestIndigoBase
 
 
@@ -11,6 +12,23 @@ class TestIndigo(TestIndigoBase):
         m = self.indigo.loadMolecule("C1=CC=CC=C1")
         m.aromatize()
         self.assertEqual("c1ccccc1", m.smiles())
+
+    def test_delocalize_and_localize(self) -> None:
+        m = self.indigo.loadMolecule("[CH-]1C=CC=C1")
+        group = m.addAttachmentGroup([0, 1, 2, 3, 4])
+        self.assertEqual(m.delocalize(), 1)
+        self.assertEqual(group.charge(), -1)
+        self.assertEqual(m.localize(), 1)
+        self.assertEqual(group.charge(), 0)
+
+    def test_localize_error(self) -> None:
+        m = self.indigo.loadMolecule("c1ccccc1")
+        m.addAttachmentGroup([0, 1, 2, 3, 4, 5]).setCharge(-1)
+        with self.assertRaisesRegex(
+            IndigoException,
+            "Electron localisation is not possible for this structure.",
+        ):
+            m.localize()
 
     def test_check_salt(self) -> None:
         self.assertIs(self.indigo.loadMolecule("CCO.[Na+]").checkSalt(), True)

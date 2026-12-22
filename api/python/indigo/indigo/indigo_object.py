@@ -3879,6 +3879,37 @@ class IndigoObject:
 
         return IndigoLib.checkResult(self._lib().indigoDearomatize(self.id))
 
+    def delocalize(self):
+        """Molecule, reaction or submolecule method moves the charge and the
+        radical of every pi system that lies in one attachment group onto that
+        group and makes the bonds of the system aromatic. A submolecule limits
+        the operation to the pi systems among its atoms.
+
+        Returns:
+            int: number of pi systems delocalized
+
+        Raises:
+            IndigoException: when a pi system has more than one radical atom
+        """
+
+        return IndigoLib.checkResult(self._lib().indigoDelocalize(self.id))
+
+    def localize(self):
+        """Molecule, reaction or submolecule method puts the charge and the
+        radical of every delocalized pi system back onto its atoms and gives
+        its bonds single, double or triple orders. A submolecule limits the
+        operation to the pi systems among its atoms.
+
+        Returns:
+            int: number of pi systems localized
+
+        Raises:
+            IndigoException: when one of the delocalized pi systems cannot
+                be localized; nothing is changed then
+        """
+
+        return IndigoLib.checkResult(self._lib().indigoLocalize(self.id))
+
     def foldHydrogens(self):
         """Molecule or reaction method folds hydrogens
 
