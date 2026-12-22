@@ -1343,6 +1343,161 @@ def clean():
     )
 
 
+def selected_parts(md, selected):
+    """
+    The structure itself, or the selected atoms of it: a submolecule of the
+    molecule, or one submolecule per molecule of a reaction, with the atoms
+    of the reaction numbered across its molecules in order
+    """
+    if not selected:
+        return [md.struct]
+    if not md.is_rxn:
+        return [md.struct.getSubmolecule(selected)]
+    parts = []
+    first_atom = 0
+    for m in md.struct.iterateMolecules():
+        atoms = [
+            atom - first_atom
+            for atom in selected
+            if first_atom <= atom < first_atom + m.countAtoms()
+        ]
+        first_atom += m.countAtoms()
+        if atoms:
+            parts.append(m.getSubmolecule(atoms))
+    return parts
+
+
+def delocalization_request(name, operation):
+    data = IndigoRequestSchema().load(get_request_data(request))
+    LOG_DATA(
+        "[REQUEST] /" + name,
+        data["input_format"],
+        data["output_format"],
+        data["struct"],
+        data["options"],
+    )
+    indigo = indigo_init(data["options"])
+    md = load_moldata(
+        data["struct"],
+        mime_type=data["input_format"],
+        options=data["options"],
+        selected=data["selected"],
+        indigo=indigo,
+    )
+    for part in selected_parts(md, data["selected"]):
+        operation(part)
+    return get_response(
+        md,
+        data["output_format"],
+        data["json_output"],
+        data["options"],
+        indigo=indigo,
+    )
+
+
+@indigo_api.route("/delocalize", methods=["POST"])
+@check_exceptions
+def delocalize():
+    """
+    Move the charge and the radical of every pi system that lies in one
+    attachment group onto that group and make its bonds aromatic; with
+    "selected", only the pi systems among the selected atoms
+    ---
+    tags:
+      - indigo
+    parameters:
+      - name: json_request
+        in: body
+        required: true
+        schema:
+          id: IndigoDelocalizeRequest
+          properties:
+            struct:
+              type: string
+              required: true
+            output_format:
+              type: string
+              default: chemical/x-mdl-molfile
+              enum:
+                - chemical/x-mdl-rxnfile
+                - chemical/x-mdl-molfile
+                - chemical/x-indigo-ket
+                - chemical/x-daylight-smiles
+                - chemical/x-chemaxon-cxsmiles
+                - chemical/x-cml
+            selected:
+              type: array
+              items:
+                type: integer
+    responses:
+      200:
+        description: Structure with its pi systems delocalized
+        schema:
+          $ref: "#/definitions/IndigoResponse"
+      400:
+        description: 'A problem with supplied client data'
+        schema:
+          $ref: "#/definitions/ClientError"
+      500:
+        description: 'A problem on server side'
+        schema:
+          $ref: "#/definitions/ServerError"
+    """
+    return delocalization_request("delocalize", lambda part: part.delocalize())
+
+
+@indigo_api.route("/localize", methods=["POST"])
+@check_exceptions
+def localize():
+    """
+    Put the charge and the radical of every delocalized pi system back onto
+    its atoms with single, double or triple bonds; with "selected", only the
+    pi systems among the selected atoms
+    ---
+    tags:
+      - indigo
+    parameters:
+      - name: json_request
+        in: body
+        required: true
+        schema:
+          id: IndigoLocalizeRequest
+          properties:
+            struct:
+              type: string
+              required: true
+            output_format:
+              type: string
+              default: chemical/x-mdl-molfile
+              enum:
+                - chemical/x-mdl-rxnfile
+                - chemical/x-mdl-molfile
+                - chemical/x-indigo-ket
+                - chemical/x-daylight-smiles
+                - chemical/x-chemaxon-cxsmiles
+                - chemical/x-cml
+            selected:
+              type: array
+              items:
+                type: integer
+    responses:
+      200:
+        description: Structure with its pi systems localized
+        schema:
+          $ref: "#/definitions/IndigoResponse"
+      400:
+        description: 'A problem with supplied client data, including a
+          structure one of whose pi systems cannot be localized'
+        schema:
+          $ref: "#/definitions/ClientError"
+      500:
+        description: 'A problem on server side'
+        schema:
+          $ref: "#/definitions/ServerError"
+    """
+    return delocalization_request("localize", lambda part: part.localize())
+
+
 @indigo_api.route("/automap", methods=["POST"])
 @check_exceptions
 def automap():

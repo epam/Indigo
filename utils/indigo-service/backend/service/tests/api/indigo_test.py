@@ -1221,6 +1221,95 @@ M  END""",
             "\n".join(result.text.splitlines()[2:]),
         )
 
+    cyclopentadienide_in_group = json.dumps(
+        {
+            "root": {"nodes": [{"$ref": "mol0"}]},
+            "mol0": {
+                "type": "molecule",
+                "atoms": [
+                    {"label": "C", "location": [0, 0, 0], "charge": -1},
+                    {"label": "C", "location": [-1, 0, 0]},
+                    {"label": "C", "location": [-1.309, -0.951, 0]},
+                    {"label": "C", "location": [-0.5, -1.539, 0]},
+                    {"label": "C", "location": [0.309, -0.951, 0]},
+                ],
+                "bonds": [
+                    {"type": 1, "atoms": [0, 1]},
+                    {"type": 2, "atoms": [1, 2]},
+                    {"type": 1, "atoms": [2, 3]},
+                    {"type": 2, "atoms": [3, 4]},
+                    {"type": 1, "atoms": [4, 0]},
+                ],
+                "attachmentGroups": [{"id": "0", "atoms": [0, 1, 2, 3, 4]}],
+            },
+        }
+    )
+
+    def post_ket(self, operation, struct, selected=None):
+        request = {"struct": struct, "output_format": "chemical/x-indigo-ket"}
+        if selected is not None:
+            request["selected"] = selected
+        headers, data = self.get_headers(request)
+        return requests.post(
+            self.url_prefix + "/" + operation, headers=headers, data=data
+        )
+
+    def test_delocalize_and_localize(self):
+        result = self.post_ket("delocalize", self.cyclopentadienide_in_group)
+        self.assertEqual(200, result.status_code)
+        delocalised = json.loads(result.text)["struct"]
+        group = json.loads(delocalised)["mol0"]["attachmentGroups"][0]
+        self.assertEqual(-1, group["charge"])
+
+        result = self.post_ket("localize", delocalised)
+        self.assertEqual(200, result.status_code)
+        localised = json.loads(json.loads(result.text)["struct"])["mol0"]
+        self.assertNotIn("charge", localised["attachmentGroups"][0])
+        self.assertEqual(
+            1, len([a for a in localised["atoms"] if a.get("charge") == -1])
+        )
+
+    def test_delocalize_selected(self):
+        result = self.post_ket(
+            "delocalize", self.cyclopentadienide_in_group, [0, 1, 2]
+        )
+        self.assertEqual(200, result.status_code)
+        untouched = json.loads(json.loads(result.text)["struct"])["mol0"]
+        self.assertNotIn("charge", untouched["attachmentGroups"][0])
+        self.assertEqual(-1, untouched["atoms"][0]["charge"])
+
+    def test_localize_error(self):
+        # Benzene with -1 on its attachment group has no Lewis structure.
+        benzene_in_charged_group = json.dumps(
+            {
+                "root": {"nodes": [{"$ref": "mol0"}]},
+                "mol0": {
+                    "type": "molecule",
+                    "atoms": [
+                        {"label": "C", "location": [0, 0, 0]},
+                        {"label": "C", "location": [-1, 0, 0]},
+                        {"label": "C", "location": [-1.5, -0.866, 0]},
+                        {"label": "C", "location": [-1, -1.732, 0]},
+                        {"label": "C", "location": [0, -1.732, 0]},
+                        {"label": "C", "location": [0.5, -0.866, 0]},
+                    ],
+                    "bonds": [
+                        {"type": 4, "atoms": [i, (i + 1) % 6]}
+                        for i in range(6)
+                    ],
+                    "attachmentGroups": [
+                        {"id": "0", "charge": -1, "atoms": [0, 1, 2, 3, 4, 5]}
+                    ],
+                },
+            }
+        )
+        result = self.post_ket("localize", benzene_in_charged_group)
+        self.assertEqual(400, result.status_code)
+        self.assertIn(
+            "Electron localisation is not possible for this structure.",
+            json.loads(result.text)["error"],
+        )
+
     def test_automap_no_header(self):
         result = requests.post(
             self.url_prefix + "/automap",
