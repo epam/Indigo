@@ -591,6 +591,18 @@ CEXPORT int indigoBond(int nei)
     INDIGO_END(-1);
 }
 
+static bool _turnsOrScales(const Transform3f& transform)
+{
+    for (const Vec3f& axis : {Vec3f(1.f, 0.f, 0.f), Vec3f(0.f, 1.f, 0.f)})
+    {
+        Vec3f moved = axis;
+        moved.transformVector(transform);
+        if (Vec3f::distSqr(moved, axis) > EPSILON)
+            return true;
+    }
+    return false;
+}
+
 CEXPORT float indigoAlignAtoms(int molecule, int natoms, int* atom_ids, float* desired_xyz)
 {
     INDIGO_BEGIN
@@ -631,7 +643,11 @@ CEXPORT float indigoAlignAtoms(int molecule, int natoms, int* atom_ids, float* d
             moved.transformPoint(matr);
             point.set(moved.x, moved.y);
         });
-        SGroupLayout(mol).update();
+        SGroupLayout sgroup_layout(mol);
+        if (_turnsOrScales(matr))
+            sgroup_layout.placeBracketsAnew();
+        else
+            sgroup_layout.update();
 
         return (float)(sqrt(sqsum / natoms));
     }

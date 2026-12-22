@@ -50,7 +50,8 @@ on load and in `clean2d()`, labels are measured at the renderer's default font, 
 terminal-hetero mode.
 
 **When** a structure is loaded with brackets, **then** they are kept as they are while the atoms of their
-group do not move, even when they do not follow these rules.
+group do not move, even when they do not follow these rules; a turn, a mirror or a scale by `alignAtoms()` replaces
+them also on a group whose atoms stay.
 
 **When** `layout()` or `clean2d()` moves the atoms of a group, **then** the group gets new brackets; a second
 `layout()` of the same structure moves them no more.
@@ -59,12 +60,16 @@ group do not move, even when they do not follow these rules.
 around them, and **when** `foldHydrogens()` or `normalize()` removes them, **then** it gets new brackets around the
 atoms left, both since Indigo 1.52, brackets read from a file included: unfolding and folding again gives brackets
 by these rules, not the file's. A group that gained or lost none keeps its brackets. Without a parent link in the
-file, a group is then nested in the smallest group that holds its atoms with their hydrogens. **When**
-`alignAtoms()` moves the atoms, **then** the brackets of every group turn or mirror, shift and scale with them, and
-**when** the standardizer centres the structure (`standardize-center-molecule`), **then** they shift with the atoms,
-both since Indigo 1.52. A bracketed group that has no brackets, as CXSMILES, CDX and CDXML load one, gets them from
-`unfoldHydrogens()`, `foldHydrogens()`, `normalize()` and `alignAtoms()` even when its atoms neither gain nor lose
-hydrogens nor move.
+file, a group is then nested in the smallest group that holds its atoms with their hydrogens.
+
+**When** `alignAtoms()` turns, mirrors or scales the structure, **then** every bracketed group that has atoms gets
+new brackets, brackets read from a file included, also a group whose own atoms stay, as on the axis of a mirror; the
+brackets of the other S-group types and of a bracketed group without atoms turn or mirror, shift and scale with the
+atoms. **When** it only shifts the structure, as an alignment of one atom always does, **then** every bracket shifts
+with the atoms. **When** the standardizer centres the structure (`standardize-center-molecule`), **then** the
+brackets of every group shift with the atoms. All since Indigo 1.52. A bracketed group that has no brackets, as
+CXSMILES, CDX and CDXML load one, gets them from `unfoldHydrogens()`, `foldHydrogens()`, `normalize()` and
+`alignAtoms()` even when its atoms neither gain nor lose hydrogens nor move.
 
 **When** a reaction or a pathway is laid out, **then** every bracketed group of a molecule the layout moved or
 scaled gets brackets anew by these rules, also with `layout-preserve-existing`; the brackets of other S-group
@@ -82,11 +87,12 @@ pinned to four decimals. A generic group and each of MON, MER, CRO, MOD, GRA and
 `layout()` and `clean2d()`; a generic group, a monomer and a modification nested with a repeating unit, in four
 pairs; a generic group and each of MON, MER, CRO, MOD, GRA and ANY read from KET; a generic group without brackets,
 and a repeating unit and a superatom with brackets from the file, after `unfoldHydrogens()`, after unfolding and
-folding, after `alignAtoms()` and after the standardizer's centering; a repeating unit with an explicit hydrogen, a
-charged nitro group and brackets from the file after `foldHydrogens()` and `normalize()`; a generic group from
-CXSMILES, on atoms without hydrogens, after `unfoldHydrogens()`, `foldHydrogens()`, `normalize()` and
-`alignAtoms()`; the drawing of a generic group after `unfoldHydrogens()`; a repeating unit inside two copolymers
-after `unfoldHydrogens()`.
+folding, after `alignAtoms()` turns, shifts and mirrors them, and after the standardizer's centering; a repeating unit
+on the axis of a mirror, a relative value above a bond and a repeating unit without atoms after `alignAtoms()` mirrors
+them; a repeating unit with an explicit hydrogen, a charged nitro group and brackets from the file after
+`foldHydrogens()` and `normalize()`; a generic group from CXSMILES, on atoms without hydrogens, after
+`unfoldHydrogens()`, `foldHydrogens()`, `normalize()` and `alignAtoms()`; the drawing of a generic group after
+`unfoldHydrogens()`; a repeating unit inside two copolymers after `unfoldHydrogens()`.
 
 ## Limitations
 

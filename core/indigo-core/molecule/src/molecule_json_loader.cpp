@@ -1,7 +1,6 @@
 #include <algorithm>
 #include <charconv>
 #include <cstring>
-#include <iterator>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -1280,9 +1279,6 @@ namespace
             rejectKey(sgroup_name, key, value, DataSGroup::NOT_KEPT_DISPLAY_COORDINATE);
     }
 
-    // The contexts of a data S-group in the KET contract, in their exact case
-    const char* const DATA_CONTEXTS[] = {"Fragment", "Multifragment", "Bond", "Atom", "Group"};
-
     // The keys of KET 2.0 for the field of a data S-group, each a string. KET does not take the limits of the molfile
     // format: an operator or a query type the molfile does not allow is kept as it is.
     void checkDataFieldKeysV2_0(const Value& s, const std::string& sgroup_name)
@@ -1344,9 +1340,8 @@ namespace
     {
         for (const char* key : {KetKeyFieldData, KetKeyContext})
             checkDataKey(s, key, sgroup_name, isString, NOT_A_STRING);
-        if (s.HasMember(KetKeyContext) && std::none_of(std::begin(DATA_CONTEXTS), std::end(DATA_CONTEXTS),
-                                                       [&](const char* context) { return std::strcmp(context, s[KetKeyContext].GetString()) == 0; }))
-            rejectKey(sgroup_name, KetKeyContext, s[KetKeyContext], "is not a valid context");
+        if (s.HasMember(KetKeyContext) && !DataSGroup::isValidContext(s[KetKeyContext].GetString()))
+            rejectKey(sgroup_name, KetKeyContext, s[KetKeyContext], DataSGroup::INVALID_CONTEXT);
         if (s.HasMember(KetKeyDataFieldDescription))
             checkDataFieldDescription(s, sgroup_name);
         else

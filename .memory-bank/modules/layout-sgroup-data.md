@@ -21,8 +21,8 @@ the move (`core/indigo-core/layout/sgroup_layout.h#void update()`). The table of
 `MoleculeLayout::_make` and `MoleculeCleaner2d::do_clean` change the shape of a group, and only there the fit runs on
 absolute values; `ReactionLayout` and `PathwayLayout` move whole molecules, which `transformPositions` has already
 done for an absolute value; `indigoAlignAtoms` carries every value through `transformPositions` before it builds
-`SGroupLayout`, so its `update()` moves none; the loaders move nothing, the unfolding of hydrogens moves only the
-hydrogens it adds, which the fit leaves out, and the folding moves none.
+`SGroupLayout`, so neither its `update()` nor `placeBracketsAnew()` moves one; the loaders move nothing, the unfolding
+of hydrogens moves only the hydrogens it adds, which the fit leaves out, and the folding moves none.
 
 What a stored position means lives on the group, not here: `core/indigo-core/molecule/molecule_sgroups.h#originAtom`,
 which the renderer reads too (`core/render2d/src/render_sgroups.cpp#originAtom`),

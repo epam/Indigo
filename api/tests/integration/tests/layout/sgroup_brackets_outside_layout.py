@@ -21,8 +21,15 @@ HYDROGEN_VALUE = "value-of-a-hydrogen"
 EXPLICIT_HYDROGEN = "unit-with-an-explicit-hydrogen"
 # None of its atoms carries a hydrogen: only the missing brackets give it a pair
 WITHOUT_BRACKETS = "generic-group-from-cxsmiles"
+MIRROR_AXIS = "groups-on-a-mirror-axis"
 # The first three atoms turned by 90 degrees around the first one
 TURNED = [0.0, 0.0, 0.0, -0.5, 0.866, 0.0, 0.0, 1.732, 0.0]
+# The first three atoms shifted by 3 along x
+SHIFTED = [3.0, 0.0, 0.0, 3.866, 0.5, 0.0, 4.732, 0.0, 0.0]
+# The first three atoms mirrored across the axis y = 0
+UPSIDE_DOWN = [0.0, 0.0, 0.0, 0.866, -0.5, 0.0, 1.732, 0.0, 0.0]
+# The four atoms mirrored across the axis x = 0
+MIRRORED = [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -0.866, 1.5, 0.0, -1.866, 1.5, 0.0]
 
 
 def load(source, extension=".mol"):
@@ -51,6 +58,18 @@ compare_molfile(MOVED, "unfolded-folded", mol)
 mol = load(MOVED)
 mol.alignAtoms([0, 1, 2], TURNED)
 compare_molfile(MOVED, "aligned", mol)
+
+mol = load(MOVED)
+mol.alignAtoms([0, 1, 2], SHIFTED)
+compare_molfile(MOVED, "aligned-shifted", mol)
+
+mol = load(MOVED)
+mol.alignAtoms([0, 1, 2], UPSIDE_DOWN)
+compare_molfile(MOVED, "aligned-upside-down", mol)
+
+mol = load(MIRROR_AXIS)
+mol.alignAtoms([0, 1, 2, 3], MIRRORED)
+compare_molfile(MIRROR_AXIS, "mirrored", mol)
 
 mol = load(MOVED)
 indigo.setOption("standardize-center-molecule", True)

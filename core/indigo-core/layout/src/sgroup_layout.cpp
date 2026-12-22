@@ -60,21 +60,27 @@ float SGroupLayout::labelFontSizeInAngstroms(const LayoutOptions& options)
 
 void SGroupLayout::update()
 {
-    _placeBrackets();
+    _placeBrackets(false);
     _moveValues();
 }
 
-void SGroupLayout::_placeBrackets()
+void SGroupLayout::placeBracketsAnew()
+{
+    _placeBrackets(true);
+}
+
+void SGroupLayout::_placeBrackets(bool every_group)
 {
     MoleculeSGroups& sgroups = _molecule.sgroups;
     std::vector<bool> to_place(sgroups.end(), false);
     bool any_to_place = false;
     for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
     {
-        if (!_needsBrackets(i))
-            continue;
-        to_place[i] = true;
-        any_to_place = true;
+        if (every_group ? _isBracketedWithAtoms(sgroups.getSGroup(i)) : _needsBrackets(i))
+        {
+            to_place[i] = true;
+            any_to_place = true;
+        }
     }
     if (!any_to_place || _allAtomsAtOnePoint())
         return;
@@ -112,10 +118,15 @@ void SGroupLayout::_moveValue(DataSGroup& value, const SGroup& reference) const
     value.setDisplayPoint(point.projectZ(), [this](int atom) { return _position(atom); });
 }
 
+bool SGroupLayout::_isBracketedWithAtoms(const SGroup& sgroup)
+{
+    return SGroupNesting::isBracketed(sgroup.sgroup_type) && sgroup.atoms.size() > 0;
+}
+
 bool SGroupLayout::_needsBrackets(int sgroup_idx) const
 {
     const SGroup& sgroup = _molecule.sgroups.getSGroup(sgroup_idx);
-    if (!SGroupNesting::isBracketed(sgroup.sgroup_type) || sgroup.atoms.size() == 0)
+    if (!_isBracketedWithAtoms(sgroup))
         return false;
     return !sgroup.hasBrackets() || _hasMoved(sgroup) || _hasGainedAtoms(sgroup) || _hasLostAtoms(sgroup_idx);
 }

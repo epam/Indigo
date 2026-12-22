@@ -2,6 +2,9 @@
 sgroups/groups-moved-outside-layout-unfolded.mol:SUCCEED
 sgroups/groups-moved-outside-layout-unfolded-folded.mol:SUCCEED
 sgroups/groups-moved-outside-layout-aligned.mol:SUCCEED
+sgroups/groups-moved-outside-layout-aligned-shifted.mol:SUCCEED
+sgroups/groups-moved-outside-layout-aligned-upside-down.mol:SUCCEED
+sgroups/groups-on-a-mirror-axis-mirrored.mol:SUCCEED
 sgroups/groups-moved-outside-layout-centered.mol:SUCCEED
 *** After unfoldHydrogens() a group is nested in the smallest group that holds its atoms with their hydrogens ***
 sgroups/unit-in-two-copolymers-unfolded.mol:SUCCEED

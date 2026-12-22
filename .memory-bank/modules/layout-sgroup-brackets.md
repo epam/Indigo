@@ -19,13 +19,14 @@ nested groups.
 
 ## Public interface
 
-One class, two calls and a static helper, shared with the values of data S-groups
+One class, three calls and a static helper, shared with the values of data S-groups
 ([layout-sgroup-data.md](./layout-sgroup-data.md)). `SGroupLayout layout(molecule, font_size, label_mode, bond_length)` remembers
 where the atoms stand; `layout.update()` places brackets for the groups that have none (`SGroup::hasBrackets()` is false) and
 for those whose own atoms moved since construction, for those that gained atoms, an atom whose index held none at
 construction, and for those that hold fewer atoms than at construction
-(`core/indigo-core/layout/sgroup_layout.h#void update()`). The font size is in the coordinates of
-the molecule and defaults to the renderer's font at the default bond length
+(`core/indigo-core/layout/sgroup_layout.h#void update()`); `layout.placeBracketsAnew()` places a pair for every
+bracketed group with atoms and moves no value (`core/indigo-core/layout/sgroup_layout.h#placeBracketsAnew`). The font
+size is in the coordinates of the molecule and defaults to the renderer's font at the default bond length
 (`core/indigo-core/layout/sgroup_layout.h#DEFAULT_FONT_SIZE`), the label mode to terminal-hetero.
 Callers:
 
@@ -41,18 +42,21 @@ Callers:
 | `UnfoldAndLayoutHydrogens`: `unfoldHydrogens()` and `foldUnfoldHydrogens()` of a molecule, a reaction or a pathway | before the hydrogens are added | after they are laid out | default |
 | `_foldHydrogens` (`api/c/indigo/src/indigo_misc.cpp#_foldHydrogens`): `foldHydrogens()` and `foldUnfoldHydrogens()` of a molecule, a reaction or a pathway | before the hydrogens are removed | after | default |
 | `indigoNormalize`: `normalize()` | before the hydrogens are removed | after the charges are neutralized | default |
-| `indigoAlignAtoms` | after the atoms and, through `transformPositions`, the brackets and values have moved | at once: only groups without brackets change | default |
+| `indigoAlignAtoms` | after the atoms and, through `transformPositions`, the brackets and values have moved | at once after a shift; after a turn, a mirror or a scale `placeBracketsAnew()` instead, for every bracketed group with atoms | default |
 
 `SGroupLayout::setBrackets(sgroup, box)` (`core/indigo-core/layout/sgroup_layout.h#setBrackets`) replaces the
 brackets of a group with the pair on the left and right sides of a box, in the order of invariant A12. `update()`
-places every pair through it, and the CDXML reader calls it for a pair bracket graphic
+and `placeBracketsAnew()` place every pair through it, and the CDXML reader calls it for a pair bracket graphic
 ([cdxml-sgroups.md](./cdxml-sgroups.md)).
 
 `Metalayout::adjustMol`, `BaseMolecule::scale` and `BaseMolecule::offsetCoordinates` carry every group's real
 brackets along through `core/indigo-core/molecule/molecule_sgroups.h#transformPositions` (invariant A13), with the
 positions of data values ([layout-sgroup-data.md](./layout-sgroup-data.md)); that is what the brackets of the other
 S-group types get, and what the reaction and pathway layouts then override for the bracketed types, because a scale
-changes the margins. `indigoAlignAtoms` calls `transformPositions` itself and keeps what it carried, and the
+changes the margins. `indigoAlignAtoms` calls `transformPositions` itself and keeps what it carried after a shift;
+after a turn, a mirror or a scale it calls `placeBracketsAnew()`, so every bracketed group with atoms keeps two
+vertical brackets with the opening one on the left, also when its own atoms stay. A turn below about 0.001 rad or a
+scale within 0.001 of 1 counts as a shift (`api/c/indigo/src/indigo_molecule_operations.cpp#_turnsOrScales`). The
 standardizer centres through `offsetCoordinates`.
 
 ## How a group is placed
@@ -109,7 +113,8 @@ groups side by side cost time linear in their atoms; the depth of a group is a w
   type is not consulted.
 - **Loaded brackets are kept while the group's atoms stay** (requirement of the ticket), even when a child gets
   new brackets underneath them. A layout of a selection therefore re-places only the groups it moved, including
-  the unselected fragments the layout packs anew.
+  the unselected fragments the layout packs anew. A turn, a mirror or a scale by `alignAtoms()` re-places every
+  bracketed group with atoms, those whose atoms stay included.
 - **References with layout coordinates are generated on Linux** (invariant A10). On an ARM Mac two `clean2d`
   references of `sgroup_brackets.py` differ in the fourth decimal.
 - **The list of bracketed types is shared.** `isBracketed` also decides which groups the renderer gives a pair

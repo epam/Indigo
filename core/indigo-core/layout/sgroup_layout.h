@@ -65,14 +65,19 @@ namespace indigo
         // whole-molecule move has carried them.
         void update();
 
+        // Places a pair for every bracketed group with atoms, replacing the brackets it has, and moves no value: for a
+        // whole-molecule move that turned, mirrored or scaled the brackets it carried.
+        void placeBracketsAnew();
+
         // Replaces the brackets of the group with a pair on the left and right sides of the box.
         static void setBrackets(SGroup& sgroup, const Rect2f& box);
 
     private:
-        void _placeBrackets();
+        void _placeBrackets(bool every_group);
         void _moveValues();
         void _moveValue(DataSGroup& value, const SGroup& reference) const;
 
+        static bool _isBracketedWithAtoms(const SGroup& sgroup);
         bool _needsBrackets(int sgroup_idx) const;
         bool _hasMoved(const SGroup& sgroup) const;
         bool _hasGainedAtoms(const SGroup& sgroup) const;

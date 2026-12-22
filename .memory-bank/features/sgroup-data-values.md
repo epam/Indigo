@@ -61,7 +61,8 @@ Deterministic for given coordinates. Pinned to four decimals: the three structur
 turned, mirrored and at bond lengths 1.54 and 0.825; groups on a straight line before or after the layout; a reaction
 drawn at bond length 1.5, laid out as drawn and anew, also with a value of a single atom; a pathway; a clean-up of a
 selection; a value of three atoms and a value of one atom after `unfoldHydrogens()`, after unfolding and folding,
-after `alignAtoms()` and after the standardizer's centering; a value on a hydrogen that `foldHydrogens()` removes.
+after `alignAtoms()` turns, shifts and mirrors them, and after the standardizer's centering; a relative value above a
+bond after `alignAtoms()` mirrors it; a value on a hydrogen that `foldHydrogens()` removes.
 
 ## Limitations
 

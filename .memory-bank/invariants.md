@@ -207,10 +207,15 @@ atoms one by one constructs `SGroupLayout` before the move and calls `update()` 
 anew and moves each value the way its atoms moved. The reaction and pathway layouts do both, since their scale changes
 the margins; `update()` leaves a value that a whole-molecule move has already carried, because the fit of a single
 atom has no scale to give it. A mover that does neither leaves brackets and values where the atoms were, and only a
-drawing shows it. `indigoAlignAtoms` carries brackets and values through `transformPositions` and then places only
-the brackets of the groups that have none (`api/c/indigo/src/indigo_molecule_operations.cpp#indigoAlignAtoms`); the
-standardizer centres through `offsetCoordinates`. Unfolding and folding hydrogens move no atom but add atoms to the
-groups or remove them, so both are wrapped in `SGroupLayout`
+drawing shows it. `indigoAlignAtoms` carries brackets and values through `transformPositions` and constructs
+`SGroupLayout` only after the move: after a turn, a mirror or a scale `placeBracketsAnew()` gives every bracketed group
+with atoms a new pair, since the carried ones are no longer two vertical brackets with the opening one on the left, also
+on a group whose own atoms stay, and after a shift `update()` places only the groups without brackets
+(`api/c/indigo/src/indigo_molecule_operations.cpp#indigoAlignAtoms`). Constructed before the move, `update()` would
+place every pair anew after a shift, and after a turn it would fit again a value at a point the turn leaves in place and
+turn a relative value above a bond that a mirror reverses to the other side: it tells a carried value by its new
+position. The standardizer centres through `offsetCoordinates`. Unfolding and folding hydrogens move no atom but add
+atoms to the groups or remove them, so both are wrapped in `SGroupLayout`
 (`api/c/indigo/src/indigo_misc.cpp#UnfoldAndLayoutHydrogens`, `api/c/indigo/src/indigo_misc.cpp#_foldHydrogens`), and
 `normalize()` wraps its folding together with the neutralization of charges
 (`api/c/indigo/src/indigo_misc.cpp#indigoNormalize`): `update()` places the brackets of a group that gained or lost
