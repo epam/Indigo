@@ -4,8 +4,8 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found, delocalised and localised, and the C API. The wrappers, WASM,
-     the service and the picture are not documented yet. -->
+<!-- STUB: covers how pi systems are found, delocalised and localised, and how the API reaches them. The
+     picture and the formats that cannot hold the charge of a group are not covered yet. -->
 
 ## Problem
 
@@ -21,6 +21,12 @@ molecule, a reaction or a submolecule, whose atoms are the selection, and return
 processed, or -1 with the message in `indigoGetLastError`. A reaction is one structure: an error in one of its
 molecules changes none of them. Any other object gives `Only molecules and reactions can be delocalized` (or
 `localized`).
+
+The wrappers call the same pair and return the same count: `delocalize()` and `localize()` on the structure object
+of the C++ wrapper and on `IndigoObject` in Python, Java and .NET; an error raises with the Indigo message. The WASM
+module has `delocalize(data, outputFormat, options, selected_atoms)` and `localize(...)`, shaped like `clean2d`: it
+returns the whole structure in the output format. The REST service has `POST /v2/indigo/delocalize` and
+`/v2/indigo/localize`, taking the request of `/clean` with `selected`; an Indigo error is a 400 with the message.
 
 ## Expected behaviour
 
