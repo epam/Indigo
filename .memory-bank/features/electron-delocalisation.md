@@ -4,8 +4,8 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found, delocalised and localised. The API and the picture are not
-     implemented yet. -->
+<!-- STUB: covers how pi systems are found, delocalised and localised, and the C API. The wrappers, WASM,
+     the service and the picture are not documented yet. -->
 
 ## Problem
 
@@ -16,7 +16,11 @@ atom, whether it can take part.
 
 ## Interface
 
-None outside the core yet: delocalisation, localisation and the pi systems they work on are not public.
+`indigoDelocalize(object)` and `indigoLocalize(object)` (`api/c/indigo/indigo.h#indigoDelocalize`) take a
+molecule, a reaction or a submolecule, whose atoms are the selection, and return the number of pi systems
+processed, or -1 with the message in `indigoGetLastError`. A reaction is one structure: an error in one of its
+molecules changes none of them. Any other object gives `Only molecules and reactions can be delocalized` (or
+`localized`).
 
 ## Expected behaviour
 
