@@ -327,6 +327,90 @@ M  END
         });
     }
 
+    // Delocalize and localize
+    {
+        const cyclopentadienide_in_group = JSON.stringify({
+            root: {nodes: [{$ref: "mol0"}]},
+            mol0: {
+                type: "molecule",
+                atoms: [
+                    {label: "C", location: [0, 0, 0], charge: -1},
+                    {label: "C", location: [-1, 0, 0]},
+                    {label: "C", location: [-1.309, -0.951, 0]},
+                    {label: "C", location: [-0.5, -1.539, 0]},
+                    {label: "C", location: [0.309, -0.951, 0]}
+                ],
+                bonds: [
+                    {type: 1, atoms: [0, 1]},
+                    {type: 2, atoms: [1, 2]},
+                    {type: 1, atoms: [2, 3]},
+                    {type: 2, atoms: [3, 4]},
+                    {type: 1, atoms: [4, 0]}
+                ],
+                attachmentGroups: [{id: "0", atoms: [0, 1, 2, 3, 4]}]
+            }
+        });
+
+        test("delocalize", "basic", () => {
+            let options = new indigo.MapStringString();
+            let selected = new indigo.VectorInt();
+            const delocalised = JSON.parse(indigo.delocalize(cyclopentadienide_in_group, "ket", options, selected)).mol0;
+            assert.equal(delocalised.attachmentGroups[0].charge, -1);
+            assert(delocalised.bonds.every(bond => bond.type === 4));
+            const localised = JSON.parse(indigo.localize(JSON.stringify({root: {nodes: [{$ref: "mol0"}]}, mol0: delocalised}), "ket", options, selected)).mol0;
+            assert.equal(localised.attachmentGroups[0].charge, undefined);
+            assert.equal(localised.atoms.filter(atom => atom.charge === -1).length, 1);
+            selected.delete();
+            options.delete();
+        });
+
+        test("delocalize", "selected", () => {
+            let options = new indigo.MapStringString();
+            let selected = new indigo.VectorInt();
+            selected.push_back(0);
+            selected.push_back(1);
+            selected.push_back(2);
+            const untouched = JSON.parse(indigo.delocalize(cyclopentadienide_in_group, "ket", options, selected)).mol0;
+            assert.equal(untouched.attachmentGroups[0].charge, undefined);
+            assert.equal(untouched.atoms[0].charge, -1);
+            selected.delete();
+            options.delete();
+        });
+
+        test("localize", "error", () => {
+            let options = new indigo.MapStringString();
+            let selected = new indigo.VectorInt();
+            const benzene_with_charged_group = JSON.stringify({
+                root: {nodes: [{$ref: "mol0"}]},
+                mol0: {
+                    type: "molecule",
+                    atoms: [
+                        {label: "C", location: [0, 0, 0]},
+                        {label: "C", location: [-1, 0, 0]},
+                        {label: "C", location: [-1.5, -0.866, 0]},
+                        {label: "C", location: [-1, -1.732, 0]},
+                        {label: "C", location: [0, -1.732, 0]},
+                        {label: "C", location: [0.5, -0.866, 0]}
+                    ],
+                    bonds: [
+                        {type: 4, atoms: [0, 1]},
+                        {type: 4, atoms: [1, 2]},
+                        {type: 4, atoms: [2, 3]},
+                        {type: 4, atoms: [3, 4]},
+                        {type: 4, atoms: [4, 5]},
+                        {type: 4, atoms: [5, 0]}
+                    ],
+                    attachmentGroups: [{id: "0", charge: -1, atoms: [0, 1, 2, 3, 4, 5]}]
+                }
+            });
+            assert.throws(() => {
+                indigo.localize(benzene_with_charged_group, "ket", options, selected)
+            }, /Electron localisation is not possible for this structure\./);
+            selected.delete();
+            options.delete();
+        });
+    }
+
     // Convert
     {
         test("convert", "molfile2000", () => {

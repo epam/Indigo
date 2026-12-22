@@ -751,15 +751,35 @@ namespace indigo
         return iko.toString(options, outputFormat.size() ? outputFormat : "ket");
     }
 
-    std::string clean2d(const std::string& data, const std::string& outputFormat, const std::map<std::string, std::string>& options,
-                        const std::vector<int>& selected_atoms)
+    // Applies an operation of the C API to the structure, or to the selected atoms when there are any.
+    template <typename Operation>
+    std::string applyToSelection(const std::string& data, const std::string& outputFormat, const std::map<std::string, std::string>& options,
+                                 const std::vector<int>& selected_atoms, Operation operation)
     {
         const IndigoSession session;
         indigoSetOptions(options);
         auto iko = loadKETObject(data.c_str(), options);
         const auto& subiko = (selected_atoms.empty()) ? iko : iko.substructure(selected_atoms);
-        _checkResult(indigoClean2d(subiko.id()));
+        _checkResult(operation(subiko.id()));
         return iko.toString(options, outputFormat.size() ? outputFormat : "ket");
+    }
+
+    std::string clean2d(const std::string& data, const std::string& outputFormat, const std::map<std::string, std::string>& options,
+                        const std::vector<int>& selected_atoms)
+    {
+        return applyToSelection(data, outputFormat, options, selected_atoms, indigoClean2d);
+    }
+
+    std::string delocalize(const std::string& data, const std::string& outputFormat, const std::map<std::string, std::string>& options,
+                           const std::vector<int>& selected_atoms)
+    {
+        return applyToSelection(data, outputFormat, options, selected_atoms, indigoDelocalize);
+    }
+
+    std::string localize(const std::string& data, const std::string& outputFormat, const std::map<std::string, std::string>& options,
+                         const std::vector<int>& selected_atoms)
+    {
+        return applyToSelection(data, outputFormat, options, selected_atoms, indigoLocalize);
     }
 
     std::string automap(const std::string& data, const std::string& mode, const std::string& outputFormat, const std::map<std::string, std::string>& options)
@@ -1213,6 +1233,8 @@ namespace indigo
         emscripten::function("dearomatize", &dearomatize);
         emscripten::function("layout", &layout);
         emscripten::function("clean2d", &clean2d);
+        emscripten::function("delocalize", &delocalize);
+        emscripten::function("localize", &localize);
         emscripten::function("automap", &automap);
         emscripten::function("check", &check);
         emscripten::function("calculateCip", &calculateCip);
