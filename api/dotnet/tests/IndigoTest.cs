@@ -126,6 +126,30 @@ M  END
         }
 
         [TestMethod]
+        public void IndigoTestDelocalizeAndLocalize()
+        {
+            using var indigo = new Indigo();
+            var m = indigo.loadMolecule("[CH-]1C=CC=C1");
+            var group = m.addAttachmentGroup(new int[] { 0, 1, 2, 3, 4 });
+
+            Assert.AreEqual(1, m.delocalize());
+            Assert.AreEqual(-1, group.charge());
+            Assert.AreEqual(1, m.localize());
+            Assert.AreEqual(0, group.charge());
+        }
+
+        [TestMethod]
+        public void IndigoTestLocalizeError()
+        {
+            using var indigo = new Indigo();
+            var m = indigo.loadMolecule("c1ccccc1");
+            m.addAttachmentGroup(new int[] { 0, 1, 2, 3, 4, 5 }).setCharge(-1);
+
+            var error = Assert.ThrowsException<IndigoException>(() => m.localize());
+            StringAssert.Contains(error.Message, "Electron localisation is not possible for this structure.");
+        }
+
+        [TestMethod]
         public void IndigoTestCheckSalt()
         {
             using var indigo = new Indigo();
