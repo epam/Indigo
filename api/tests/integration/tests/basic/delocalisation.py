@@ -54,6 +54,13 @@ compare_diff(ref_path, FERROCENE + "-delocalised.ket", mol.json())
 print("localised:", mol.localize(), "group charges:", group_charges(mol))
 compare_diff(ref_path, FERROCENE + "-localised.ket", mol.json())
 
+print("*** Delocalised KET loaded back and localised, as an editor does ***")
+mol = indigo.loadMoleculeFromFile(
+    os.path.join(ref_path, FERROCENE + "-delocalised.ket")
+)
+print("localised:", mol.localize(), "group charges:", group_charges(mol))
+compare_diff(ref_path, FERROCENE + "-localised.ket", mol.json())
+
 print("*** One ring selected ***")
 mol = load_ferrocene()
 ring = mol.getSubmolecule(FIRST_RING)

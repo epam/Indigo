@@ -3,6 +3,9 @@ delocalised: 2 group charges: [-1, -1]
 ferrocene-delocalised.ket:SUCCEED
 localised: 2 group charges: [0, 0]
 ferrocene-localised.ket:SUCCEED
+*** Delocalised KET loaded back and localised, as an editor does ***
+localised: 2 group charges: [0, 0]
+ferrocene-localised.ket:SUCCEED
 *** One ring selected ***
 delocalised: 1 group charges: [-1, 0]
 ferrocene-first-ring-delocalised.ket:SUCCEED
