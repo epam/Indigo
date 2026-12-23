@@ -28,10 +28,7 @@ using namespace indigo;
 
 SGroupLayout::SGroupLayout(BaseMolecule& molecule) : SGroupLayout(molecule, DEFAULT_FONT_SIZE)
 {
-    if (_initialAtoms.empty())
-        return;
-    _bondLength = _meanBondLength();
-    _fontSize *= _bondLength;
+    _scaledByBonds = true;
 }
 
 SGroupLayout::SGroupLayout(BaseMolecule& molecule, float font_size, LABEL_MODE label_mode, float bond_length)
@@ -97,6 +94,8 @@ void SGroupLayout::_placeBrackets(Placing placing)
     }
     if (!any_to_place || _allAtomsAtOnePoint())
         return;
+    if (_scaledByBonds)
+        _scaleByBonds();
     const SGroupNesting nesting(_molecule);
     for (int sgroup_idx : nesting.bracketedDeepestFirst())
     {
@@ -208,20 +207,21 @@ bool SGroupLayout::_standApart(const Vec2f& first, const Vec2f& second)
     return Vec2f::distSqr(first, second) > EPSILON;
 }
 
+void SGroupLayout::_scaleByBonds()
+{
+    _bondLength = _meanBondLength();
+    _fontSize = DEFAULT_FONT_SIZE * _bondLength;
+}
+
 float SGroupLayout::_meanBondLength() const
 {
     double sum = 0;
-    int count = 0;
     for (int i = _molecule.edgeBegin(); i != _molecule.edgeEnd(); i = _molecule.edgeNext(i))
     {
         const Edge& edge = _molecule.getEdge(i);
-        // unfoldHydrogens() draws the hydrogens about 1 away from their atoms at any scale of the structure
-        if (_molecule.getAtomNumber(edge.beg) == ELEM_H || _molecule.getAtomNumber(edge.end) == ELEM_H)
-            continue;
         sum += Vec2f::dist(_position(edge.beg), _position(edge.end));
-        ++count;
     }
-    const float mean = count > 0 ? static_cast<float>(sum / count) : 0.f;
+    const float mean = _molecule.edgeCount() > 0 ? static_cast<float>(sum / _molecule.edgeCount()) : 0.f;
     return mean > EPSILON ? mean : LayoutOptions::DEFAULT_BOND_LENGTH;
 }
 
