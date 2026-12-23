@@ -9,9 +9,10 @@ Verified on 2026-11-08.
 
 ## Responsibility
 
-Moves the stored position of a data S-group's value after the atoms moved, so that it keeps its place against
-them. It does not place a value that has no stored position (the renderer draws an attached value next to the
-first atom), and it leaves a relative value of a group without atoms (see the traps).
+Moves the stored position of a data S-group's value after the atoms moved, so that it keeps its place against them. It
+does not place a value that has no stored position (the renderer draws an attached value next to the first atom or on
+the middle of its bond, [render-sgroups.md](./render-sgroups.md)), and it leaves a relative value of a group without
+atoms (see the traps).
 
 ## Public interface
 

@@ -38,15 +38,17 @@ Import:
   numbered.
 - WHEN a group holds `crossingbond` objects THEN the bonds they name are the crossing bonds of the S-group.
 - WHEN a group is nested in another THEN its S-group is a child of the S-group of that one.
-- WHEN a group refers to bracket graphics THEN they give its brackets: a single bracket graphic one bracket with the
-  ends it has in the file, a pair graphic the two brackets on the left and right sides of its box. The style is
-  square for `Square` and `SquarePair`, round for `Round`, `RoundPair` and an absent `BracketType`; `Curly` and
-  `CurlyPair` are read as square. A group has one style, that of the first bracket graphic it refers to.
+- WHEN a group of one of these usages or a generic group is read THEN it gets two vertical brackets by the rules of
+  [sgroup-brackets.md](./sgroup-brackets.md), since Indigo 1.52: where the bracket graphics stand in the file, how many
+  there are and whether there are any does not matter. The one exception, a structure whose atoms all stand at one
+  point, is described there.
+- WHEN a group of one of these usages refers to bracket graphics THEN they give its bracket style. The style is square
+  for `Square` and `SquarePair`, round for `Round`, `RoundPair` and an absent `BracketType`; `Curly` and `CurlyPair`
+  are read as square. A group has one style, that of the first bracket graphic it refers to. A generic group is read
+  with square brackets whatever its graphics.
 - WHEN a group has no `BracketUsage` or no `PolymerRepeatPattern` of its own THEN the value of its bracket graphics
   is taken; when both have one, the value of the group is. A usage on a bracket graphic counts only when it is one
   of the usages above: with any other the group is read as a group without a usage.
-- WHEN a group refers to no bracket graphic THEN its S-group has no brackets; a layout or a picture places them
-  ([sgroup-brackets.md](./sgroup-brackets.md)).
 - WHEN a group names a node drawn as an abbreviation (a nickname such as `Ph`, or a fragment node) THEN the atoms
   of the fragment behind it are in the S-group; an atom that the group names both ways counts once.
 - WHEN a group of one of these usages names no atom of the file THEN it gives no S-group.
@@ -77,11 +79,14 @@ Export:
   component. A child S-group is written inside the group of its parent. The groups whose parents form a loop, also
   through groups of other types, are written on the page; a group whose parent is in such a loop stays inside it.
 - WHEN an S-group has no brackets THEN they are computed first, by the rules of
-  [sgroup-brackets.md](./sgroup-brackets.md). A group whose atoms all stand at one point gets none: it is written
-  without bracket graphics, with all its crossing bonds together.
+  [sgroup-brackets.md](./sgroup-brackets.md). A group of a structure of two or more atoms that all stand at one point
+  gets none: it is written without bracket graphics, with all its crossing bonds together.
 - Each bracket is written as a bracket graphic, `Round` for round brackets and `Square` for any other style, curly
-  included, and the group refers to it with the crossing bonds that pass through it; a crossing bond that crosses no
-  bracket goes with the nearest one.
+  included, and the group refers to it with its crossing bonds. WHEN a group has two brackets and two crossing bonds
+  THEN each bracket gets one of them, since Indigo 1.52: of the two possible pairings, the one with the smaller total
+  distance between bonds and brackets; when both totals are equal, as on a vertical chain, the one in the order the
+  S-group stores. WHEN the numbers are other THEN a crossing bond goes with the bracket it crosses, or with the nearest
+  one.
 - A bracket graphic runs so that the inside of the group, the middle of all its brackets, lies on the right of the
   way from its first end to its second, page y down, whatever order the S-group stores: so ChemDraw writes them, the
   opening bracket upwards and the closing one downwards. A group with one bracket keeps its order.
@@ -93,9 +98,9 @@ Export:
 
 - MOL V3000 → CDXML or CDX → MOL V3000 and KET → CDXML or CDX → KET keep, for every S-group of the five types with
   atoms: type, copolymer subtype, label, repeat pattern, component order, parent (but for the groups of a loop of
-  parents), atoms and crossing bonds. The MOL round trips keep the brackets and their style too, each bracket turned
-  so that the inside of its group lies on its right; the drawing as a whole may come back shifted. The KET round
-  trips keep round brackets round since Indigo 1.52; curly ones come back square.
+  parents), atoms and crossing bonds. The MOL round trips keep the bracket style too, and the brackets are placed again
+  by the same rules; the drawing as a whole may come back shifted. The KET round trips keep round brackets round since
+  Indigo 1.52; curly ones come back square.
 - A file with neither bracketed groups nor bracket graphics is read as before, and a structure without S-groups of
   the five types is written as before. A bracket graphic alone can now fail a load that used to pass: the error
   cases above.
@@ -126,6 +131,5 @@ Export:
 - The ids of atoms and bonds and the `BracketedObjectIDs` of a molecule that are not numbers still fail the load
   with `stoi`, as before 1.51; in a reaction so does the id of any object on the page, while a group whose
   `BracketedObjectIDs` hold no number is skipped.
-- A group that refers to a pair graphic after single ones keeps only the brackets of the pair.
 - A `ComponentOrder` above 32767 does not survive binary CDX: the field has 16 bits.
 - A `BracketUsage` outside the list on the group itself fails the load with the text of a missing table key.

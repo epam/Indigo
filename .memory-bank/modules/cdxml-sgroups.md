@@ -49,8 +49,11 @@ it.
 | `ReactionCdxmlLoader::loadReaction` | each group of a tree on its own, to the reactant, product, intermediate or agent of the first atom or abbreviation it names itself or of the inner atom of one of its crossing bonds; a nested group in another molecule than its parent gets no parent (`core/indigo-core/reaction/src/reaction_cdxml_loader.cpp#_loadBracketedGroup`) |
 | `MoleculeCdxmlSaver::saveMoleculeFragment` | the saver's copy of the molecule, after `SGroupLayout(*mol).update()` has given brackets to the groups without them; the layout is built only when such a group exists |
 
-The reader calls `SGroupLayout::setBrackets` for a pair graphic; the writer takes the closing bracket from
-`SGroupBrackets` and the label text from `SGroupBracketLabel`, both shared with the renderer
+The reader calls `SGroupLayout::setBrackets` for a pair graphic, and the loaders replace the brackets it read with
+`SGroupLayout::placeBracketsAnew()` once the multiple groups are repeated
+([layout-sgroup-brackets.md](./layout-sgroup-brackets.md)): since Indigo 1.52 the position of a bracket graphic reaches
+the S-group only when all atoms stand at one point; its style, usage and repeat pattern do as before. The writer takes
+the closing bracket from `SGroupBrackets` and the label text from `SGroupBracketLabel`, both shared with the renderer
 ([render-sgroups.md](./render-sgroups.md)).
 
 ## Constraints & traps
@@ -101,6 +104,13 @@ The reader calls `SGroupLayout::setBrackets` for a pair graphic; the writer take
   group on its right, and the order a molfile stores need not be that one; the writer turns each bracket by the
   middle of all the brackets of the group, not by the atoms, which would cost a pass over all of them per group
   (`core/indigo-core/molecule/src/cdxml_bracketed_group_writer.cpp#_faceInside`).
+- **Two crossing bonds and two brackets are paired, not matched one by one.** The brackets stand at the box of the
+  group, not across the bonds, so on a vertical or slanted chain a bond often crosses no bracket and both bonds are
+  nearest to the same one; matched one by one, one bracket got both and the other none. The writer takes the pairing
+  with the smaller sum of distances (`core/indigo-core/molecule/src/cdxml_bracketed_group_writer.cpp#_crossingBonds`),
+  a distance being 0 to a bracket the bond crosses, and keeps the stored order unless the other pairing is shorter by
+  `DISTANCE_TOLERANCE`: on a vertical chain the two sums are equal and only rounding, which differs between platforms,
+  would choose.
 - **The saver works on a copy of the molecule**: invariant A20.
 - **`CDXCommons.h` defines its tables in the header.** Every translation unit that includes it gets its own copy of
   some fifty maps, about 440 KB of object code on Linux x86-64, built when the library loads. Code that needs only

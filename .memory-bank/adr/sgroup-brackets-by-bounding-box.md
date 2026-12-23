@@ -1,6 +1,8 @@
 # S-group brackets are placed by the layout, two vertical brackets at fixed margins around the group's bounding box
 
 **Date:** 2026-10-22, revised 2026-10-27 · **Status:** Accepted · **Ticket:** #3974
+**Superseded by:** [loaded-brackets-are-placed-anew.md](./loaded-brackets-are-placed-anew.md), for the brackets read
+from a file only
 
 ## Context
 
