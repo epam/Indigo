@@ -5,15 +5,17 @@ its bonds as single lines. A part of a ring gets the part of the circle that
 the whole ring would get. A chain that bends both ways or hardly bends keeps
 the second lines of its aromatic bonds, and a whole ring keeps its circle.
 
-Every picture is compared as SVG, a grid with the name of each case under it.
-The fixtures are delocalised structures as KET saves them: aromatic bonds,
-the charge on the attachment group, a haptic bond to a metal.
+Every picture is compared as SVG, a grid with the name of each case under it;
+the complexes are compared as PNG too. The fixtures are delocalised structures
+as KET saves them: aromatic bonds, the charge on the attachment group, a haptic
+bond to a metal.
 """
 
 # The Java job runs this suite under Jython 2.7, where a bare print() would print
 # an empty tuple instead of an empty line.
 from __future__ import print_function
 
+import errno
 import os
 import sys
 
@@ -24,6 +26,7 @@ sys.path.append(
 )
 from common.util import compare_diff  # noqa
 from env_indigo import Indigo, IndigoRenderer, joinPathPy, turnMolecule  # noqa
+from rendering import checkImageSimilarity  # noqa
 
 SUBJECT = "delocalised_arcs"
 molecules_path = joinPathPy("molecules/%s/" % SUBJECT, __file__)
@@ -143,3 +146,22 @@ compare(
         ("cyclohexadienyl-one-bond", highlighted("cyclohexadienyl", 1)),
     ],
 )
+
+print("*** Complexes: a ring or a chain on each side of the metal ***")
+COMPLEXES = ("ferrocene", "uranocene", "bis-allyl-nickel")
+compare("complexes", as_drawn(COMPLEXES))
+
+print("*** Complexes as PNG ***")
+# One reference for every platform: the bundled font draws the same glyphs on
+# each of them, as the SVG references show.
+png_dir = joinPathPy("out/%s" % SUBJECT, __file__)
+try:
+    os.makedirs(png_dir)
+except OSError as error:
+    if error.errno != errno.EEXIST:
+        raise
+indigo.setOption("render-output-format", "png")
+for fixture in COMPLEXES:
+    png_name = fixture + ".png"
+    renderer.renderToFile(load(fixture), os.path.join(png_dir, png_name))
+    print(checkImageSimilarity("%s/%s" % (SUBJECT, png_name), shared=True))

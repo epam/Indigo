@@ -10,3 +10,9 @@ partly-in-a-ring.svg:SUCCEED
 directions.svg:SUCCEED
 *** Highlighted: a chain with all of its bonds, a ring part by bond ***
 highlighted.svg:SUCCEED
+*** Complexes: a ring or a chain on each side of the metal ***
+complexes.svg:SUCCEED
+*** Complexes as PNG ***
+delocalised_arcs/ferrocene.png rendering status: OK
+delocalised_arcs/uranocene.png rendering status: OK
+delocalised_arcs/bis-allyl-nickel.png rendering status: OK
