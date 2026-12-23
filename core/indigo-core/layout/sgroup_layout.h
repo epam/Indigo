@@ -66,7 +66,8 @@ namespace indigo
         void update();
 
         // Places a pair for every bracketed group with atoms, replacing the brackets it has, and moves no value: for a
-        // whole-molecule move that turned, mirrored or scaled the brackets it carried.
+        // structure just loaded, since Ketcher has brackets only along the left and right sides, and for a whole-molecule
+        // move that turned, mirrored or scaled the brackets it carried.
         void placeBracketsAnew();
 
         // Replaces the brackets of the group with a pair on the left and right sides of the box.

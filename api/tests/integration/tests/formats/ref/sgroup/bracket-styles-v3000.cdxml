@@ -34,18 +34,18 @@
             <b id="18" B="10" E="11"/>
             <b id="19" B="11" E="12"/>
         </fragment>
-        <graphic id="20" BoundingBox="12.990000 30.000000 12.990000 -15.000000" GraphicType="Bracket" BracketType="Round"/>
-        <graphic id="21" BoundingBox="64.949997 -15.000000 64.949997 30.000000" GraphicType="Bracket" BracketType="Round" BracketUsage="SRU" PolymerRepeatPattern="HeadToHead">
+        <graphic id="20" BoundingBox="22.980000 24.000000 22.980000 -9.000000" GraphicType="Bracket" BracketType="Round"/>
+        <graphic id="21" BoundingBox="54.959999 -9.000000 54.959999 24.000000" GraphicType="Bracket" BracketType="Round" BracketUsage="SRU" PolymerRepeatPattern="HeadToHead">
             <objecttag TagType="String" Name="bracketusage" Value="m">
-                <t p="68.699997 32.200001">
+                <t p="58.709999 26.200001">
                     <s font="3" size="7.5" color="0">m</s>
                 </t>
             </objecttag>
         </graphic>
-        <graphic id="22" BoundingBox="116.910004 22.500000 116.910004 -7.500000" GraphicType="Bracket" BracketType="Square"/>
-        <graphic id="23" BoundingBox="168.870010 -7.500000 168.870010 22.500000" GraphicType="Bracket" BracketType="Square" BracketUsage="CopolymerBlock" PolymerRepeatPattern="EitherUnknown">
+        <graphic id="22" BoundingBox="126.900002 24.000000 126.900002 -9.000000" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="23" BoundingBox="158.880005 -9.000000 158.880005 24.000000" GraphicType="Bracket" BracketType="Square" BracketUsage="CopolymerBlock" PolymerRepeatPattern="EitherUnknown">
             <objecttag TagType="String" Name="bracketusage" Value="blk">
-                <t p="172.620010 24.700001">
+                <t p="162.630005 26.200001">
                     <s font="3" size="7.5" color="0">blk</s>
                 </t>
             </objecttag>

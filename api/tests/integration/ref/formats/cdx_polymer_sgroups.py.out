@@ -6,11 +6,11 @@ component-order-on-other-types-cdxml.mol:SUCCEED
 *** Crossing bonds, nested groups ***
 unit-crossing-bonds-cdxml.mol:SUCCEED
 nested-groups-cdxml.mol:SUCCEED
-*** Brackets and their style from bracket graphics ***
+*** Bracket style and usage from bracket graphics ***
 bracket-graphics-cdxml.mol:SUCCEED
 usage-on-graphic-cdxml.mol:SUCCEED
 bracket-graphics-mixed-and-shared-cdxml.mol:SUCCEED
-*** Placeholder brackets of groups without bracket graphics ***
+*** Groups without bracket graphics get brackets on load ***
 component-orders-cdxml.cml:SUCCEED
 *** Groups next to a multiple group ***
 units-next-to-multiple-group-cdxml.mol:SUCCEED
@@ -57,6 +57,8 @@ parent-loop-v3000.cdxml:SUCCEED
 parent-loop-through-generic-v3000.cdxml:SUCCEED
 crossing-bond-nearer-the-other-bracket-v3000.cdxml:SUCCEED
 unit-without-coordinates-v3000.cdxml:SUCCEED
+chemdraw-nested-units.cdxml:SUCCEED
+unit-on-vertical-chain-v3000.cdxml:SUCCEED
 copolymer-without-parent-ids.cdxml:SUCCEED
 formulation-over-two-fragments.cdxml:SUCCEED
 mixture-over-two-fragments.cdxml:SUCCEED
@@ -74,6 +76,8 @@ parent-loop-v3000.b64cdx:SUCCEED
 parent-loop-through-generic-v3000.b64cdx:SUCCEED
 crossing-bond-nearer-the-other-bracket-v3000.b64cdx:SUCCEED
 unit-without-coordinates-v3000.b64cdx:SUCCEED
+chemdraw-nested-units.b64cdx:SUCCEED
+unit-on-vertical-chain-v3000.b64cdx:SUCCEED
 copolymer-without-parent-ids.b64cdx:SUCCEED
 formulation-over-two-fragments.b64cdx:SUCCEED
 mixture-over-two-fragments.b64cdx:SUCCEED
@@ -100,6 +104,10 @@ crossing-bond-nearer-the-other-bracket-v3000-from-cdxml.mol:SUCCEED
 crossing-bond-nearer-the-other-bracket-v3000-from-cdx.mol:SUCCEED
 unit-without-coordinates-v3000-from-cdxml.mol:SUCCEED
 unit-without-coordinates-v3000-from-cdx.mol:SUCCEED
+chemdraw-nested-units-from-cdxml.ket:SUCCEED
+chemdraw-nested-units-from-cdx.ket:SUCCEED
+unit-on-vertical-chain-v3000-from-cdxml.mol:SUCCEED
+unit-on-vertical-chain-v3000-from-cdx.mol:SUCCEED
 copolymer-without-parent-ids-from-cdxml.ket:SUCCEED
 copolymer-without-parent-ids-from-cdx.ket:SUCCEED
 formulation-over-two-fragments-from-cdxml.ket:SUCCEED

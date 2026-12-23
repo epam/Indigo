@@ -20,6 +20,7 @@
 
 #include "base_cpp/scanner.h"
 #include "base_cpp/tlscont.h"
+#include "layout/sgroup_layout.h"
 #include "molecule/meta_commons.h"
 #include "molecule/molecule_cdxml_loader.h"
 #include "molecule/parse_utils.h"
@@ -338,6 +339,8 @@ void ReactionCdxmlLoader::loadReaction(BaseReaction& rxn)
             throw Error("Couldn't find the molecule with atoms matching the bracket %s", bracket_id->c_str());
     }
     loader.expandMultipleGroups();
+    for (int i = rxn.begin(); i != rxn.end(); i = rxn.next(i))
+        SGroupLayout(rxn.getBaseMolecule(i)).placeBracketsAnew();
 
     for (const auto& kvp : _cdxml_elements)
     {

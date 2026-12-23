@@ -80,7 +80,7 @@ compare_molfiles(
     ]
 )
 
-print("*** Brackets and their style from bracket graphics ***")
+print("*** Bracket style and usage from bracket graphics ***")
 compare_molfiles(
     [
         # repeating units with two single brackets (Square, Round, Curly),
@@ -97,8 +97,7 @@ compare_molfiles(
     ]
 )
 
-print("*** Placeholder brackets of groups without bracket graphics ***")
-# CML is the format that writes the zero-length brackets
+print("*** Groups without bracket graphics get brackets on load ***")
 compare_diff(
     ref_path, "component-orders-cdxml.cml", load("component-orders").cml()
 )
@@ -239,24 +238,29 @@ EXPORTED = [
     "mixture-of-two-components-v3000.mol",
     # every subtype of a copolymer and every repeat pattern
     "sgroup-words-v3000.mol",
-    # a repeating unit with round brackets and a copolymer with square ones,
-    # both with brackets of their own
+    # a repeating unit with round brackets and a copolymer with square ones
     "bracket-styles-v3000.mol",
-    # a repeating unit whose two brackets run the other way round, and a
-    # copolymer whose opening bracket does
+    # a repeating unit whose two brackets run the other way round, and one
+    # whose opening bracket does
     "reversed-brackets-v3000.mol",
     # a repeating unit and a copolymer, each the parent of the other, and a
     # unit whose parent is in that loop
     "parent-loop-v3000.mol",
     # two repeating units in a loop of parents through a generic group
     "parent-loop-through-generic-v3000.mol",
-    # a crossing bond that crosses one bracket and has its middle nearer the
-    # other
+    # a repeating unit with three crossing bonds, one of which crosses one
+    # bracket and has its middle nearer the other
     "crossing-bond-nearer-the-other-bracket-v3000.mol",
     # a repeating unit whose atoms all stand at one point and whose brackets
     # are zero-length placeholders, so it is written without bracket graphics,
     # and a component without crossing bonds next to it
     "unit-without-coordinates-v3000.mol",
+    # a repeating unit in another one, both of its crossing bonds nearer the
+    # same bracket
+    "chemdraw-nested-units.cdx",
+    # a repeating unit on a vertical chain, where either bracket is as near to
+    # one crossing bond as to the other
+    "unit-on-vertical-chain-v3000.mol",
     # a copolymer and two repeating units, nested by their atoms
     "copolymer-without-parent-ids.ket",
     # groups over the atoms of two fragments
@@ -275,21 +279,42 @@ EXPORTED = [
     "rgroup-fragment-without-parent-ids.ket",
 ]
 
+# A loader places the brackets anew, so the test sets these ones: of the first
+# repeating unit, then of the second
+OWN_BRACKETS = {
+    "reversed-brackets-v3000.mol": [
+        (0.433, 1.0, 0.433, -0.5, 2.165, -0.5, 2.165, 1.0),
+        (3.897, 0.75, 3.897, -0.25, 5.629, 0.75, 5.629, -0.25),
+    ],
+    "crossing-bond-nearer-the-other-bracket-v3000.mol": [
+        (0.0, -0.5, 0.0, 0.5, 2.0, 0.5, 2.0, -0.5),
+    ],
+}
+SQUARE = 0
+
+
+def load_to_export(filename):
+    molecule = indigo.loadMoleculeFromFile(os.path.join(root, filename))
+    for index, brackets in enumerate(OWN_BRACKETS.get(filename, [])):
+        molecule.getRepeatingUnit(index).setSGroupBrackets(SQUARE, *brackets)
+    return molecule
+
+
 print("*** Export to CDXML ***")
 for filename in EXPORTED:
-    molecule = indigo.loadMoleculeFromFile(os.path.join(root, filename))
+    molecule = load_to_export(filename)
     reference = os.path.splitext(filename)[0] + ".cdxml"
     compare_diff(ref_path, reference, molecule.cdxml())
 
 print("*** Export to binary CDX ***")
 for filename in EXPORTED:
-    molecule = indigo.loadMoleculeFromFile(os.path.join(root, filename))
+    molecule = load_to_export(filename)
     reference = os.path.splitext(filename)[0] + ".b64cdx"
     compare_diff(ref_path, reference, molecule.b64cdx())
 
 print("*** Round trips through CDXML and binary CDX ***")
 for filename in EXPORTED:
-    molecule = indigo.loadMoleculeFromFile(os.path.join(root, filename))
+    molecule = load_to_export(filename)
     name, extension = os.path.splitext(filename)
     for suffix, exported in [
         ("-from-cdxml", molecule.cdxml()),

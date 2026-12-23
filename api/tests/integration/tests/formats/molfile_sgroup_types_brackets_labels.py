@@ -90,8 +90,7 @@ compare_diff(ref_path, ALL_FIELDS_V3000 + "-components.sdf", components)
 print("*** Read back ***")
 through_v3000 = indigo.loadMolecule(saved(load(ALL_FIELDS_V2000), V3000))
 compare(through_v3000, ALL_FIELDS_V2000, V2000)
-# V2000 leaves the multiple group without its label and rounds the brackets
-# computed on load to four decimals
+# V2000 leaves the multiple group without its label
 through_v2000 = indigo.loadMolecule(saved(load(ALL_FIELDS_V3000), V2000))
 compare(through_v2000, ALL_FIELDS_V3000 + "-through-v2000", V3000)
 
@@ -124,12 +123,12 @@ for filename in ("bracket-style-values-v2000", "bracket-style-values-v3000"):
 compare_pair("bracket-style-values-v2000", "bracket-style-values-v3000")
 
 print("*** Curly brackets ***")
-# a molfile has none: the first unit, made curly, is written square as
-# the file has it; a copy keeps it curly
+# a molfile has none: the first unit, made curly where Indigo placed its
+# brackets, is written square as before; a copy keeps it curly
 filename = "bracket-style-values-v2000"
 mol = load(filename)
 mol.getRepeatingUnit(0).setSGroupBrackets(
-    int(CURLY), 0.75, -0.5, 0.75, 0.5, 2.25, 0.5, 2.25, -0.5
+    int(CURLY), 1.26, -0.58, 1.26, 0.86, 2.02, 0.86, 2.02, -0.58
 )
 for mode in BOTH_VERSIONS:
     compare(mol, filename, mode)

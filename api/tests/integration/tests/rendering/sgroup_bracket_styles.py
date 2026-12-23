@@ -42,6 +42,7 @@ for name in [
 print("*** Curly brackets, from KET ***")
 for name in [
     "curly-generic",
+    "curly-mer",
     "curly-mixture",
     "curly-multiple-group",
     "curly-repeating-unit",

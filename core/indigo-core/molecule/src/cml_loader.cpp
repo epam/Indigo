@@ -23,6 +23,7 @@
 #include <tinyxml2.h>
 
 #include "base_cpp/scanner.h"
+#include "layout/sgroup_layout.h"
 #include "molecule/elements.h"
 #include "molecule/molecule.h"
 #include "molecule/molecule_scaffold_detection.h"
@@ -1234,6 +1235,7 @@ void CmlLoader::_loadMoleculeElement(XMLHandle& handle)
             continue;
         _loadSGroupElement(elem, atoms_id, 0);
     }
+    SGroupLayout(*_bmol).placeBracketsAnew();
 }
 
 void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::string, int>& atoms_id, int sg_parent)

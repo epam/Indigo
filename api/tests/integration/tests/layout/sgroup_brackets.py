@@ -24,11 +24,7 @@ def compare_molfile(name, mol):
     compare_diff(ref_path, "sgroups/" + name + ".mol", mol.molfile())
 
 
-print("*** Loaded brackets stay while their atoms stay ***")
-# The copolymer keeps its brackets though its repeating units get new ones
-mol = load("nested-brackets-from-file.mol")
-compare_molfile("nested-brackets-from-file", mol)
-
+print("*** Loaded brackets are placed anew ***")
 # Indices 3 to 6, atoms 4 to 7 in the file: the second repeating unit and
 # its `*` ends, a crooked chain
 mol = load("brackets-from-file.mol")

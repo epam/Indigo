@@ -1,0 +1,60 @@
+import os
+import sys
+
+sys.path.append(
+    os.path.normpath(
+        os.path.join(os.path.abspath(__file__), "..", "..", "..", "common")
+    )
+)
+from common.util import compare_diff
+from env_indigo import Indigo, joinPathPy
+
+indigo = Indigo()
+indigo.setOption("molfile-saving-skip-date", True)
+indigo.setOption("molfile-saving-mode", "3000")
+
+molecules_path = joinPathPy("molecules/sgroup/", __file__)
+ref_path = joinPathPy("ref/sgroup/", __file__)
+
+
+def path(filename):
+    return os.path.join(molecules_path, filename)
+
+
+def compare_molecule(filename, reference):
+    mol = indigo.loadMoleculeFromFile(path(filename))
+    compare_diff(ref_path, reference, mol.molfile())
+
+
+def compare_query(filename, reference):
+    mol = indigo.loadQueryMoleculeFromFile(path(filename))
+    compare_diff(ref_path, reference, mol.molfile())
+
+
+print("*** Brackets in any position give the pair of a group without any ***")
+# The multiple group and the superatom keep the brackets of the file
+for filename in [
+    "brackets-in-any-position-left-out-v3000.mol",
+    "brackets-in-any-position-v2000.mol",
+    "brackets-in-any-position-v3000.mol",
+]:
+    print(filename)
+    compare_molecule(filename, "brackets-in-any-position.mol")
+    compare_query(filename, "brackets-in-any-position.mol")
+
+print("*** The same from CDXML, with and without bracket graphics ***")
+for filename in [
+    "brackets-in-any-position-left-out.cdxml",
+    "brackets-in-any-position.cdxml",
+]:
+    print(filename)
+    compare_molecule(filename, "brackets-in-any-position-cdxml.mol")
+
+print("*** The same from CML ***")
+for filename in [
+    "brackets-in-any-position-left-out.cml",
+    "brackets-in-any-position.cml",
+]:
+    print(filename)
+    compare_molecule(filename, "brackets-in-any-position-cml.mol")
+    compare_query(filename, "brackets-in-any-position-cml.mol")

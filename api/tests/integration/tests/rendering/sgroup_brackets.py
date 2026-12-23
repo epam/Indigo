@@ -47,7 +47,6 @@ molecules = [
     "formulation-without-brackets.mol",
     "gen-sup-zero-next-to-real.mol",
     "mixture-without-brackets.mol",
-    "nested-brackets-from-file.mol",
     "rgroup-fragment-sru.mol",
     "sru-without-brackets.mol",
     "ticket-nested-copolymer.mol",
@@ -68,18 +67,11 @@ for filename in reactions:
     compare_svg(os.path.splitext(filename)[0], rxn)
 
 print("*** Brackets and labels by the rules of the ticket ***")
-# Variants of the structures above: a subtype or repeat pattern changed, or
-# the brackets Indigo placed on load swapped, turned with the atoms, joined
-# by a third one or reduced to one, which the renderer replaces by a pair
+# Variants of the structures above: a subtype or repeat pattern changed
 variants = [
     "copolymer-alt",
     "copolymer-ran",
     "copolymer-without-subtype",
-    "sru-brackets-horizontal",
-    "sru-brackets-swapped",
-    "sru-one-bracket",
-    "sru-rotated-30",
-    "sru-three-brackets",
     "sru-without-scn",
 ]
 for name in variants:

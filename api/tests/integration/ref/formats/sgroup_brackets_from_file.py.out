@@ -1,0 +1,22 @@
+*** Brackets in any position give the pair of a group without any ***
+brackets-in-any-position-left-out-v3000.mol
+brackets-in-any-position.mol:SUCCEED
+brackets-in-any-position.mol:SUCCEED
+brackets-in-any-position-v2000.mol
+brackets-in-any-position.mol:SUCCEED
+brackets-in-any-position.mol:SUCCEED
+brackets-in-any-position-v3000.mol
+brackets-in-any-position.mol:SUCCEED
+brackets-in-any-position.mol:SUCCEED
+*** The same from CDXML, with and without bracket graphics ***
+brackets-in-any-position-left-out.cdxml
+brackets-in-any-position-cdxml.mol:SUCCEED
+brackets-in-any-position.cdxml
+brackets-in-any-position-cdxml.mol:SUCCEED
+*** The same from CML ***
+brackets-in-any-position-left-out.cml
+brackets-in-any-position-cml.mol:SUCCEED
+brackets-in-any-position-cml.mol:SUCCEED
+brackets-in-any-position.cml
+brackets-in-any-position-cml.mol:SUCCEED
+brackets-in-any-position-cml.mol:SUCCEED

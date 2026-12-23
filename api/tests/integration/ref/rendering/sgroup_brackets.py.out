@@ -20,7 +20,6 @@ sgroups/f14-three-on-one-bond.svg:SUCCEED
 sgroups/formulation-without-brackets.svg:SUCCEED
 sgroups/gen-sup-zero-next-to-real.svg:SUCCEED
 sgroups/mixture-without-brackets.svg:SUCCEED
-sgroups/nested-brackets-from-file.svg:SUCCEED
 sgroups/rgroup-fragment-sru.svg:SUCCEED
 sgroups/sru-without-brackets.svg:SUCCEED
 sgroups/ticket-nested-copolymer.svg:SUCCEED
@@ -33,11 +32,6 @@ sgroups/sru-reaction.svg:SUCCEED
 sgroups/copolymer-alt.svg:SUCCEED
 sgroups/copolymer-ran.svg:SUCCEED
 sgroups/copolymer-without-subtype.svg:SUCCEED
-sgroups/sru-brackets-horizontal.svg:SUCCEED
-sgroups/sru-brackets-swapped.svg:SUCCEED
-sgroups/sru-one-bracket.svg:SUCCEED
-sgroups/sru-rotated-30.svg:SUCCEED
-sgroups/sru-three-brackets.svg:SUCCEED
 sgroups/sru-without-scn.svg:SUCCEED
 sgroups/sru-cxsmiles.svg:SUCCEED
 *** Placed brackets follow the drawn bond and the drawn font ***

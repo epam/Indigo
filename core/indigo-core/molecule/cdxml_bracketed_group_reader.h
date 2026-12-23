@@ -52,7 +52,6 @@ namespace indigo
         std::vector<int> _atoms(const CdxmlBracket& group) const;
         void _addCrossingBonds(SGroup& sgroup, const CdxmlBracket& group) const;
         void _addBrackets(SGroup& sgroup, const CdxmlBracket& group) const;
-        static void _addBracketPlaceholders(SGroup& sgroup);
         void _setProperties(SGroup& sgroup, const CdxmlBracket& group) const;
 
         static bool _isPair(const CdxmlBracketGraphic& graphic);

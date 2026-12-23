@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000" LabelFont="3" CaptionFont="4">
+    <fonttable id="1">
+        <font id="2" charset="utf-8" name="Arial"/>
+        <font id="3" charset="utf-8" name="Times New Roman"/>
+    </fonttable>
+    <colortable>
+        <color r="1" g="1" b="1"/>
+        <color r="0" g="0" b="0"/>
+        <color r="1" g="0" b="0"/>
+        <color r="1" g="1" b="0"/>
+        <color r="0" g="1" b="0"/>
+        <color r="0" g="1" b="1"/>
+        <color r="0" g="0" b="1"/>
+        <color r="1" g="0" b="1"/>
+        <color r="0.5" g="0.5" b="0.5"/>
+    </colortable>
+    <page HeightPages="1" WidthPages="1" BoundingBox="3.500000 340.040009 134.260010 3.679993">
+        <fragment id="4">
+            <n id="5" Element="8" NumHydrogens="1" p="108.110016 336.360016">
+                <t p="108.110016 336.360016" LabelJustification="Left">
+                    <s font="3" size="10" face="96">OH</s>
+                </t>
+            </n>
+            <n id="6" NodeType="GenericNickname" GenericNickname="R" p="81.560005 306.829987">
+                <t p="81.560005 306.829987" LabelJustification="Left">
+                    <s font="3" size="10" face="96">R</s>
+                </t>
+            </n>
+            <n id="7" Element="8" NumHydrogens="0" p="93.860008 269.089996">
+                <t p="93.860008 269.089996" LabelJustification="Left">
+                    <s font="3" size="10" face="96">O</s>
+                </t>
+            </n>
+            <n id="8" p="67.320015 239.559998"/>
+            <n id="9" Element="8" NumHydrogens="0" p="28.480011 247.790024">
+                <t p="28.480011 247.790024" LabelJustification="Left">
+                    <s font="3" size="10" face="96">O</s>
+                </t>
+            </n>
+            <n id="10" p="79.620018 201.820007"/>
+            <n id="11" p="53.080002 172.290009"/>
+            <n id="12" p="65.380013 134.540009"/>
+            <n id="13" p="38.840012 105.019989"/>
+            <n id="14" Element="8" NumHydrogens="0" p="0.000000 113.239990">
+                <t p="0.000000 113.239990" LabelJustification="Left">
+                    <s font="3" size="10" face="96">O</s>
+                </t>
+            </n>
+            <n id="15" Element="8" NumHydrogens="0" p="51.130005 67.269989">
+                <t p="51.130005 67.269989" LabelJustification="Left">
+                    <s font="3" size="10" face="96">O</s>
+                </t>
+            </n>
+            <n id="16" NodeType="GenericNickname" GenericNickname="R" p="24.590012 37.750000">
+                <t p="24.590012 37.750000" LabelJustification="Left">
+                    <s font="3" size="10" face="96">R</s>
+                </t>
+            </n>
+            <n id="17" Element="8" NumHydrogens="1" p="36.889999 -0.000000">
+                <t p="36.889999 -0.000000" LabelJustification="Left">
+                    <s font="3" size="10" face="96">OH</s>
+                </t>
+            </n>
+            <n id="18" Element="7" Charge="1" NumHydrogens="0" p="104.220009 126.320015">
+                <t p="104.220009 126.320015" LabelJustification="Left">
+                    <s font="3" size="10" face="96">N</s>
+                    <s font="3" size="10" face="96">+</s>
+                </t>
+            </n>
+            <n id="19" Element="8" NumHydrogens="0" p="116.510017 88.570007">
+                <t p="116.510017 88.570007" LabelJustification="Left">
+                    <s font="3" size="10" face="96">O</s>
+                </t>
+            </n>
+            <n id="20" Element="8" Charge="-1" NumHydrogens="0" p="130.760010 155.850006">
+                <t p="130.760010 155.850006" LabelJustification="Left">
+                    <s font="3" size="10" face="96">O</s>
+                    <s font="3" size="10" face="96">-</s>
+                </t>
+            </n>
+            <b id="21" B="5" E="6"/>
+            <b id="22" B="6" E="7"/>
+            <b id="23" B="7" E="8"/>
+            <b id="24" B="8" E="9" Order="2"/>
+            <b id="25" B="8" E="10"/>
+            <b id="26" B="10" E="11"/>
+            <b id="27" B="11" E="12"/>
+            <b id="28" B="12" E="13"/>
+            <b id="29" B="13" E="14" Order="2"/>
+            <b id="30" B="13" E="15"/>
+            <b id="31" B="15" E="16"/>
+            <b id="32" B="16" E="17"/>
+            <b id="33" B="12" E="18"/>
+            <b id="34" B="18" E="19" Order="2"/>
+            <b id="35" B="18" E="20"/>
+        </fragment>
+        <graphic id="36" BoundingBox="-7.200000 286.489990 -7.200000 20.350002" GraphicType="Bracket" BracketType="Round"/>
+        <graphic id="37" BoundingBox="146.360001 20.350002 146.360001 286.489990" GraphicType="Bracket" BracketType="Round" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+            <objecttag TagType="String" Name="bracketusage" Value="y">
+                <t p="150.110001 288.690002">
+                    <s font="3" size="7.5" color="0">y</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <graphic id="38" BoundingBox="50.080002 181.290024 50.080002 163.290009" GraphicType="Bracket" BracketType="Round"/>
+        <graphic id="39" BoundingBox="56.080002 163.290009 56.080002 181.290024" GraphicType="Bracket" BracketType="Round" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+            <objecttag TagType="String" Name="bracketusage" Value="n">
+                <t p="59.830002 183.490021">
+                    <s font="3" size="7.5" color="0">n</s>
+                </t>
+            </objecttag>
+        </graphic>
+        <bracketedgroup id="40" BracketedObjectIDs="7 8 9 10 11 12 13 14 15 16 18 19 20" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail" SRULabel="y">
+            <bracketedgroup id="41" BracketedObjectIDs="11" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail" SRULabel="n">
+                <bracketattachment id="42" GraphicID="38">
+                    <crossingbond id="43" BondID="27" InnerAtomID="11"/>
+                </bracketattachment>
+                <bracketattachment id="44" GraphicID="39">
+                    <crossingbond id="45" BondID="26" InnerAtomID="11"/>
+                </bracketattachment>
+            </bracketedgroup>
+            <bracketattachment id="46" GraphicID="36">
+                <crossingbond id="47" BondID="32" InnerAtomID="16"/>
+            </bracketattachment>
+            <bracketattachment id="48" GraphicID="37">
+                <crossingbond id="49" BondID="22" InnerAtomID="7"/>
+            </bracketattachment>
+        </bracketedgroup>
+    </page>
+</CDXML>

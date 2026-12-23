@@ -38,6 +38,8 @@ namespace
     const Vec2f LABEL_FROM_LOWER_END(3.75f, 2.2f);
     const int LABEL_FONT = 3;
     const int LABEL_COLOR = 0;
+    // On the page, where a bond is 30 long
+    const float DISTANCE_TOLERANCE = 0.01f;
 }
 
 CdxmlBracketedGroupWriter::CdxmlBracketedGroupWriter(BaseMolecule& molecule, const std::map<int, int>& atom_ids, const std::map<int, int>& bond_ids,
@@ -224,10 +226,7 @@ void CdxmlBracketedGroupWriter::_writeAttachments(XMLElement& group, const SGrou
         return;
     }
 
-    std::vector<std::vector<int>> crossing_bonds(brackets.size());
-    for (int i = 0; i < sgroup.xbonds.size(); ++i)
-        crossing_bonds[_bracketOf(sgroup.xbonds[i], brackets)].push_back(sgroup.xbonds[i]);
-
+    const std::vector<std::vector<int>> crossing_bonds = _crossingBonds(sgroup, brackets);
     for (size_t i = 0; i < brackets.size(); ++i)
     {
         XMLElement& attachment = _addElement(group, "bracketattachment");
@@ -246,26 +245,44 @@ void CdxmlBracketedGroupWriter::_writeCrossingBond(XMLElement& attachment, const
     crossing_bond.SetAttribute("InnerAtomID", _atom_ids.at(inner_atom));
 }
 
-size_t CdxmlBracketedGroupWriter::_bracketOf(int edge_idx, const std::vector<Bracket>& brackets) const
+std::vector<std::vector<int>> CdxmlBracketedGroupWriter::_crossingBonds(const SGroup& sgroup, const std::vector<Bracket>& brackets) const
+{
+    std::vector<std::vector<int>> crossing_bonds(brackets.size());
+    if (brackets.size() == 2 && sgroup.xbonds.size() == 2)
+    {
+        const int first = sgroup.xbonds[0], second = sgroup.xbonds[1];
+        const float in_order = _distance(first, brackets[0]) + _distance(second, brackets[1]);
+        const float swapped = _distance(second, brackets[0]) + _distance(first, brackets[1]);
+        // On a vertical chain the two are equal, and rounding must not choose
+        const bool swap = swapped < in_order - DISTANCE_TOLERANCE;
+        crossing_bonds[0].push_back(swap ? second : first);
+        crossing_bonds[1].push_back(swap ? first : second);
+        return crossing_bonds;
+    }
+
+    for (int i = 0; i < sgroup.xbonds.size(); ++i)
+    {
+        size_t nearest = 0;
+        for (size_t j = 1; j < brackets.size(); ++j)
+        {
+            if (_distance(sgroup.xbonds[i], brackets[j]) < _distance(sgroup.xbonds[i], brackets[nearest]))
+                nearest = j;
+        }
+        crossing_bonds[nearest].push_back(sgroup.xbonds[i]);
+    }
+    return crossing_bonds;
+}
+
+float CdxmlBracketedGroupWriter::_distance(int edge_idx, const Bracket& bracket) const
 {
     const Edge& edge = _molecule.getEdge(edge_idx);
     const Vec2f begin = _atomOnPage(edge.beg), end = _atomOnPage(edge.end);
-    for (size_t i = 0; i < brackets.size(); ++i)
-    {
-        if (Vec2f::segmentsIntersect(begin, end, brackets[i].line.from, brackets[i].line.to))
-            return i;
-    }
+    if (Vec2f::segmentsIntersect(begin, end, bracket.line.from, bracket.line.to))
+        return 0;
 
     Vec2f middle;
     middle.lineCombin2(begin, 0.5f, end, 0.5f);
-    size_t nearest = 0;
-    for (size_t i = 1; i < brackets.size(); ++i)
-    {
-        if (Vec2f::distPointSegment(middle, brackets[i].line.from, brackets[i].line.to) <
-            Vec2f::distPointSegment(middle, brackets[nearest].line.from, brackets[nearest].line.to))
-            nearest = i;
-    }
-    return nearest;
+    return Vec2f::distPointSegment(middle, bracket.line.from, bracket.line.to);
 }
 
 void CdxmlBracketedGroupWriter::_setUsageAndRepeatPattern(XMLElement& element, const SGroup& sgroup)

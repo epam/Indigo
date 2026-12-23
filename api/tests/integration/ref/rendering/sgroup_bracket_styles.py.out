@@ -10,6 +10,7 @@ sgroups/round-single-atom.svg:SUCCEED
 sgroups/round-superatom.svg:SUCCEED
 *** Curly brackets, from KET ***
 sgroups/curly-generic.svg:SUCCEED
+sgroups/curly-mer.svg:SUCCEED
 sgroups/curly-mixture.svg:SUCCEED
 sgroups/curly-multiple-group.svg:SUCCEED
 sgroups/curly-repeating-unit.svg:SUCCEED

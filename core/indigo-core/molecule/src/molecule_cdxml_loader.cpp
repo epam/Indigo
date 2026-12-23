@@ -25,6 +25,7 @@
 #include <rapidjson/writer.h>
 
 #include "base_cpp/scanner.h"
+#include "layout/sgroup_layout.h"
 #include "molecule/cdxml_bracketed_group_reader.h"
 #include "molecule/cdxml_sgroup_usage.h"
 #include "molecule/elements.h"
@@ -827,8 +828,12 @@ void MoleculeCdxmlLoader::_parseCollections(BaseMolecule& mol)
         }
     }
     expandMultipleGroups();
+    SGroupLayout(mol).placeBracketsAnew();
     for (const auto& fragment_loader : _rgroup_fragment_loaders)
+    {
         fragment_loader->expandMultipleGroups();
+        SGroupLayout(fragment_loader->_loadedMolecule()).placeBracketsAnew();
+    }
 
     for (const auto& kto : ket_text_objects)
         mol.meta().addMetaObject(new SimpleTextObject(kto));
