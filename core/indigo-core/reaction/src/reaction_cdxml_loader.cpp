@@ -340,7 +340,7 @@ void ReactionCdxmlLoader::loadReaction(BaseReaction& rxn)
     }
     loader.expandMultipleGroups();
     for (int i = rxn.begin(); i != rxn.end(); i = rxn.next(i))
-        SGroupLayout(rxn.getBaseMolecule(i)).placeBracketsAnew();
+        SGroupLayout(rxn.getBaseMolecule(i)).replaceUnfitBrackets();
 
     for (const auto& kvp : _cdxml_elements)
     {

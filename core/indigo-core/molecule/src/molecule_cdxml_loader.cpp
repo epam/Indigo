@@ -828,11 +828,11 @@ void MoleculeCdxmlLoader::_parseCollections(BaseMolecule& mol)
         }
     }
     expandMultipleGroups();
-    SGroupLayout(mol).placeBracketsAnew();
+    SGroupLayout(mol).replaceUnfitBrackets();
     for (const auto& fragment_loader : _rgroup_fragment_loaders)
     {
         fragment_loader->expandMultipleGroups();
-        SGroupLayout(fragment_loader->_loadedMolecule()).placeBracketsAnew();
+        SGroupLayout(fragment_loader->_loadedMolecule()).replaceUnfitBrackets();
     }
 
     for (const auto& kto : ket_text_objects)

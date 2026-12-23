@@ -88,12 +88,12 @@
         </molecule>
         <molecule id="sg3" atomRefs="a8" role="SruSgroup" title="m">
             <MBracket type="SQUARE">
-                <MPoint x="0.683" y="-8.583"/>
-                <MPoint x="0.183" y="-7.717"/>
-                <MPoint x="1.049" y="-8.583"/>
-                <MPoint x="1.549" y="-7.717"/>
-                <MPoint x="0.366" y="-7.4"/>
-                <MPoint x="1.366" y="-7.4"/>
+                <MPoint x="0.366" y="-8.6"/>
+                <MPoint x="0.366" y="-7.2"/>
+                <MPoint x="1.366" y="-7.2"/>
+                <MPoint x="1.366" y="-8.6"/>
+                <MPoint x="1.616" y="-7.2"/>
+                <MPoint x="1.616" y="-8.6"/>
             </MBracket>
         </molecule>
         <molecule id="sg4" atomRefs="a13 a14" role="SruSgroup" title="l">
@@ -114,8 +114,8 @@
             <MBracket type="SQUARE">
                 <MPoint x="8.165" y="-2.9"/>
                 <MPoint x="8.165" y="-4.4"/>
-                <MPoint x="6.433" y="-4.4"/>
-                <MPoint x="6.433" y="-2.9"/>
+                <MPoint x="7.299" y="-4.4"/>
+                <MPoint x="7.299" y="-2.9"/>
             </MBracket>
         </molecule>
         <molecule id="sg7" atomRefs="a25 a26" role="MultipleSgroup" title="2" patoms="a25">

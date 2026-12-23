@@ -31,7 +31,7 @@ def compare_query(filename, reference):
     compare_diff(ref_path, reference, mol.molfile())
 
 
-print("*** Brackets in any position give the pair of a group without any ***")
+print("*** Unfit brackets give the pair of a group without any ***")
 # The multiple group and the superatom keep the brackets of the file
 for filename in [
     "brackets-in-any-position-left-out-v3000.mol",
@@ -58,3 +58,13 @@ for filename in [
     print(filename)
     compare_molecule(filename, "brackets-in-any-position-cml.mol")
     compare_query(filename, "brackets-in-any-position-cml.mol")
+
+print("*** Fitting brackets stay ***")
+compare_molecule("brackets-that-fit-v3000.mol", "brackets-that-fit.mol")
+compare_query("brackets-that-fit-v3000.mol", "brackets-that-fit.mol")
+compare_molecule("brackets-that-fit.cml", "brackets-that-fit-cml.mol")
+compare_query("brackets-that-fit.cml", "brackets-that-fit-cml.mol")
+
+print("*** Brackets on a label or inside the nested ones are replaced ***")
+for filename in ["brackets-across-a-label", "brackets-inside-the-nested-ones"]:
+    compare_molecule(filename + "-v3000.mol", filename + ".mol")

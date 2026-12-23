@@ -69,20 +69,33 @@ namespace indigo
         void update();
 
         // Places a pair for every bracketed group with atoms, replacing the brackets it has, and moves no value: for a
-        // structure just loaded, since Ketcher has brackets only along the left and right sides, and for a whole-molecule
-        // move that turned, mirrored or scaled the brackets it carried.
+        // whole-molecule move that turned, mirrored or scaled the brackets it carried.
         void placeBracketsAnew();
+
+        // For a structure just loaded: places a pair for every bracketed group with atoms whose brackets do not fit it, and
+        // moves no value. A pair fits when both brackets are vertical, stand on both sides of the atoms and of the brackets
+        // nested in the group, and cross no label of its atoms.
+        void replaceUnfitBrackets();
 
         // Replaces the brackets of the group with a pair on the left and right sides of the box.
         static void setBrackets(SGroup& sgroup, const Rect2f& box);
 
     private:
-        void _placeBrackets(bool every_group);
+        enum class Placing
+        {
+            NEEDED,
+            UNFIT,
+            ALL
+        };
+
+        void _placeBrackets(Placing placing);
         void _moveValues();
         void _moveValue(DataSGroup& value, const SGroup& reference) const;
 
         static bool _isBracketedWithAtoms(const SGroup& sgroup);
         bool _needsBrackets(int sgroup_idx) const;
+        bool _hasFittingBrackets(const SGroupNesting& nesting, int sgroup_idx) const;
+        bool _crossesLabel(const SGroup& sgroup, int bracket_idx) const;
         bool _hasMoved(const SGroup& sgroup) const;
         bool _hasGainedAtoms(const SGroup& sgroup) const;
         bool _hasLostAtoms(int sgroup_idx) const;
@@ -97,7 +110,9 @@ namespace indigo
         bool _allAtomsAtOnePoint() const;
         Rect2f _bracketsBox(const SGroupNesting& nesting, int sgroup_idx) const;
         Rect2f _atomsBox(const SGroup& sgroup) const;
+        Rect2f _atomBox(int atom) const;
 
+        static bool _isVertical(const SGroup& sgroup, int bracket_idx);
         static std::optional<Rect2f> _spannedByBrackets(const SGroup& sgroup);
         static Rect2f _enlarged(const Rect2f& box, float horizontal, float vertical);
 

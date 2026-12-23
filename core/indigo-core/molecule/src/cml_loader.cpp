@@ -1235,7 +1235,7 @@ void CmlLoader::_loadMoleculeElement(XMLHandle& handle)
             continue;
         _loadSGroupElement(elem, atoms_id, 0);
     }
-    SGroupLayout(*_bmol).placeBracketsAnew();
+    SGroupLayout(*_bmol).replaceUnfitBrackets();
 }
 
 void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::string, int>& atoms_id, int sg_parent)

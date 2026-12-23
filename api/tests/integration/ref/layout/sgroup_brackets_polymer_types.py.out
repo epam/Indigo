@@ -4,7 +4,7 @@ sgroups/polymer-types-without-brackets-v3000.mol:SUCCEED
 sgroups/polymer-types-without-brackets-layout.mol:SUCCEED
 sgroups/polymer-types-without-brackets-layout.mol:SUCCEED
 sgroups/polymer-types-without-brackets-clean2d.mol:SUCCEED
-*** Loaded brackets are placed anew ***
+*** Loaded brackets are kept ***
 sgroups/polymer-types-brackets-from-file.mol:SUCCEED
 *** The brackets of a parent enclose those of its child ***
 sgroups/polymer-types-nested.mol:SUCCEED

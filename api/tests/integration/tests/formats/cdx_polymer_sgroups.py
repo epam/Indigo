@@ -240,8 +240,8 @@ EXPORTED = [
     "sgroup-words-v3000.mol",
     # a repeating unit with round brackets and a copolymer with square ones
     "bracket-styles-v3000.mol",
-    # a repeating unit whose two brackets run the other way round, and one
-    # whose opening bracket does
+    # a repeating unit whose two brackets run the other way round, and a
+    # copolymer whose opening bracket does
     "reversed-brackets-v3000.mol",
     # a repeating unit and a copolymer, each the parent of the other, and a
     # unit whose parent is in that loop
@@ -279,24 +279,18 @@ EXPORTED = [
     "rgroup-fragment-without-parent-ids.ket",
 ]
 
-# A loader places the brackets anew, so the test sets these ones: of the first
-# repeating unit, then of the second
-OWN_BRACKETS = {
-    "reversed-brackets-v3000.mol": [
-        (0.433, 1.0, 0.433, -0.5, 2.165, -0.5, 2.165, 1.0),
-        (3.897, 0.75, 3.897, -0.25, 5.629, 0.75, 5.629, -0.25),
-    ],
-    "crossing-bond-nearer-the-other-bracket-v3000.mol": [
-        (0.0, -0.5, 0.0, 0.5, 2.0, 0.5, 2.0, -0.5),
-    ],
-}
+# One atom of the unit stands outside its brackets, so the loader replaces them
+# and the test sets them again
+BRACKETS_WITHIN_UNIT = "crossing-bond-nearer-the-other-bracket-v3000.mol"
 SQUARE = 0
 
 
 def load_to_export(filename):
     molecule = indigo.loadMoleculeFromFile(os.path.join(root, filename))
-    for index, brackets in enumerate(OWN_BRACKETS.get(filename, [])):
-        molecule.getRepeatingUnit(index).setSGroupBrackets(SQUARE, *brackets)
+    if filename == BRACKETS_WITHIN_UNIT:
+        molecule.getRepeatingUnit(0).setSGroupBrackets(
+            SQUARE, 0.0, -0.5, 0.0, 0.5, 2.0, 0.5, 2.0, -0.5
+        )
     return molecule
 
 

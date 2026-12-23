@@ -68,23 +68,28 @@ float SGroupLayout::labelFontSizeInAngstroms(const LayoutOptions& options)
 
 void SGroupLayout::update()
 {
-    _placeBrackets(false);
+    _placeBrackets(Placing::NEEDED);
     _moveValues();
 }
 
 void SGroupLayout::placeBracketsAnew()
 {
-    _placeBrackets(true);
+    _placeBrackets(Placing::ALL);
 }
 
-void SGroupLayout::_placeBrackets(bool every_group)
+void SGroupLayout::replaceUnfitBrackets()
+{
+    _placeBrackets(Placing::UNFIT);
+}
+
+void SGroupLayout::_placeBrackets(Placing placing)
 {
     MoleculeSGroups& sgroups = _molecule.sgroups;
     std::vector<bool> to_place(sgroups.end(), false);
     bool any_to_place = false;
     for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
     {
-        if (every_group ? _isBracketedWithAtoms(sgroups.getSGroup(i)) : _needsBrackets(i))
+        if (placing == Placing::NEEDED ? _needsBrackets(i) : _isBracketedWithAtoms(sgroups.getSGroup(i)))
         {
             to_place[i] = true;
             any_to_place = true;
@@ -94,8 +99,11 @@ void SGroupLayout::_placeBrackets(bool every_group)
         return;
     const SGroupNesting nesting(_molecule);
     for (int sgroup_idx : nesting.bracketedDeepestFirst())
-        if (to_place[sgroup_idx])
-            setBrackets(sgroups.getSGroup(sgroup_idx), _bracketsBox(nesting, sgroup_idx));
+    {
+        if (!to_place[sgroup_idx] || (placing == Placing::UNFIT && _hasFittingBrackets(nesting, sgroup_idx)))
+            continue;
+        setBrackets(sgroups.getSGroup(sgroup_idx), _bracketsBox(nesting, sgroup_idx));
+    }
 }
 
 void SGroupLayout::_moveValues()
@@ -137,6 +145,41 @@ bool SGroupLayout::_needsBrackets(int sgroup_idx) const
     if (!_isBracketedWithAtoms(sgroup))
         return false;
     return !sgroup.hasBrackets() || _hasMoved(sgroup) || _hasGainedAtoms(sgroup) || _hasLostAtoms(sgroup_idx);
+}
+
+bool SGroupLayout::_hasFittingBrackets(const SGroupNesting& nesting, int sgroup_idx) const
+{
+    const SGroup& sgroup = _molecule.sgroups.getSGroup(sgroup_idx);
+    if (sgroup.brackets.size() != 2 || !sgroup.hasBrackets())
+        return false;
+    for (int i = 0; i < sgroup.brackets.size(); ++i)
+        if (!_isVertical(sgroup, i) || _crossesLabel(sgroup, i))
+            return false;
+
+    const Rect2f pair = *_spannedByBrackets(sgroup);
+    const auto stands_between = [&pair](float left, float right) { return pair.left() < left && right < pair.right(); };
+    for (int atom : sgroup.atoms)
+    {
+        const float x = _position(atom).x;
+        if (!stands_between(x, x))
+            return false;
+    }
+    for (int child_idx : nesting.children(sgroup_idx))
+    {
+        const std::optional<Rect2f> child_brackets = _spannedByBrackets(_molecule.sgroups.getSGroup(child_idx));
+        if (child_brackets.has_value() && !stands_between(child_brackets->left(), child_brackets->right()))
+            return false;
+    }
+    return true;
+}
+
+bool SGroupLayout::_crossesLabel(const SGroup& sgroup, int bracket_idx) const
+{
+    const Rect2f bracket(sgroup.brackets[bracket_idx][0], sgroup.brackets[bracket_idx][1]);
+    return std::any_of(sgroup.atoms.begin(), sgroup.atoms.end(), [this, &bracket](int atom) {
+        const Rect2f label = _atomBox(atom);
+        return label.left() < bracket.right() && bracket.left() < label.right() && label.bottom() < bracket.top() && bracket.bottom() < label.top();
+    });
 }
 
 bool SGroupLayout::_hasMoved(const SGroup& sgroup) const
@@ -251,15 +294,23 @@ Rect2f SGroupLayout::_bracketsBox(const SGroupNesting& nesting, int sgroup_idx) 
 
 Rect2f SGroupLayout::_atomsBox(const SGroup& sgroup) const
 {
-    const auto atom_box = [this](int atom) {
-        Vec2f bottom_left, top_right;
-        _molecule.getAtomBoundingBox(atom, _fontSize, _labelMode, bottom_left, top_right);
-        return Rect2f(bottom_left, top_right);
-    };
-    Rect2f box = atom_box(sgroup.atoms[0]);
+    Rect2f box = _atomBox(sgroup.atoms[0]);
     for (int atom : sgroup.atoms)
-        box.extend(atom_box(atom));
+        box.extend(_atomBox(atom));
     return box;
+}
+
+Rect2f SGroupLayout::_atomBox(int atom) const
+{
+    Vec2f bottom_left, top_right;
+    _molecule.getAtomBoundingBox(atom, _fontSize, _labelMode, bottom_left, top_right);
+    return Rect2f(bottom_left, top_right);
+}
+
+bool SGroupLayout::_isVertical(const SGroup& sgroup, int bracket_idx)
+{
+    const Vec2f* bracket = sgroup.brackets[bracket_idx];
+    return std::abs(bracket[1].x - bracket[0].x) <= EPSILON * std::abs(bracket[1].y - bracket[0].y);
 }
 
 std::optional<Rect2f> SGroupLayout::_spannedByBrackets(const SGroup& sgroup)

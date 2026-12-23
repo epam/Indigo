@@ -1,4 +1,4 @@
-*** Brackets in any position give the pair of a group without any ***
+*** Unfit brackets give the pair of a group without any ***
 brackets-in-any-position-left-out-v3000.mol
 brackets-in-any-position.mol:SUCCEED
 brackets-in-any-position.mol:SUCCEED
@@ -20,3 +20,11 @@ brackets-in-any-position-cml.mol:SUCCEED
 brackets-in-any-position.cml
 brackets-in-any-position-cml.mol:SUCCEED
 brackets-in-any-position-cml.mol:SUCCEED
+*** Fitting brackets stay ***
+brackets-that-fit.mol:SUCCEED
+brackets-that-fit.mol:SUCCEED
+brackets-that-fit-cml.mol:SUCCEED
+brackets-that-fit-cml.mol:SUCCEED
+*** Brackets on a label or inside the nested ones are replaced ***
+brackets-across-a-label.mol:SUCCEED
+brackets-inside-the-nested-ones.mol:SUCCEED

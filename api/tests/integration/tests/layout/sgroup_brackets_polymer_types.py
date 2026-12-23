@@ -47,7 +47,7 @@ mol = load("polymer-types-without-brackets.mol")
 mol.clean2d()
 compare_molfile("polymer-types-without-brackets-clean2d", mol)
 
-print("*** Loaded brackets are placed anew ***")
+print("*** Loaded brackets are kept ***")
 mol = load("polymer-types-brackets-from-file.mol")
 compare_molfile("polymer-types-brackets-from-file", mol)
 

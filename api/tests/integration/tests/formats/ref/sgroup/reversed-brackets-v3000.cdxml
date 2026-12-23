@@ -43,10 +43,10 @@
             </objecttag>
         </graphic>
         <graphic id="22" BoundingBox="116.910004 22.500000 116.910004 -7.500000" GraphicType="Bracket" BracketType="Square"/>
-        <graphic id="23" BoundingBox="168.870010 -7.500000 168.870010 22.500000" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
-            <objecttag TagType="String" Name="bracketusage" Value="n">
+        <graphic id="23" BoundingBox="168.870010 -7.500000 168.870010 22.500000" GraphicType="Bracket" BracketType="Square" BracketUsage="CopolymerRandom" PolymerRepeatPattern="EitherUnknown">
+            <objecttag TagType="String" Name="bracketusage" Value="ran">
                 <t p="172.620010 24.700001">
-                    <s font="3" size="7.5" color="0">n</s>
+                    <s font="3" size="7.5" color="0">ran</s>
                 </t>
             </objecttag>
         </graphic>
@@ -58,7 +58,7 @@
                 <crossingbond id="28" BondID="15" InnerAtomID="7"/>
             </bracketattachment>
         </bracketedgroup>
-        <bracketedgroup id="29" BracketedObjectIDs="10 11" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail" SRULabel="n">
+        <bracketedgroup id="29" BracketedObjectIDs="10 11" BracketUsage="CopolymerRandom" PolymerRepeatPattern="EitherUnknown">
             <bracketattachment id="30" GraphicID="22">
                 <crossingbond id="31" BondID="17" InnerAtomID="10"/>
             </bracketattachment>
