@@ -25,6 +25,7 @@ def compare_svg(name, mol):
 
 print("*** Where an attached data value stands, from a molfile ***")
 molecules = [
+    "data-longer-than-bond",
     "data-on-angled-bond",
     "data-on-bonds-with-positions",
     "data-on-one-atom",

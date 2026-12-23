@@ -1,4 +1,5 @@
 *** Where an attached data value stands, from a molfile ***
+sgroups/data-longer-than-bond.svg:SUCCEED
 sgroups/data-on-angled-bond.svg:SUCCEED
 sgroups/data-on-bonds-with-positions.svg:SUCCEED
 sgroups/data-on-one-atom.svg:SUCCEED

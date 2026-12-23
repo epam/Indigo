@@ -390,17 +390,11 @@ void DataSGroupRenderer::draw(const SGroup& sgroup, const std::optional<Rect2f>&
 
     if (!group.detached)
     {
-        const bool one_bond = group.atoms.size() == 2 && canvas.joinedByBond(group.atoms[0], group.atoms[1]);
-        if (one_bond)
-        {
-            const Vec2f middle = canvas.atomsCentre(group.atoms);
-            item.bbp.set(middle.x - item.bbsz.x / 2, middle.y - item.bbsz.y / 2);
-        }
         // A value of one atom stays beside it: centred on the atom, the atom label would hide it
-        else if (group.atoms.size() > 0)
+        if (!_placeOnBond(item, group.atoms, canvas) && group.atoms.size() > 0)
         {
             const int atom = group.atoms[0];
-            item.bbp.set(canvas.atomBox(atom).right() + canvas.lineWidth() * 2, canvas.atomPosition(atom).y - item.bbsz.y / 2);
+            item.bbp.set(canvas.atomBox(atom).right() + canvas.lineWidth() * GAP_TO_ATOM, canvas.atomPosition(atom).y - item.bbsz.y / 2);
         }
     }
     else if (group.relative)
@@ -413,6 +407,26 @@ void DataSGroupRenderer::draw(const SGroup& sgroup, const std::optional<Rect2f>&
     {
         item.bbp = canvas.toDrawing(group.display_pos.value());
     }
+}
+
+bool DataSGroupRenderer::_placeOnBond(TextItem& value, const Array<int>& atoms, const SGroupCanvas& canvas)
+{
+    if (atoms.size() != 2 || !canvas.joinedByBond(atoms[0], atoms[1]))
+        return false;
+
+    // Centred on a vertical or slanted bond, a longer value touches no atom label but runs over the bonds around
+    if (value.bbsz.length() > Vec2f::dist(canvas.atomPosition(atoms[0]), canvas.atomPosition(atoms[1])))
+        return false;
+
+    const Vec2f middle = canvas.atomsCentre(atoms);
+    const Vec2f half_size(value.bbsz.x / 2, value.bbsz.y / 2);
+    const Rect2f box(middle - half_size, middle + half_size);
+    const float gap = canvas.lineWidth() * GAP_TO_ATOM;
+    if (box.distanceTo(canvas.atomBox(atoms[0])) < gap || box.distanceTo(canvas.atomBox(atoms[1])) < gap)
+        return false;
+
+    value.bbp = box.leftBottom();
+    return true;
 }
 
 std::optional<Rect2f> DataSGroupRenderer::frameForChildren(const SGroup&, const std::optional<Rect2f>&, const SGroupCanvas&) const

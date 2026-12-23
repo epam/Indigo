@@ -193,6 +193,12 @@ namespace indigo
     public:
         void draw(const SGroup& sgroup, const std::optional<Rect2f>& frame, SGroupCanvas& canvas) const override;
         std::optional<Rect2f> frameForChildren(const SGroup& sgroup, const std::optional<Rect2f>& frame, const SGroupCanvas& canvas) const override;
+
+    private:
+        // In line widths
+        static constexpr float GAP_TO_ATOM = 2.0f;
+
+        static bool _placeOnBond(TextItem& value, const Array<int>& atoms, const SGroupCanvas& canvas);
     };
 } // namespace indigo
 

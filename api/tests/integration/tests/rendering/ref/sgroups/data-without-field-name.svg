@@ -84,11 +84,11 @@
 <g transform="translate(21.7, 4.4)">
 <path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0.218008 -0.0000195241 L 0.781992 -0.0000195241 " transform="matrix(100, 0, 0, 100, 58.500009, 21.18164)"/>
 <g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
-<use xlink:href="#glyph-0-1" x="75.726562" y="31.183594"/>
-<use xlink:href="#glyph-0-2" x="89.273231" y="31.183594"/>
-<use xlink:href="#glyph-0-3" x="104.233234" y="31.183594"/>
-<use xlink:href="#glyph-0-4" x="111.113235" y="31.183594"/>
-<use xlink:href="#glyph-0-5" x="127.593238" y="31.183594"/>
+<use xlink:href="#glyph-0-1" x="75.964844" y="31.183594"/>
+<use xlink:href="#glyph-0-2" x="89.511513" y="31.183594"/>
+<use xlink:href="#glyph-0-3" x="104.471515" y="31.183594"/>
+<use xlink:href="#glyph-0-4" x="111.351516" y="31.183594"/>
+<use xlink:href="#glyph-0-5" x="127.831519" y="31.183594"/>
 </g>
 </g>
 </g>
