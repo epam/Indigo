@@ -25,6 +25,8 @@ brackets-that-fit.mol:SUCCEED
 brackets-that-fit.mol:SUCCEED
 brackets-that-fit-cml.mol:SUCCEED
 brackets-that-fit-cml.mol:SUCCEED
-*** Brackets on a label or inside the nested ones are replaced ***
+*** Brackets that do not fit their group are replaced ***
+brackets-above-and-below-the-atoms.mol:SUCCEED
 brackets-across-a-label.mol:SUCCEED
 brackets-inside-the-nested-ones.mol:SUCCEED
+3227-copolymer.mol:SUCCEED

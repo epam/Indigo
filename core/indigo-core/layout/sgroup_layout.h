@@ -21,6 +21,7 @@
 
 #include <map>
 #include <optional>
+#include <set>
 #include <vector>
 
 #include "layout/metalayout.h"
@@ -39,10 +40,10 @@ namespace indigo
     class SGroup;
     class SGroupNesting;
 
-    // Keeps what is drawn on S-groups in place when the atoms move. Two vertical brackets stand around a group: a margin
-    // outside the boxes of its atom labels, a space outside the brackets of the groups nested in it, whichever reaches
-    // further. The value of a data S-group moves the way its atoms moved, or, for an absolute value of a group without
-    // atoms, the way the atoms of its parent moved.
+    // Keeps what is drawn on S-groups in place when the atoms move. The two vertical brackets it places stand a margin
+    // outside the boxes of the atom labels of the group and a space outside the brackets of the groups nested in it,
+    // whichever reaches further. The value of a data S-group moves the way its atoms moved, or, for an absolute value of
+    // a group without atoms, the way the atoms of its parent moved.
     class DLLEXPORT SGroupLayout
     {
     public:
@@ -54,8 +55,8 @@ namespace indigo
         static constexpr float DEFAULT_FONT_SIZE =
             LayoutOptions::DEFAULT_FONT_SIZE_PX / LayoutOptions::DEFAULT_BOND_LENGTH_PX * LayoutOptions::DEFAULT_BOND_LENGTH;
 
-        // Measures by the mean length of the bonds at the moment the brackets are placed, and by labels of the default size at
-        // that length: the scale the renderer draws the structure in
+        // Measures by the mean length of the bonds at the moment the brackets are placed, the copies in multiple groups left
+        // out, and by labels of the default size at that length
         explicit SGroupLayout(BaseMolecule& molecule);
         // font_size and bond_length are in the units of the coordinates of the molecule
         SGroupLayout(BaseMolecule& molecule, float font_size, LABEL_MODE label_mode = LABEL_MODE_TERMINAL_HETERO,
@@ -72,9 +73,9 @@ namespace indigo
         // whole-molecule move that turned, mirrored or scaled the brackets it carried.
         void placeBracketsAnew();
 
-        // For a structure just loaded: places a pair for every bracketed group with atoms whose brackets do not fit it, and
-        // moves no value. A pair fits when both brackets are vertical, stand on both sides of the atoms and of the brackets
-        // nested in the group, and cross no label of its atoms.
+        // For a structure just loaded: places a pair for every bracketed group with atoms that has no brackets or whose
+        // brackets do not fit it, and moves no value. A pair fits when both brackets are vertical, stand at the height of the
+        // atoms, one on each side of them and of the brackets nested in the group, and cross no label of its atoms.
         void replaceUnfitBrackets();
 
         // Replaces the brackets of the group with a pair on the left and right sides of the box.
@@ -95,13 +96,12 @@ namespace indigo
         static bool _isBracketedWithAtoms(const SGroup& sgroup);
         bool _needsBrackets(int sgroup_idx) const;
         bool _hasFittingBrackets(const SGroupNesting& nesting, int sgroup_idx) const;
-        bool _crossesLabel(const SGroup& sgroup, int bracket_idx) const;
         bool _hasMoved(const SGroup& sgroup) const;
         bool _hasGainedAtoms(const SGroup& sgroup) const;
         bool _hasLostAtoms(int sgroup_idx) const;
         static bool _standApart(const Vec2f& first, const Vec2f& second);
-        void _scaleByBonds();
         float _meanBondLength() const;
+        std::set<int> _copiesInMultipleGroups() const;
         Vec2f _position(int atom) const;
         std::optional<Vec2f> _initialPosition(int atom) const;
 
@@ -125,7 +125,7 @@ namespace indigo
         float _fontSize;
         LABEL_MODE _labelMode;
         float _bondLength;
-        bool _scaledByBonds = false;
+        bool _measuresByBonds = false;
     };
 } // namespace indigo
 

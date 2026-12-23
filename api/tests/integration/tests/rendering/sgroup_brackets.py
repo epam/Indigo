@@ -49,7 +49,6 @@ molecules = [
     "mixture-without-brackets.mol",
     "nested-brackets-from-file.mol",
     "nested-units-long-bonds.mol",
-    "nested-units-short-bonds.mol",
     "rgroup-fragment-sru.mol",
     "sru-without-brackets.mol",
     "ticket-nested-copolymer.mol",

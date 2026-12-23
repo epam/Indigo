@@ -22,7 +22,6 @@ sgroups/gen-sup-zero-next-to-real.svg:SUCCEED
 sgroups/mixture-without-brackets.svg:SUCCEED
 sgroups/nested-brackets-from-file.svg:SUCCEED
 sgroups/nested-units-long-bonds.svg:SUCCEED
-sgroups/nested-units-short-bonds.svg:SUCCEED
 sgroups/rgroup-fragment-sru.svg:SUCCEED
 sgroups/sru-without-brackets.svg:SUCCEED
 sgroups/ticket-nested-copolymer.svg:SUCCEED

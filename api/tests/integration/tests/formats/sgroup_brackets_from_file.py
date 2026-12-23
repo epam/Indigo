@@ -65,6 +65,12 @@ compare_query("brackets-that-fit-v3000.mol", "brackets-that-fit.mol")
 compare_molecule("brackets-that-fit.cml", "brackets-that-fit-cml.mol")
 compare_query("brackets-that-fit.cml", "brackets-that-fit-cml.mol")
 
-print("*** Brackets on a label or inside the nested ones are replaced ***")
-for filename in ["brackets-across-a-label", "brackets-inside-the-nested-ones"]:
+print("*** Brackets that do not fit their group are replaced ***")
+for filename in [
+    "brackets-above-and-below-the-atoms",
+    "brackets-across-a-label",
+    "brackets-inside-the-nested-ones",
+]:
     compare_molecule(filename + "-v3000.mol", filename + ".mol")
+# The new pair of the left unit reaches past the left bracket of the copolymer
+compare_molecule("../3227-copolymer.mol", "3227-copolymer.mol")
