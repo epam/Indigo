@@ -4,8 +4,8 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found, delocalised and localised, and how a delocalised chain is drawn. The
-     API and the picture of a part of a ring are not covered yet. -->
+<!-- STUB: covers how pi systems are found, delocalised and localised, and how a delocalised system is
+     drawn. The API is not covered yet. -->
 
 ## Problem
 
@@ -132,9 +132,12 @@ A delocalised system elsewhere in Indigo:
   drawn with an arc: the second line of a double bond along the whole chain on its concave side, ending where a
   double bond's would, its corners rounded from the middle of one bond to the middle of the next, and its bonds
   as single lines (`core/render2d/src/render_internal_render.cpp#MoleculeRenderInternal::_delocalisedArc`). A
-  chain that bends both ways or hardly bends keeps the second lines of its aromatic bonds, a whole ring keeps
-  its circle, and a part of a ring keeps the second lines of its bonds. The arc is highlighted when every bond
-  of the chain is, and the charge and the radical of the group stay clear of it.
+  chain that lies wholly in one ring gets instead the part of the circle the whole aromatic ring would get, over
+  its own bonds (`core/render2d/src/render_internal_render.cpp#MoleculeRenderInternal::_drawRingBondArc`); a
+  chain only partly in a ring is drawn as a chain. A chain that bends both ways or hardly bends keeps the second
+  lines of its aromatic bonds, and a whole ring keeps its circle. The arc of a chain is highlighted when every
+  bond of the chain is, the circle of a ring part bond by bond as a ring's, and the charge and the radical of the
+  group stay clear of both.
 
 ## Guarantees
 

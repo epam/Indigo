@@ -1113,6 +1113,23 @@ bool MoleculeRenderInternal::_ringHasSelfIntersections(const Ring& ring)
     return false;
 }
 
+int MoleculeRenderInternal::_ringHolding(const std::vector<int>& bonds)
+{
+    for (int ring_idx = 0; ring_idx < _data.rings.size(); ring_idx++)
+    {
+        const Ring& ring = _data.rings[ring_idx];
+        const auto isRingBond = [this, &ring](int bond_idx) {
+            for (int k = 0; k < ring.bondEnds.size(); k++)
+                if (_be(ring.bondEnds[k]).bid == bond_idx)
+                    return true;
+            return false;
+        };
+        if (std::all_of(bonds.begin(), bonds.end(), isRingBond))
+            return ring_idx;
+    }
+    return -1;
+}
+
 void MoleculeRenderInternal::_findDelocalisedChains()
 {
     if (_mol->isQueryMolecule())
@@ -1121,8 +1138,10 @@ void MoleculeRenderInternal::_findDelocalisedChains()
     for (const MoleculeDelocalizer::AromaticSystem& system : MoleculeDelocalizer::delocalizedSystems(_mol->asMolecule()))
     {
         DelocalisedChain chain = chainOf(*_mol, system);
-        if (chain.atoms.empty() || std::any_of(chain.bonds.begin(), chain.bonds.end(), [this](int bond_idx) { return _bd(bond_idx).inRing; }))
+        if (chain.atoms.empty())
             continue;
+        if (std::any_of(chain.bonds.begin(), chain.bonds.end(), [this](int bond_idx) { return _bd(bond_idx).inRing; }))
+            chain.ring = _ringHolding(chain.bonds);
 
         std::vector<Vec2f> points;
         for (int atom_idx : chain.atoms)

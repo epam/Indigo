@@ -380,6 +380,7 @@ namespace indigo
     {
         std::vector<int> atoms;
         std::vector<int> bonds;
+        int ring = -1; // in MoleculeRenderData::rings, the ring the chain is a part of, or -1
     };
 
     // A piece of a path: a cubic Bezier curve from where the path stands to `end`.

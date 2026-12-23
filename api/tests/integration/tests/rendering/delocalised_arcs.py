@@ -1,7 +1,8 @@
 """
 A delocalised pi system that is a chain bending one way is drawn with an arc:
 the second line of a double bond along the whole chain on its concave side,
-its bonds as single lines. A chain that bends both ways or hardly bends keeps
+its bonds as single lines. A part of a ring gets the part of the circle that
+the whole ring would get. A chain that bends both ways or hardly bends keeps
 the second lines of its aromatic bonds, and a whole ring keeps its circle.
 
 Every picture is compared as SVG, a grid with the name of each case under it.
@@ -108,8 +109,18 @@ compare("arcs", as_drawn(("allyl", "amidinate", "pentadienyl")))
 print("*** Chains that bend both ways or hardly bend keep their bonds ***")
 compare("no-arc", as_drawn(("pentadienyl-zigzag", "allyl-almost-straight")))
 
-print("*** A ring and a part of a ring ***")
-compare("rings", as_drawn(("cyclopentadienyl", "cyclohexadienyl")))
+print("*** A ring and parts of rings ***")
+RINGS = (
+    "cyclopentadienyl",
+    "cyclopentenyl",
+    "cyclohexenyl",
+    "cyclohexadienyl",
+    "cycloheptadienyl",
+)
+compare("rings", as_drawn(RINGS))
+
+print("*** A chain only partly in a ring is drawn as a chain ***")
+compare("partly-in-a-ring", as_drawn(("methylenecyclopentenyl",)))
 
 print("*** The arc on the concave side, whatever the direction ***")
 compare(
@@ -121,11 +132,14 @@ compare(
     len(DIRECTIONS) // 2,
 )
 
-print("*** Highlighted with all of its bonds ***")
+print(
+    "*** Highlighted: a chain with all of its bonds, a ring part by bond ***"
+)
 compare(
     "highlighted",
     [
         ("allyl-all-bonds", highlighted("allyl")),
         ("allyl-one-bond", highlighted("allyl", 1)),
+        ("cyclohexadienyl-one-bond", highlighted("cyclohexadienyl", 1)),
     ],
 )
