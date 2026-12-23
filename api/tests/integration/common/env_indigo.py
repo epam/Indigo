@@ -5,7 +5,7 @@ import os
 import shutil
 import sys
 import threading
-from math import sqrt
+from math import cos, radians, sin, sqrt
 
 from util import REPO_ROOT, getPlatform, isIronPython, isJython
 
@@ -202,6 +202,23 @@ def relativePath(args):
 
 def dist_vec(a, b):
     return sqrt(sum((a - b) ** 2 for a, b in zip(a, b)))
+
+
+def turnMolecule(molecule, degrees, decimals):
+    """Turns the atoms of `molecule` counterclockwise about the origin and
+    returns it. The coordinates are rounded to `decimals`, so the sine and
+    cosine of every runtime give the same picture."""
+    angle = radians(degrees)
+    cos_angle, sin_angle = cos(angle), sin(angle)
+    for atom in molecule.iterateAtoms():
+        xyz = atom.xyz()
+        x, y = float(xyz[0]), float(xyz[1])
+        atom.setXYZ(
+            round(cos_angle * x - sin_angle * y, decimals),
+            round(sin_angle * x + cos_angle * y, decimals),
+            float(xyz[2]),
+        )
+    return molecule
 
 
 def moleculeLayoutDiff(

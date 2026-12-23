@@ -107,6 +107,60 @@ namespace
         }
     }
 
+    // The chords each piece of a path is cut into as an obstacle.
+    constexpr int PATH_OBSTACLE_CHORDS_PER_PIECE = 8;
+
+    Vec2f pointOnPiece(const Vec2f& start, const CubicPiece& piece, float t)
+    {
+        const float u = 1 - t;
+        Vec2f point;
+        point.lineCombin2(start, u * u * u, piece.control1, 3 * u * u * t);
+        point.addScaled(piece.control2, 3 * u * t * t);
+        point.addScaled(piece.end, t * t * t);
+        return point;
+    }
+
+    void addOutlineOfPath(std::vector<std::vector<Vec2f>>& outlines, const Vec2f& start, const std::vector<CubicPiece>& pieces, float half_width, float margin)
+    {
+        Vec2f chord_start = start;
+        for (const CubicPiece& piece : pieces)
+        {
+            const Vec2f piece_start = chord_start;
+            for (int k = 1; k <= PATH_OBSTACLE_CHORDS_PER_PIECE; ++k)
+            {
+                const Vec2f chord_end = pointOnPiece(piece_start, piece, static_cast<float>(k) / PATH_OBSTACLE_CHORDS_PER_PIECE);
+                outlines.push_back(outlineOfStroke(chord_start, chord_end, half_width, margin));
+                chord_start = chord_end;
+            }
+        }
+    }
+
+    Vec2f middleOf(const Vec2f& a, const Vec2f& b)
+    {
+        Vec2f middle;
+        middle.lineCombin2(a, 0.5f, b, 0.5f);
+        return middle;
+    }
+
+    CubicPiece straightPiece(const Vec2f& to)
+    {
+        return {to, to, to};
+    }
+
+    // A cubic curve draws the quadratic one pulled by `corner` with its control points two thirds of the way from its
+    // ends to the corner.
+    constexpr float QUADRATIC_CONTROL_SHARE = 2.f / 3;
+
+    // The curve from `from` to `to` that `corner` pulls.
+    CubicPiece roundedPiece(const Vec2f& from, const Vec2f& corner, const Vec2f& to)
+    {
+        CubicPiece piece;
+        piece.control1.lineCombin2(from, 1 - QUADRATIC_CONTROL_SHARE, corner, QUADRATIC_CONTROL_SHARE);
+        piece.control2.lineCombin2(to, 1 - QUADRATIC_CONTROL_SHARE, corner, QUADRATIC_CONTROL_SHARE);
+        piece.end = to;
+        return piece;
+    }
+
     // An index that names no obstacle.
     constexpr size_t NO_OBSTACLE = std::numeric_limits<size_t>::max();
 
@@ -359,6 +413,78 @@ void MoleculeRenderInternal::_renderRings()
     }
 }
 
+void MoleculeRenderInternal::_renderDelocalisedArcs()
+{
+    for (const DelocalisedChain& chain : _data.delocalisedChains)
+    {
+        Vec2f start;
+        std::vector<CubicPiece> pieces;
+        _delocalisedArc(chain, start, pieces);
+        const bool highlighted = std::all_of(chain.bonds.begin(), chain.bonds.end(), [this](int bond_idx) { return _edgeIsHighlighted(bond_idx); });
+        _cw.setSingleSource(CWC_BASE);
+        if (highlighted)
+            _cw.setHighlight();
+        _cw.drawCubicPath(start, pieces);
+        if (highlighted)
+            _cw.resetHighlight();
+    }
+}
+
+void MoleculeRenderInternal::_delocalisedArc(const DelocalisedChain& chain, Vec2f& start, std::vector<CubicPiece>& pieces)
+{
+    // The chain bends one way, so its centre lies on the concave side of every bond.
+    Vec2f centre;
+    for (int atom_idx : chain.atoms)
+        centre.add(_ad(atom_idx).pos);
+    centre.scale(1.f / chain.atoms.size());
+
+    // Where the second line starts, where the lines of each two bonds meet, and where it ends.
+    const float spacing = _doubleBondLineSpacing();
+    std::vector<Vec2f> corners;
+    Vec2f previous_normal;
+    for (size_t k = 0; k < chain.bonds.size(); k++)
+    {
+        const BondDescr& bd = _bd(chain.bonds[k]);
+        const BondEnd& from = _be(bd.getBondEnd(chain.atoms[k]));
+        const BondEnd& to = _be(bd.getBondEnd(chain.atoms[k + 1]));
+        Vec2f to_centre;
+        to_centre.diff(centre, from.p);
+        const bool on_the_right = Vec2f::dot(to_centre, from.lnorm) > 0;
+        Vec2f normal;
+        normal.scaled(from.lnorm, on_the_right ? 1.f : -1.f);
+        Vec2f shift, begin, end;
+        shift.scaled(normal, spacing);
+        _innerLineOfDoubleBond(from, to, shift, on_the_right, begin, end);
+
+        if (k == 0)
+            corners.push_back(begin);
+        else
+        {
+            // The one point `spacing` away from both bonds on their concave side.
+            Vec2f corner(normal);
+            corner.add(previous_normal);
+            corner.scale(spacing / (1 + Vec2f::dot(normal, previous_normal)));
+            corner.add(_ad(chain.atoms[k]).pos);
+            corners.push_back(corner);
+        }
+        if (k + 1 == chain.bonds.size())
+            corners.push_back(end);
+        previous_normal = normal;
+    }
+
+    start = corners.front();
+    pieces.clear();
+    Vec2f from_middle = middleOf(corners[0], corners[1]);
+    pieces.push_back(straightPiece(from_middle));
+    for (size_t k = 1; k + 1 < corners.size(); k++)
+    {
+        const Vec2f to_middle = middleOf(corners[k], corners[k + 1]);
+        pieces.push_back(roundedPiece(from_middle, corners[k], to_middle));
+        from_middle = to_middle;
+    }
+    pieces.push_back(straightPiece(corners.back()));
+}
+
 void MoleculeRenderInternal::_renderBonds()
 {
     for (int i = _mol->edgeBegin(); i < _mol->edgeEnd(); i = _mol->edgeNext(i))
@@ -478,6 +604,14 @@ void MoleculeRenderInternal::_prepareAttachmentGroupLabels()
         const Ring& ring = _data.rings[i];
         if (ring.aromatic)
             addOutlineOfCircle(obstacles, ring.center, AROMATIC_CIRCLE_TO_RING_RADIUS * ring.radius, _settings.bondLineWidth / 2, clearance);
+    }
+    // The arc of each delocalised chain (_renderDelocalisedArcs).
+    for (const DelocalisedChain& chain : _data.delocalisedChains)
+    {
+        Vec2f start;
+        std::vector<CubicPiece> pieces;
+        _delocalisedArc(chain, start, pieces);
+        addOutlineOfPath(obstacles, start, pieces, _settings.bondLineWidth / 2, clearance);
     }
     // Every label item drawn so far - atom labels and their charges, indices, S-group labels. Their boxes already
     // carry that margin (_extendRenderItems); the box an atom keeps of them goes stale when a label is reversed.

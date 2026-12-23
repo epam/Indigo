@@ -4,8 +4,8 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found, delocalised and localised. The API and the picture are not
-     implemented yet. -->
+<!-- STUB: covers how pi systems are found, delocalised and localised, and how a delocalised chain is drawn. The
+     API and the picture of a part of a ring are not covered yet. -->
 
 ## Problem
 
@@ -17,6 +17,10 @@ atom, whether it can take part.
 ## Interface
 
 None outside the core yet: delocalisation, localisation and the pi systems they work on are not public.
+
+Inside the core, `MoleculeDelocalizer::delocalizedSystems`
+(`core/indigo-core/molecule/molecule_delocalizer.h#delocalizedSystems`) lists the systems localisation works on
+when nothing is selected; the renderer draws them from it.
 
 ## Expected behaviour
 
@@ -121,6 +125,16 @@ Localisation, over a selection of atoms in the same way:
   gets a Kekule structure.
 
 The result is the number of pi systems localised.
+
+A delocalised system elsewhere in Indigo:
+
+- WHEN a delocalised system is a chain that bends one way at every atom, each bond angle under 165° THEN it is
+  drawn with an arc: the second line of a double bond along the whole chain on its concave side, ending where a
+  double bond's would, its corners rounded from the middle of one bond to the middle of the next, and its bonds
+  as single lines (`core/render2d/src/render_internal_render.cpp#MoleculeRenderInternal::_delocalisedArc`). A
+  chain that bends both ways or hardly bends keeps the second lines of its aromatic bonds, a whole ring keeps
+  its circle, and a part of a ring keeps the second lines of its bonds. The arc is highlighted when every bond
+  of the chain is, and the charge and the radical of the group stay clear of it.
 
 ## Guarantees
 

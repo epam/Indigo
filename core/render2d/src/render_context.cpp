@@ -845,6 +845,18 @@ void RenderContext::drawArc(const Vec2f& center, const float r, const float a0, 
     cairoCheckStatus();
 }
 
+void RenderContext::drawCubicPath(const Vec2f& start, const std::vector<CubicPiece>& pieces)
+{
+    cairo_new_path(_cr);
+    moveTo(start);
+    for (const CubicPiece& piece : pieces)
+        cairo_curve_to(_cr, piece.control1.x, piece.control1.y, piece.control2.x, piece.control2.y, piece.end.x, piece.end.y);
+    checkPathNonEmpty();
+    bbIncludePath(true);
+    cairo_stroke(_cr);
+    cairoCheckStatus();
+}
+
 void RenderContext::arc(cairo_t* cr, double xc, double yc, double radius, double angle1, double angle2)
 {
 #ifdef __EMSCRIPTEN__

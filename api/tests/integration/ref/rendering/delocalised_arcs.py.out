@@ -1,0 +1,10 @@
+*** Chains that bend one way get an arc ***
+arcs.svg:SUCCEED
+*** Chains that bend both ways or hardly bend keep their bonds ***
+no-arc.svg:SUCCEED
+*** A ring and a part of a ring ***
+rings.svg:SUCCEED
+*** The arc on the concave side, whatever the direction ***
+directions.svg:SUCCEED
+*** Highlighted with all of its bonds ***
+highlighted.svg:SUCCEED
