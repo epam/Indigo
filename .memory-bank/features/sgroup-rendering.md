@@ -99,9 +99,10 @@ coordinates.
 - A bond length is the unit of the drawing, the one the font size and the line width are given in. It is the
   average bond of the input unless the renderer stretches the bonds (a very long atom label, input bonds longer
   than 2.5); there hooks, offsets and margins keep their size and do not grow with the bonds.
-- Brackets placed on load are drawn as stored. A loader places them in molecule units at the default font, so at a
-  bond length other than 1.0 or another `render-font-size` they differ from the pair the renderer places for the same
-  structure read from CXSMILES.
+- Brackets placed on load are drawn as stored. A loader measures them by the mean bond length of the molecule at the
+  default font, so they can differ from the pair the renderer places for the same structure read without brackets: with
+  another `render-font-size` or `render-label-mode`, without bonds, with a multiple group or a contracted superatom,
+  where the renderer stretches the bonds, and in a reaction, which is drawn at one scale.
 - Nothing keeps a label clear of the bracket of a neighbouring group, or a bracket clear of a label standing
   within its margin.
 - A multiple group whose file has fewer than two real brackets gets the renderer's own pair, three line widths

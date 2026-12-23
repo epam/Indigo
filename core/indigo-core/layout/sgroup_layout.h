@@ -39,6 +39,7 @@ namespace indigo
     class DataSGroup;
     class SGroup;
     class SGroupNesting;
+    class Superatom;
 
     // Keeps what is drawn on S-groups in place when the atoms move. The two vertical brackets it places stand a margin
     // outside the boxes of the atom labels of the group and a space outside the brackets of the groups nested in it,
@@ -75,7 +76,8 @@ namespace indigo
 
         // For a structure just loaded: places a pair for every bracketed group with atoms that has no brackets or whose
         // brackets do not fit it, and moves no value. A pair fits when both brackets are vertical, stand at the height of the
-        // atoms, one on each side of them and of the brackets nested in the group, and cross no label of its atoms.
+        // atoms, one on each side of them and of the brackets nested in the group, and cross no label of its atoms. The atoms
+        // of a contracted superatom count as one point, where a picture shows its label.
         void replaceUnfitBrackets();
 
         // Replaces the brackets of the group with a pair on the left and right sides of the box.
@@ -95,13 +97,16 @@ namespace indigo
 
         static bool _isBracketedWithAtoms(const SGroup& sgroup);
         bool _needsBrackets(int sgroup_idx) const;
-        bool _hasFittingBrackets(const SGroupNesting& nesting, int sgroup_idx) const;
+        bool _hasFittingBrackets(const SGroupNesting& nesting, const std::map<int, int>& contracted, int sgroup_idx) const;
         bool _hasMoved(const SGroup& sgroup) const;
         bool _hasGainedAtoms(const SGroup& sgroup) const;
         bool _hasLostAtoms(int sgroup_idx) const;
         static bool _standApart(const Vec2f& first, const Vec2f& second);
         float _meanBondLength() const;
         std::set<int> _copiesInMultipleGroups() const;
+        std::map<int, int> _contractedSuperatomsByAtom() const;
+        std::map<int, Vec2f> _labelPositionsByAtom(const SGroup& sgroup, const std::map<int, int>& contracted) const;
+        Vec2f _labelPosition(const Superatom& superatom) const;
         Vec2f _position(int atom) const;
         std::optional<Vec2f> _initialPosition(int atom) const;
 

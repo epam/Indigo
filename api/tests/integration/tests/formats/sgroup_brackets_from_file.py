@@ -74,3 +74,17 @@ for filename in [
     compare_molecule(filename + "-v3000.mol", filename + ".mol")
 # The new pair of the left unit reaches past the left bracket of the copolymer
 compare_molecule("../3227-copolymer.mol", "3227-copolymer.mol")
+
+print("*** An abbreviation counts as its label unless it is expanded ***")
+compare_molecule(
+    "brackets-around-abbreviations-v3000.mol",
+    "brackets-around-abbreviations.mol",
+)
+compare_query(
+    "brackets-around-abbreviations-v3000.mol",
+    "brackets-around-abbreviations.mol",
+)
+compare_molecule(
+    "brackets-around-an-abbreviation.cdxml",
+    "brackets-around-an-abbreviation.mol",
+)

@@ -30,3 +30,7 @@ brackets-above-and-below-the-atoms.mol:SUCCEED
 brackets-across-a-label.mol:SUCCEED
 brackets-inside-the-nested-ones.mol:SUCCEED
 3227-copolymer.mol:SUCCEED
+*** An abbreviation counts as its label unless it is expanded ***
+brackets-around-abbreviations.mol:SUCCEED
+brackets-around-abbreviations.mol:SUCCEED
+brackets-around-an-abbreviation.mol:SUCCEED

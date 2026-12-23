@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="100">
+            <n id="101" p="100.00 115.00"/>
+            <n id="102" p="125.98 100.00"/>
+            <n id="103" p="151.96 115.00"/>
+            <n id="104" p="177.94 100.00"/>
+            <n id="105" p="151.96 145.00" NodeType="Nickname">
+                <fragment id="500">
+                    <n id="501" p="230.00 175.00"/>
+                    <n id="502" p="255.98 190.00"/>
+                    <n id="503" p="255.98 220.00"/>
+                    <n id="504" p="230.00 235.00"/>
+                    <n id="505" p="204.02 220.00"/>
+                    <n id="506" p="204.02 190.00"/>
+                    <n id="507" p="230.00 145.00" NodeType="ExternalConnectionPoint"/>
+                    <b id="511" B="501" E="502"/>
+                    <b id="512" B="502" E="503" Order="2"/>
+                    <b id="513" B="503" E="504"/>
+                    <b id="514" B="504" E="505" Order="2"/>
+                    <b id="515" B="505" E="506"/>
+                    <b id="516" B="506" E="501" Order="2"/>
+                    <b id="517" B="507" E="501"/>
+                </fragment>
+                <t p="148.00 149.00"><s font="3" size="10" face="96">Ph</s></t>
+            </n>
+            <b id="111" B="101" E="102"/>
+            <b id="112" B="102" E="103"/>
+            <b id="113" B="103" E="104"/>
+            <b id="114" B="103" E="105"/>
+        </fragment>
+        <graphic id="201" BoundingBox="115 158 115 88" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="202" BoundingBox="168 88 168 158" GraphicType="Bracket" BracketType="Square"/>
+        <bracketedgroup id="150" BracketedObjectIDs="102 103 105" BracketUsage="SRU">
+            <bracketattachment id="151" GraphicID="201">
+                <crossingbond id="152" BondID="111" InnerAtomID="102"/>
+            </bracketattachment>
+            <bracketattachment id="153" GraphicID="202">
+                <crossingbond id="154" BondID="113" InnerAtomID="103"/>
+            </bracketattachment>
+        </bracketedgroup>
+    </page>
+</CDXML>

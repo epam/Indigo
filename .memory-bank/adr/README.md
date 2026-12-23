@@ -51,8 +51,10 @@ recorded in a ticket that the code links to.
 - [sgroup-brackets-by-bounding-box.md](./sgroup-brackets-by-bounding-box.md) — polymer S-group brackets
   are placed by the layout, two vertical brackets around the group's bounding box, not through the crossing
   bonds and not by the renderer
-- [loaded-brackets-are-placed-anew.md](./loaded-brackets-are-placed-anew.md) — the loaders replace the brackets a file
-  gives a polymer S-group with the pair of the layout's rule, and keep only their style
+- [loaded-brackets-that-fit-are-kept.md](./loaded-brackets-that-fit-are-kept.md) — the loaders keep the pair a file
+  gives a polymer S-group when it fits the group, and place the pair of the layout's rule otherwise
+- [bracket-margins-by-mean-bond-length.md](./bracket-margins-by-mean-bond-length.md) — outside `layout()` the margins of
+  S-group brackets are measured by the mean bond length of the structure, not by the default one
 - [sgroup-parent-links.md](./sgroup-parent-links.md) — an S-group parent is resolved by one rule;
   KET sets the pool position only; a copy or a removal never leaves a stale link
 - [sgroup-renderers-per-type.md](./sgroup-renderers-per-type.md) — the renderer draws S-groups through one

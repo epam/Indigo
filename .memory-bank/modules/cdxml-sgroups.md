@@ -49,12 +49,12 @@ it.
 | `ReactionCdxmlLoader::loadReaction` | each group of a tree on its own, to the reactant, product, intermediate or agent of the first atom or abbreviation it names itself or of the inner atom of one of its crossing bonds; a nested group in another molecule than its parent gets no parent (`core/indigo-core/reaction/src/reaction_cdxml_loader.cpp#_loadBracketedGroup`) |
 | `MoleculeCdxmlSaver::saveMoleculeFragment` | the saver's copy of the molecule, after `SGroupLayout(*mol).update()` has given brackets to the groups without them; the layout is built only when such a group exists |
 
-The reader calls `SGroupLayout::setBrackets` for a pair graphic, and the loaders replace the brackets it read with
-`SGroupLayout::placeBracketsAnew()` once the multiple groups are repeated
-([layout-sgroup-brackets.md](./layout-sgroup-brackets.md)): since Indigo 1.52 the position of a bracket graphic reaches
-the S-group only when all atoms stand at one point; its style, usage and repeat pattern do as before. The writer takes
-the closing bracket from `SGroupBrackets` and the label text from `SGroupBracketLabel`, both shared with the renderer
-([render-sgroups.md](./render-sgroups.md)).
+The reader calls `SGroupLayout::setBrackets` for a pair graphic, and the loaders replace the brackets that do not fit
+their group with `SGroupLayout::replaceUnfitBrackets()` once the multiple groups are repeated
+([layout-sgroup-brackets.md](./layout-sgroup-brackets.md)), since Indigo 1.52; the style, usage and repeat pattern of a
+bracket graphic reach the S-group either way. The graphics of a generic group are not read, so it always gets a new
+pair. The writer takes the closing bracket from `SGroupBrackets` and the label text from `SGroupBracketLabel`, both
+shared with the renderer ([render-sgroups.md](./render-sgroups.md)).
 
 ## Constraints & traps
 
