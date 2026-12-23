@@ -97,9 +97,16 @@ namespace
         }
     }
 
+    std::vector<bool> everyAtom(Molecule& mol)
+    {
+        return std::vector<bool>(mol.vertexEnd(), true);
+    }
+
     std::vector<bool> selectionMask(Molecule& mol, const Array<int>& selected_atoms)
     {
-        std::vector<bool> is_selected(mol.vertexEnd(), selected_atoms.size() == 0);
+        if (selected_atoms.size() == 0)
+            return everyAtom(mol);
+        std::vector<bool> is_selected(mol.vertexEnd(), false);
         for (int i = 0; i < selected_atoms.size(); i++)
         {
             const int atom_idx = selected_atoms[i];
@@ -216,13 +223,7 @@ namespace
             group.setRadical(plan.radical);
     }
 
-    // Atoms joined by aromatic bonds, with the attachment group that holds all of them, or -1.
-    struct AromaticSystem
-    {
-        std::vector<int> atoms; // ascending
-        std::vector<int> bonds; // ascending
-        int attachment_group = -1;
-    };
+    using AromaticSystem = MoleculeDelocalizer::AromaticSystem;
 
     std::vector<AromaticSystem> findAromaticSystems(Molecule& mol)
     {
@@ -607,6 +608,15 @@ namespace
         group.setCharge(0);
         group.setRadical(0);
     }
+}
+
+std::vector<MoleculeDelocalizer::AromaticSystem> MoleculeDelocalizer::delocalizedSystems(Molecule& mol)
+{
+    std::vector<AromaticSystem> systems = findAromaticSystems(mol);
+    std::vector<AromaticSystem> delocalized;
+    for (size_t system_idx : systemsInTheirOwnGroup(mol, systems, everyAtom(mol)))
+        delocalized.push_back(std::move(systems[system_idx]));
+    return delocalized;
 }
 
 int MoleculeDelocalizer::delocalize(Molecule& mol, const Array<int>& selected_atoms)
