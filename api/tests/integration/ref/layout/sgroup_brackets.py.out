@@ -27,6 +27,11 @@ sgroups/zero-brackets-layout.mol:SUCCEED
 sgroups/zero-brackets-layout.mol:SUCCEED
 sgroups/copolymer-from-ket.mol:SUCCEED
 sgroups/sru-valence-out-of-range.mol:SUCCEED
+*** Brackets by the bond length of the file, then of layout() ***
+sgroups/nested-units-long-bonds.mol:SUCCEED
+sgroups/nested-units-long-bonds-layout.mol:SUCCEED
+sgroups/nested-units-short-bonds.mol:SUCCEED
+sgroups/nested-units-short-bonds-layout.mol:SUCCEED
 *** Zero-length brackets are not written ***
 sgroups/zero-brackets-v3000.mol:SUCCEED
 sgroups/gen-sup-zero-next-to-real-v2000.mol:SUCCEED

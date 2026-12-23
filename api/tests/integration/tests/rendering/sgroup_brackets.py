@@ -47,6 +47,8 @@ molecules = [
     "formulation-without-brackets.mol",
     "gen-sup-zero-next-to-real.mol",
     "mixture-without-brackets.mol",
+    "nested-units-long-bonds.mol",
+    "nested-units-short-bonds.mol",
     "rgroup-fragment-sru.mol",
     "sru-without-brackets.mol",
     "ticket-nested-copolymer.mol",

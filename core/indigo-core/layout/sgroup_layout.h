@@ -54,9 +54,12 @@ namespace indigo
         static constexpr float DEFAULT_FONT_SIZE =
             LayoutOptions::DEFAULT_FONT_SIZE_PX / LayoutOptions::DEFAULT_BOND_LENGTH_PX * LayoutOptions::DEFAULT_BOND_LENGTH;
 
+        // Measures by the mean length of the bonds at construction, those to hydrogens left out, and by labels of the default
+        // size at that length
+        explicit SGroupLayout(BaseMolecule& molecule);
         // font_size and bond_length are in the units of the coordinates of the molecule
-        explicit SGroupLayout(BaseMolecule& molecule, float font_size = DEFAULT_FONT_SIZE, LABEL_MODE label_mode = LABEL_MODE_TERMINAL_HETERO,
-                              float bond_length = LayoutOptions::DEFAULT_BOND_LENGTH);
+        SGroupLayout(BaseMolecule& molecule, float font_size, LABEL_MODE label_mode = LABEL_MODE_TERMINAL_HETERO,
+                     float bond_length = LayoutOptions::DEFAULT_BOND_LENGTH);
         static float labelFontSizeInAngstroms(const LayoutOptions& options);
 
         // Places brackets for the groups that have none, for those whose atoms moved since construction and for those
@@ -84,6 +87,7 @@ namespace indigo
         bool _hasGainedAtoms(const SGroup& sgroup) const;
         bool _hasLostAtoms(int sgroup_idx) const;
         static bool _standApart(const Vec2f& first, const Vec2f& second);
+        float _meanBondLength() const;
         Vec2f _position(int atom) const;
         std::optional<Vec2f> _initialPosition(int atom) const;
 

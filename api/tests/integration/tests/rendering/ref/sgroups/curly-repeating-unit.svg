@@ -62,8 +62,8 @@
 <use xlink:href="#glyph-0-2" x="374.441406" y="21.367187"/>
 <use xlink:href="#glyph-0-3" x="389.481409" y="21.367187"/>
 </g>
-<path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0.840996 0.8 C 0.79959 0.8 0.765996 0.766445 0.765996 0.725 L 0.765996 0.325 C 0.765996 0.283594 0.732442 0.25 0.690996 0.25 C 0.732442 0.25 0.765996 0.216406 0.765996 0.175 L 0.765996 -0.225 C 0.765996 -0.266406 0.79959 -0.3 0.840996 -0.3 " transform="matrix(100, 0, 0, 100, 14.494126, 51.632812)"/>
-<path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 3.489121 -0.3 C 3.530527 -0.3 3.564121 -0.266406 3.564121 -0.225 L 3.564121 0.175 C 3.564121 0.216406 3.597676 0.25 3.639121 0.25 C 3.597676 0.25 3.564121 0.283594 3.564121 0.325 L 3.564121 0.725 C 3.564121 0.766445 3.530527 0.8 3.489121 0.8 " transform="matrix(100, 0, 0, 100, 14.494126, 51.632812)"/>
+<path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0.840996 0.8 C 0.79959 0.8 0.765996 0.766406 0.765996 0.725 L 0.765996 0.325 C 0.765996 0.283594 0.732442 0.25 0.690996 0.25 C 0.732442 0.25 0.765996 0.216406 0.765996 0.175 L 0.765996 -0.225 C 0.765996 -0.266406 0.79959 -0.3 0.840996 -0.3 " transform="matrix(100, 0, 0, 100, 14.494126, 51.632812)"/>
+<path fill="none" stroke-width="0.0333333" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 3.489121 -0.3 C 3.530527 -0.3 3.564121 -0.266406 3.564121 -0.225 L 3.564121 0.175 C 3.564121 0.216406 3.597676 0.25 3.639121 0.25 C 3.597676 0.25 3.564121 0.283594 3.564121 0.325 L 3.564121 0.725 C 3.564121 0.766406 3.530527 0.8 3.489121 0.8 " transform="matrix(100, 0, 0, 100, 14.494126, 51.632812)"/>
 </g>
 </g>
 <g id="compositing-group-3" transform="translate(46.2, 15.3)">

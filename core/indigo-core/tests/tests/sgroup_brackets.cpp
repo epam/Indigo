@@ -317,6 +317,37 @@ TEST_F(IndigoCoreSGroupBracketsTest, Layout_ParentOfTheSameAtoms_StandsAtTheSpac
     expectBrackets(mol.sgroups.getSGroup(copolymer), 0.9f - 0.4f, -0.3f - 0.3f, 2.1f + 0.4f, 0.8f + 0.3f);
 }
 
+TEST_F(IndigoCoreSGroupBracketsTest, Layout_WithoutAFont_MeasuresByTheMeanBondLength)
+{
+    Molecule mol;
+    zigzag(mol, 1);
+    // Bonds 1 and 3 long, the mean is 2
+    mol.setAtomXyz(mol.addAtom(ELEM_C), 0.6f, 0.8f, 0.f);
+    mol.setAtomXyz(mol.addAtom(ELEM_C), 2.4f, -1.6f, 0.f);
+    mol.addBond(0, 1, BOND_SINGLE);
+    mol.addBond(1, 2, BOND_SINGLE);
+    const int unit = addGroup(mol, SGroup::SG_TYPE_SRU, {1});
+
+    SGroupLayout(mol).update();
+
+    expectBrackets(mol.sgroups.getSGroup(unit), 0.6f - 0.2f, 0.8f - 0.6f, 0.6f + 0.2f, 0.8f + 0.6f);
+}
+
+TEST_F(IndigoCoreSGroupBracketsTest, Layout_WithoutBonds_MeasuresByTheDefaultLength)
+{
+    Molecule mol;
+    mol.setAtomXyz(mol.addAtom(ELEM_O), 5.f, 5.f, 0.f);
+    const int component = addGroup(mol, SGroup::SG_TYPE_COM, {0});
+    SGroup& measured = mol.sgroups.getSGroup(component);
+
+    SGroupLayout(mol).update();
+    const Vec2f opening = measured.brackets[0][0], closing = measured.brackets[1][0];
+
+    measured.brackets.clear();
+    SGroupLayout(mol, SGroupLayout::DEFAULT_FONT_SIZE).update();
+    expectBrackets(measured, opening.x, opening.y, closing.x, closing.y);
+}
+
 TEST_F(IndigoCoreSGroupBracketsTest, Layout_Brackets_KeptWhileTheAtomsStay)
 {
     Molecule mol;

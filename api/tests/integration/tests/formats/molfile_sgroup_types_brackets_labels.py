@@ -128,7 +128,7 @@ print("*** Curly brackets ***")
 filename = "bracket-style-values-v2000"
 mol = load(filename)
 mol.getRepeatingUnit(0).setSGroupBrackets(
-    int(CURLY), 1.26, -0.58, 1.26, 0.86, 2.02, 0.86, 2.02, -0.58
+    int(CURLY), 1.14, -0.87, 1.14, 1.29, 2.28, 1.29, 2.28, -0.87
 )
 for mode in BOTH_VERSIONS:
     compare(mol, filename, mode)

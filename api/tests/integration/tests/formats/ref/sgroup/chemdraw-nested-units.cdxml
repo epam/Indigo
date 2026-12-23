@@ -96,18 +96,18 @@
             <b id="34" B="18" E="19" Order="2"/>
             <b id="35" B="18" E="20"/>
         </fragment>
-        <graphic id="36" BoundingBox="-7.200000 286.489990 -7.200000 20.350002" GraphicType="Bracket" BracketType="Round"/>
-        <graphic id="37" BoundingBox="146.360001 20.350002 146.360001 286.489990" GraphicType="Bracket" BracketType="Round" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+        <graphic id="36" BoundingBox="-9.528197 292.116455 -9.528197 14.723527" GraphicType="Bracket" BracketType="Round"/>
+        <graphic id="37" BoundingBox="151.404434 14.723527 151.404434 292.116455" GraphicType="Bracket" BracketType="Round" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
             <objecttag TagType="String" Name="bracketusage" Value="y">
-                <t p="150.110001 288.690002">
+                <t p="155.154434 294.316467">
                     <s font="3" size="7.5" color="0">y</s>
                 </t>
             </objecttag>
         </graphic>
-        <graphic id="38" BoundingBox="50.080002 181.290024 50.080002 163.290009" GraphicType="Bracket" BracketType="Round"/>
-        <graphic id="39" BoundingBox="56.080002 163.290009 56.080002 181.290024" GraphicType="Bracket" BracketType="Round" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+        <graphic id="38" BoundingBox="49.109921 184.200272 49.109921 160.379761" GraphicType="Bracket" BracketType="Round"/>
+        <graphic id="39" BoundingBox="57.050083 160.379761 57.050083 184.200272" GraphicType="Bracket" BracketType="Round" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
             <objecttag TagType="String" Name="bracketusage" Value="n">
-                <t p="59.830002 183.490021">
+                <t p="60.800083 186.400269">
                     <s font="3" size="7.5" color="0">n</s>
                 </t>
             </objecttag>

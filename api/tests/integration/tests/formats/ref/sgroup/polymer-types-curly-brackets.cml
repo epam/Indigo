@@ -79,98 +79,98 @@
         </bondArray>
         <molecule id="sg1" atomRefs="a1" role="SruSgroup" connect="ht">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-0.58"/>
-                <MPoint x="0.76" y="0.86"/>
-                <MPoint x="1.52" y="0.86"/>
-                <MPoint x="1.52" y="-0.58"/>
+                <MPoint x="0.768276" y="-0.56"/>
+                <MPoint x="0.768276" y="0.830345"/>
+                <MPoint x="1.50207" y="0.830345"/>
+                <MPoint x="1.50207" y="-0.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg2" atomRefs="a4">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-2.58"/>
-                <MPoint x="0.76" y="-1.14"/>
-                <MPoint x="1.52" y="-1.14"/>
-                <MPoint x="1.52" y="-2.58"/>
+                <MPoint x="0.768276" y="-2.56"/>
+                <MPoint x="0.768276" y="-1.16966"/>
+                <MPoint x="1.50207" y="-1.16966"/>
+                <MPoint x="1.50207" y="-2.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg3" atomRefs="a7">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-4.58"/>
-                <MPoint x="0.76" y="-3.14"/>
-                <MPoint x="1.52" y="-3.14"/>
-                <MPoint x="1.52" y="-4.58"/>
+                <MPoint x="0.768276" y="-4.56"/>
+                <MPoint x="0.768276" y="-3.16966"/>
+                <MPoint x="1.50207" y="-3.16966"/>
+                <MPoint x="1.50207" y="-4.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg4" atomRefs="a10">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-6.58"/>
-                <MPoint x="0.76" y="-5.14"/>
-                <MPoint x="1.52" y="-5.14"/>
-                <MPoint x="1.52" y="-6.58"/>
+                <MPoint x="0.768276" y="-6.56"/>
+                <MPoint x="0.768276" y="-5.16966"/>
+                <MPoint x="1.50207" y="-5.16966"/>
+                <MPoint x="1.50207" y="-6.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg5" atomRefs="a13">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-8.58"/>
-                <MPoint x="0.76" y="-7.14"/>
-                <MPoint x="1.52" y="-7.14"/>
-                <MPoint x="1.52" y="-8.58"/>
+                <MPoint x="0.768276" y="-8.56"/>
+                <MPoint x="0.768276" y="-7.16966"/>
+                <MPoint x="1.50207" y="-7.16966"/>
+                <MPoint x="1.50207" y="-8.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg6" atomRefs="a16">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-10.58"/>
-                <MPoint x="0.76" y="-9.14"/>
-                <MPoint x="1.52" y="-9.14"/>
-                <MPoint x="1.52" y="-10.58"/>
+                <MPoint x="0.768276" y="-10.56"/>
+                <MPoint x="0.768276" y="-9.16966"/>
+                <MPoint x="1.50207" y="-9.16966"/>
+                <MPoint x="1.50207" y="-10.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg7" atomRefs="a19">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-12.58"/>
-                <MPoint x="0.76" y="-11.14"/>
-                <MPoint x="1.52" y="-11.14"/>
-                <MPoint x="1.52" y="-12.58"/>
+                <MPoint x="0.768276" y="-12.56"/>
+                <MPoint x="0.768276" y="-11.1697"/>
+                <MPoint x="1.50207" y="-11.1697"/>
+                <MPoint x="1.50207" y="-12.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg8" atomRefs="a22">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-14.58"/>
-                <MPoint x="0.76" y="-13.14"/>
-                <MPoint x="1.52" y="-13.14"/>
-                <MPoint x="1.52" y="-14.58"/>
+                <MPoint x="0.768276" y="-14.56"/>
+                <MPoint x="0.768276" y="-13.1697"/>
+                <MPoint x="1.50207" y="-13.1697"/>
+                <MPoint x="1.50207" y="-14.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg9" atomRefs="a25" role="GenericSgroup">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-16.58"/>
-                <MPoint x="0.76" y="-15.14"/>
-                <MPoint x="1.52" y="-15.14"/>
-                <MPoint x="1.52" y="-16.58"/>
+                <MPoint x="0.768276" y="-16.56"/>
+                <MPoint x="0.768276" y="-15.1697"/>
+                <MPoint x="1.50207" y="-15.1697"/>
+                <MPoint x="1.50207" y="-16.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg10" atomRefs="a28">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-18.58"/>
-                <MPoint x="0.76" y="-17.14"/>
-                <MPoint x="1.52" y="-17.14"/>
-                <MPoint x="1.52" y="-18.58"/>
+                <MPoint x="0.768276" y="-18.56"/>
+                <MPoint x="0.768276" y="-17.1697"/>
+                <MPoint x="1.50207" y="-17.1697"/>
+                <MPoint x="1.50207" y="-18.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg11" atomRefs="a31">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-20.58"/>
-                <MPoint x="0.76" y="-19.14"/>
-                <MPoint x="1.52" y="-19.14"/>
-                <MPoint x="1.52" y="-20.58"/>
+                <MPoint x="0.768276" y="-20.56"/>
+                <MPoint x="0.768276" y="-19.1697"/>
+                <MPoint x="1.50207" y="-19.1697"/>
+                <MPoint x="1.50207" y="-20.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg12" atomRefs="a34">
             <MBracket type="SQUARE">
-                <MPoint x="0.76" y="-22.58"/>
-                <MPoint x="0.76" y="-21.14"/>
-                <MPoint x="1.52" y="-21.14"/>
-                <MPoint x="1.52" y="-22.58"/>
+                <MPoint x="0.768276" y="-22.56"/>
+                <MPoint x="0.768276" y="-21.1697"/>
+                <MPoint x="1.50207" y="-21.1697"/>
+                <MPoint x="1.50207" y="-22.56"/>
             </MBracket>
         </molecule>
         <molecule id="sg13" atomRefs="a37 a39" role="MultipleSgroup" title="2" patoms="a37">

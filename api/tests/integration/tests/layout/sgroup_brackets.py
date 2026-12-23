@@ -68,6 +68,13 @@ compare_molfile("copolymer-from-ket", mol)
 mol = load("sru-valence-out-of-range.mol")
 compare_molfile("sru-valence-out-of-range", mol)
 
+print("*** Brackets by the bond length of the file, then of layout() ***")
+for filename in ["nested-units-long-bonds", "nested-units-short-bonds"]:
+    mol = load(filename + ".mol")
+    compare_molfile(filename, mol)
+    mol.layout()
+    compare_molfile(filename + "-layout", mol)
+
 print("*** Zero-length brackets are not written ***")
 indigo.setOption("molfile-saving-mode", "3000")
 compare_molfile("zero-brackets-v3000", load("zero-brackets.mol"))

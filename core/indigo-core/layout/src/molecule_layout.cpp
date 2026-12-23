@@ -293,7 +293,7 @@ BaseMolecule& MoleculeLayout::_getMol(int id)
 void MoleculeLayout::updateSGroups()
 {
     _updateMultipleGroups();
-    SGroupLayout(_molecule, label_font_size, label_mode).update();
+    SGroupLayout(_molecule).update();
 }
 
 void MoleculeLayout::setLabelOptions(const LayoutOptions& options)

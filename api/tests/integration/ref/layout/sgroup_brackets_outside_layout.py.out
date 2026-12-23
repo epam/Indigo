@@ -18,3 +18,10 @@ sgroups/generic-group-from-cxsmiles-unfolded.mol:SUCCEED
 sgroups/generic-group-from-cxsmiles-folded.mol:SUCCEED
 sgroups/generic-group-from-cxsmiles-normalized.mol:SUCCEED
 sgroups/generic-group-from-cxsmiles-aligned.mol:SUCCEED
+*** Brackets are measured by the bond length of the structure ***
+sgroups/nested-units-long-bonds-clean2d.mol:SUCCEED
+sgroups/nested-units-long-bonds-unfolded.mol:SUCCEED
+sgroups/nested-units-long-bonds-unfolded-normalized.mol:SUCCEED
+sgroups/nested-units-long-bonds-unfolded-folded.mol:SUCCEED
+sgroups/nested-units-long-bonds-aligned-shrunk.mol:SUCCEED
+sgroups/sru-cxsmiles-long-bonds.cdxml:SUCCEED
