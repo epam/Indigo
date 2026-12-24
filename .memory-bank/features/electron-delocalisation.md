@@ -19,8 +19,8 @@ atom, whether it can take part.
 `indigoDelocalize(object)` and `indigoLocalize(object)` (`api/c/indigo/indigo.h#indigoDelocalize`) take a
 molecule, a reaction or a submolecule, whose atoms are the selection, and return the number of pi systems
 processed, or -1 with the message in `indigoGetLastError`. A reaction is one structure: an error in one of its
-molecules changes none of them. Any other object gives `Only molecules and reactions can be delocalized` (or
-`localized`).
+molecules changes none of them. A query structure gives `Query structures cannot be delocalized` (or `localized`),
+any other object `Only molecules and reactions can be delocalized` (or `localized`).
 
 The wrappers call the same pair and return the same count: `delocalize()` and `localize()` on the structure object
 of the C++ wrapper and on `IndigoObject` in Python, Java and .NET; an error raises with the Indigo message. The WASM

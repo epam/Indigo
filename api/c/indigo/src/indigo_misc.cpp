@@ -88,36 +88,32 @@ CEXPORT int indigoDearomatize(int object)
 
 namespace
 {
-    // The molecules of a reaction, a pathway included, as one structure.
-    std::vector<Molecule*> moleculesOf(BaseReaction& rxn)
-    {
-        std::vector<Molecule*> molecules;
-        if (rxn.isPathwayReaction())
-        {
-            PathwayReaction& pathway = rxn.asPathwayReaction();
-            for (int i = 0; i < pathway.getMoleculeCount(); i++)
-                molecules.push_back(&pathway.getMolecule(i).asMolecule());
-        }
-        else
-            for (int i = rxn.begin(); i < rxn.end(); i = rxn.next(i))
-                molecules.push_back(&rxn.getBaseMolecule(i).asMolecule());
-        return molecules;
-    }
-
     // Applies one of the operations of MoleculeDelocalizer to a molecule, a submolecule (its atoms are the
-    // selection) or a reaction.
+    // selection) or a reaction, a pathway included, whose molecules are one structure.
     template <typename OnMolecule, typename OnMolecules>
     int applyToStructure(IndigoObject& obj, const char* operation, OnMolecule on_molecule, OnMolecules on_molecules)
     {
+        const auto as_molecule = [operation](BaseMolecule& mol) -> Molecule& {
+            if (mol.isQueryMolecule())
+                throw IndigoError("Query structures cannot be %s", operation);
+            return mol.asMolecule();
+        };
+
         if (obj.type == IndigoObject::SUBMOLECULE)
         {
             IndigoSubmolecule& submol = static_cast<IndigoSubmolecule&>(obj);
-            return on_molecule(submol.getOriginalMolecule().asMolecule(), submol.vertices);
+            return on_molecule(as_molecule(submol.getOriginalMolecule()), submol.vertices);
         }
         if (IndigoBaseMolecule::is(obj))
-            return on_molecule(obj.getMolecule(), Array<int>());
+            return on_molecule(as_molecule(obj.getBaseMolecule()), Array<int>());
         if (IndigoBaseReaction::is(obj))
-            return on_molecules(moleculesOf(obj.getBaseReaction()));
+        {
+            BaseReaction& rxn = obj.getBaseReaction();
+            std::vector<Molecule*> molecules;
+            for (int i = rxn.begin(); i < rxn.end(); i = rxn.next(i))
+                molecules.push_back(&as_molecule(rxn.getBaseMolecule(i)));
+            return on_molecules(molecules);
+        }
         throw IndigoError("Only molecules and reactions can be %s", operation);
     }
 }

@@ -123,4 +123,14 @@ TEST_F(IndigoApiDelocalisationTest, failureReturnsMinusOneWithTheMessage)
     EXPECT_STREQ("core: Only molecules and reactions can be delocalized", indigoGetLastError());
     EXPECT_EQ(-1, indigoLocalize(indigoGetAtom(plain, 0)));
     EXPECT_STREQ("core: Only molecules and reactions can be localized", indigoGetLastError());
+
+    const int query_molecule = indigoLoadQueryMoleculeFromString("C=C");
+    int query_atoms[2] = {0, 1};
+    for (int query : {query_molecule, indigoGetSubmolecule(query_molecule, 2, query_atoms), indigoLoadQueryReactionFromString("C=C>>CC")})
+    {
+        EXPECT_EQ(-1, indigoDelocalize(query));
+        EXPECT_STREQ("core: Query structures cannot be delocalized", indigoGetLastError());
+        EXPECT_EQ(-1, indigoLocalize(query));
+        EXPECT_STREQ("core: Query structures cannot be localized", indigoGetLastError());
+    }
 }
