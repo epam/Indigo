@@ -82,8 +82,6 @@ namespace indigo
 
         PtrArray<Array<int>> _ignorableAAM;
 
-        void _clone(BaseReaction& other, int index, int i, PtrArray<Array<int>>* mol_mappings) override;
-
     private:
         QueryReaction(const QueryReaction&); // no implicit copy
     };
