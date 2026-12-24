@@ -167,4 +167,8 @@ The result is the number of pi systems localised.
   carbons with no arrangement, where the number of placements to try grows exponentially with the ring.
 - The octet of a positively charged atom is counted from its remaining electrons and two for each bond; the
   count is provisional. Only the atoms that take the charge are required to have one.
+- An aromatic bond has no cis-trans configuration, so a double bond of the system loses its own when it is
+  delocalised, and localisation does not put it back: the SMILES of a localised 1-methylallyl anion has none, even
+  when the atoms have coordinates. A KET or a molfile with coordinates is read back with the configuration they show;
+  before saving a SMILES, `standardize()` with `standardize-stereo-from-coordinates` restores it from them.
 - Electronegativity is the Pauling scale; an element without a value comes last.
