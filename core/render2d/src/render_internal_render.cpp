@@ -459,7 +459,7 @@ void MoleculeRenderInternal::_renderDelocalisedArcs()
         _cw.setSingleSource(CWC_BASE);
         if (chain.ring >= 0)
         {
-            // A part of a ring gets the part of the circle a whole aromatic ring would get.
+            // The part of the circle a whole aromatic ring would get.
             for (int k : _bondEndsOfRingPart(chain))
                 _drawRingBondArc(_data.rings[chain.ring], k);
             continue;
@@ -479,12 +479,6 @@ void MoleculeRenderInternal::_renderDelocalisedArcs()
 
 void MoleculeRenderInternal::_delocalisedArc(const DelocalisedChain& chain, Vec2f& start, std::vector<CubicPiece>& pieces)
 {
-    // The chain bends one way, so its centre lies on the concave side of every bond.
-    Vec2f centre;
-    for (int atom_idx : chain.atoms)
-        centre.add(_ad(atom_idx).pos);
-    centre.scale(1.f / chain.atoms.size());
-
     // Where the second line starts, where the lines of each two bonds meet, and where it ends.
     const float spacing = _doubleBondLineSpacing();
     std::vector<Vec2f> corners;
@@ -494,14 +488,11 @@ void MoleculeRenderInternal::_delocalisedArc(const DelocalisedChain& chain, Vec2
         const BondDescr& bd = _bd(chain.bonds[k]);
         const BondEnd& from = _be(bd.getBondEnd(chain.atoms[k]));
         const BondEnd& to = _be(bd.getBondEnd(chain.atoms[k + 1]));
-        Vec2f to_centre;
-        to_centre.diff(centre, from.p);
-        const bool on_the_right = Vec2f::dot(to_centre, from.lnorm) > 0;
         Vec2f normal;
-        normal.scaled(from.lnorm, on_the_right ? 1.f : -1.f);
+        normal.scaled(from.lnorm, chain.concave_on_the_right ? 1.f : -1.f);
         Vec2f shift, begin, end;
         shift.scaled(normal, spacing);
-        _innerLineOfDoubleBond(from, to, shift, on_the_right, begin, end);
+        _innerLineOfDoubleBond(from, to, shift, chain.concave_on_the_right, begin, end);
 
         if (k == 0)
             corners.push_back(begin);

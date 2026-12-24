@@ -132,12 +132,17 @@ A delocalised system elsewhere in Indigo:
   drawn with an arc: the second line of a double bond along the whole chain on its concave side, ending where a
   double bond's would, its corners rounded from the middle of one bond to the middle of the next, and its bonds
   as single lines (`core/render2d/src/render_internal_render.cpp#MoleculeRenderInternal::_delocalisedArc`). A
-  chain that lies wholly in one ring gets instead the part of the circle the whole aromatic ring would get, over
-  its own bonds (`core/render2d/src/render_internal_render.cpp#MoleculeRenderInternal::_drawRingBondArc`); a
-  chain only partly in a ring is drawn as a chain. A chain that bends both ways or hardly bends keeps the second
-  lines of its aromatic bonds, and a whole ring keeps its circle. The arc of a chain is highlighted when every
-  bond of the chain is, the circle of a ring part bond by bond as a ring's, and the charge and the radical of the
-  group stay clear of both.
+  chain that bends both ways or hardly bends keeps the second lines of its aromatic bonds, and a whole ring keeps
+  its circle.
+- WHEN one ring lies on the concave side of every bond of such a chain, and none of them is further from the
+  centre of the ring than 1.3 times its nearest bond, THEN the chain gets instead the part of the circle the whole
+  aromatic ring would get, over its own bonds
+  (`core/render2d/src/render_internal_render.cpp#MoleculeRenderInternal::_drawRingBondArc`). The circle is drawn
+  inside the nearest bond, so in a ring in perspective or a bridged one it would shrink away from the others: there,
+  and when the chain is only partly in a ring, it is drawn as a chain
+  (`core/render2d/src/render_internal.cpp#MoleculeRenderInternal::_ringWithCircleAlong`).
+- The arc of a chain is highlighted when every bond of the chain is, the circle of a ring part bond by bond as a
+  ring's, and the charge and the radical of the group stay clear of both.
 
 ## Guarantees
 

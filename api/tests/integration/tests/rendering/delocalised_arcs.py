@@ -2,8 +2,9 @@
 A delocalised pi system that is a chain bending one way is drawn with an arc:
 the second line of a double bond along the whole chain on its concave side,
 its bonds as single lines. A part of a ring gets the part of the circle that
-the whole ring would get. A chain that bends both ways or hardly bends keeps
-the second lines of its aromatic bonds, and a whole ring keeps its circle.
+the whole ring would get, as long as that runs close to its bonds. A chain
+that bends both ways or hardly bends keeps the second lines of its aromatic
+bonds, and a whole ring keeps its circle.
 
 Every picture is compared as SVG, a grid with the name of each case under it;
 the complexes are compared as PNG too. The fixtures are delocalised structures
@@ -121,6 +122,20 @@ RINGS = (
     "cycloheptadienyl",
 )
 compare("rings", as_drawn(RINGS))
+
+print("*** Parts of rings that are not regular polygons ***")
+# The elongated ring and the ring inside the bridge are close enough to regular
+# ones for their circles; the other chains get the arc of a chain.
+IRREGULAR_RINGS = (
+    "cyclopentenyl-elongated",
+    "methylcyclohexadienyl-perspective",
+    "methylcyclohexenyl-perspective",
+    "bicyclononenyl",
+    "bicyclotetradecenyl-bridge",
+    "cyclodecenyl-inner-corner",
+    "bicyclopentenyl-across-rings",
+)
+compare("irregular-rings", as_drawn(IRREGULAR_RINGS), columns=4)
 
 print("*** A chain only partly in a ring is drawn as a chain ***")
 compare("partly-in-a-ring", as_drawn(("methylenecyclopentenyl",)))

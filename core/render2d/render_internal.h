@@ -97,10 +97,10 @@ namespace indigo
         bool _ringHasSelfIntersections(const Ring& ring);
         void _findRings();
         // The delocalised pi systems drawn with an arc: chains that bend one way at every atom with a bond angle
-        // narrower than the widest one an arc follows. A chain wholly in one ring is drawn with the circle of the ring.
+        // narrower than the widest one an arc follows.
         void _findDelocalisedChains();
-        // The ring whose bonds include all of `bonds`, or -1.
-        int _ringHolding(const std::vector<int>& bonds);
+        // The ring on the concave side of every bond of the chain, when its circle runs close to them all, or -1.
+        int _ringWithCircleAlong(const DelocalisedChain& chain);
         void _prepareLabels();
         void _rotateHalfCenteredBonds();
         bool _isSingleHighlighted(int aid);

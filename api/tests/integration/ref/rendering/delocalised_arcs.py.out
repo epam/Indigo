@@ -4,6 +4,8 @@ arcs.svg:SUCCEED
 no-arc.svg:SUCCEED
 *** A ring and parts of rings ***
 rings.svg:SUCCEED
+*** Parts of rings that are not regular polygons ***
+irregular-rings.svg:SUCCEED
 *** A chain only partly in a ring is drawn as a chain ***
 partly-in-a-ring.svg:SUCCEED
 *** The arc on the concave side, whatever the direction ***

@@ -46,6 +46,9 @@ namespace
     // The widest bond angle at which an arc follows a chain; a straighter chain keeps the second lines of its
     // aromatic bonds.
     constexpr double ARC_MAX_BOND_ANGLE = 165;
+    // The furthest a bond may be from the centre of its ring, in distances of the nearest bond, to be drawn with a part
+    // of the circle. The circle stands inside the nearest bond, so a much further one would be out of touch with it.
+    constexpr float RING_ARC_MAX_DISTANCE_RATIO = 1.3f;
 
     // The bonds of `system` at an atom.
     std::vector<int> bondsOfSystemAt(BaseMolecule& mol, const MoleculeDelocalizer::AromaticSystem& system, int atom_idx)
@@ -1113,21 +1116,27 @@ bool MoleculeRenderInternal::_ringHasSelfIntersections(const Ring& ring)
     return false;
 }
 
-int MoleculeRenderInternal::_ringHolding(const std::vector<int>& bonds)
+int MoleculeRenderInternal::_ringWithCircleAlong(const DelocalisedChain& chain)
 {
-    for (int ring_idx = 0; ring_idx < _data.rings.size(); ring_idx++)
+    int ring_idx = -1;
+    for (size_t k = 0; k < chain.bonds.size(); k++)
     {
+        const BondDescr& bd = _bd(chain.bonds[k]);
+        const BondEnd& from = _be(bd.getBondEnd(chain.atoms[k]));
+        const BondEnd& to = _be(bd.getBondEnd(chain.atoms[k + 1]));
+        // The ring on the right of a bond is the one on its left seen from the other end.
+        const int ring_beside = chain.concave_on_the_right ? to.lRing : from.lRing;
+        if (ring_beside < 0 || (k > 0 && ring_beside != ring_idx))
+            return -1;
+        ring_idx = ring_beside;
+
         const Ring& ring = _data.rings[ring_idx];
-        const auto isRingBond = [this, &ring](int bond_idx) {
-            for (int k = 0; k < ring.bondEnds.size(); k++)
-                if (_be(ring.bondEnds[k]).bid == bond_idx)
-                    return true;
-            return false;
-        };
-        if (std::all_of(bonds.begin(), bonds.end(), isRingBond))
-            return ring_idx;
+        Vec2f to_ring_centre;
+        to_ring_centre.diff(ring.center, _ad(from.aid).pos);
+        if (fabs(Vec2f::dot(to_ring_centre, from.lnorm)) > RING_ARC_MAX_DISTANCE_RATIO * ring.radius)
+            return -1;
     }
-    return -1;
+    return ring_idx;
 }
 
 void MoleculeRenderInternal::_findDelocalisedChains()
@@ -1140,14 +1149,14 @@ void MoleculeRenderInternal::_findDelocalisedChains()
         DelocalisedChain chain = chainOf(*_mol, system);
         if (chain.atoms.empty())
             continue;
-        if (std::any_of(chain.bonds.begin(), chain.bonds.end(), [this](int bond_idx) { return _bd(bond_idx).inRing; }))
-            chain.ring = _ringHolding(chain.bonds);
 
         std::vector<Vec2f> points;
         for (int atom_idx : chain.atoms)
             points.push_back(_ad(atom_idx).pos);
         if (!bendsOneWay(points))
             continue;
+        chain.concave_on_the_right = Vec2f::cross(points[0] - points[1], points[2] - points[1]) < 0;
+        chain.ring = _ringWithCircleAlong(chain);
 
         for (int bond_idx : chain.bonds)
             _bd(bond_idx).inDelocalisedChain = true;
