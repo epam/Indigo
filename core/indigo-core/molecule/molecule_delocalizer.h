@@ -19,6 +19,8 @@
 #ifndef __molecule_delocalizer__
 #define __molecule_delocalizer__
 
+#include <vector>
+
 #include "base_c/defs.h"
 #include "base_cpp/array.h"
 #include "base_cpp/exception.h"
@@ -58,6 +60,10 @@ namespace indigo
         // triple orders that suit them. Returns how many; throws, changing nothing, when one of them has more than one
         // radical or no such orders.
         static int localize(Molecule& mol, const Array<int>& selected_atoms);
+
+        // The molecules of a reaction as one structure: an error changes nothing in any of them.
+        static int delocalize(const std::vector<Molecule*>& molecules);
+        static int localize(const std::vector<Molecule*>& molecules);
 
         DECL_ERROR;
     };

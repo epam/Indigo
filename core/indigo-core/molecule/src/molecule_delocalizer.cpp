@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <memory>
 #include <optional>
 #include <unordered_map>
 #include <utility>
@@ -171,8 +172,16 @@ namespace
         return found;
     }
 
+    // A molecule with the atoms the operation may touch.
+    struct Part
+    {
+        Molecule* mol;
+        std::vector<bool> is_selected;
+    };
+
     struct Delocalisation
     {
+        Molecule* mol;
         const PiSystem* system;
         std::vector<AtomHydrogens> atoms; // the hydrogen count each atom of the system keeps
         int radical = 0;                  // of the one radical atom the system counts, or 0
@@ -181,6 +190,7 @@ namespace
     // False when the hydrogens of an atom are unknown, as on an atom of invalid valence.
     bool planDelocalisation(Molecule& mol, const MoleculePiSystems& pi_systems, const PiSystem& system, Delocalisation& plan)
     {
+        plan.mol = &mol;
         plan.system = &system;
         for (int atom_idx : system.atoms)
         {
@@ -197,8 +207,9 @@ namespace
         return true;
     }
 
-    void moveOntoGroup(Molecule& mol, const Delocalisation& plan)
+    void moveOntoGroup(const Delocalisation& plan)
     {
+        Molecule& mol = *plan.mol;
         const PiSystem& system = *plan.system;
 
         // A foreign atom keeps the charge and the radical it has when the plan is applied, not when it was made: when both
@@ -370,6 +381,7 @@ namespace
 
     struct Localisation
     {
+        Molecule* mol;
         const AromaticSystem* system;
         std::vector<BondOrder> bonds;
         std::vector<AtomState> atoms;
@@ -574,6 +586,7 @@ namespace
             if (!pi_bonds)
                 return false;
 
+            plan.mol = &_mol;
             plan.system = &_system;
             plan.bonds.clear();
             for (size_t i = 0; i < _system.bonds.size(); i++)
@@ -601,12 +614,74 @@ namespace
         std::vector<std::pair<int, int>> _bond_atoms;
     };
 
-    void moveOntoAtoms(Molecule& mol, const Localisation& plan)
+    void moveOntoAtoms(const Localisation& plan)
     {
-        rewrite(mol, plan.bonds, plan.atoms);
-        AttachmentGroup& group = mol.attachment_groups.group(plan.system->attachment_group);
+        rewrite(*plan.mol, plan.bonds, plan.atoms);
+        AttachmentGroup& group = plan.mol->attachment_groups.group(plan.system->attachment_group);
         group.setCharge(0);
         group.setRadical(0);
+    }
+
+    // Every system of every part is checked before any is changed, so an error leaves all parts as they were.
+    int delocalizeParts(const std::vector<Part>& parts)
+    {
+        std::vector<std::unique_ptr<MoleculePiSystems>> pi_systems_of_part;
+        std::vector<Delocalisation> plans;
+        for (const Part& part : parts)
+        {
+            pi_systems_of_part.push_back(std::make_unique<MoleculePiSystems>(*part.mol));
+            const std::vector<PiSystem>& systems = pi_systems_of_part.back()->systems();
+            for (size_t system_idx : systemsInTheirOwnGroup(*part.mol, systems, part.is_selected))
+            {
+                const PiSystem& system = systems[system_idx];
+                if (part.mol->attachment_groups.group(system.attachment_group).radical() != 0)
+                    continue;
+
+                if (system.radical_atoms > 1)
+                    throw MoleculeDelocalizer::Error("%s", ELECTRON_LOCALISATION_IMPOSSIBLE);
+
+                Delocalisation plan;
+                if (planDelocalisation(*part.mol, *pi_systems_of_part.back(), system, plan))
+                    plans.push_back(std::move(plan));
+            }
+        }
+
+        for (const Delocalisation& plan : plans)
+            moveOntoGroup(plan);
+        return static_cast<int>(plans.size());
+    }
+
+    // Every system of every part gets its plan before any is changed, so a system that cannot be localised leaves
+    // all parts as they were.
+    int localizeParts(const std::vector<Part>& parts)
+    {
+        std::vector<std::unique_ptr<std::vector<AromaticSystem>>> systems_of_part;
+        std::vector<Localisation> plans;
+        for (const Part& part : parts)
+        {
+            systems_of_part.push_back(std::make_unique<std::vector<AromaticSystem>>(findAromaticSystems(*part.mol)));
+            const std::vector<AromaticSystem>& systems = *systems_of_part.back();
+            const MoleculePiSystems pi_systems(*part.mol);
+            for (size_t system_idx : systemsInTheirOwnGroup(*part.mol, systems, part.is_selected))
+            {
+                Localisation plan;
+                if (!LocalisationSearch(*part.mol, pi_systems, systems[system_idx]).run(plan))
+                    throw MoleculeDelocalizer::Error("%s", ELECTRON_LOCALISATION_IMPOSSIBLE);
+                plans.push_back(std::move(plan));
+            }
+        }
+
+        for (const Localisation& plan : plans)
+            moveOntoAtoms(plan);
+        return static_cast<int>(plans.size());
+    }
+
+    std::vector<Part> wholeMolecules(const std::vector<Molecule*>& molecules)
+    {
+        std::vector<Part> parts;
+        for (Molecule* mol : molecules)
+            parts.push_back({mol, std::vector<bool>(mol->vertexEnd(), true)});
+        return parts;
     }
 }
 
@@ -621,47 +696,20 @@ std::vector<MoleculeDelocalizer::AromaticSystem> MoleculeDelocalizer::delocalize
 
 int MoleculeDelocalizer::delocalize(Molecule& mol, const Array<int>& selected_atoms)
 {
-    const std::vector<bool> is_selected = selectionMask(mol, selected_atoms);
-    MoleculePiSystems pi_systems(mol);
-    const std::vector<PiSystem>& systems = pi_systems.systems();
+    return delocalizeParts({{&mol, selectionMask(mol, selected_atoms)}});
+}
 
-    std::vector<Delocalisation> plans;
-    for (size_t system_idx : systemsInTheirOwnGroup(mol, systems, is_selected))
-    {
-        const PiSystem& system = systems[system_idx];
-        if (mol.attachment_groups.group(system.attachment_group).radical() != 0)
-            continue;
-
-        if (system.radical_atoms > 1)
-            throw Error("%s", ELECTRON_LOCALISATION_IMPOSSIBLE);
-
-        Delocalisation plan;
-        if (planDelocalisation(mol, pi_systems, system, plan))
-            plans.push_back(std::move(plan));
-    }
-
-    for (const Delocalisation& plan : plans)
-        moveOntoGroup(mol, plan);
-    return static_cast<int>(plans.size());
+int MoleculeDelocalizer::delocalize(const std::vector<Molecule*>& molecules)
+{
+    return delocalizeParts(wholeMolecules(molecules));
 }
 
 int MoleculeDelocalizer::localize(Molecule& mol, const Array<int>& selected_atoms)
 {
-    const std::vector<bool> is_selected = selectionMask(mol, selected_atoms);
-    const std::vector<AromaticSystem> systems = findAromaticSystems(mol);
-    const std::vector<size_t> delocalised = systemsInTheirOwnGroup(mol, systems, is_selected);
-    const MoleculePiSystems pi_systems(mol);
+    return localizeParts({{&mol, selectionMask(mol, selected_atoms)}});
+}
 
-    std::vector<Localisation> plans;
-    for (size_t system_idx : delocalised)
-    {
-        Localisation plan;
-        if (!LocalisationSearch(mol, pi_systems, systems[system_idx]).run(plan))
-            throw Error("%s", ELECTRON_LOCALISATION_IMPOSSIBLE);
-        plans.push_back(std::move(plan));
-    }
-
-    for (const Localisation& plan : plans)
-        moveOntoAtoms(mol, plan);
-    return static_cast<int>(plans.size());
+int MoleculeDelocalizer::localize(const std::vector<Molecule*>& molecules)
+{
+    return localizeParts(wholeMolecules(molecules));
 }

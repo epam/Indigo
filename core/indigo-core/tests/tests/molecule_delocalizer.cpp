@@ -1324,3 +1324,50 @@ TEST_F(IndigoCoreDelocalizerTest, delocalizedSystemsAreTheOnesDelocalisationMake
     ASSERT_EQ(1, localize(mol));
     EXPECT_TRUE(MoleculeDelocalizer::delocalizedSystems(mol).empty());
 }
+
+TEST_F(IndigoCoreDelocalizerTest, severalMoleculesAreCheckedBeforeAnyIsDelocalised)
+{
+    // The first molecule could be delocalised; the second has two radical atoms.
+    Molecule first;
+    addCyclopentadienide(first);
+    const int ring_group = addGroup(first, {0, 1, 2, 3, 4});
+    Molecule second;
+    addChain(second, {BOND_SINGLE, BOND_DOUBLE, BOND_SINGLE});
+    second.setAtomRadical(0, RADICAL_DOUBLET);
+    second.setAtomRadical(3, RADICAL_DOUBLET);
+    addGroup(second, {0, 1, 2, 3});
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&] { MoleculeDelocalizer::delocalize(std::vector<Molecule*>{&first, &second}); }));
+    expectBondOrders(first, {0, 2}, BOND_DOUBLE);
+    EXPECT_EQ(0, groupOf(first, ring_group).charge());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, severalMoleculesAreDelocalisedTogether)
+{
+    Molecule first;
+    addCyclopentadienide(first);
+    addGroup(first, {0, 1, 2, 3, 4});
+    Molecule second;
+    addChain(second, {BOND_DOUBLE, BOND_SINGLE});
+    second.setAtomCharge(2, -1);
+    addGroup(second, {0, 1, 2});
+
+    EXPECT_EQ(2, MoleculeDelocalizer::delocalize(std::vector<Molecule*>{&first, &second}));
+    expectBondOrders(first, {0, 1, 2, 3, 4}, BOND_AROMATIC);
+    expectBondOrders(second, {0, 1}, BOND_AROMATIC);
+}
+
+TEST_F(IndigoCoreDelocalizerTest, severalMoleculesAreCheckedBeforeAnyIsLocalised)
+{
+    // A localisable cyclopentadienyl in the first molecule, a benzene with -1 in the second.
+    Molecule ring;
+    addAromaticRing(ring, 5);
+    const int ring_group = addChargedGroup(ring, {0, 1, 2, 3, 4}, -1);
+    Molecule benzene;
+    addAromaticRing(benzene, 6);
+    addChargedGroup(benzene, {0, 1, 2, 3, 4, 5}, -1);
+
+    EXPECT_EQ(LOCALISATION_IMPOSSIBLE, errorOf([&] { MoleculeDelocalizer::localize(std::vector<Molecule*>{&ring, &benzene}); }));
+    expectBondOrders(ring, {0, 1, 2, 3, 4}, BOND_AROMATIC);
+    EXPECT_EQ(-1, groupOf(ring, ring_group).charge());
+}

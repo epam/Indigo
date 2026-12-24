@@ -327,6 +327,150 @@ M  END
         });
     }
 
+    // Delocalize and localize
+    {
+        // A cyclopentadienide held by an attachment group, with its charged atom at (x, y).
+        const ring_at = (x, y, selected) => ({
+            type: "molecule",
+            atoms: [[0, 0], [-1, 0], [-1.309, -0.951], [-0.5, -1.539], [0.309, -0.951]].map(([dx, dy], idx) => ({
+                label: "C",
+                location: [x + dx, y + dy, 0],
+                ...(idx === 0 ? {charge: -1} : {}),
+                ...(selected ? {selected: true} : {})
+            })),
+            bonds: [
+                {type: 1, atoms: [0, 1]},
+                {type: 2, atoms: [1, 2]},
+                {type: 1, atoms: [2, 3]},
+                {type: 2, atoms: [3, 4]},
+                {type: 1, atoms: [4, 0]}
+            ],
+            attachmentGroups: [{id: "0", atoms: [0, 1, 2, 3, 4]}]
+        });
+        const cyclopentadienide_in_group = JSON.stringify({root: {nodes: [{$ref: "mol0"}]}, mol0: ring_at(0, 0)});
+
+        const REACTANT_X = -8;
+        const AGENT_X = 0;
+        const PRODUCT_X = 8;
+        // The KET lists the product before the agent, the reaction the other way round.
+        const reaction_of_rings = product_selected => JSON.stringify({
+            root: {
+                nodes: [
+                    {$ref: "mol0"},
+                    {$ref: "mol1"},
+                    {$ref: "mol2"},
+                    {type: "arrow", data: {mode: "open-angle", pos: [{x: -4, y: 0, z: 0}, {x: 4, y: 0, z: 0}]}}
+                ]
+            },
+            mol0: ring_at(REACTANT_X, 0),
+            mol1: ring_at(PRODUCT_X, 0, product_selected),
+            mol2: ring_at(AGENT_X, 3)
+        });
+
+        const call_with_selection = (operation, struct, atoms) => {
+            let options = new indigo.MapStringString();
+            let selected = new indigo.VectorInt();
+            atoms.forEach(atom => selected.push_back(atom));
+            const answer = JSON.parse(indigo[operation](struct, "ket", options, selected));
+            selected.delete();
+            options.delete();
+            return Object.keys(answer).filter(name => name.startsWith("mol")).map(name => answer[name]);
+        };
+        // The x of every ring whose group took the charge.
+        const delocalized_rings = (struct, atoms) => call_with_selection("delocalize", struct, atoms)
+            .filter(mol => mol.attachmentGroups[0].charge === -1)
+            .map(mol => Math.round(mol.atoms[0].location[0]));
+
+        test("delocalize", "basic", () => {
+            let options = new indigo.MapStringString();
+            let selected = new indigo.VectorInt();
+            const delocalised = JSON.parse(indigo.delocalize(cyclopentadienide_in_group, "ket", options, selected)).mol0;
+            assert.equal(delocalised.attachmentGroups[0].charge, -1);
+            assert(delocalised.bonds.every(bond => bond.type === 4));
+            const localised = JSON.parse(indigo.localize(JSON.stringify({root: {nodes: [{$ref: "mol0"}]}, mol0: delocalised}), "ket", options, selected)).mol0;
+            assert.equal(localised.attachmentGroups[0].charge, undefined);
+            assert.equal(localised.atoms.filter(atom => atom.charge === -1).length, 1);
+            selected.delete();
+            options.delete();
+        });
+
+        test("delocalize", "selected", () => {
+            let options = new indigo.MapStringString();
+            let selected = new indigo.VectorInt();
+            selected.push_back(0);
+            selected.push_back(1);
+            selected.push_back(2);
+            const untouched = JSON.parse(indigo.delocalize(cyclopentadienide_in_group, "ket", options, selected)).mol0;
+            assert.equal(untouched.attachmentGroups[0].charge, undefined);
+            assert.equal(untouched.atoms[0].charge, -1);
+            selected.delete();
+            options.delete();
+        });
+
+        test("delocalize", "selected in Ketcher", () => {
+            // A methyl added to the first ring after the second one was drawn: Ketcher numbers it last and writes it as
+            // the sixth atom of mol0, so its list does not name the atoms of the second ring here.
+            const first = ring_at(0, 0);
+            first.atoms.push({label: "C", location: [-1.5, 0.866, 0]});
+            first.bonds.push({type: 1, atoms: [1, 5]});
+            const struct = JSON.stringify({root: {nodes: [{$ref: "mol0"}, {$ref: "mol1"}]}, mol0: first, mol1: ring_at(5, 0, true)});
+            assert.deepEqual(delocalized_rings(struct, [5, 6, 7, 8, 9]), [5]);
+        });
+
+        test("delocalize", "selected product", () => {
+            assert.deepEqual(delocalized_rings(reaction_of_rings(true), [5, 6, 7, 8, 9]), [PRODUCT_X]);
+            // Without the marks the list decides, in the order of the reaction.
+            assert.deepEqual(delocalized_rings(reaction_of_rings(false), [10, 11, 12, 13, 14]), [PRODUCT_X]);
+        });
+
+        test("clean2d", "selected product", () => {
+            const locations = mols => mols.map(mol => mol.atoms.map(atom => atom.location));
+            const is_moved = (before, after) => before.some((location, idx) =>
+                Math.hypot(location[0] - after[idx][0], location[1] - after[idx][1]) > 0.01);
+            const reaction = JSON.parse(reaction_of_rings(true));
+            reaction.mol1.atoms[3].location[1] -= 1; // a distorted ring, so that the clean-up has something to move
+            const [reactant, product, agent] = locations([reaction.mol0, reaction.mol1, reaction.mol2]);
+            const cleaned = locations(call_with_selection("clean2d", JSON.stringify(reaction), [5, 6, 7, 8, 9]));
+            const ring_near = x => cleaned.find(ring => Math.abs(ring[0][0] - x) < 2);
+            assert(is_moved(product, ring_near(PRODUCT_X)));
+            assert(!is_moved(reactant, ring_near(REACTANT_X)));
+            assert(!is_moved(agent, ring_near(AGENT_X)));
+        });
+
+        test("localize", "error", () => {
+            let options = new indigo.MapStringString();
+            let selected = new indigo.VectorInt();
+            const benzene_with_charged_group = JSON.stringify({
+                root: {nodes: [{$ref: "mol0"}]},
+                mol0: {
+                    type: "molecule",
+                    atoms: [
+                        {label: "C", location: [0, 0, 0]},
+                        {label: "C", location: [-1, 0, 0]},
+                        {label: "C", location: [-1.5, -0.866, 0]},
+                        {label: "C", location: [-1, -1.732, 0]},
+                        {label: "C", location: [0, -1.732, 0]},
+                        {label: "C", location: [0.5, -0.866, 0]}
+                    ],
+                    bonds: [
+                        {type: 4, atoms: [0, 1]},
+                        {type: 4, atoms: [1, 2]},
+                        {type: 4, atoms: [2, 3]},
+                        {type: 4, atoms: [3, 4]},
+                        {type: 4, atoms: [4, 5]},
+                        {type: 4, atoms: [5, 0]}
+                    ],
+                    attachmentGroups: [{id: "0", charge: -1, atoms: [0, 1, 2, 3, 4, 5]}]
+                }
+            });
+            assert.throws(() => {
+                indigo.localize(benzene_with_charged_group, "ket", options, selected)
+            }, /Electron localisation is not possible for this structure\./);
+            selected.delete();
+            options.delete();
+        });
+    }
+
     // Convert
     {
         test("convert", "molfile2000", () => {

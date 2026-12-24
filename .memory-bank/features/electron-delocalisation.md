@@ -4,8 +4,8 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found, delocalised and localised, and how a delocalised system is
-     drawn. The API is not covered yet. -->
+<!-- STUB: covers how pi systems are found, delocalised and localised, how the API reaches them, and how a
+     delocalised system is drawn. The formats that cannot hold the charge of a group are not covered yet. -->
 
 ## Problem
 
@@ -16,7 +16,22 @@ atom, whether it can take part.
 
 ## Interface
 
-None outside the core yet: delocalisation, localisation and the pi systems they work on are not public.
+`indigoDelocalize(object)` and `indigoLocalize(object)` (`api/c/indigo/indigo.h#indigoDelocalize`) take a
+molecule, a reaction or a submolecule, whose atoms are the selection, and return the number of pi systems
+processed, or -1 with the message in `indigoGetLastError`. A reaction is one structure: an error in one of its
+molecules changes none of them. A query structure gives `Query structures cannot be delocalized` (or `localized`),
+any other object `Only molecules and reactions can be delocalized` (or `localized`).
+
+The wrappers call the same pair and return the same count: `delocalize()` and `localize()` on the structure object
+of the C++ wrapper and on `IndigoObject` in Python, Java and .NET; an error raises with the Indigo message. The WASM
+module has `delocalize(data, outputFormat, options, selected_atoms)` and `localize(...)`, shaped like `clean2d`: it
+returns the whole structure in the output format. The REST service has `POST /v2/indigo/delocalize` and
+`/v2/indigo/localize`, taking the request of `/clean` with `selected`; an Indigo error is a 400 with the message.
+
+The selection of the WASM module, `clean2d` included, and of the two endpoints is the `selected` flags of the KET, as
+in `calculate`. The list of atoms counts only for a structure without any flag, such as an RXN file, and numbers the
+atoms of a reaction across its molecules in the order of `indigoIterateMolecules`. Ketcher sends both, and its list is
+not in that order: it numbers atoms as they were drawn and writes the KET fragment by fragment.
 
 Inside the core, `MoleculeDelocalizer::delocalizedSystems`
 (`core/indigo-core/molecule/molecule_delocalizer.h#delocalizedSystems`) lists the systems localisation works on
@@ -174,4 +189,8 @@ A delocalised system elsewhere in Indigo:
   carbons with no arrangement, where the number of placements to try grows exponentially with the ring.
 - The octet of a positively charged atom is counted from its remaining electrons and two for each bond; the
   count is provisional. Only the atoms that take the charge are required to have one.
+- An aromatic bond has no cis-trans configuration, so a double bond of the system loses its own when it is
+  delocalised, and localisation does not put it back: the SMILES of a localised 1-methylallyl anion has none, even
+  when the atoms have coordinates. A KET or a molfile with coordinates is read back with the configuration they show;
+  before saving a SMILES, `standardize()` with `standardize-stereo-from-coordinates` restores it from them.
 - Electronegativity is the Pauling scale; an element without a value comes last.
