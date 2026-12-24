@@ -3453,7 +3453,7 @@ CEXPORT int indigoExpandMonomers(int item)
         }
         return 1;
     }
-    INDIGO_END(0);
+    INDIGO_END(-1);
 }
 
 // [Sapio] FR-48004 Expose expandedMonomersToAtoms to Python API.

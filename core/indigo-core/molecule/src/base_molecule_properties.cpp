@@ -52,24 +52,65 @@ void BaseMolecule::offsetCoordinates(const Vec3f& offset)
     sgroups.transformPositions([&offset](Vec2f& point) { point.add(Vec2f(offset.x, offset.y)); });
 }
 
+bool BaseMolecule::_getExpandedMonomerBoundingBox(int atom_idx, float font_size, LABEL_MODE label_mode, Vec2f& bottom_left, Vec2f& top_right)
+{
+    std::optional<std::reference_wrapper<TGroup>> found;
+    if (const int template_index = getTemplateAtomTemplateIndex(atom_idx); template_index >= 0)
+        found = tgroups.getTGroup(template_index);
+    else
+    {
+        std::unordered_map<std::pair<std::string, std::string>, std::reference_wrapper<TGroup>, pair_hash> templates;
+        getTemplatesMap(templates);
+        found = findTemplateInMap(getTemplateAtom(atom_idx), getTemplateAtomClass(atom_idx), templates);
+    }
+    if (!found)
+        return false;
+    auto& group = found->get();
+    if (group.unresolved || group.ambiguous || !group.fragment)
+        return false;
+
+    auto displayed = group.fragment->applyTransformation(getTemplateAtomTransform(atom_idx), getAtomXyz(atom_idx));
+    std::set<std::string> used_points;
+    for (int i = 0; i < getTemplateAtomAttachmentPointsCount(atom_idx); ++i)
+    {
+        Array<char> point_id;
+        getTemplateAtomAttachmentPointId(atom_idx, i, point_id);
+        used_points.emplace(point_id.ptr());
+    }
+    std::set<int> leaving_atoms;
+    auto& groups = displayed->sgroups;
+    for (int i = groups.begin(); i != groups.end(); i = groups.next(i))
+        if (auto& sgroup = groups.getSGroup(i); sgroup.sgroup_type == SGroup::SG_TYPE_SUP)
+        {
+            const auto& points = static_cast<Superatom&>(sgroup).attachment_points;
+            for (int j = points.begin(); j != points.end(); j = points.next(j))
+                if (points[j].apid.size() > 0 && used_points.count(points[j].apid.ptr()))
+                    leaving_atoms.insert(points[j].lvidx);
+        }
+    bool is_empty = true;
+    for (int v : displayed->vertices())
+    {
+        if (leaving_atoms.count(v))
+            continue;
+        Vec2f atom_bottom_left, atom_top_right;
+        displayed->getAtomBoundingBox(v, font_size, label_mode, atom_bottom_left, atom_top_right);
+        if (is_empty)
+        {
+            bottom_left = atom_bottom_left;
+            top_right = atom_top_right;
+            is_empty = false;
+        }
+        bottom_left.min(atom_bottom_left);
+        top_right.max(atom_top_right);
+    }
+    return !is_empty;
+}
+
 void BaseMolecule::getAtomBoundingBox(int atom_idx, float font_size, LABEL_MODE label_mode, Vec2f& bottom_left, Vec2f& top_right)
 {
-    if (isTemplateAtom(atom_idx) && getTemplateAtomDisplayOption(atom_idx) == DisplayOption::Expanded)
-    {
-        int template_index = getTemplateAtomTemplateIndex(atom_idx);
-        if (template_index < 0)
-            template_index = tgroups.findTGroup(getTemplateAtom(atom_idx));
-        if (template_index >= 0)
-        {
-            auto& group = tgroups.getTGroup(template_index);
-            if (!group.unresolved && !group.ambiguous && group.fragment && group.fragment->vertexCount())
-            {
-                auto displayed = group.fragment->applyTransformation(getTemplateAtomTransform(atom_idx), getAtomXyz(atom_idx));
-                displayed->getBoundingBox(font_size, label_mode, bottom_left, top_right);
-                return;
-            }
-        }
-    }
+    if (isTemplateAtom(atom_idx) && getTemplateAtomDisplayOption(atom_idx) == DisplayOption::Expanded &&
+        _getExpandedMonomerBoundingBox(atom_idx, font_size, label_mode, bottom_left, top_right))
+        return;
     Vec2f vec = _xyz[atom_idx].projectZ();
     bottom_left = top_right = vec;
     if (font_size <= EPSILON)

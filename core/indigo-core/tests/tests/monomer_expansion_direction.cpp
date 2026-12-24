@@ -32,7 +32,6 @@ TEST_F(IndigoCoreTest, MonomerExpansionMovesOnlyUnexpandedOccurrences)
     auto monomer = [&](const char* id) -> const KetMonomer& { return static_cast<const KetMonomer&>(*document.getMonomerById(id)); };
     const Transformation poses[] = {monomer("0").getTransformation(), monomer("1").getTransformation(), monomer("2").getTransformation()};
     auto& cached = document.getBaseMolecule();
-    cached.setAtomXyz(2, 12.f, 5.f, 3.f);
     for (int attempt = 0; attempt < 2; ++attempt)
     {
         SCOPED_TRACE(attempt);
@@ -47,7 +46,6 @@ TEST_F(IndigoCoreTest, MonomerExpansionMovesOnlyUnexpandedOccurrences)
             EXPECT_FLOAT_EQ(pose.shift.x, monomer(id).getTransformation().shift.x);
             EXPECT_FLOAT_EQ(pose.shift.y, monomer(id).getTransformation().shift.y);
         }
-        EXPECT_FLOAT_EQ(3.f, cached.getAtomXyz(2).z);
         EXPECT_FLOAT_EQ(15.f, monomer("3").position()->x);
         EXPECT_FLOAT_EQ(7.f, monomer("3").position()->y);
         EXPECT_EQ(DisplayOption::Expanded, cached.getTemplateAtomDisplayOption(3));

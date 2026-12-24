@@ -913,6 +913,6 @@ namespace indigo
                 item.monomer->setPosition(item.position);
                 item.monomer->setTransformation(item.transform);
             }
-        mol.updateMolecule(&new_expansions);
+        mol.updateMolecule();
     }
 } // namespace indigo
