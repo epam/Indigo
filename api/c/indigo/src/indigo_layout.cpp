@@ -128,11 +128,6 @@ CEXPORT int indigoLayout(int object)
                     }
                 }
             }
-
-            /* Commented for now. 2DO: Uncomment after full monomer-micromolecule layout integration
-            if (IndigoKetDocument::is(obj))
-                IndigoKetDocument::get(obj).updateLayout();
-            // */
         }
         else if (IndigoBaseReaction::is(obj))
         {

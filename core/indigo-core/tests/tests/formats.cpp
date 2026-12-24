@@ -1061,8 +1061,7 @@ TEST_F(IndigoCoreFormatsTest, expand_monomers)
 
     // Just compare the coordinates of the expanded molecules
     ASSERT_EQ(expanded_mol->vertexCount(), expanded_doc_mol->vertexCount());
-    // Folding shifts into positions changes the order of floating-point additions.
-    constexpr float epsilon = 1e-5f;
+    constexpr float epsilon = 0.000001f;
     int j = expanded_doc_mol->vertexBegin();
     for (int i : expanded_mol->vertices())
     {

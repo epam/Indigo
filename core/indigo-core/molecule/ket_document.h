@@ -152,10 +152,6 @@ namespace indigo
         BaseMolecule& getBaseMolecule();
         void updateMolecule(const std::set<std::string>* monomer_ids = nullptr);
 
-        /* Commented for now. 2DO: Uncomment after full monomer-micromolecule layout integration
-        void updateLayout();
-        // */
-
         // getBaseMolecule() converts lazily, long after the Indigo session is
         // reachable, so the options have to travel with the document.
         // Out of line: dropping the cached conversion needs the complete
