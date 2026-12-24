@@ -261,6 +261,13 @@ EXPORTED = [
     # a repeating unit on a vertical chain, where either bracket is as near to
     # one crossing bond as to the other
     "unit-on-vertical-chain-v3000.mol",
+    # repeating units of one atom on a vertical zigzag chain, both of whose
+    # crossing bonds go through the closing bracket, and through the opening
+    # one: each bracket gets one of them
+    "one-atom-units-on-vertical-chain-v3000.mol",
+    # copolymers of two atoms, one above the other, both of whose crossing
+    # bonds go through the closing bracket, and through the opening one
+    "copolymer-crossed-on-one-side-v3000.mol",
     # a copolymer and two repeating units, nested by their atoms
     "copolymer-without-parent-ids.ket",
     # groups over the atoms of two fragments

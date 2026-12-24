@@ -51,6 +51,11 @@ square bracket has them.
 it draws from a copy made to place brackets. With a multiple group or a contracted superatom in the structure
 they are the ids of the collapsed copy, as before.
 
+**When** a superatom is contracted, **then** its label stands where the file says, otherwise in the middle of its atoms
+that are bonded outside it, each counted once, or of all its atoms when none is. Before Indigo 1.52 an atom counted once
+for every bond it has outside, in a query always and in a molecule when two atoms of the superatom are bonded to the
+same outside atom, so the label can have moved where these atoms have different numbers of outside bonds.
+
 **When** a group has a label, **then** it stands at the lower end of the closing bracket: its top edge level with that
 end, its left edge 0.05 bond lengths right of the bracket, horizontal whatever the bracket's direction. The closing
 bracket is the rightmost one by its middle, of brackets one above the other the lower one; the lower end is the one
@@ -74,8 +79,9 @@ also in a structure with a multiple group: the picture collapses that group, whi
 1.52 every group without atoms went with them. A relative value without atoms of its own, whose parents give it no
 frame, is not drawn; before this change it had no position and was not visible either. An attached value (`FIELDDISP`
 with `A`, or no `FIELDDISP`) stands right of the first atom of its group. Since Indigo 1.52 the attached value of a
-group of exactly two atoms joined by a bond stands centred on the middle of that bond instead, when it is no longer
-than the bond (by the diagonal of its text box) and stays two line widths clear of both atoms and their labels. An
+group of exactly two atoms joined by a bond stands at the middle of that bond instead, when it is no longer than the
+bond (by the diagonal of its text box) and stays two line widths clear of both atoms and their labels: centred on the
+bond, or, when the bond is steeper than about 50 degrees, to the right of it, at least two line widths clear of it. An
 attached value of a group with neither atoms nor bonds has no place of its own and is not drawn (since Indigo 1.52);
 one of a group with bonds only has no first atom either and is drawn over the structure, as before.
 
@@ -107,6 +113,8 @@ coordinates.
   within its margin.
 - A multiple group whose file has fewer than two real brackets gets the renderer's own pair, three line widths
   outside its atom labels, as before, not the pair of the layout's rules.
-- A value centred on its bond is crossed by the line of the bond: nothing is cleared under the text.
+- A value centred on its bond is crossed by the line of the bond: nothing is cleared under the text. Only a value at a
+  steep bond stands clear of it. A value that is itself a stroke along a flat bond, such as `-` on a horizontal one,
+  merges with its line.
 - The picture of an unnamed superatom no longer reserves room for its empty label, so it is a little smaller
   than before.

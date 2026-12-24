@@ -134,6 +134,14 @@ compare_svg("sru-ids-after-atom-removal", mol)
 indigo.setOption("render-atom-ids-visible", False)
 indigo.setOption("render-bond-ids-visible", False)
 
+print("*** The label of an abbreviation in a query is inside its brackets ***")
+mol = indigo.loadQueryMoleculeFromFile(
+    os.path.join(
+        molecules_path, "sgroups", "abbreviation-with-two-bonds-at-one-end.mol"
+    )
+)
+compare_svg("abbreviation-with-two-bonds-at-one-end", mol)
+
 print("*** A multiple group keeps its brackets and its multiplier ***")
 mol = indigo.loadMoleculeFromFile(
     joinPathPy("../formats/molecules/smul.mol", __file__)

@@ -16,10 +16,12 @@ the rule, and the rule looks at nothing outside the group, so a pair it places c
 The loaders of MOL V2000 and V3000, CDX, CDXML and CML call `SGroupLayout::replaceUnfitBrackets()` once the S-groups and
 their atoms are complete. The brackets of a bracketed group (`SGroupNesting::isBracketed`) with atoms fit it when there
 are exactly two, both vertical, each at the height of the atoms, one on each side of the atoms and of the brackets
-nested in the group, and no label of its atoms touches them. A contracted superatom held in the group counts as one
-point, where a picture shows its label. Such a pair stays as the file has it, its order and direction included. Every
-other bracketed group with atoms gets the pair of the rule. The bracket style of the file is kept either way. This
-replaces one sentence of the earlier record, that brackets read from a file are kept while their atoms stay.
+nested in the group, and no label of its atoms touches them. A bracket is vertical when one end stands aside from the
+other by no more than 1 % of its height: a file rounds its coordinates, and a slant that small is not seen. A contracted
+superatom held in the group counts as one point, where a picture shows its label. Such a pair stays as the file has it,
+its order, direction and slant included. Every other bracketed group with atoms gets the pair of the rule. The bracket
+style of the file is kept either way. This replaces one sentence of the earlier record, that brackets read from a file
+are kept while their atoms stay.
 
 Not touched: multiple groups and superatoms, which the rule does not place; a structure of two or more atoms that all
 stand at one point, which gives no box to place brackets by; brackets set through the API; CMF, which gives back the
@@ -45,9 +47,12 @@ coordinates it stored.
 - One group can look different in two files. What always holds after a load is what the test asks for, not the margins:
   a kept pair can stand closer to the atoms, or to the new pair of a nested group, than a placed one would, and pairs of
   neighbouring groups that overlap in the file stay so.
-- Together with [bracket-margins-by-mean-bond-length.md](./bracket-margins-by-mean-bond-length.md) it leaves 64 of the
-  211 test structures drawn after a load with a bracket on a label or on another bracket; placing every pair anew by
-  margins in the default bond length left 86.
+- Brackets still collide in some pictures. A structure counts when one of its brackets touches, crosses or is partly
+  hidden by a label, or touches another bracket; one that only comes close does not count. Of the 211 structures of the
+  integration tests that are drawn with brackets after a load, these count:
+  - 75 when the loaders kept whatever brackets a file had;
+  - 68 with every pair placed anew by margins in the default bond length;
+  - 45 with this decision and [bracket-margins-by-mean-bond-length.md](./bracket-margins-by-mean-bond-length.md).
 - The bracket coordinates are still parsed, and malformed ones still fail a load. When Ketcher supports other positions,
   the test (`core/indigo-core/layout/src/sgroup_layout.cpp#_hasFittingBrackets`) is the one place to loosen; a generic
   group from CDX and CDXML also needs its bracket graphics read, which the loader ignores.

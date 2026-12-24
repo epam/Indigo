@@ -110,7 +110,16 @@ shared with the renderer ([render-sgroups.md](./render-sgroups.md)).
   with the smaller sum of distances (`core/indigo-core/molecule/src/cdxml_bracketed_group_writer.cpp#_crossingBonds`),
   a distance being 0 to a bracket the bond crosses, and keeps the stored order unless the other pairing is shorter by
   `DISTANCE_TOLERANCE`: on a vertical chain the two sums are equal and only rounding, which differs between platforms,
-  would choose.
+  would choose. When bonds of two atoms do cross one bracket, as in a unit attached by two bonds on one side, there
+  is nothing to pair: that bracket gets both and the other none
+  (`core/indigo-core/molecule/src/cdxml_bracketed_group_writer.cpp#both_cross_one_bracket`). A bond that passes beside
+  the end of the bracket does not cross it, and the two are paired. Two bonds of one atom are paired always
+  (`core/indigo-core/molecule/src/cdxml_bracketed_group_writer.cpp#from_one_atom`): the brackets of a one-atom unit
+  stand so near the atom that, when both bonds lead to one side, the angle of the chain decides whether they go through
+  the bracket or past its end. In ChemDraw's own
+  `api/tests/integration/tests/formats/molecules/sgroup/chemdraw-nested-units.cdx` the slanted brackets of such a unit
+  are crossed by one bond each; only the vertical pair that replaces them has both bonds on one side, and the export
+  still gives each bracket one bond.
 - **The saver works on a copy of the molecule**: invariant A20.
 - **`CDXCommons.h` defines its tables in the header.** Every translation unit that includes it gets its own copy of
   some fifty maps, about 440 KB of object code on Linux x86-64, built when the library loads. Code that needs only

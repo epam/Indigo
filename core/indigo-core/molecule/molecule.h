@@ -172,6 +172,28 @@ namespace indigo
 
         bool isPossibleFischerProjection(const char* options);
 
+        // The getters of valence, hydrogens and radical store what they calculate. This puts back what the atom had stored
+        // before, so that measuring an atom leaves the molecule as it was
+        class ValenceKeeper
+        {
+        public:
+            ValenceKeeper(Molecule& molecule, int atom_idx);
+            ~ValenceKeeper();
+            ValenceKeeper(const ValenceKeeper&) = delete;
+            ValenceKeeper& operator=(const ValenceKeeper&) = delete;
+
+        private:
+            static int _stored(const Array<int>& values, int atom_idx);
+            static void _restore(Array<int>& values, int atom_idx, int value);
+
+            Molecule& _molecule;
+            const int _atom_idx;
+            const int _implicit_h;
+            const int _valence;
+            const int _radical;
+            const bool _explicit_valence;
+        };
+
     protected:
         struct _Atom
         {

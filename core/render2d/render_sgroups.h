@@ -46,6 +46,7 @@ namespace indigo
         Vec2f toDrawing(const Vec2f& point) const;
         Vec2f toDrawingOffset(const Vec2f& offset) const;
         float lineWidth() const;
+        float tripleBondHalfWidth() const;
 
         void addBracket(const BracketLine& bracket, const Vec2f& hook_direction, float hook_length, int style);
         void hideBrackets();
@@ -197,6 +198,8 @@ namespace indigo
     private:
         // In line widths
         static constexpr float GAP_TO_ATOM = 2.0f;
+        // About 50 degrees, between the 45 and the 54 of regular rings
+        static constexpr float STEEP_BOND_SLOPE = 1.2f;
 
         static bool _placeOnBond(TextItem& value, const Array<int>& atoms, const SGroupCanvas& canvas);
     };

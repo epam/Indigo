@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <numeric>
+#include <optional>
 
 #include "base_cpp/crc32.h"
 #include "base_cpp/output.h"
@@ -73,6 +74,9 @@ void BaseMolecule::getAtomBoundingBox(int atom_idx, float font_size, LABEL_MODE 
     }
     else
     {
+        std::optional<Molecule::ValenceKeeper> valence_keeper;
+        if (!isQueryMolecule())
+            valence_keeper.emplace(asMolecule(), atom_idx);
 
         int charge = getAtomCharge(atom_idx);
         int isotope = getAtomIsotope(atom_idx);

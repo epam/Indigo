@@ -29,6 +29,7 @@ molecules = [
     "data-on-angled-bond",
     "data-on-bonds-with-positions",
     "data-on-one-atom",
+    "data-on-steep-bonds",
     "data-on-three-atoms",
     "data-on-unbonded-atoms",
 ]

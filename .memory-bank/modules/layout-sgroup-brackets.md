@@ -30,17 +30,18 @@ loaded, does the same but keeps the brackets that fit their group
 structure of two or more atoms that all stand at one point. The font size and the bond length are in the coordinates of
 the molecule.
 
-`SGroupLayout layout(molecule)` is given no scale and measures one when it places brackets, not when it is constructed:
-the bond length is the mean over the bonds of the structure, the font is 0.4 of it, the renderer's default
-(`core/indigo-core/layout/sgroup_layout.h#DEFAULT_FONT_SIZE`), the label mode terminal-hetero. In the table this is
-"measured".
+Given `std::nullopt` for the bond length, the layout measures it when it places brackets, not when it is constructed: it
+is the mean over the bonds of the structure, and the font size given is that of labels at the default bond length, so it
+is multiplied by the mean. `SGroupLayout layout(molecule)` is the same with the renderer's default font, 0.4
+(`core/indigo-core/layout/sgroup_layout.h#DEFAULT_FONT_SIZE`), and the label mode terminal-hetero. In the table this
+short form is "measured".
 
 Callers:
 
 | Caller | Constructed | `update()` called | Font and bond length |
 | --- | --- | --- | --- |
 | `MoleculeLayout::_make`: `layout()`, reaction, pathway and R-group layout | before the layout graph runs | after the atoms and the multiple-group brackets are written back | `render-font-size`, `render-label-mode` of the session through `core/indigo-core/layout/molecule_layout.h#setLabelOptions`, called by `api/c/indigo/src/indigo_layout.cpp#setLabelOptions`, `ReactionLayout` and `PathwayLayout`; the default bond length |
-| `MoleculeLayout::updateSGroups`: the KET loader | at once | at once: every group there has placeholders | measured |
+| `MoleculeLayout::updateSGroups`: the KET loader | at once | at once: every group there has placeholders | the font and the label mode of the `MoleculeLayout`, the bond length measured; the KET loader sets no options, so for it the same as measured |
 | `MoleculeCleaner2d::do_clean`: `clean2d()`, both passes | after the trivial-structure returns | after the coordinates are written back | measured |
 | `MolfileLoader::_postLoad` | at once | `replaceUnfitBrackets()` at once: the `SDI` / `BRKXYZ` of a bracketed group stay when they fit it | measured |
 | `MoleculeCdxmlLoader::_parseCollections`: the molecule and each R-group fragment; `ReactionCdxmlLoader::loadReaction`: each molecule | at once, after the multiple groups are repeated | `replaceUnfitBrackets()` at once | measured |
@@ -93,13 +94,17 @@ are the fixtures `api/tests/integration/tests/layout/molecules/sgroups/ticket-si
 `replaceUnfitBrackets()` keeps the brackets of a group
 (`core/indigo-core/layout/src/sgroup_layout.cpp#_hasFittingBrackets`) when all of this holds:
 
-- there are exactly two, neither of zero length, both vertical;
+- there are exactly two, neither of zero length, both vertical: one end stands aside from the other by no more than 1 %
+  of the height of the bracket (`core/indigo-core/layout/sgroup_layout.h#SLANT_TOLERANCE`);
 - each has a part of its length at the height of the atoms, between the lowest and the highest centre;
 - all atom centres of the group are strictly between them, and so are the brackets of the groups nested in it;
 - neither touches the box of a label of its atoms.
 
-A contracted superatom counts as one point, where the renderer puts its label, when the group holds all its atoms: a
-pair drawn around `Ph` leaves the hidden ring outside. A group inside a superatom is tested by its own atoms.
+A pair that fits is not straightened: it keeps the slant the tolerance lets through.
+
+A contracted superatom counts as one point, where the renderer puts its label
+(`core/indigo-core/molecule/molecule_sgroups.h#labelPosition`), when the group holds all its atoms: a pair drawn around
+`Ph` leaves the hidden ring outside. A group inside a superatom is tested by its own atoms.
 
 The margins are not asked for, nor that a bracket covers the whole height: in files a side chain can hang below the pair
 of its unit. The order of the two brackets does not matter and stays. The groups are taken deepest first, so a parent is
@@ -113,23 +118,30 @@ by 1.0.
 else that needs a parent (invariant A15) — when it is a bracketed group containing the child's atoms, otherwise
 the smallest bracketed group strictly containing them
 (`core/indigo-core/layout/src/sgroup_nesting.cpp#_findParent`). Two groups with the same atoms and no parent
-link are **not** nested, and their brackets coincide. A parent loop from the file is cut. A multiple group can
-be a child, never a parent.
+link are **not** nested, and their brackets coincide. A parent loop from the file is cut inside the loop, so a
+group under it keeps its parent. A multiple group can be a child, never a parent.
 
 The nesting is built only when a group may need brackets, from the groups as they are then: after
-`unfoldHydrogens()` a group is nested by its atoms with their hydrogens, which can change its parent. The atoms of
-each group are sorted once, an atom listed twice counted once, and the parent of a group is looked for only among the
-bracketed groups that hold its smallest atom (`core/indigo-core/layout/src/sgroup_nesting.cpp#_findParent`), so
-groups side by side cost time linear in their atoms; the depth of a group is a walk up its parents.
+`unfoldHydrogens()` a group is nested by its atoms with their hydrogens, which can change its parent.
+
+The atoms of each group are sorted once, an atom listed twice counted once. For each atom the bracketed groups that hold
+it are listed, the smaller ones first (`core/indigo-core/layout/sgroup_nesting.h#_bracketedByAtom`). The parent of a
+group is looked for in the shortest list among its atoms, past the groups that are not larger than it, and the first one
+that contains the group is the smallest. So groups side by side cost time linear in their atoms, the sorting aside, and
+groups nested in one another, on the same atoms or with one atom in common do not cost a comparison of every two of
+them. Groups of different sizes that cross one another still can; it takes thousands of them to notice. The groups are
+then listed level by level from those without a parent, so a long chain of parents is walked once.
 
 ## Constraints & traps
 
 - **The unit depends on the constructor**
-  ([../adr/bracket-margins-by-mean-bond-length.md](../adr/bracket-margins-by-mean-bond-length.md)). With a font it is
-  the `bond_length` given, `LayoutOptions::DEFAULT_BOND_LENGTH` unless given: the layouts, which draw at that length,
-  and the renderer, which passes the unit of its drawing ([render-sgroups.md](./render-sgroups.md)). Without a font it
-  is the mean bond length. A caller that has a scale of its own and takes the short constructor gets brackets out of
-  proportion with its labels, and only a picture at another bond length shows it.
+  ([../adr/bracket-margins-by-mean-bond-length.md](../adr/bracket-margins-by-mean-bond-length.md)). It is the
+  `bond_length` given, and `LayoutOptions::DEFAULT_BOND_LENGTH` when a font is given without one: the layouts, which
+  draw at that length, and the renderer, which passes the unit of its drawing
+  ([render-sgroups.md](./render-sgroups.md)). With `std::nullopt` and in the short constructor it is the mean bond
+  length, and the font grows with it: a caller that passes a font already scaled to its structure must pass the bond
+  length too, or the font is scaled twice. A caller that has a scale of its own and takes the short constructor gets
+  brackets out of proportion with its labels. Only a picture at another bond length shows either.
 - **The mean is taken when the brackets are placed** (`core/indigo-core/layout/src/sgroup_layout.cpp#_meanBondLength`),
   over all bonds, those to hydrogens included, as the renderer scales a molecule. `unfoldHydrogens()` adds bonds mostly
   1.0 long whatever the scale, so a mean taken at construction is off by then. The copies of the atoms of a multiple
@@ -146,11 +158,14 @@ groups side by side cost time linear in their atoms; the depth of a group is a w
   Loaders and `clean2d()` have no options and measure at the default, so the brackets a structure gets on load can
   differ from those `layout()` with a font option gave it. Brackets that such a layout moved out come back from a file,
   since they fit; those placed for smaller labels are replaced when a label of the default size touches one.
-- **The place of a superatom's label is worked out twice.** The test of loaded brackets
-  (`core/indigo-core/layout/src/sgroup_layout.cpp#_labelPosition`) repeats the rule by which the renderer collapses a
-  superatom (`core/render2d/src/render_internal.cpp#_prepareSGroups`): the stored position, or the middle of the atoms
-  bonded outside, or that of all atoms. Changed in one place only, brackets are judged by a point the picture does not
-  show. The box a new pair is placed around still takes every atom where it is stored.
+- **The place of a superatom's label has one rule.** `core/indigo-core/molecule/molecule_sgroups.h#labelPosition` gives
+  the stored position, or the middle of the atoms bonded outside, each counted once however many such bonds it has, or
+  that of all atoms. The test of loaded brackets and the renderer, when it collapses a superatom
+  (`core/render2d/src/render_internal.cpp#_prepareSGroups`), both ask it: with a second rule brackets are judged by a
+  point the picture does not show. The renderer asks before it removes the atoms and moves their bonds, which change the
+  answer. It collapses the superatoms one after another, though, and in a molecule loses the second outside bond of an
+  atom on the way, so for a superatom bonded to one collapsed before it the two answers can differ. The box a new pair
+  is placed around still takes every atom where it is stored.
 - **Label sizes are estimates**: 0.7 of the font size per character, with the hydrogens on the side the renderer draws
   them, beside the symbol or above or below it ([atom-labels.md](./atom-labels.md)). The font type is not consulted.
 - **A loader replaces the brackets that do not fit, `update()` keeps what it finds.** Since Indigo 1.52 the loaders of

@@ -19,6 +19,7 @@
 #include "render_sgroups.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "molecule/molecule_sgroups.h"
 #include "molecule/sgroup_bracket_label.h"
@@ -89,6 +90,11 @@ Vec2f SGroupCanvas::toDrawingOffset(const Vec2f& offset) const
 float SGroupCanvas::lineWidth() const
 {
     return _render._settings.unit;
+}
+
+float SGroupCanvas::tripleBondHalfWidth() const
+{
+    return 2 * _render._settings.bondSpace + _render._settings.bondLineWidth / 2;
 }
 
 void SGroupCanvas::addBracket(const BracketLine& line, const Vec2f& hook_direction, float hook_length, int style)
@@ -414,14 +420,19 @@ bool DataSGroupRenderer::_placeOnBond(TextItem& value, const Array<int>& atoms, 
     if (atoms.size() != 2 || !canvas.joinedByBond(atoms[0], atoms[1]))
         return false;
 
-    // Centred on a vertical or slanted bond, a longer value touches no atom label but runs over the bonds around
+    // A value longer than the bond can touch no atom label and still run over the bonds around
     if (value.bbsz.length() > Vec2f::dist(canvas.atomPosition(atoms[0]), canvas.atomPosition(atoms[1])))
         return false;
 
-    const Vec2f middle = canvas.atomsCentre(atoms);
     const Vec2f half_size(value.bbsz.x / 2, value.bbsz.y / 2);
-    const Rect2f box(middle - half_size, middle + half_size);
     const float gap = canvas.lineWidth() * GAP_TO_ATOM;
+    Vec2f centre = canvas.atomsCentre(atoms);
+    Vec2f bond;
+    bond.diff(canvas.atomPosition(atoms[1]), canvas.atomPosition(atoms[0]));
+    // The line of a steep bond hides the upright strokes of a value
+    if (std::abs(bond.y) > STEEP_BOND_SLOPE * std::abs(bond.x))
+        centre.x += half_size.x + (half_size.y * std::abs(bond.x) + (canvas.tripleBondHalfWidth() + gap) * bond.length()) / std::abs(bond.y);
+    const Rect2f box(centre - half_size, centre + half_size);
     if (box.distanceTo(canvas.atomBox(atoms[0])) < gap || box.distanceTo(canvas.atomBox(atoms[1])) < gap)
         return false;
 

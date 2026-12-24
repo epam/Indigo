@@ -85,8 +85,9 @@ Export:
   included, and the group refers to it with its crossing bonds. WHEN a group has two brackets and two crossing bonds
   THEN each bracket gets one of them, since Indigo 1.52: of the two possible pairings, the one with the smaller total
   distance between bonds and brackets; when both totals are equal, as on a vertical chain, the one in the order the
-  S-group stores. WHEN the numbers are other THEN a crossing bond goes with the bracket it crosses, or with the nearest
-  one.
+  S-group stores. WHEN the two bonds come from two atoms of the group and cross the same bracket THEN that bracket gets
+  both and the other none; a bond that passes beside the end of a bracket does not cross it. WHEN the numbers are other
+  THEN a crossing bond goes with the bracket it crosses, or with the nearest one.
 - A bracket graphic runs so that the inside of the group, the middle of all its brackets, lies on the right of the
   way from its first end to its second, page y down, whatever order the S-group stores: so ChemDraw writes them, the
   opening bracket upwards and the closing one downwards. A group with one bracket keeps its order.

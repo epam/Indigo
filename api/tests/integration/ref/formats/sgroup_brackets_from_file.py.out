@@ -25,6 +25,8 @@ brackets-that-fit.mol:SUCCEED
 brackets-that-fit.mol:SUCCEED
 brackets-that-fit-cml.mol:SUCCEED
 brackets-that-fit-cml.mol:SUCCEED
+*** A bracket aside by up to 1 % of its height is vertical ***
+brackets-nearly-vertical.mol:SUCCEED
 *** Brackets that do not fit their group are replaced ***
 brackets-above-and-below-the-atoms.mol:SUCCEED
 brackets-across-a-label.mol:SUCCEED
@@ -34,3 +36,20 @@ brackets-inside-the-nested-ones.mol:SUCCEED
 brackets-around-abbreviations.mol:SUCCEED
 brackets-around-abbreviations.mol:SUCCEED
 brackets-around-an-abbreviation.mol:SUCCEED
+*** Attachment points of CML are not among the atoms of a group ***
+attachment-points-in-groups.mol:SUCCEED
+*** The donor of a dative bond keeps its hydrogens ***
+dative-bond-left-out-v3000.mol
+C3 H4 Fe N2
+[C]1([Fe])NC=CN1 |Sg:gen:0,1,2,3,4,5:|
+dative-bond-v3000.mol
+C3 H4 Fe N2
+[C]1([Fe])NC=CN1 |Sg:gen:0,1,2,3,4,5:|
+dative-bond.cdxml
+(C3 H4 Fe N2)n
+[C]1([Fe])NC=CN1 |Sg:n:0,1,2,3,4,5:n:ht|
+*** The measured labels leave no valence in the atoms ***
+4
+4
+C[NH2+]C.[CH3+] |Sg:gen:0,1,2,3:|
+atoms-without-stored-valence.mol:SUCCEED

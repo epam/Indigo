@@ -26,6 +26,7 @@
 #include <gtest/gtest.h>
 
 #include <base_cpp/exception.h>
+#include <layout/molecule_layout.h>
 #include <layout/sgroup_layout.h>
 #include <layout/sgroup_nesting.h>
 #include <molecule/elements.h>
@@ -208,15 +209,17 @@ TEST_F(IndigoCoreSGroupBracketsTest, Nesting_ParentLinksInALoop_AreCut)
 {
     Molecule mol;
     zigzag(mol, 3);
+    const int below_loop = addGroup(mol, SGroup::SG_TYPE_SRU, {1});
     const int first = addGroup(mol, SGroup::SG_TYPE_SRU, {0, 1, 2});
     const int second = addGroup(mol, SGroup::SG_TYPE_COP, {0, 1, 2});
+    mol.sgroups.getSGroup(below_loop).parent_idx = second;
     mol.sgroups.getSGroup(first).parent_idx = second;
     mol.sgroups.getSGroup(second).parent_idx = first;
 
     const SGroupNesting nesting(mol);
 
-    EXPECT_EQ(2u, nesting.bracketedDeepestFirst().size());
-    EXPECT_EQ(1u, nesting.children(first).size() + nesting.children(second).size());
+    EXPECT_EQ(3u, nesting.bracketedDeepestFirst().size());
+    EXPECT_EQ(2u, nesting.children(first).size() + nesting.children(second).size());
 }
 
 TEST_F(IndigoCoreSGroupBracketsTest, Nesting_MultipleGroup_IsChildButNeverParent)
@@ -332,6 +335,46 @@ TEST_F(IndigoCoreSGroupBracketsTest, Layout_Brackets_KeptWhileTheAtomsStay)
     mol.setAtomXyz(2, 3.f, 0.f, 0.f);
     moved.update();
     expectBrackets(unit, 0.9f, -0.3f, 3.1f, 0.8f);
+}
+
+TEST_F(IndigoCoreSGroupBracketsTest, Layout_UpdateSGroups_MeasuresByTheFontOfTheOptionsAndTheBonds)
+{
+    Molecule mol;
+    mol.setAtomXyz(mol.addAtom(ELEM_C), 0.f, 0.f, 0.f);
+    const int labelled = mol.addAtom(ELEM_PSEUDO);
+    mol.setPseudoAtom(labelled, "Z");
+    mol.setAtomXyz(labelled, 2.f, 0.f, 0.f);
+    mol.addBond(0, labelled, BOND_SINGLE);
+    const int unit = addGroup(mol, SGroup::SG_TYPE_SRU, {labelled});
+    LayoutOptions options;
+    options.fontSize = 2 * LayoutOptions::DEFAULT_FONT_SIZE_PX;
+    options.fontSizeUnit = UnitsOfMeasure::PX;
+
+    MoleculeLayout layout(mol, false);
+    layout.setLabelOptions(options);
+    layout.updateSGroups();
+
+    // A font of 0.8 at bonds of 1 is one of 1.6 here: the box of the letter is 0.7 * 1.6 = 1.12 wide and twice as high.
+    // The margins are 0.1 * 2 and 0.3 * 2
+    expectBrackets(mol.sgroups.getSGroup(unit), 2.f - 0.56f - 0.2f, -1.12f - 0.6f, 2.f + 0.56f + 0.2f, 1.12f + 0.6f);
+}
+
+TEST_F(IndigoCoreSGroupBracketsTest, Layout_UpdateSGroups_MeasuresTheLabelsTheOptionsShow)
+{
+    Molecule mol;
+    mol.setAtomXyz(mol.addAtom(ELEM_C), 0.f, 0.f, 0.f);
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.setAtomXyz(oxygen, 2.f, 0.f, 0.f);
+    mol.addBond(0, oxygen, BOND_SINGLE);
+    const int unit = addGroup(mol, SGroup::SG_TYPE_SRU, {oxygen});
+    LayoutOptions options;
+    options.labelMode = LABEL_MODE_NONE;
+
+    MoleculeLayout layout(mol, false);
+    layout.setLabelOptions(options);
+    layout.updateSGroups();
+
+    expectBrackets(mol.sgroups.getSGroup(unit), 2.f - 0.2f, -0.6f, 2.f + 0.2f, 0.6f);
 }
 
 TEST_F(IndigoCoreSGroupBracketsTest, Layout_AtomsAtOnePoint_LeavePlaceholders)

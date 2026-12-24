@@ -39,7 +39,6 @@ namespace indigo
     class DataSGroup;
     class SGroup;
     class SGroupNesting;
-    class Superatom;
 
     // Keeps what is drawn on S-groups in place when the atoms move. The two vertical brackets it places stand a margin
     // outside the boxes of the atom labels of the group and a space outside the brackets of the groups nested in it,
@@ -56,12 +55,13 @@ namespace indigo
         static constexpr float DEFAULT_FONT_SIZE =
             LayoutOptions::DEFAULT_FONT_SIZE_PX / LayoutOptions::DEFAULT_BOND_LENGTH_PX * LayoutOptions::DEFAULT_BOND_LENGTH;
 
-        // Measures by the mean length of the bonds at the moment the brackets are placed, the copies in multiple groups left
-        // out, and by labels of the default size at that length
+        // Measures by the length of the bonds and by labels of the default size at that length
         explicit SGroupLayout(BaseMolecule& molecule);
-        // font_size and bond_length are in the units of the coordinates of the molecule
+        // font_size and bond_length are in the units of the coordinates of the molecule. With std::nullopt the bond length is
+        // the mean one at the moment the brackets are placed, the copies in multiple groups left out, and font_size is the
+        // size of labels at DEFAULT_BOND_LENGTH
         SGroupLayout(BaseMolecule& molecule, float font_size, LABEL_MODE label_mode = LABEL_MODE_TERMINAL_HETERO,
-                     float bond_length = LayoutOptions::DEFAULT_BOND_LENGTH);
+                     std::optional<float> bond_length = LayoutOptions::DEFAULT_BOND_LENGTH);
         static float labelFontSizeInAngstroms(const LayoutOptions& options);
 
         // Places brackets for the groups that have none, for those whose atoms moved since construction and for those
@@ -84,6 +84,9 @@ namespace indigo
         static void setBrackets(SGroup& sgroup, const Rect2f& box);
 
     private:
+        // In heights of the bracket
+        static constexpr float SLANT_TOLERANCE = 0.01f;
+
         enum class Placing
         {
             NEEDED,
@@ -106,7 +109,6 @@ namespace indigo
         std::set<int> _copiesInMultipleGroups() const;
         std::map<int, int> _contractedSuperatomsByAtom() const;
         std::map<int, Vec2f> _labelPositionsByAtom(const SGroup& sgroup, const std::map<int, int>& contracted) const;
-        Vec2f _labelPosition(const Superatom& superatom) const;
         Vec2f _position(int atom) const;
         std::optional<Vec2f> _initialPosition(int atom) const;
 
@@ -130,7 +132,7 @@ namespace indigo
         float _fontSize;
         LABEL_MODE _labelMode;
         float _bondLength;
-        bool _measuresByBonds = false;
+        bool _measuresByBonds;
     };
 } // namespace indigo
 

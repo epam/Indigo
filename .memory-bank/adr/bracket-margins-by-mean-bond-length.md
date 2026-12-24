@@ -20,7 +20,8 @@ copies of the atoms of a multiple group are left out. A structure without bonds 
 rule, 0.1, 0.3 and 0.4, stay.
 
 The callers that know their scale give it: `layout()` and the layouts of reactions and pathways the default bond length,
-the renderer the unit of its drawing.
+the renderer the unit of its drawing. `MoleculeLayout::updateSGroups()` has a font but no scale: it passes the font for
+the default bond length, and `SGroupLayout` multiplies it by the mean.
 
 ## Alternatives considered
 

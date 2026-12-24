@@ -238,11 +238,15 @@ void CdxmlBracketedGroupWriter::_writeAttachments(XMLElement& group, const SGrou
 
 void CdxmlBracketedGroupWriter::_writeCrossingBond(XMLElement& attachment, const SGroup& sgroup, int edge_idx)
 {
-    const Edge& edge = _molecule.getEdge(edge_idx);
-    const int inner_atom = sgroup.atoms.find(edge.beg) >= 0 ? edge.beg : edge.end;
     XMLElement& crossing_bond = _addElement(attachment, "crossingbond");
     crossing_bond.SetAttribute("BondID", _bond_ids.at(edge_idx));
-    crossing_bond.SetAttribute("InnerAtomID", _atom_ids.at(inner_atom));
+    crossing_bond.SetAttribute("InnerAtomID", _atom_ids.at(_innerAtom(sgroup, edge_idx)));
+}
+
+int CdxmlBracketedGroupWriter::_innerAtom(const SGroup& sgroup, int edge_idx) const
+{
+    const Edge& edge = _molecule.getEdge(edge_idx);
+    return sgroup.atoms.find(edge.beg) >= 0 ? edge.beg : edge.end;
 }
 
 std::vector<std::vector<int>> CdxmlBracketedGroupWriter::_crossingBonds(const SGroup& sgroup, const std::vector<Bracket>& brackets) const
@@ -251,13 +255,18 @@ std::vector<std::vector<int>> CdxmlBracketedGroupWriter::_crossingBonds(const SG
     if (brackets.size() == 2 && sgroup.xbonds.size() == 2)
     {
         const int first = sgroup.xbonds[0], second = sgroup.xbonds[1];
-        const float in_order = _distance(first, brackets[0]) + _distance(second, brackets[1]);
-        const float swapped = _distance(second, brackets[0]) + _distance(first, brackets[1]);
-        // On a vertical chain the two are equal, and rounding must not choose
-        const bool swap = swapped < in_order - DISTANCE_TOLERANCE;
-        crossing_bonds[0].push_back(swap ? second : first);
-        crossing_bonds[1].push_back(swap ? first : second);
-        return crossing_bonds;
+        const float first_to_0 = _distance(first, brackets[0]), first_to_1 = _distance(first, brackets[1]);
+        const float second_to_0 = _distance(second, brackets[0]), second_to_1 = _distance(second, brackets[1]);
+        const bool both_cross_one_bracket = first_to_0 + second_to_0 == 0 || first_to_1 + second_to_1 == 0;
+        const bool from_one_atom = _innerAtom(sgroup, first) == _innerAtom(sgroup, second);
+        if (from_one_atom || !both_cross_one_bracket)
+        {
+            // On a vertical chain the two sums are equal, and rounding must not choose
+            const bool swap = second_to_0 + first_to_1 < first_to_0 + second_to_1 - DISTANCE_TOLERANCE;
+            crossing_bonds[0].push_back(swap ? second : first);
+            crossing_bonds[1].push_back(swap ? first : second);
+            return crossing_bonds;
+        }
     }
 
     for (int i = 0; i < sgroup.xbonds.size(); ++i)

@@ -65,6 +65,11 @@ compare_query("brackets-that-fit-v3000.mol", "brackets-that-fit.mol")
 compare_molecule("brackets-that-fit.cml", "brackets-that-fit-cml.mol")
 compare_query("brackets-that-fit.cml", "brackets-that-fit-cml.mol")
 
+print("*** A bracket aside by up to 1 % of its height is vertical ***")
+compare_molecule(
+    "brackets-nearly-vertical-v3000.mol", "brackets-nearly-vertical.mol"
+)
+
 print("*** Brackets that do not fit their group are replaced ***")
 for filename in [
     "brackets-above-and-below-the-atoms",
@@ -88,3 +93,28 @@ compare_molecule(
     "brackets-around-an-abbreviation.cdxml",
     "brackets-around-an-abbreviation.mol",
 )
+
+print("*** Attachment points of CML are not among the atoms of a group ***")
+compare_molecule(
+    "attachment-points-in-groups.cml", "attachment-points-in-groups.mol"
+)
+
+print("*** The donor of a dative bond keeps its hydrogens ***")
+for filename in [
+    "dative-bond-left-out-v3000.mol",
+    "dative-bond-v3000.mol",
+    "dative-bond.cdxml",
+]:
+    mol = indigo.loadMoleculeFromFile(path(filename))
+    print(filename)
+    print(mol.grossFormula())
+    print(mol.smiles())
+
+print("*** The measured labels leave no valence in the atoms ***")
+mol = indigo.loadMoleculeFromFile(path("atoms-without-stored-valence.cml"))
+for index in [1, 3]:
+    atom = mol.getAtom(index)
+    atom.setCharge(1)
+    print(atom.valence())
+print(mol.smiles())
+compare_diff(ref_path, "atoms-without-stored-valence.mol", mol.molfile())

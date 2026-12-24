@@ -73,8 +73,9 @@ namespace indigo
         void _writeGroup(tinyxml2::XMLElement& parent, int sgroup_idx);
         void _writeAttachments(tinyxml2::XMLElement& group, const SGroup& sgroup, const std::vector<Bracket>& brackets);
         void _writeCrossingBond(tinyxml2::XMLElement& attachment, const SGroup& sgroup, int edge_idx);
-        // The crossing bonds of each bracket: one each for two bonds and two brackets, otherwise every bond goes to the
-        // bracket nearest to it
+        int _innerAtom(const SGroup& sgroup, int edge_idx) const;
+        // The crossing bonds of each bracket: one each for two bonds and two brackets, unless the bonds of two atoms cross
+        // the same bracket, otherwise every bond goes to the bracket nearest to it
         std::vector<std::vector<int>> _crossingBonds(const SGroup& sgroup, const std::vector<Bracket>& brackets) const;
         // From the middle of the bond, zero to a bracket the bond crosses
         float _distance(int edge_idx, const Bracket& bracket) const;

@@ -96,12 +96,18 @@ change did not touch.
   references of such pictures are a little smaller now (`sa-mono` in the rendering tests).
 - **A relative data value with no origin is not drawn.** Before the change it was added with a NaN position;
   now `DataSGroupRenderer::draw` returns before adding it.
-- **An attached value is centred on its bond only where it fits** (since Indigo 1.52,
+- **An attached value stands at the middle of its bond only where it fits** (since Indigo 1.52,
   `core/render2d/src/render_sgroups.cpp#_placeOnBond`): two bonded atoms, a text box whose diagonal is no longer than
   the bond, and `GAP_TO_ATOM` to the boxes of both atoms (`core/render2d/src/render_sgroups.cpp#SGroupCanvas::atomBox`:
   the label, or the point of an atom without one). The length matters apart from the labels: on a vertical or slanted
   bond a long value touches no label and still runs over the bonds around.
-- **Nor is an attached data value with neither atoms nor bonds** (since Indigo 1.52): it has no atom to stand next
+- **On a steep bond the value stands to the right of the middle, not on it.** The line of a steep bond runs along the
+  upright strokes of the text and hides them; the line of a flatter one crosses them, and the value is centred on it.
+  Steep is a slope above `core/render2d/render_sgroups.h#STEEP_BOND_SLOPE`, about 50 degrees from the horizontal. The
+  text box is moved right until it would be `GAP_TO_ATOM` clear of a triple bond
+  (`core/render2d/src/render_sgroups.cpp#SGroupCanvas::tripleBondHalfWidth`), so from a single bond it stands farther.
+  The gap to the atoms is tested after the move, and the length of the value before it.
+- **An attached value with neither atoms nor bonds is not drawn** (since Indigo 1.52): it has no atom to stand next
   to, and `DataSGroupRenderer::draw` returns first. Data of the whole molecule, and the groups without atoms or bonds
   that go with it, are skipped earlier, in `MoleculeRenderInternal::_initSGroups`, which still draws a group with
   atoms or bonds under them (invariant A22).

@@ -60,12 +60,17 @@ terminal-hetero mode.
 the brackets of the file if they fit it, wherever exactly they stand, and otherwise gets a pair by these rules in their
 place, since Indigo 1.52. Brackets fit a group when there are two, both vertical, both at the height of its atoms, one
 to the left and one to the right of all its atoms and of the brackets of the groups nested in it, and neither touches a
-label of its atoms, measured at the default font. A contracted superatom whose atoms are all in the group counts as one
-point, where a picture shows its label. So slanted and horizontal brackets, a single one, three, a pair above the atoms
-and a pair with an atom outside it are replaced. The bracket style is kept either way, but for a generic group from CDX
-and CDXML, which always gets a new pair, a square one. A structure of two or more atoms that all stand at one point, as
-in a file without coordinates, keeps the brackets of the file. The brackets of a multiple group and a superatom are read
-from MOL and CML as they are.
+label of its atoms, measured at the default font. A bracket counts as vertical when one end stands aside from the other
+by no more than 1 % of its height, and keeps that slant. A contracted superatom whose atoms are all in the group counts
+as one point, where a picture shows its label. So slanted and horizontal brackets, a single one, three, a pair above the
+atoms and a pair with an atom outside it are replaced. The bracket style is kept either way, but for a generic group
+from CDX and CDXML, which always gets a new pair, a square one. A structure of two or more atoms that all stand at one
+point, as in a file without coordinates, keeps the brackets of the file. The brackets of a multiple group and a
+superatom are read from MOL and CML as they are.
+
+**When** a group of a CML file names an attachment point, an atom `*`, among its atoms, **then** the group is loaded
+without it, since Indigo 1.52: Indigo keeps no such atom in the structure. Before, the file was loaded, and saving it to
+MOL, KET or CDXML or drawing it failed.
 
 **When** a structure is saved to MOL after `layout()` and loaded back, **then** its brackets come back in the same
 place, also those that `render-font-size` or `render-label-mode` moved out. Brackets placed for smaller labels than the
@@ -115,17 +120,19 @@ pinned to four decimals. A generic group and each of MON, MER, CRO, MOD, GRA and
 generic group and each of MON, MER, CRO, MOD, GRA and ANY read from KET; bracketed groups whose brackets in the file are
 turned, horizontal, swapped, nested, far from the atoms, one or three, read from MOL V2000 and V3000, CML and, but for
 the swapped ones, CDXML, next to a multiple group and a superatom that keep theirs in MOL and CML; pairs that fit, from
-MOL V3000 and CML, and pairs above and below the atoms, across a label and inside the brackets of nested groups; pairs
-around the label of a contracted superatom, attached by one atom, by two or by none, from MOL V3000, by one from CDXML,
-and of an expanded one from MOL V3000; a repeating unit in a copolymer with bonds 1.5 long as loaded and after
-`layout()`, `unfoldHydrogens()`, `foldHydrogens()`, `normalize()`, `alignAtoms()` and the export to CDXML; a generic
-group, a repeating unit, and a superatom with brackets from the file, after `unfoldHydrogens()`, after unfolding and
-folding, after `alignAtoms()` turns, shifts and mirrors them, and after the standardizer's centering; a repeating unit
-on the axis of a mirror, a relative value above a bond and a repeating unit without atoms after `alignAtoms()` mirrors
-them; a repeating unit with an explicit hydrogen and a charged nitro group after `foldHydrogens()` and `normalize()`; a
-generic group from CXSMILES, on atoms without hydrogens, after `unfoldHydrogens()`, `foldHydrogens()`, `normalize()` and
-`alignAtoms()`; the drawing of a generic group after `unfoldHydrogens()`; a repeating unit inside two copolymers after
-`unfoldHydrogens()`.
+MOL V3000 and CML; pairs with a bracket slanted by less than 1 % of its height, which stay, and by more, which is
+replaced; pairs above and below the atoms, across a label and inside the brackets of nested groups; groups of CML that
+name attachment points; the formula and the SMILES of a structure with a dative bond inside a bracketed group, and the
+valence of atoms of such a group that are charged after the load; pairs around the label of a contracted superatom,
+attached by one atom, by two or by none, from MOL V3000, by one from CDXML, and of an expanded one from MOL V3000; a
+repeating unit in a copolymer with bonds 1.5 long as loaded and after `layout()`, `unfoldHydrogens()`,
+`foldHydrogens()`, `normalize()`, `alignAtoms()` and the export to CDXML; a generic group, a repeating unit, and a
+superatom with brackets from the file, after `unfoldHydrogens()`, after unfolding and folding, after `alignAtoms()`
+turns, shifts and mirrors them, and after the standardizer's centering; a repeating unit on the axis of a mirror, a
+relative value above a bond and a repeating unit without atoms after `alignAtoms()` mirrors them; a repeating unit with
+an explicit hydrogen and a charged nitro group after `foldHydrogens()` and `normalize()`; a generic group from CXSMILES,
+on atoms without hydrogens, after `unfoldHydrogens()`, `foldHydrogens()`, `normalize()` and `alignAtoms()`; the drawing
+of a generic group after `unfoldHydrogens()`; a repeating unit inside two copolymers after `unfoldHydrogens()`.
 
 ## Limitations
 
