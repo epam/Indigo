@@ -4,15 +4,14 @@
 #include "layout/metalayout.h"
 #include "math/algebra.h"
 #include "molecule/ket_document.h"
-#include "molecule/molecule.h"
 #include "molecule/monomer_commons.h"
+#include "molecule/monomer_footprint.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <limits>
 #include <map>
-#include <memory>
 #include <optional>
 #include <queue>
 #include <set>
@@ -45,7 +44,8 @@ namespace indigo
         // One read-only geometry entry per template; each occurrence owns its own displayed copy and pose.
         struct Geometry
         {
-            std::unique_ptr<TGroup> group;
+            std::vector<Vec2f> atoms;
+            std::vector<std::pair<int, int>> bonds;
             Vec2f center;
             std::unordered_map<std::string, Port> ports;
             float dimension = FALLBACK_MONOMER_SPAN;
@@ -66,7 +66,8 @@ namespace indigo
             const Geometry* geometry = nullptr;
             Vec2f position{0, 0};
             Transformation transform;
-            std::unique_ptr<BaseMolecule> displayed;
+            // Template atoms in the pose of the occurrence, relative to its position; empty until the pose is known.
+            std::vector<Vec2f> displayed;
             std::vector<Neighbor> neighbors;
             std::unordered_set<int> removed_atoms;
             bool movable = false;
@@ -86,26 +87,40 @@ namespace indigo
             return position;
         }
 
+        Rect2f boundsOf(const std::vector<Vec2f>& points)
+        {
+            Vec2f lower = points.front(), upper = points.front();
+            for (const auto& point : points)
+            {
+                lower.min(point);
+                upper.max(point);
+            }
+            return Rect2f(lower, upper);
+        }
+
         Geometry readGeometry(const MonomerTemplate& tmpl)
         {
             Geometry result;
-            result.group = tmpl.getTGroup();
-            auto& fragment = *result.group->fragment;
-            Rect2f bounds;
-            fragment.getBoundingBox(bounds);
-            result.center = bounds.center();
+            for (const auto& atom : tmpl.atoms())
+                result.atoms.push_back(atom->location().value_or(Vec3f()).projectZ());
+            // The template comes from the input as it is, so the atoms named by its bonds and attachment points are checked.
+            auto has_atom = [&](int atom) { return atom >= 0 && atom < static_cast<int>(result.atoms.size()); };
+            for (const auto& bond : tmpl.bonds())
+                if (has_atom(bond.atoms().first) && has_atom(bond.atoms().second))
+                    result.bonds.push_back(bond.atoms());
+            result.center = boundsOf(result.atoms).center();
             std::unordered_map<std::string, Vec2f> leaving_positions;
             for (const auto& entry : tmpl.attachmentPoints())
             {
                 const auto& ap = entry.second;
-                if (!fragment.hasVertex(ap.attachment_atom()))
+                if (!has_atom(ap.attachment_atom()))
                     continue;
-                Vec2f anchor = fragment.getAtomXyz(ap.attachment_atom()).projectZ();
+                const Vec2f anchor = result.atoms[ap.attachment_atom()];
                 std::optional<Vec2f> leaving_point;
                 Vec2f outward = anchor - result.center;
-                if (auto leaving = ap.leavingGroup(); leaving && !leaving->empty() && fragment.hasVertex(leaving->front()))
+                if (auto leaving = ap.leavingGroup(); leaving && !leaving->empty() && has_atom(leaving->front()))
                 {
-                    Vec2f point = fragment.getAtomXyz(leaving->front()).projectZ();
+                    const Vec2f point = result.atoms[leaving->front()];
                     leaving_point = point;
                     leaving_positions.emplace(entry.first, point);
                     outward = point - anchor;
@@ -237,9 +252,9 @@ namespace indigo
 
         Vec2f portOffset(const Occurrence& occurrence, const Port* port)
         {
-            if (!port || !occurrence.displayed)
+            if (!port || occurrence.displayed.empty())
                 return Vec2f(0, 0);
-            Vec2f offset = occurrence.displayed->getAtomXyz(port->atom).projectZ();
+            Vec2f offset = occurrence.displayed[port->atom];
             if (occurrence.centered_without_transform)
                 offset -= occurrence.geometry->center;
             return offset;
@@ -250,7 +265,10 @@ namespace indigo
             // Wrap before checking for an identity transform: a full turn can change which origin is used.
             if (item.movable && std::abs(item.transform.rotate) > _2FLOAT(M_PI))
                 item.transform.rotate = _2FLOAT(std::remainder(static_cast<double>(item.transform.rotate), FULL_TURN_RADIANS));
-            item.displayed = item.geometry->group->fragment->applyTransformation(item.transform, Vec2f(0, 0));
+            const DrawingPlacement placement(item.transform, item.geometry->center, Vec2f(0, 0));
+            item.displayed.clear();
+            for (const auto& atom : item.geometry->atoms)
+                item.displayed.push_back(placement.place(atom).projectZ());
             item.centered_without_transform = item.movable && !item.transform.hasTransformation();
         }
 
@@ -260,79 +278,50 @@ namespace indigo
             item.position = anchor - portOffset(item, port);
         }
 
-        struct Footprint
-        {
-            std::vector<Vec2f> atoms;
-            std::vector<std::pair<Vec2f, Vec2f>> bonds;
-        };
-
         // Collision checks use world-space geometry without the leaving atoms of occupied ports.
-        Footprint footprint(const Occurrence& item)
+        MonomerFootprint footprint(const Occurrence& item)
         {
-            Footprint result;
+            MonomerFootprint result;
             Vec2f origin = item.position;
             if (item.centered_without_transform)
                 origin -= item.geometry->center;
-            auto point = [&](int atom) { return origin + item.displayed->getAtomXyz(atom).projectZ(); };
-            for (int atom : item.displayed->vertices())
+            for (int atom = 0; atom < static_cast<int>(item.displayed.size()); ++atom)
                 if (!item.removed_atoms.count(atom))
-                    result.atoms.push_back(point(atom));
-            for (int index : item.displayed->edges())
-            {
-                const auto& edge = item.displayed->getEdge(index);
-                if (!item.removed_atoms.count(edge.beg) && !item.removed_atoms.count(edge.end))
-                    result.bonds.emplace_back(point(edge.beg), point(edge.end));
-            }
+                    result.atoms.push_back(origin + item.displayed[atom]);
+            for (auto [begin, end] : item.geometry->bonds)
+                if (!item.removed_atoms.count(begin) && !item.removed_atoms.count(end))
+                    result.bonds.emplace_back(origin + item.displayed[begin], origin + item.displayed[end]);
             return result;
         }
 
-        bool overlaps(const Footprint& first, const Footprint& second)
+        MonomerFootprint linkFootprint(const Vec2f& begin, const Vec2f& end)
         {
-            constexpr float MIN_GEOMETRY_CLEARANCE = 0.25f;
-            for (const auto& a : first.atoms)
-            {
-                for (const auto& b : second.atoms)
-                    if ((a - b).lengthSqr() < MIN_GEOMETRY_CLEARANCE * MIN_GEOMETRY_CLEARANCE)
-                        return true;
-                for (const auto& bond : second.bonds)
-                    if (Vec2f::distPointSegment(a, bond.first, bond.second) < MIN_GEOMETRY_CLEARANCE)
-                        return true;
-            }
-            for (const auto& bond : first.bonds)
-            {
-                for (const auto& atom : second.atoms)
-                    if (Vec2f::distPointSegment(atom, bond.first, bond.second) < MIN_GEOMETRY_CLEARANCE)
-                        return true;
-                for (const auto& other : second.bonds)
-                    if (Vec2f::segmentsIntersectInternal(bond.first, bond.second, other.first, other.second))
-                        return true;
-            }
-            return false;
-        }
-
-        bool crosses(const Footprint& first, const Footprint& second)
-        {
-            for (const auto& a : first.bonds)
-                for (const auto& b : second.bonds)
-                    if (Vec2f::segmentsIntersectInternal(a.first, a.second, b.first, b.second))
-                        return true;
-            return false;
+            MonomerFootprint result;
+            result.bonds.emplace_back(begin, end);
+            return result;
         }
 
         // Alternate terminal branches inside and outside, trying the opposite side if the preferred side is crowded.
         bool placeRingBranches(const std::vector<int>& order, const Vec2f& center, double radius, std::vector<Occurrence>& occurrences,
                                std::vector<bool>& placed, const std::vector<bool>& in_ring)
         {
-            std::vector<Footprint> occupied;
-            Footprint links;
+            // Both indexes are keyed by the occurrence: a link belongs to the member or the branch it leads from or to.
+            FootprintIndex occupied, links;
             for (size_t i = 0; i < order.size(); ++i)
             {
                 const auto& parent = occurrences[order[i]];
                 const auto& next = occurrences[order[(i + 1) % order.size()]];
-                occupied.push_back(footprint(parent));
-                links.bonds.emplace_back(parent.position + portOffset(parent, findPort(parent, kAttachmentPointR2)),
-                                         next.position + portOffset(next, findPort(next, kAttachmentPointR1)));
+                occupied.set(order[i], footprint(parent));
+                links.set(order[i], linkFootprint(parent.position + portOffset(parent, findPort(parent, kAttachmentPointR2)),
+                                                  next.position + portOffset(next, findPort(next, kAttachmentPointR1))));
             }
+
+            auto overlaps_any = [](const FootprintIndex& index, const MonomerFootprint& shape) {
+                return index.any(shape, [&](int, const MonomerFootprint& other) { return overlaps(shape, other); });
+            };
+            auto overlaps_other = [&](const MonomerFootprint& shape, int self) {
+                return occupied.any(shape, [&](int owner, const MonomerFootprint& other) { return owner != self && overlaps(shape, other); });
+            };
 
             bool prefer_inside = false;
             bool success = true;
@@ -381,20 +370,18 @@ namespace indigo
                         setDisplayedPose(branch, endpoint, edge.opposite);
                         auto child_shape = footprint(branch);
                         auto parent_shape = footprint(parent);
-                        Footprint connection;
-                        connection.bonds.emplace_back(anchor, endpoint);
+                        const auto connection = linkFootprint(anchor, endpoint);
                         if (inside && std::any_of(child_shape.atoms.begin(), child_shape.atoms.end(),
                                                   [&](const Vec2f& point) { return (point - center).length() >= radius; }))
                             continue;
-                        if (overlaps(child_shape, parent_shape) || overlaps(child_shape, links) || crosses(parent_shape, links) ||
-                            crosses(connection, parent_shape) || crosses(connection, child_shape) || overlaps(connection, links) ||
-                            std::any_of(occupied.begin(), occupied.end(), [&](const Footprint& shape) {
-                                return &shape != &occupied[i] && (overlaps(child_shape, shape) || overlaps(parent_shape, shape) || overlaps(connection, shape));
-                            }))
+                        if (overlaps(child_shape, parent_shape) || crosses(connection, parent_shape) || crosses(connection, child_shape) ||
+                            overlaps_any(links, child_shape) || overlaps_any(links, connection) ||
+                            links.any(parent_shape, [&](int, const MonomerFootprint& link) { return crosses(parent_shape, link); }) ||
+                            overlaps_other(child_shape, order[i]) || overlaps_other(parent_shape, order[i]) || overlaps_other(connection, order[i]))
                             continue;
-                        occupied[i] = std::move(parent_shape);
-                        occupied.push_back(std::move(child_shape));
-                        links.bonds.emplace_back(anchor, endpoint);
+                        occupied.set(order[i], std::move(parent_shape));
+                        occupied.set(edge.index, std::move(child_shape));
+                        links.set(edge.index, connection);
                         placed[edge.index] = true;
                         break;
                     }
@@ -403,16 +390,17 @@ namespace indigo
                         success = false;
                         parent.transform = saved_transform;
                         setDisplayedPose(parent, left, r1);
-                        branch.displayed.reset();
+                        branch.displayed.clear();
                     }
                     prefer_inside = !prefer_inside;
                 }
             }
-            for (size_t i = 0; i < occupied.size(); ++i)
-                for (size_t j = 0; j < i; ++j)
-                    if (overlaps(occupied[i], occupied[j]))
-                        return false;
-            return success;
+            return success && std::none_of(order.begin(), order.end(), [&](int member) {
+                       const auto& item = occurrences[member];
+                       return overlaps_other(footprint(item), member) || std::any_of(item.neighbors.begin(), item.neighbors.end(), [&](const Neighbor& edge) {
+                                  return placed[edge.index] && !in_ring[edge.index] && overlaps_other(footprint(occurrences[edge.index]), edge.index);
+                              });
+                   });
         }
 
         bool placeBackboneRing(const List<int>& cycle, const Vec2f& center, std::vector<Occurrence>& occurrences, std::vector<bool>& placed,
@@ -549,7 +537,7 @@ namespace indigo
                 for (int v : branches)
                 {
                     placed[v] = false;
-                    occurrences[v].displayed.reset();
+                    occurrences[v].displayed.clear();
                 }
             }
             return true;
@@ -568,7 +556,7 @@ namespace indigo
 
             const auto is_branch = [&](int v) {
                 const auto& item = occurrences[v];
-                return item.displayed && item.neighbors.size() == 1 && item.neighbors.front().directed && item.neighbors.front().direction.y > 0;
+                return !item.displayed.empty() && item.neighbors.size() == 1 && item.neighbors.front().directed && item.neighbors.front().direction.y > 0;
             };
             std::map<std::pair<int, int>, std::vector<std::pair<int, int>>> pairs;
             std::vector<std::set<int>> partners(count);
@@ -595,7 +583,7 @@ namespace indigo
                     continue;
                 auto eligible = [&](int strand) {
                     return std::all_of(strands[strand].begin(), strands[strand].end(),
-                                       [&](int v) { return occurrences[v].movable && occurrences[v].displayed && !in_ring[v]; });
+                                       [&](int v) { return occurrences[v].movable && !occurrences[v].displayed.empty() && !in_ring[v]; });
                 };
                 if (!eligible(upper) || !eligible(lower))
                     continue;
@@ -664,9 +652,11 @@ namespace indigo
                 auto& box = bounds[components[v]];
                 box.movable &= item.movable;
                 Vec2f lower = item.position, upper = item.position;
-                if (item.displayed)
+                if (!item.displayed.empty())
                 {
-                    item.displayed->getBoundingBox(lower, upper);
+                    const auto drawn = boundsOf(item.displayed);
+                    lower = drawn.leftBottom();
+                    upper = drawn.rightTop();
                     Vec2f origin = item.position;
                     if (item.centered_without_transform)
                         origin -= item.geometry->center;
@@ -850,7 +840,7 @@ namespace indigo
         for (size_t i = 0; i < ids.size(); ++i)
         {
             auto& item = occurrences[i];
-            if (!item.displayed)
+            if (item.displayed.empty())
             {
                 if (item.movable)
                     item.transform = orient(static_cast<int>(i), occurrences, ring_position, in_ring[i]);

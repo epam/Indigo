@@ -135,6 +135,40 @@ namespace indigo
         FlipType flip;
     };
 
+    // Moves the points of a template drawing: reflection about its center, rotation around it, shift, and the translation of the center
+    // to `position`. An identity transformation leaves the drawing in its own coordinates and only translates it.
+    class DrawingPlacement
+    {
+    public:
+        DrawingPlacement(const Transformation& transform, const Vec2f& center, const Vec2f& position) : _flip(transform.flip), _center(center)
+        {
+            _matrix.identity();
+            if (transform.hasTransformation())
+            {
+                if (transform.rotate != 0)
+                    _matrix.rotationZ(transform.rotate);
+                _matrix.translateLocalInv(center);
+                _matrix.translate(transform.shift);
+            }
+            _matrix.translate(position);
+        }
+
+        Vec3f place(Vec3f point) const
+        {
+            if (_flip == Transformation::FlipType::horizontal)
+                point.x = 2 * _center.x - point.x;
+            else if (_flip == Transformation::FlipType::vertical)
+                point.y = 2 * _center.y - point.y;
+            point.transformPoint(_matrix);
+            return point;
+        }
+
+    private:
+        Transformation::FlipType _flip;
+        Vec2f _center;
+        Transform3f _matrix;
+    };
+
 } // namespace indigo
 
 #ifdef _WIN32

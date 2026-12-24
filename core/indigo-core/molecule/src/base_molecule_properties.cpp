@@ -818,81 +818,34 @@ std::unique_ptr<BaseMolecule> BaseMolecule::applyTransformation(const Transforma
 {
     BaseMolecule* result = neu();
     result->clone_KeepIndices(*this);
-    Transform3f matr;
-    matr.identity();
-    if (transform.hasTransformation())
-    {
-        Rect2f bbox;
-        result->getBoundingBox(bbox);
-        if (transform.flip != Transformation::FlipType::none)
-        {
-            // dx = px - cx, px = cx - dx = cx - px + cx = 2*cx - px
-            Vec2f center = bbox.center() * 2.0;
-            if (transform.flip == Transformation::FlipType::horizontal)
-            {
-                for (auto atom_idx : result->vertices())
-                {
-                    Vec3f& p = result->getAtomXyz(atom_idx);
-                    p.x = center.x - p.x;
-                    result->setAtomXyz(atom_idx, p);
-                }
-            }
-            else if (transform.flip == Transformation::FlipType::vertical)
-            {
-                for (auto atom_idx : result->vertices())
-                {
-                    Vec3f& p = result->getAtomXyz(atom_idx);
-                    p.y = center.y - p.y;
-                    result->setAtomXyz(atom_idx, p);
-                }
-            }
-            // Fix bonds - change up to down and vice versa
-            for (int i = 0; i < result->edgeCount(); i++)
-            {
-                switch (result->getBondDirection(i))
-                {
-                case BOND_DOWN:
-                    result->setBondDirection(i, BOND_UP);
-                    break;
-                case BOND_UP:
-                    result->setBondDirection(i, BOND_DOWN);
-                    break;
-                case BOND_DOWN_OR_UNSPECIFIED:
-                    result->setBondDirection(i, BOND_UP_OR_UNSPECIFIED);
-                    break;
-                case BOND_UP_OR_UNSPECIFIED:
-                    result->setBondDirection(i, BOND_DOWN_OR_UNSPECIFIED);
-                    break;
-                default:
-                    break;
-                }
-            }
-        }
-        if (false) // straight transformation
-        {
-            matr.translateInv(bbox.center()); // translate to move bounding center to (0,0)
-            if (transform.rotate != 0)
-            {
-                Transform3f rot;
-                rot.rotateZ(transform.rotate); // rotate around Z axis
-                matr.transform(rot);           // rotate after translation
-            }
-        }
-        else // 2DO: check if this is correct. Also add comment to translateLocal
-        {
-            if (transform.rotate != 0)
-                matr.rotationZ(transform.rotate);
-            matr.translateLocalInv(bbox.center());
-        }
-
-        if (transform.shift.x != 0 || transform.shift.y != 0)
-            matr.translate(transform.shift); // apply shift
-    }
-    matr.translate(position); // translate to move bounding center to position point
+    Rect2f bbox;
+    result->getBoundingBox(bbox);
+    const DrawingPlacement placement(transform, bbox.center(), position);
     for (auto atom_idx : result->vertices())
+        result->setAtomXyz(atom_idx, placement.place(result->getAtomXyz(atom_idx)));
+    if (transform.flip != Transformation::FlipType::none)
     {
-        Vec3f& p = result->getAtomXyz(atom_idx);
-        p.transformPoint(matr);
+        // Fix bonds - change up to down and vice versa
+        for (int i = 0; i < result->edgeCount(); i++)
+        {
+            switch (result->getBondDirection(i))
+            {
+            case BOND_DOWN:
+                result->setBondDirection(i, BOND_UP);
+                break;
+            case BOND_UP:
+                result->setBondDirection(i, BOND_DOWN);
+                break;
+            case BOND_DOWN_OR_UNSPECIFIED:
+                result->setBondDirection(i, BOND_UP_OR_UNSPECIFIED);
+                break;
+            case BOND_UP_OR_UNSPECIFIED:
+                result->setBondDirection(i, BOND_DOWN_OR_UNSPECIFIED);
+                break;
+            default:
+                break;
+            }
+        }
     }
 
     return std::unique_ptr<BaseMolecule>{result};
