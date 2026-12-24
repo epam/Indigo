@@ -114,17 +114,23 @@ namespace indigo
         CDXFontStyle
     };
 
-    // CDX Code CDXML Value	 Description
+    // CDX Code CDXML Value  Description
     // 0        Unspecified  Arrowhead type is unspecified.
     // 1        None         No arrowhead.
     // 2        Full         Full arrowhead (standard two-sided arrowhead).
     // 3        HalfLeft     Half arrowhead on the left side of the shaft (looking from tail to head).
     // 4        HalfRight    Half arrowhead on the right side of the shaft (looking from tail to head).
-    const std::unordered_map<std::string, int16_t> kCDXProp_Arrow_ArrowHeadStrToInt = {
-        {"Unspecified", 0}, {"None", 1}, {"Full", 2}, {"HalfLeft", 3}, {"HalfRight", 4}};
+    const std::unordered_map<std::string, CDXArrowheadHead> kCDXProp_Arrow_ArrowHeadStrToInt = {{"Unspecified", kCDXArrowheadUnspecified},
+                                                                                                {"None", kCDXArrowheadNone},
+                                                                                                {"Full", kCDXArrowheadFull},
+                                                                                                {"HalfLeft", kCDXArrowheadHalfLeft},
+                                                                                                {"HalfRight", kCDXArrowheadHalfRight}};
 
-    const std::unordered_map<int16_t, std::string> kCDXProp_Arrow_ArrowHeadIntToStr = {
-        {0, "Unspecified"}, {1, "None"}, {2, "Full"}, {3, "HalfLeft"}, {4, "HalfRight"}};
+    const std::unordered_map<int16_t, std::string> kCDXProp_Arrow_ArrowHeadIntToStr = {{kCDXArrowheadUnspecified, "Unspecified"},
+                                                                                       {kCDXArrowheadNone, "None"},
+                                                                                       {kCDXArrowheadFull, "Full"},
+                                                                                       {kCDXArrowheadHalfLeft, "HalfLeft"},
+                                                                                       {kCDXArrowheadHalfRight, "HalfRight"}};
 
     const std::unordered_map<std::string, int16_t> kCDXProp_Arrow_ArrowHeadTypeStrToInt = {{"Solid", 1}, {"Hollow", 2}, {"Angle", 3}};
 

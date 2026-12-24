@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >
+<CDXML BondLength="30">
+<page id="2">
+<arrow id="3" Head3D="90 30 0" Tail3D="30 30 0" ArrowheadHead="Full" ArrowheadTail="Unspecified" ArrowheadType="Solid"/>
+<arrow id="4" Head3D="90 60 0" Tail3D="30 60 0" ArrowheadHead="Full" ArrowheadTail="Unspecified" ArrowheadType="Solid" NoGo="Cross"/>
+<arrow id="5" Head3D="90 90 0" Tail3D="30 90 0" ArrowheadHead="Full" ArrowheadTail="Unspecified" ArrowheadType="Angle" LineType="Dashed"/>
+<arrow id="6" Head3D="90 120 0" Tail3D="30 120 0" ArrowheadHead="HalfLeft" ArrowheadTail="Unspecified" ArrowheadType="Solid"/>
+<arrow id="7" Head3D="30 150 0" Tail3D="90 150 0" ArrowheadHead="Unspecified" ArrowheadTail="Full" ArrowheadType="Solid"/>
+<arrow id="8" Head3D="30 180 0" Tail3D="90 180 0" ArrowheadHead="Unspecified" ArrowheadTail="Full" ArrowheadType="Solid" NoGo="Cross"/>
+<arrow id="9" Head3D="30 210 0" Tail3D="90 210 0" ArrowheadHead="Unspecified" ArrowheadTail="Full" ArrowheadType="Angle" LineType="Dashed"/>
+<arrow id="10" Head3D="30 240 0" Tail3D="90 240 0" ArrowheadHead="Unspecified" ArrowheadTail="HalfLeft" ArrowheadType="Solid"/>
+</page>
+</CDXML>

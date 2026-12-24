@@ -77,6 +77,15 @@ namespace
             throw CDXProperty::Error("truncated CDX string style table");
         return {count, sizeof(uint16_t) + count * sizeof(CDXTextStyle)};
     }
+
+    // An end of an arrow without an arrowhead is written as None or Unspecified, as a value outside the format such as NoHead, or not at all.
+    CDXArrowheadHead arrowheadFromString(const std::string& value)
+    {
+        const auto it = kCDXProp_Arrow_ArrowHeadStrToInt.find(value);
+        if (it == kCDXProp_Arrow_ArrowHeadStrToInt.end() || it->second == kCDXArrowheadUnspecified)
+            return kCDXArrowheadNone;
+        return it->second;
+    }
 }
 
 CDXProperty::CDXProperty(CDXElement* parent, uint16_t tag, const uint8_t* data, uint32_t size) : _parent(parent), _tag(tag), _data(data), _size(size)
@@ -2208,6 +2217,9 @@ void MoleculeCdxmlLoader::_parseGraphic(BaseCDXElement& elem)
                 case kCDXArrowType_FullHead:
                     ar_type = ReactionComponent::ARROW_FILLED_TRIANGLE;
                     break;
+                case kCDXArrowType_NoGo:
+                    ar_type = ReactionComponent::ARROW_FAILED;
+                    break;
                 default:
                     break;
                 }
@@ -2305,22 +2317,17 @@ void MoleculeCdxmlLoader::_parseArrow(BaseCDXElement& elem)
     {
         auto ar_type = ReactionComponent::ARROW_BASIC;
 
-        auto no_arrow = [](std::string head_str) -> bool {
-            if (head_str.size() == 0)
-                return true;
-            auto it = kCDXProp_Arrow_ArrowHeadStrToInt.find(head_str);
-            return it == kCDXProp_Arrow_ArrowHeadStrToInt.end() || it->first == "None";
-        };
-
-        if (no_arrow(arrow_head) && !no_arrow(arrow_tail)) // no arrow at head and arrow at tail - swap direction
+        auto head = arrowheadFromString(arrow_head);
+        auto tail = arrowheadFromString(arrow_tail);
+        if (head == kCDXArrowheadNone && tail != kCDXArrowheadNone) // no arrow at head and arrow at tail - swap direction
         {
-            std::swap(arrow_head, arrow_tail);
+            std::swap(head, tail);
             std::swap(begin_pos, end_pos);
         }
 
-        if (arrow_tail.size() == 0)
+        if (tail == kCDXArrowheadNone)
         {
-            if (arrow_head == "Full")
+            if (head == kCDXArrowheadFull)
             {
                 if (no_go.size())
                     ar_type = ReactionComponent::ARROW_FAILED;
@@ -2330,9 +2337,9 @@ void MoleculeCdxmlLoader::_parseArrow(BaseCDXElement& elem)
                 }
             }
         }
-        else if (arrow_head == arrow_tail)
+        else if (head == tail)
         {
-            if (arrow_head == "Full" && no_go.size() == 0 && line_type.size() == 0)
+            if (head == kCDXArrowheadFull && no_go.size() == 0 && line_type.size() == 0)
             {
                 ar_type = ReactionComponent::ARROW_BOTH_ENDS_FILLED_TRIANGLE;
             }

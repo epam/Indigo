@@ -1,0 +1,20 @@
+*** An end without an arrowhead ***
+no-arrowhead-absent.cdxml
+no-arrowhead.ket:SUCCEED
+no-arrowhead-none.cdxml
+no-arrowhead.ket:SUCCEED
+no-arrowhead-unspecified.cdxml
+no-arrowhead.ket:SUCCEED
+no-arrowhead-unknown.cdxml
+no-arrowhead.ket:SUCCEED
+no-arrowhead-absent.cdx
+no-arrowhead.ket:SUCCEED
+no-arrowhead-none.cdx
+no-arrowhead.ket:SUCCEED
+no-arrowhead-unspecified.cdx
+no-arrowhead.ket:SUCCEED
+*** Arrow types of a graphic without an arrow object ***
+graphic-types.cdxml
+graphic-types.ket:SUCCEED
+graphic-types.cdx
+graphic-types.ket:SUCCEED

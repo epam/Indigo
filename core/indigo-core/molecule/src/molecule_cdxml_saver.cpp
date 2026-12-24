@@ -229,7 +229,7 @@ void MoleculeCdxmlSaver::writeBinaryValue(const XMLAttribute* pAttr, int16_t tag
             break;
         case kCDXProp_Arrow_ArrowHead_Head:
         case kCDXProp_Arrow_ArrowHead_Tail:
-            val = kCDXProp_Arrow_ArrowHeadStrToInt.at(pAttr->Value());
+            val = static_cast<int16_t>(kCDXProp_Arrow_ArrowHeadStrToInt.at(pAttr->Value()));
             break;
         case kCDXProp_Arrowhead_Type: {
             auto it = kCDXProp_Arrow_ArrowHeadTypeStrToInt.find(pAttr->Value());
