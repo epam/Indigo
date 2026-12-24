@@ -1063,4 +1063,12 @@ enum CDXArrowheadHead
     kCDXArrowheadHalfRight
 };
 
+enum CDXArrowNoGo
+{
+    kCDXArrowNoGo_Unspecified,
+    kCDXArrowNoGo_None,
+    kCDXArrowNoGo_Cross,
+    kCDXArrowNoGo_Hash
+};
+
 #endif // _H_CDXConstants

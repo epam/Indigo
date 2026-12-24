@@ -86,6 +86,12 @@ namespace
             return kCDXArrowheadNone;
         return it->second;
     }
+
+    bool isCrossedOut(const std::string& no_go)
+    {
+        const auto it = kCDXProp_Arrow_NoGoStrToInt.find(no_go);
+        return it != kCDXProp_Arrow_NoGoStrToInt.end() && (it->second == kCDXArrowNoGo_Cross || it->second == kCDXArrowNoGo_Hash);
+    }
 }
 
 CDXProperty::CDXProperty(CDXElement* parent, uint16_t tag, const uint8_t* data, uint32_t size) : _parent(parent), _tag(tag), _data(data), _size(size)
@@ -412,6 +418,12 @@ std::string CDXProperty::parseCDXINT8(int8_t val) const
     case kCDXProp_Bracket_Usage: {
         auto it = kBracketUsageIntToName.find(val);
         if (it != kBracketUsageIntToName.end())
+            return it->second;
+    }
+    break;
+    case kCDXProp_Arrow_NoGo: {
+        auto it = kCDXProp_Arrow_NoGoIntToStr.find(val);
+        if (it != kCDXProp_Arrow_NoGoIntToStr.end())
             return it->second;
     }
     break;
@@ -2325,11 +2337,13 @@ void MoleculeCdxmlLoader::_parseArrow(BaseCDXElement& elem)
             std::swap(begin_pos, end_pos);
         }
 
+        const bool crossed_out = isCrossedOut(no_go);
+        const bool solid_line = line_type.empty() || line_type == "Solid";
         if (tail == kCDXArrowheadNone)
         {
             if (head == kCDXArrowheadFull)
             {
-                if (no_go.size())
+                if (crossed_out)
                     ar_type = ReactionComponent::ARROW_FAILED;
                 else if (head_type == "Angle" && line_type == "Dashed")
                 {
@@ -2339,7 +2353,7 @@ void MoleculeCdxmlLoader::_parseArrow(BaseCDXElement& elem)
         }
         else if (head == tail)
         {
-            if (head == kCDXArrowheadFull && no_go.size() == 0 && line_type.size() == 0)
+            if (head == kCDXArrowheadFull && !crossed_out && solid_line)
             {
                 ar_type = ReactionComponent::ARROW_BOTH_ENDS_FILLED_TRIANGLE;
             }

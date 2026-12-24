@@ -13,6 +13,23 @@ no-arrowhead-none.cdx
 no-arrowhead.ket:SUCCEED
 no-arrowhead-unspecified.cdx
 no-arrowhead.ket:SUCCEED
+*** Default NoGo and LineType ***
+defaults-absent.cdxml
+defaults.ket:SUCCEED
+defaults-none.cdxml
+defaults.ket:SUCCEED
+defaults-unspecified.cdxml
+defaults.ket:SUCCEED
+defaults-none.cdx
+defaults.ket:SUCCEED
+*** Two arrowheads on a dashed line ***
+two-arrowheads-dashed.cdxml
+two-arrowheads-dashed.ket:SUCCEED
+*** NoGo values of binary CDX ***
+no-go-values.cdx
+no-go-values.ket:SUCCEED
+*** A crossed-out arrow saved to binary CDX ***
+failed-arrow.b64cdx:SUCCEED
 *** Arrow types of a graphic without an arrow object ***
 graphic-types.cdxml
 graphic-types.ket:SUCCEED

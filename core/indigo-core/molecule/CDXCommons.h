@@ -132,6 +132,13 @@ namespace indigo
                                                                                        {kCDXArrowheadHalfLeft, "HalfLeft"},
                                                                                        {kCDXArrowheadHalfRight, "HalfRight"}};
 
+    const std::unordered_map<std::string, CDXArrowNoGo> kCDXProp_Arrow_NoGoStrToInt = {
+        {"Unspecified", kCDXArrowNoGo_Unspecified}, {"None", kCDXArrowNoGo_None}, {"Cross", kCDXArrowNoGo_Cross}, {"Hash", kCDXArrowNoGo_Hash}};
+
+    // Indigo used to write a crossed-out arrow to binary CDX as 0, so 0 is not read as Unspecified.
+    const std::unordered_map<int8_t, std::string> kCDXProp_Arrow_NoGoIntToStr = {
+        {kCDXArrowNoGo_Unspecified, "Cross"}, {kCDXArrowNoGo_None, "None"}, {kCDXArrowNoGo_Cross, "Cross"}, {kCDXArrowNoGo_Hash, "Hash"}};
+
     const std::unordered_map<std::string, int16_t> kCDXProp_Arrow_ArrowHeadTypeStrToInt = {{"Solid", 1}, {"Hollow", 2}, {"Angle", 3}};
 
     const std::unordered_map<int16_t, std::string> kCDXProp_Arrow_ArrowHeadTypeIntToStr = {{1, "Solid"}, {2, "Hollow"}, {3, "Angle"}};
