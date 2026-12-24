@@ -1,0 +1,21 @@
+{
+    "root": {
+        "nodes": [
+            {"$ref": "mol0"},
+            {
+                "type": "arrow",
+                "data": {
+                    "mode": "failed",
+                    "pos": [
+                        {"x": 2.0, "y": 0.0, "z": 0.0},
+                        {"x": 4.0, "y": 0.0, "z": 0.0}
+                    ]
+                }
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [{"label": "C", "location": [0.0, 0.0, 0.0]}]
+    }
+}
