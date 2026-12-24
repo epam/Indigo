@@ -30,6 +30,14 @@ namespace indigo
         constexpr float MIN_BACKBONE_FORWARD_STEP = EPSILON * 2;
         constexpr double FULL_TURN_RADIANS = 2.0 * M_PI;
         constexpr double RING_START_ANGLE = M_PI / 2;
+        // A link that leaves no room for the next monomer is made longer, up to the last multiple of the usual length.
+        constexpr std::array LINK_SPACINGS{1.f, 1.5f, 2.f, 3.f, 4.f};
+        // Turns from the preferred direction of a link, tried when no length is enough.
+        constexpr std::array LINK_TURNS{M_PI / 6, -M_PI / 6, M_PI / 3, -M_PI / 3, M_PI / 2, -M_PI / 2};
+        // A circle grows as far as its members need, but only this much to keep a link off the monomers it joins.
+        constexpr float MAX_SPACING_FOR_LINKS = 2.f;
+        // The symbol of a collapsed monomer leaves a third of the usual distance between two such monomers free.
+        constexpr float COLLAPSED_HALF_SIZE = LayoutOptions::DEFAULT_MONOMER_BOND_LENGTH / 3;
 
         // The anchor is the atom that makes the bond. Leaving-group geometry guides orientation but is not a bond endpoint.
         struct Port
@@ -51,6 +59,8 @@ namespace indigo
             float dimension = FALLBACK_MONOMER_SPAN;
         };
 
+        constexpr int NO_BLOCK = -1;
+
         struct Neighbor
         {
             int index;
@@ -62,30 +72,32 @@ namespace indigo
 
         struct Occurrence
         {
+            KetBaseMonomer* node = nullptr;
+            // The same monomer unless it is ambiguous: such a monomer has a place but no pose.
             KetMonomer* monomer = nullptr;
             const Geometry* geometry = nullptr;
             Vec2f position{0, 0};
             Transformation transform;
-            // Template atoms in the pose of the occurrence, relative to its position; empty until the pose is known.
+            // Template atoms in the pose of the occurrence, relative to its position; empty while there is no pose.
             std::vector<Vec2f> displayed;
             std::vector<Neighbor> neighbors;
             std::unordered_set<int> removed_atoms;
+            bool expanding = false;
+            // Gets a new pose. The others keep theirs and may only be shifted, together with their block.
             bool movable = false;
             // Layout uses a centered origin even when an identity transform leaves the displayed copy in template coordinates.
             bool centered_without_transform = false;
+            bool in_ring = false;
+            bool on_circle = false;
+            bool placed = false;
+            bool drawn = false;
+            bool shifted = false;
+            int block = NO_BLOCK;
         };
 
-        // Recover the displayed template center from the stored KET pose before using it as a layout seed.
-        Vec2f inputPosition(const Occurrence& item)
-        {
-            auto position = item.monomer->position().value_or(Vec2f(0, 0));
-            if (item.geometry && isKetBoolPropTrue(*item.monomer, expanded))
-            {
-                const auto& transform = item.monomer->getTransformation();
-                position += transform.hasTransformation() ? transform.shift : item.geometry->center;
-            }
-            return position;
-        }
+        // Occurrences whose relative positions are settled before the walk along the links: a laid out ring with its branches, or monomers that
+        // keep their place, connected through each other.
+        using Blocks = std::vector<std::vector<int>>;
 
         Rect2f boundsOf(const std::vector<Vec2f>& points)
         {
@@ -139,6 +151,11 @@ namespace indigo
             return result;
         }
 
+        float spanOf(const Occurrence& item)
+        {
+            return item.geometry ? item.geometry->dimension : FALLBACK_MONOMER_SPAN;
+        }
+
         const Port* findPort(const Occurrence& occurrence, const std::string& id)
         {
             if (!occurrence.geometry)
@@ -161,14 +178,14 @@ namespace indigo
             return std::nullopt;
         }
 
-        Transformation orient(int index, const std::vector<Occurrence>& occurrences, const std::vector<bool>& ring_position, bool in_ring)
+        Transformation orient(int index, const std::vector<Occurrence>& occurrences)
         {
             const auto& occurrence = occurrences[index];
-            const bool backbone = !in_ring && std::any_of(occurrence.neighbors.begin(), occurrence.neighbors.end(),
-                                                          [](const Neighbor& edge) { return edge.directed && is_zero(edge.direction.y); });
-            const bool branch = !in_ring && !backbone && std::any_of(occurrence.neighbors.begin(), occurrence.neighbors.end(), [](const Neighbor& edge) {
-                return edge.directed && edge.direction.y > 0;
-            });
+            const bool backbone = !occurrence.in_ring && std::any_of(occurrence.neighbors.begin(), occurrence.neighbors.end(),
+                                                                     [](const Neighbor& edge) { return edge.directed && is_zero(edge.direction.y); });
+            const bool branch = !occurrence.in_ring && !backbone &&
+                                std::any_of(occurrence.neighbors.begin(), occurrence.neighbors.end(),
+                                            [](const Neighbor& edge) { return edge.directed && edge.direction.y > 0; });
             Transformation best;
             double best_score = 0;
             for (auto flip : {Transformation::FlipType::none, Transformation::FlipType::vertical})
@@ -191,7 +208,7 @@ namespace indigo
                         if (!edge.port)
                             continue;
                         auto target = edge.direction;
-                        if (ring_position[index] && ring_position[edge.index])
+                        if (occurrence.on_circle && occurrences[edge.index].on_circle)
                         {
                             target = occurrences[edge.index].position - occurrence.position;
                             if (!target.normalize())
@@ -278,13 +295,33 @@ namespace indigo
             item.position = anchor - portOffset(item, port);
         }
 
+        // Where the coordinates of the displayed copy start. KET stores this point as the position of the monomer.
+        Vec2f drawingOrigin(const Occurrence& item)
+        {
+            return item.centered_without_transform ? item.position - item.geometry->center : item.position;
+        }
+
+        Vec2f attachmentPoint(const Occurrence& occurrence, const Port* port)
+        {
+            return occurrence.position + portOffset(occurrence, port);
+        }
+
         // Collision checks use world-space geometry without the leaving atoms of occupied ports.
         MonomerFootprint footprint(const Occurrence& item)
         {
             MonomerFootprint result;
-            Vec2f origin = item.position;
-            if (item.centered_without_transform)
-                origin -= item.geometry->center;
+            if (item.displayed.empty())
+            {
+                const Rect2f symbol(item.position - Vec2f(COLLAPSED_HALF_SIZE, COLLAPSED_HALF_SIZE),
+                                    item.position + Vec2f(COLLAPSED_HALF_SIZE, COLLAPSED_HALF_SIZE));
+                result.atoms.push_back(item.position);
+                result.bonds = {{symbol.leftBottom(), symbol.leftTop()},
+                                {symbol.leftTop(), symbol.rightTop()},
+                                {symbol.rightTop(), symbol.rightBottom()},
+                                {symbol.rightBottom(), symbol.leftBottom()}};
+                return result;
+            }
+            const Vec2f origin = drawingOrigin(item);
             for (int atom = 0; atom < static_cast<int>(item.displayed.size()); ++atom)
                 if (!item.removed_atoms.count(atom))
                     result.atoms.push_back(origin + item.displayed[atom]);
@@ -301,115 +338,181 @@ namespace indigo
             return result;
         }
 
-        // Alternate terminal branches inside and outside, trying the opposite side if the preferred side is crowded.
-        bool placeRingBranches(const std::vector<int>& order, const Vec2f& center, double radius, std::vector<Occurrence>& occurrences,
-                               std::vector<bool>& placed, const std::vector<bool>& in_ring)
+        bool overlapsAny(const FootprintIndex& index, const MonomerFootprint& shape)
         {
-            // Both indexes are keyed by the occurrence: a link belongs to the member or the branch it leads from or to.
+            return index.any(shape, [&](int, const MonomerFootprint& other) { return overlaps(shape, other); });
+        }
+
+        bool overlapsOther(const FootprintIndex& index, const MonomerFootprint& shape, int self)
+        {
+            return index.any(shape, [&](int owner, const MonomerFootprint& other) { return owner != self && overlaps(shape, other); });
+        }
+
+        // The monomers of a component that have found their place, and the links between them.
+        class Drawing
+        {
+        public:
+            explicit Drawing(const std::vector<Occurrence>& occurrences) : _occurrences(occurrences)
+            {
+            }
+
+            void addMonomer(int index)
+            {
+                auto shape = footprint(_occurrences[index]);
+                _bounds = _empty ? shape.bounds() : Rect2f(_bounds, shape.bounds());
+                _empty = false;
+                _monomers.set(index, std::move(shape));
+            }
+
+            void addLink(int from, const Neighbor& edge)
+            {
+                _links.set(_link_count++, _link(from, edge));
+            }
+
+            const Rect2f& bounds() const
+            {
+                return _bounds;
+            }
+
+            // Do the occurrences, not drawn yet, cover anything drawn?
+            bool covers(const std::vector<int>& added) const
+            {
+                return std::any_of(added.begin(), added.end(), [&](int index) {
+                    const auto shape = footprint(_occurrences[index]);
+                    return overlapsAny(_monomers, shape) || overlapsAny(_links, shape);
+                });
+            }
+
+            // Does the link from a drawn monomer to one of the added ones run over anything, the two monomers it joins included?
+            bool isLinkCrossed(int from, const Neighbor& edge, const std::vector<int>& added) const
+            {
+                const auto link = _link(from, edge);
+                auto runs_over = [&](int index, MonomerFootprint shape) {
+                    if (index == from || index == edge.index)
+                    {
+                        if (_occurrences[index].displayed.empty())
+                            return false;
+                        // The atom that makes the link lies on it.
+                        const Vec2f end = index == from ? link.bonds.front().first : link.bonds.front().second;
+                        shape.atoms.erase(
+                            std::remove_if(shape.atoms.begin(), shape.atoms.end(), [&](const Vec2f& atom) { return is_zero(Vec2f::distSqr(atom, end)); }),
+                            shape.atoms.end());
+                    }
+                    return overlaps(link, shape);
+                };
+                return overlapsAny(_links, link) || _monomers.any(link, runs_over) ||
+                       std::any_of(added.begin(), added.end(), [&](int index) { return runs_over(index, footprint(_occurrences[index])); });
+            }
+
+        private:
+            MonomerFootprint _link(int from, const Neighbor& edge) const
+            {
+                return linkFootprint(attachmentPoint(_occurrences[from], edge.port), attachmentPoint(_occurrences[edge.index], edge.opposite));
+            }
+
+            const std::vector<Occurrence>& _occurrences;
+            FootprintIndex _monomers, _links;
+            int _link_count = 0;
+            Rect2f _bounds;
+            bool _empty = true;
+        };
+
+        // A monomer that hangs on R3 of a backbone ring member and has no other neighbor.
+        struct RingBranch
+        {
+            int member;
+            Neighbor edge;
+        };
+
+        // Alternate terminal branches inside and outside, trying the opposite side if the preferred side is crowded.
+        bool placeRingBranches(const std::vector<int>& order, const std::vector<RingBranch>& branches, const Vec2f& center, double radius,
+                               std::vector<Occurrence>& occurrences)
+        {
+            // Both indexes are keyed by the occurrence: a link belongs to the member it leads from or to the branch it leads to.
             FootprintIndex occupied, links;
             for (size_t i = 0; i < order.size(); ++i)
             {
                 const auto& parent = occurrences[order[i]];
                 const auto& next = occurrences[order[(i + 1) % order.size()]];
                 occupied.set(order[i], footprint(parent));
-                links.set(order[i], linkFootprint(parent.position + portOffset(parent, findPort(parent, kAttachmentPointR2)),
-                                                  next.position + portOffset(next, findPort(next, kAttachmentPointR1))));
+                links.set(order[i], linkFootprint(attachmentPoint(parent, findPort(parent, kAttachmentPointR2)),
+                                                  attachmentPoint(next, findPort(next, kAttachmentPointR1))));
             }
-
-            auto overlaps_any = [](const FootprintIndex& index, const MonomerFootprint& shape) {
-                return index.any(shape, [&](int, const MonomerFootprint& other) { return overlaps(shape, other); });
-            };
-            auto overlaps_other = [&](const MonomerFootprint& shape, int self) {
-                return occupied.any(shape, [&](int owner, const MonomerFootprint& other) { return owner != self && overlaps(shape, other); });
-            };
 
             bool prefer_inside = false;
             bool success = true;
-            for (size_t i = 0; i < order.size(); ++i)
+            for (const auto& [member, edge] : branches)
             {
-                auto& parent = occurrences[order[i]];
-                const auto* r3 = findPort(parent, kAttachmentPointR3);
-                for (const auto& edge : parent.neighbors)
+                auto& parent = occurrences[member];
+                auto& branch = occurrences[edge.index];
+                const auto* r1 = findPort(parent, kAttachmentPointR1);
+                const auto* r2 = findPort(parent, kAttachmentPointR2);
+                const Vec2f left = attachmentPoint(parent, r1), right = attachmentPoint(parent, r2);
+                const auto saved_transform = parent.transform;
+                for (bool inside : {prefer_inside, !prefer_inside})
                 {
-                    auto& branch = occurrences[edge.index];
-                    if (placed[edge.index] || in_ring[edge.index] || !branch.movable || !edge.port || edge.port != r3 || !edge.directed ||
-                        edge.direction.y >= 0 || !edge.opposite || branch.neighbors.size() != 1)
-                        continue;
-                    const auto* r1 = findPort(parent, kAttachmentPointR1);
-                    const auto* r2 = findPort(parent, kAttachmentPointR2);
-                    Vec2f left = parent.position + portOffset(parent, r1), right = parent.position + portOffset(parent, r2);
-                    auto saved_transform = parent.transform;
-                    for (bool inside : {prefer_inside, !prefer_inside})
-                    {
-                        parent.transform = saved_transform;
-                        setDisplayedPose(parent, left, r1);
-                        Vec2f radial = (left + right) * 0.5f - center;
-                        if (!radial.normalize())
-                            break;
-                        auto anchor = parent.position + portOffset(parent, r3);
-                        auto direction = radial * (inside ? -1.f : 1.f);
-                        if (Vec2f::dot(anchor - (left + right) * 0.5f, direction) < 0)
-                        {
-                            // Reflect the parent across its attachment chord without moving R1 or R2.
-                            float chord_angle = ATAN2(right.y - left.y, right.x - left.x);
-                            if (is_zero((right - left).lengthSqr()))
-                                chord_angle = ATAN2(-radial.x, radial.y);
-                            parent.transform.rotate = 2 * chord_angle - saved_transform.rotate;
-                            parent.transform.flip =
-                                saved_transform.flip == Transformation::FlipType::none ? Transformation::FlipType::vertical : Transformation::FlipType::none;
-                            setDisplayedPose(parent, left, r1);
-                            anchor = parent.position + portOffset(parent, r3);
-                        }
-                        Vec2f facing = edge.opposite->outward;
-                        if (is_zero(facing.lengthSqr()))
-                            facing = edge.opposite->anchor - branch.geometry->center;
-                        branch.transform = {};
-                        if (!is_zero(facing.lengthSqr()))
-                            branch.transform.rotate = ATAN2(-direction.y, -direction.x) - ATAN2(facing.y, facing.x);
-                        auto endpoint = anchor + direction * LayoutOptions::DEFAULT_BOND_LENGTH;
-                        setDisplayedPose(branch, endpoint, edge.opposite);
-                        auto child_shape = footprint(branch);
-                        auto parent_shape = footprint(parent);
-                        const auto connection = linkFootprint(anchor, endpoint);
-                        if (inside && std::any_of(child_shape.atoms.begin(), child_shape.atoms.end(),
-                                                  [&](const Vec2f& point) { return (point - center).length() >= radius; }))
-                            continue;
-                        if (overlaps(child_shape, parent_shape) || crosses(connection, parent_shape) || crosses(connection, child_shape) ||
-                            overlaps_any(links, child_shape) || overlaps_any(links, connection) ||
-                            links.any(parent_shape, [&](int, const MonomerFootprint& link) { return crosses(parent_shape, link); }) ||
-                            overlaps_other(child_shape, order[i]) || overlaps_other(parent_shape, order[i]) || overlaps_other(connection, order[i]))
-                            continue;
-                        occupied.set(order[i], std::move(parent_shape));
-                        occupied.set(edge.index, std::move(child_shape));
-                        links.set(edge.index, connection);
-                        placed[edge.index] = true;
+                    parent.transform = saved_transform;
+                    setDisplayedPose(parent, left, r1);
+                    Vec2f radial = (left + right) * 0.5f - center;
+                    if (!radial.normalize())
                         break;
-                    }
-                    if (!placed[edge.index])
+                    auto anchor = attachmentPoint(parent, edge.port);
+                    auto direction = radial * (inside ? -1.f : 1.f);
+                    if (Vec2f::dot(anchor - (left + right) * 0.5f, direction) < 0)
                     {
-                        success = false;
-                        parent.transform = saved_transform;
+                        // Reflect the parent across its attachment chord without moving R1 or R2.
+                        float chord_angle = ATAN2(right.y - left.y, right.x - left.x);
+                        if (is_zero((right - left).lengthSqr()))
+                            chord_angle = ATAN2(-radial.x, radial.y);
+                        parent.transform.rotate = 2 * chord_angle - saved_transform.rotate;
+                        parent.transform.flip =
+                            saved_transform.flip == Transformation::FlipType::none ? Transformation::FlipType::vertical : Transformation::FlipType::none;
                         setDisplayedPose(parent, left, r1);
-                        branch.displayed.clear();
+                        anchor = attachmentPoint(parent, edge.port);
                     }
-                    prefer_inside = !prefer_inside;
+                    Vec2f facing = edge.opposite->outward;
+                    if (is_zero(facing.lengthSqr()))
+                        facing = edge.opposite->anchor - branch.geometry->center;
+                    branch.transform = {};
+                    if (!is_zero(facing.lengthSqr()))
+                        branch.transform.rotate = ATAN2(-direction.y, -direction.x) - ATAN2(facing.y, facing.x);
+                    auto endpoint = anchor + direction * LayoutOptions::DEFAULT_BOND_LENGTH;
+                    setDisplayedPose(branch, endpoint, edge.opposite);
+                    auto branch_shape = footprint(branch);
+                    auto parent_shape = footprint(parent);
+                    const auto link = linkFootprint(anchor, endpoint);
+                    if (inside && std::any_of(branch_shape.atoms.begin(), branch_shape.atoms.end(),
+                                              [&](const Vec2f& point) { return (point - center).length() >= radius; }))
+                        continue;
+                    if (overlaps(branch_shape, parent_shape) || crosses(link, parent_shape) || crosses(link, branch_shape) ||
+                        overlapsAny(links, branch_shape) || overlapsAny(links, link) ||
+                        links.any(parent_shape, [&](int, const MonomerFootprint& other) { return crosses(parent_shape, other); }) ||
+                        overlapsOther(occupied, branch_shape, member) || overlapsOther(occupied, parent_shape, member) || overlapsOther(occupied, link, member))
+                        continue;
+                    occupied.set(member, std::move(parent_shape));
+                    occupied.set(edge.index, std::move(branch_shape));
+                    links.set(edge.index, link);
+                    branch.placed = true;
+                    break;
                 }
+                if (!branch.placed)
+                {
+                    success = false;
+                    parent.transform = saved_transform;
+                    setDisplayedPose(parent, left, r1);
+                    branch.displayed.clear();
+                }
+                prefer_inside = !prefer_inside;
             }
-            return success && std::none_of(order.begin(), order.end(), [&](int member) {
-                       const auto& item = occurrences[member];
-                       return overlaps_other(footprint(item), member) || std::any_of(item.neighbors.begin(), item.neighbors.end(), [&](const Neighbor& edge) {
-                                  return placed[edge.index] && !in_ring[edge.index] && overlaps_other(footprint(occurrences[edge.index]), edge.index);
-                              });
-                   });
+            auto is_clear = [&](int index) { return !overlapsOther(occupied, footprint(occurrences[index]), index); };
+            return success && std::all_of(order.begin(), order.end(), is_clear) &&
+                   std::all_of(branches.begin(), branches.end(), [&](const RingBranch& branch) { return is_clear(branch.edge.index); });
         }
 
-        bool placeBackboneRing(const List<int>& cycle, const Vec2f& center, std::vector<Occurrence>& occurrences, std::vector<bool>& placed,
-                               const std::vector<bool>& in_ring)
+        bool placeBackboneRing(const std::vector<int>& cycle, const Vec2f& center, std::vector<Occurrence>& occurrences)
         {
-            std::unordered_set<int> members;
-            for (int i = cycle.begin(); i != cycle.end(); i = cycle.next(i))
-                members.insert(cycle[i]);
-            const int start = *std::min_element(members.begin(), members.end());
+            const std::unordered_set<int> members(cycle.begin(), cycle.end());
+            const int start = *std::min_element(cycle.begin(), cycle.end());
             // Recover the directed R2-to-R1 order; the graph's cycle order alone does not encode port direction.
             std::vector<int> order;
             std::vector<double> spans;
@@ -469,16 +572,15 @@ namespace indigo
                 }
                 return std::pair{low, high};
             };
-            std::vector<int> branches;
+            std::vector<RingBranch> branches;
             for (int v : order)
                 for (const auto& edge : occurrences[v].neighbors)
-                    if (!members.count(edge.index) && !placed[edge.index] && edge.port && edge.port == findPort(occurrences[v], kAttachmentPointR3) &&
-                        edge.directed && edge.direction.y < 0 && edge.opposite && occurrences[edge.index].movable &&
-                        occurrences[edge.index].neighbors.size() == 1)
-                        branches.push_back(edge.index);
+                    if (const auto& branch = occurrences[edge.index]; branch.movable && !branch.placed && branch.neighbors.size() == 1 && edge.port &&
+                                                                      edge.port == findPort(occurrences[v], kAttachmentPointR3) && edge.directed &&
+                                                                      edge.direction.y < 0 && edge.opposite)
+                        branches.push_back({v, edge});
 
-            constexpr std::array RING_SPACING_MULTIPLIERS{1.f, 1.5f, 2.f, 3.f, 4.f};
-            for (float spacing : RING_SPACING_MULTIPLIERS)
+            for (float spacing : LINK_SPACINGS)
             {
                 double bond = spacing * LayoutOptions::DEFAULT_BOND_LENGTH;
                 const double max_chord = std::max(diameter, bond);
@@ -526,40 +628,367 @@ namespace indigo
                     item.position = (left + right - portOffset(item, r1) - portOffset(item, r2)) * 0.5f;
                     mean += item.position;
                 }
-                // Preserve the original mean occurrence position, including when expanding again.
+                // Preserve the original mean occurrence position.
                 Vec2f translation = center - mean * (1.f / order.size());
                 for (int v : order)
                     occurrences[v].position += translation;
-                if (branches.empty() || placeRingBranches(order, translation, radius, occurrences, placed, in_ring) ||
-                    is_equal(spacing, RING_SPACING_MULTIPLIERS.back()))
+                if (branches.empty() || placeRingBranches(order, branches, translation, radius, occurrences) || is_equal(spacing, LINK_SPACINGS.back()))
                     break;
                 // Discard branch poses tied to this circle before retrying with longer backbone links.
-                for (int v : branches)
+                for (const auto& branch : branches)
                 {
-                    placed[v] = false;
-                    occurrences[v].displayed.clear();
+                    occurrences[branch.edge.index].placed = false;
+                    occurrences[branch.edge.index].displayed.clear();
                 }
             }
             return true;
         }
 
+        // Members of a ring without one R2-to-R1 direction stand at equal angles on a circle, wide enough to keep them apart.
+        void placeOnCircle(const std::vector<int>& cycle, const Vec2f& center, std::vector<Occurrence>& occurrences)
+        {
+            const double step = FULL_TURN_RADIANS / cycle.size();
+            float radius = 0;
+            for (int v : cycle)
+            {
+                radius = std::max(radius, _2FLOAT(spanOf(occurrences[v]) / (2 * std::sin(step / 2))));
+                occurrences[v].on_circle = true;
+            }
+            auto arrange = [&](float spacing) {
+                for (size_t i = 0; i < cycle.size(); ++i)
+                    occurrences[cycle[i]].position =
+                        center + Vec2f(_2FLOAT(radius * spacing * std::cos(i * step)), _2FLOAT(radius * spacing * std::sin(i * step)));
+                for (int v : cycle)
+                    if (auto& item = occurrences[v]; item.geometry)
+                    {
+                        item.transform = orient(v, occurrences);
+                        updateDisplayedPose(item);
+                    }
+            };
+            auto is_clear = [&](bool links_may_cross) {
+                Drawing ring(occurrences);
+                for (int v : cycle)
+                {
+                    if (ring.covers({v}))
+                        return false;
+                    ring.addMonomer(v);
+                }
+                return links_may_cross || std::none_of(cycle.begin(), cycle.end(), [&](int v) {
+                           const auto& neighbors = occurrences[v].neighbors;
+                           return std::any_of(neighbors.begin(), neighbors.end(),
+                                              [&](const Neighbor& edge) { return occurrences[edge.index].on_circle && ring.isLinkCrossed(v, edge, {}); });
+                       });
+            };
+            for (bool links_may_cross : {false, true})
+                for (float spacing : LINK_SPACINGS)
+                {
+                    if (!links_may_cross && spacing > MAX_SPACING_FOR_LINKS)
+                        break;
+                    arrange(spacing);
+                    if (is_clear(links_may_cross))
+                        return;
+                }
+            arrange(LINK_SPACINGS.front());
+        }
+
+        bool isMovable(const std::vector<int>& members, const std::vector<Occurrence>& occurrences)
+        {
+            return std::all_of(members.begin(), members.end(), [&](int v) { return occurrences[v].movable; });
+        }
+
+        bool hasExpanding(const std::vector<int>& members, const std::vector<Occurrence>& occurrences)
+        {
+            return std::any_of(members.begin(), members.end(), [&](int v) { return occurrences[v].expanding; });
+        }
+
+        // The members of a cycle in the order of its links: the graph lists them in no particular order.
+        std::vector<int> walkAround(const List<int>& cycle, const std::vector<Occurrence>& occurrences)
+        {
+            std::unordered_map<int, int> not_visited;
+            for (int i = cycle.begin(); i != cycle.end(); i = cycle.next(i))
+                not_visited.emplace(cycle[i], static_cast<int>(not_visited.size()));
+            std::vector<int> result;
+            for (std::optional<int> next = cycle[cycle.begin()]; next;)
+            {
+                result.push_back(*next);
+                not_visited.erase(*next);
+                next.reset();
+                // Of the two ways around, take the one listed first.
+                for (const auto& edge : occurrences[result.back()].neighbors)
+                    if (auto found = not_visited.find(edge.index); found != not_visited.end() && (!next || found->second < not_visited.at(*next)))
+                        next = edge.index;
+            }
+            return result;
+        }
+
+        // An occurrence that kept its pose so far gets a new one. Its position becomes the center of its drawing, as for a collapsed monomer.
+        void release(Occurrence& item)
+        {
+            if (item.movable)
+                return;
+            if (item.geometry)
+                item.position += item.transform.hasTransformation() ? item.transform.shift : item.geometry->center;
+            item.transform = {};
+            item.movable = true;
+        }
+
+        void placeRings(Graph& graph, std::vector<Occurrence>& occurrences, Blocks& blocks)
+        {
+            std::vector<std::vector<int>> cycles;
+            for (int c = 0, count = graph.sssrCount(); c < count; ++c)
+            {
+                const auto& vertices = graph.sssrVertices(c);
+                if (vertices.size() < 3)
+                    continue;
+                for (int v : cycles.emplace_back(walkAround(vertices, occurrences)))
+                    occurrences[v].in_ring = true;
+            }
+            // A closed ring has no room for a longer member, so a ring that gets one is laid out anew as a whole, single branches included.
+            for (const auto& cycle : cycles)
+                if (hasExpanding(cycle, occurrences))
+                    for (int v : cycle)
+                    {
+                        release(occurrences[v]);
+                        for (const auto& edge : occurrences[v].neighbors)
+                            if (occurrences[edge.index].neighbors.size() == 1)
+                                release(occurrences[edge.index]);
+                    }
+            for (const auto& cycle : cycles)
+            {
+                if (!std::all_of(cycle.begin(), cycle.end(), [&](int v) { return occurrences[v].movable && !occurrences[v].placed; }))
+                    continue;
+                Vec2f center(0, 0);
+                for (int v : cycle)
+                    center += occurrences[v].position;
+                center.scale(1.f / cycle.size());
+                if (!placeBackboneRing(cycle, center, occurrences))
+                    placeOnCircle(cycle, center, occurrences);
+                auto& block = blocks.emplace_back(cycle);
+                for (int v : cycle)
+                {
+                    occurrences[v].placed = true;
+                    for (const auto& edge : occurrences[v].neighbors)
+                        if (occurrences[edge.index].placed && occurrences[edge.index].neighbors.size() == 1)
+                            block.push_back(edge.index);
+                }
+                for (int v : block)
+                    occurrences[v].block = static_cast<int>(blocks.size()) - 1;
+            }
+        }
+
+        // Monomers that keep their place and are connected through each other move together or not at all.
+        void collectKeptBlocks(std::vector<Occurrence>& occurrences, Blocks& blocks)
+        {
+            for (size_t seed = 0; seed < occurrences.size(); ++seed)
+            {
+                if (occurrences[seed].movable || occurrences[seed].block != NO_BLOCK)
+                    continue;
+                const int number = static_cast<int>(blocks.size());
+                auto& block = blocks.emplace_back(1, static_cast<int>(seed));
+                occurrences[seed].block = number;
+                for (size_t i = 0; i < block.size(); ++i)
+                    for (const auto& edge : occurrences[block[i]].neighbors)
+                        if (auto& next = occurrences[edge.index]; !next.movable && next.block == NO_BLOCK)
+                        {
+                            next.block = number;
+                            block.push_back(edge.index);
+                        }
+            }
+        }
+
+        // Where the monomer at the end of a link belongs when the link has the given direction and spacing.
+        Vec2f linkedPosition(const Occurrence& item, const Neighbor& edge, const Occurrence& next, const Vec2f& direction, float spacing)
+        {
+            if (!edge.directed)
+                return item.position + direction * ((spanOf(item) + spanOf(next)) * 0.5f * spacing);
+            // Place attachment atom to attachment atom, not center to center.
+            const auto offset = portOffset(item, edge.port) - portOffset(next, edge.opposite);
+            float length = LayoutOptions::DEFAULT_BOND_LENGTH * spacing;
+            // Keep the backbone centers in sequence order even when their port offsets oppose the link direction.
+            if (is_zero(direction.y) && item.movable && !item.in_ring && !next.in_ring)
+                length = std::max(length, MIN_BACKBONE_FORWARD_STEP - Vec2f::dot(offset, direction));
+            return item.position + offset + direction * length;
+        }
+
+        // The turn from the preferred direction of a link to where its port looks in the displayed pose.
+        double turnToPort(const Occurrence& item, const Neighbor& edge)
+        {
+            if (!edge.port || item.displayed.empty())
+                return 0;
+            const Vec2f origin = edge.port->leaving ? item.displayed[edge.port->atom] : boundsOf(item.displayed).center();
+            const Vec2f outward = item.displayed[edge.port->leaving ? edge.port->leaving_atoms.front() : edge.port->atom] - origin;
+            if (is_zero(outward.lengthSqr()))
+                return 0;
+            return ATAN2(Vec2f::cross(edge.direction, outward), Vec2f::dot(edge.direction, outward));
+        }
+
+        // Adds the monomers of one component to its drawing, link by link.
+        class ComponentWalk
+        {
+        public:
+            ComponentWalk(std::vector<Occurrence>& occurrences, const Blocks& blocks) : _occurrences(occurrences), _blocks(blocks), _drawing(occurrences)
+            {
+            }
+
+            void run(const std::vector<int>& members)
+            {
+                _draw(_anchor(members));
+                while (!_pending.empty())
+                {
+                    const int current = _pending.front();
+                    _pending.pop();
+                    for (const auto& edge : _occurrences[current].neighbors)
+                    {
+                        if (_occurrences[edge.index].drawn)
+                            continue;
+                        _settle(current, edge);
+                        _drawing.addLink(current, edge);
+                        _draw(edge.index);
+                    }
+                }
+            }
+
+        private:
+            // The rest of the component is arranged around the first monomer that keeps its place, or around the first ring.
+            int _anchor(const std::vector<int>& members) const
+            {
+                for (bool kept_only : {true, false})
+                    for (int v : members)
+                        if (_occurrences[v].block != NO_BLOCK && !(kept_only && _occurrences[v].movable))
+                            return v;
+                return members.front();
+            }
+
+            std::vector<int> _blockOf(int index) const
+            {
+                const int block = _occurrences[index].block;
+                return block == NO_BLOCK ? std::vector<int>{index} : _blocks[block];
+            }
+
+            void _draw(int index)
+            {
+                const auto added = _blockOf(index);
+                for (int v : added)
+                {
+                    _drawing.addMonomer(v);
+                    _occurrences[v].drawn = true;
+                    _pending.push(v);
+                }
+                if (added.size() > 1)
+                    for (int v : added)
+                        for (const auto& edge : _occurrences[v].neighbors)
+                            if (edge.index > v && _occurrences[edge.index].block == _occurrences[v].block)
+                                _drawing.addLink(v, edge);
+            }
+
+            bool _fits(int from, const Neighbor& edge, const std::vector<int>& added, bool link_may_cross) const
+            {
+                return !_drawing.covers(added) && (link_may_cross || !_drawing.isLinkCrossed(from, edge, added));
+            }
+
+            // Finds a place for the monomer at the end of a link. A block stays where it is unless the monomers drawn before need its place.
+            // Otherwise the link gets its preferred direction and length; a longer link comes next, then another direction. A single
+            // monomer turns with the link, a block keeps its poses.
+            void _settle(int from, const Neighbor& edge)
+            {
+                const auto& item = _occurrences[from];
+                auto& next = _occurrences[edge.index];
+                const auto added = _blockOf(edge.index);
+                const bool is_single = next.block == NO_BLOCK;
+                std::vector<Vec2f> start;
+                for (int v : added)
+                    start.push_back(_occurrences[v].position);
+                const Vec2f next_start = next.position;
+                const float rotation = next.transform.rotate;
+                // Every place is counted from the start, so a block that comes back is exactly where it was.
+                auto move_to = [&](const Vec2f& position) {
+                    const Vec2f shift = position - next_start;
+                    for (size_t i = 0; i < added.size(); ++i)
+                        _occurrences[added[i]].position = start[i] + shift;
+                    next.position = position;
+                };
+                auto place = [&](double turn, float spacing) {
+                    Vec2f direction = edge.direction;
+                    if (turn != 0)
+                        direction.rotate(_2FLOAT(turn));
+                    const float rotate = rotation + _2FLOAT(turn);
+                    if (is_single && next.geometry && next.transform.rotate != rotate)
+                    {
+                        next.transform.rotate = rotate;
+                        updateDisplayedPose(next);
+                    }
+                    move_to(linkedPosition(item, edge, next, direction, spacing));
+                };
+                std::vector<double> turns{0, turnToPort(item, edge)};
+                turns.insert(turns.end(), LINK_TURNS.begin(), LINK_TURNS.end());
+                for (bool link_may_cross : {false, true})
+                {
+                    if (!is_single)
+                    {
+                        move_to(next_start);
+                        if (_fits(from, edge, added, link_may_cross))
+                            return;
+                    }
+                    for (int v : added)
+                        _occurrences[v].shifted = true;
+                    for (double turn : turns)
+                        for (float spacing : LINK_SPACINGS)
+                        {
+                            place(turn, spacing);
+                            if (_fits(from, edge, added, link_may_cross))
+                                return;
+                        }
+                }
+                place(0, LINK_SPACINGS.front());
+                move_to(next.position + _wayOut(added, edge.direction));
+            }
+
+            // The shortest shift along the direction that takes the added monomers off the bounds of the drawing.
+            Vec2f _wayOut(const std::vector<int>& added, const Vec2f& direction) const
+            {
+                Rect2f bounds = footprint(_occurrences[added.front()]).bounds();
+                for (int v : added)
+                    bounds.extend(footprint(_occurrences[v]).bounds());
+                const auto& drawn = _drawing.bounds();
+                float distance = std::numeric_limits<float>::max();
+                auto leave = [&](float step, float forward, float backward) {
+                    if (!is_zero(step))
+                        distance = std::min(distance, ((step > 0 ? forward : backward) + LayoutOptions::DEFAULT_BOND_LENGTH) / std::abs(step));
+                };
+                leave(direction.x, drawn.right() - bounds.left(), bounds.right() - drawn.left());
+                leave(direction.y, drawn.top() - bounds.bottom(), bounds.top() - drawn.bottom());
+                return direction * std::max(distance, 0.f);
+            }
+
+            std::vector<Occurrence>& _occurrences;
+            const Blocks& _blocks;
+            Drawing _drawing;
+            std::queue<int> _pending;
+        };
+
+        std::vector<std::vector<int>> componentsOf(Graph& graph)
+        {
+            std::vector<std::vector<int>> result(graph.countComponents());
+            const auto& numbers = graph.getDecomposition();
+            for (int v : graph.vertices())
+                result[numbers[v]].push_back(v);
+            return result;
+        }
+
         std::vector<std::pair<int, int>> placeHydrogenPairedBranches(Graph& graph, const std::vector<std::pair<int, int>>& hydrogen_links,
-                                                                     const std::vector<bool>& in_ring, std::vector<Occurrence>& occurrences)
+                                                                     std::vector<Occurrence>& occurrences)
         {
             if (hydrogen_links.empty())
                 return {};
-            int count = graph.countComponents();
+            const auto strands = componentsOf(graph);
             const auto& components = graph.getDecomposition();
-            std::vector<std::vector<int>> strands(count);
-            for (int v : graph.vertices())
-                strands[components[v]].push_back(v);
 
             const auto is_branch = [&](int v) {
                 const auto& item = occurrences[v];
                 return !item.displayed.empty() && item.neighbors.size() == 1 && item.neighbors.front().directed && item.neighbors.front().direction.y > 0;
             };
             std::map<std::pair<int, int>, std::vector<std::pair<int, int>>> pairs;
-            std::vector<std::set<int>> partners(count);
+            std::vector<std::set<int>> partners(strands.size());
             for (auto [a, b] : hydrogen_links)
             {
                 int ca = components[a], cb = components[b];
@@ -581,33 +1010,55 @@ namespace indigo
                 auto [upper, lower] = group.first;
                 if (partners[upper].size() != 1 || partners[lower].size() != 1)
                     continue;
-                auto eligible = [&](int strand) {
-                    return std::all_of(strands[strand].begin(), strands[strand].end(),
-                                       [&](int v) { return occurrences[v].movable && !occurrences[v].displayed.empty() && !in_ring[v]; });
+                auto is_acyclic = [&](int strand) {
+                    return std::none_of(strands[strand].begin(), strands[strand].end(), [&](int v) { return occurrences[v].in_ring; });
                 };
-                if (!eligible(upper) || !eligible(lower))
+                // A strand can be turned if all its poses are new; one that keeps a monomer in place stays as it is.
+                auto can_turn = [&](int strand) {
+                    return isMovable(strands[strand], occurrences) &&
+                           std::none_of(strands[strand].begin(), strands[strand].end(), [&](int v) { return occurrences[v].displayed.empty(); });
+                };
+                if (!is_acyclic(upper) || !is_acyclic(lower) || (!can_turn(upper) && !can_turn(lower)))
                     continue;
-                // The covalent walk can shift a branch relative to its input row, depending on which vertex seeded the strand.
-                double separation = 0;
-                for (auto [a, b] : group.second)
-                    separation += static_cast<double>(inputPosition(occurrences[a]).y) - inputPosition(occurrences[b]).y;
-                if (is_zero(separation) ? strands[lower].front() < strands[upper].front() : separation < 0)
-                    std::swap(upper, lower);
-
-                // Turn the entire lower strand so its covalent geometry is unchanged and its bases face up.
-                for (int v : strands[lower])
+                if (can_turn(upper) && can_turn(lower))
                 {
-                    auto& item = occurrences[v];
-                    item.position.scale(-1.f);
-                    item.transform.rotate += _2FLOAT(M_PI);
-                    updateDisplayedPose(item);
+                    // The covalent walk can shift a branch relative to its input row, depending on which vertex seeded the strand.
+                    auto input_y = [&](int v) { return static_cast<double>(occurrences[v].node->position().value_or(Vec2f(0, 0)).y); };
+                    double separation = 0;
+                    for (auto [a, b] : group.second)
+                        separation += input_y(a) - input_y(b);
+                    if (is_zero(separation) ? strands[lower].front() < strands[upper].front() : separation < 0)
+                        std::swap(upper, lower);
                 }
+                else
+                {
+                    // The strand that stays decides the side: its partner goes where its branches look.
+                    const int fixed = can_turn(upper) ? lower : upper;
+                    Vec2f facing(0, 0);
+                    for (auto [a, b] : group.second)
+                    {
+                        const auto& branch = occurrences[components[a] == fixed ? a : b];
+                        facing += footprint(branch).bounds().center() - attachmentPoint(branch, branch.neighbors.front().port);
+                    }
+                    if (std::abs(facing.y) <= std::abs(facing.x))
+                        continue;
+                    if ((facing.y < 0) != (fixed == upper))
+                        std::swap(upper, lower);
+                }
+
+                const bool move_lower = can_turn(lower);
+                if (move_lower)
+                    // Turn the entire lower strand so its covalent geometry is unchanged and its bases face up.
+                    for (int v : strands[lower])
+                    {
+                        auto& item = occurrences[v];
+                        item.position.scale(-1.f);
+                        item.transform.rotate += _2FLOAT(M_PI);
+                        updateDisplayedPose(item);
+                    }
                 // Use one translation for the whole strand: align paired R1 atoms on average, then leave a gap between visible bounds.
                 float dx = 0;
-                auto attachmentX = [&](int v) {
-                    const auto& item = occurrences[v];
-                    return item.position.x + portOffset(item, item.neighbors.front().port).x;
-                };
+                auto attachmentX = [&](int v) { return attachmentPoint(occurrences[v], occurrences[v].neighbors.front().port).x; };
                 for (auto [a, b] : group.second)
                 {
                     if (components[a] != upper)
@@ -619,300 +1070,235 @@ namespace indigo
                 float upper_bottom = std::numeric_limits<float>::max();
                 float lower_top = std::numeric_limits<float>::lowest();
                 for (int v : strands[upper])
-                    for (const auto& p : footprint(occurrences[v]).atoms)
-                        upper_bottom = std::min(upper_bottom, p.y);
+                    upper_bottom = std::min(upper_bottom, footprint(occurrences[v]).bounds().bottom());
                 for (int v : strands[lower])
-                    for (const auto& p : footprint(occurrences[v]).atoms)
-                        lower_top = std::max(lower_top, p.y);
-                Vec2f translation(dx, upper_bottom - lower_top - LayoutOptions::DEFAULT_BOND_LENGTH);
-                for (int v : strands[lower])
-                    occurrences[v].position += translation;
+                    lower_top = std::max(lower_top, footprint(occurrences[v]).bounds().top());
+                const Vec2f translation(dx, upper_bottom - lower_top - LayoutOptions::DEFAULT_BOND_LENGTH);
+                for (int v : strands[move_lower ? lower : upper])
+                    occurrences[v].position += move_lower ? translation : translation * -1.f;
                 packed_links.push_back(group.second.front());
             }
             return packed_links;
         }
 
-        void separateComponents(Graph& graph, std::vector<Occurrence>& occurrences)
+        Rect2f drawnBounds(const std::vector<int>& members, const std::vector<Occurrence>& occurrences)
         {
-            int count = graph.countComponents();
-            if (count < 2)
-                return;
-            const auto& components = graph.getDecomposition();
-            struct Bounds
-            {
-                Vec2f lower, upper;
-                bool initialized = false;
-                bool movable = true;
-                float shift = 0;
-            };
-            std::vector<Bounds> bounds(count);
-            for (int v : graph.vertices())
+            std::optional<Rect2f> result;
+            for (int v : members)
             {
                 const auto& item = occurrences[v];
-                auto& box = bounds[components[v]];
-                box.movable &= item.movable;
-                Vec2f lower = item.position, upper = item.position;
+                Rect2f box(item.position, item.position);
                 if (!item.displayed.empty())
                 {
                     const auto drawn = boundsOf(item.displayed);
-                    lower = drawn.leftBottom();
-                    upper = drawn.rightTop();
-                    Vec2f origin = item.position;
-                    if (item.centered_without_transform)
-                        origin -= item.geometry->center;
-                    lower += origin;
-                    upper += origin;
+                    const Vec2f origin = drawingOrigin(item);
+                    box = Rect2f(drawn.leftBottom() + origin, drawn.rightTop() + origin);
                 }
-                if (!box.initialized)
-                {
-                    box.lower = lower;
-                    box.upper = upper;
-                    box.initialized = true;
-                }
-                box.lower.min(lower);
-                box.upper.max(upper);
+                result = result ? Rect2f(*result, box) : box;
             }
-            std::vector<int> packed;
-            // Treat components containing fixed occurrences as obstacles; shift each movable component only as far right as needed.
-            for (int i = 0; i < count; ++i)
-                if (!bounds[i].movable)
-                    packed.push_back(i);
-            for (int i = 0; i < count; ++i)
-            {
-                auto& box = bounds[i];
-                if (!box.movable)
-                    continue;
+            return *result;
+        }
+
+        // Shifts components to the right until they are apart. One without new expansions stays; one that keeps monomers in place, or was
+        // expanded by selection, moves only if it covers another; the rest is packed by bounds.
+        void separateComponents(Graph& graph, std::vector<Occurrence>& occurrences, bool selected_only)
+        {
+            const auto components = componentsOf(graph);
+            if (components.size() < 2)
+                return;
+            std::vector<Rect2f> packed;
+            auto pack = [&](const std::vector<int>& members) {
+                auto box = drawnBounds(members, occurrences);
+                float shift = 0;
                 bool moved;
                 do
                 {
                     moved = false;
-                    for (int j : packed)
+                    for (const auto& other : packed)
                     {
-                        const auto& other = bounds[j];
-                        if (box.lower.y >= other.upper.y + LayoutOptions::DEFAULT_BOND_LENGTH ||
-                            box.upper.y <= other.lower.y - LayoutOptions::DEFAULT_BOND_LENGTH ||
-                            box.lower.x + box.shift >= other.upper.x + other.shift + LayoutOptions::DEFAULT_BOND_LENGTH ||
-                            box.upper.x + box.shift <= other.lower.x + other.shift - LayoutOptions::DEFAULT_BOND_LENGTH)
+                        if (box.bottom() >= other.top() + LayoutOptions::DEFAULT_BOND_LENGTH ||
+                            box.top() <= other.bottom() - LayoutOptions::DEFAULT_BOND_LENGTH ||
+                            box.left() + shift >= other.right() + LayoutOptions::DEFAULT_BOND_LENGTH ||
+                            box.right() + shift <= other.left() - LayoutOptions::DEFAULT_BOND_LENGTH)
                             continue;
-                        float shift = other.upper.x + other.shift + LayoutOptions::DEFAULT_BOND_LENGTH - box.lower.x;
-                        if (shift > box.shift + EPSILON)
+                        const float needed = other.right() + LayoutOptions::DEFAULT_BOND_LENGTH - box.left();
+                        if (needed > shift + EPSILON)
                         {
-                            box.shift = shift;
+                            shift = needed;
                             moved = true;
                         }
                     }
                 } while (moved);
-                packed.push_back(i);
+                for (int v : members)
+                {
+                    occurrences[v].position.x += shift;
+                    occurrences[v].shifted |= shift > 0;
+                }
+                box.offset(Vec2f(shift, 0));
+                packed.push_back(box);
+            };
+
+            enum class Kind
+            {
+                fixed,
+                yielding,
+                free
+            };
+            std::vector<Kind> kinds;
+            for (const auto& members : components)
+                if (!hasExpanding(members, occurrences))
+                    kinds.push_back(Kind::fixed);
+                else
+                    kinds.push_back(selected_only || !isMovable(members, occurrences) ? Kind::yielding : Kind::free);
+            const bool has_yielding = std::count(kinds.begin(), kinds.end(), Kind::yielding) > 0;
+            Drawing settled(occurrences);
+            for (auto kind : {Kind::fixed, Kind::yielding, Kind::free})
+                for (size_t i = 0; i < components.size(); ++i)
+                {
+                    if (kinds[i] != kind)
+                        continue;
+                    if (kind == Kind::free || (kind == Kind::yielding && settled.covers(components[i])))
+                        pack(components[i]);
+                    else
+                        packed.push_back(drawnBounds(components[i], occurrences));
+                    if (has_yielding && kind != Kind::free)
+                        for (int v : components[i])
+                            settled.addMonomer(v);
+                }
+        }
+
+        // Reads the covalent links of monomers into the occurrences and the graph. Hydrogen links stay out of the graph, so they cannot create
+        // false rings, and are returned.
+        std::vector<std::pair<int, int>> readConnections(KetDocument& mol, const std::unordered_map<std::string, int>& indices, Graph& graph,
+                                                         std::vector<Occurrence>& occurrences)
+        {
+            std::vector<std::pair<int, int>> hydrogen_links;
+            for (const auto& connection : mol.connections())
+            {
+                const auto& first = connection.ep1();
+                const auto& second = connection.ep2();
+                if (!hasKetStrProp(first, monomerId) || !hasKetStrProp(second, monomerId))
+                    continue;
+                const bool hydrogen = connection.connectionType() == KetConnectionHydro;
+                if (!hydrogen && (connection.connectionType() != KetConnectionSingle || !hasKetStrProp(first, attachmentPointId) ||
+                                  !hasKetStrProp(second, attachmentPointId)))
+                    continue;
+                int a = indices.at(mol.monomerIdByRef(getKetStrProp(first, monomerId)));
+                int b = indices.at(mol.monomerIdByRef(getKetStrProp(second, monomerId)));
+                if (a == b)
+                    continue;
+                if (hydrogen)
+                {
+                    hydrogen_links.emplace_back(a, b);
+                    continue;
+                }
+                auto& one = occurrences[a];
+                auto& two = occurrences[b];
+                const auto& ap1 = getKetStrProp(first, attachmentPointId);
+                const auto& ap2 = getKetStrProp(second, attachmentPointId);
+                auto preferred = preferredDirection(ap1, ap2);
+                auto direction = preferred.value_or(two.position - one.position);
+                if (!direction.normalize())
+                    direction.set(1, 0);
+                auto* port1 = findPort(one, ap1);
+                auto* port2 = findPort(two, ap2);
+                if (port1)
+                    one.removed_atoms.insert(port1->leaving_atoms.begin(), port1->leaving_atoms.end());
+                if (port2)
+                    two.removed_atoms.insert(port2->leaving_atoms.begin(), port2->leaving_atoms.end());
+                one.neighbors.push_back({b, port1, port2, direction, preferred.has_value()});
+                two.neighbors.push_back({a, port2, port1, direction * -1.f, preferred.has_value()});
+                if (graph.findEdgeIndex(a, b) < 0)
+                    graph.addEdge(a, b);
             }
-            for (int v : graph.vertices())
-                occurrences[v].position.x += bounds[components[v]].shift;
+            return hydrogen_links;
+        }
+
+        void savePose(Occurrence& item)
+        {
+            if (item.expanding)
+                setKetBoolProp(*item.monomer, expanded, true);
+            if (!item.movable && !item.shifted)
+                return;
+            item.node->setPosition(drawingOrigin(item));
+            if (item.movable && (item.expanding || item.geometry))
+                item.monomer->setTransformation(item.transform);
         }
     }
 
     void indigoExpand(KetDocument& mol)
     {
         const auto& ids = mol.monomersIds();
-        if (ids.empty())
-            return;
-
+        auto monomer_of = [&](const std::string& id) {
+            auto& node = *mol.getMonomerById(id);
+            return node.monomerType() == KetBaseMonomer::MonomerType::Monomer ? &static_cast<KetMonomer&>(node) : nullptr;
+        };
         const bool selected_only = std::any_of(ids.begin(), ids.end(), [&](const std::string& id) {
-            const auto& monomer = *mol.getMonomerById(id);
-            return monomer.monomerType() == KetBaseMonomer::MonomerType::Monomer && isKetBoolPropTrue(static_cast<const KetMonomer&>(monomer), selected);
+            const auto* monomer = monomer_of(id);
+            return monomer && isKetBoolPropTrue(*monomer, selected);
         });
-        std::set<std::string> new_expansions;
-        for (const auto& id : ids)
+        std::vector<Occurrence> occurrences(ids.size());
+        for (size_t i = 0; i < ids.size(); ++i)
         {
-            const auto& monomer = *mol.getMonomerById(id);
-            if (monomer.monomerType() != KetBaseMonomer::MonomerType::Monomer)
-                continue;
-            const auto& occurrence = static_cast<const KetMonomer&>(monomer);
-            if (!isKetBoolPropTrue(occurrence, expanded) && (!selected_only || isKetBoolPropTrue(occurrence, selected)))
-                new_expansions.insert(id);
+            auto& item = occurrences[i];
+            item.node = mol.getMonomerById(ids[i]).get();
+            item.monomer = monomer_of(ids[i]);
+            item.position = item.node->position().value_or(Vec2f(0, 0));
+            item.expanding = item.monomer && !isKetBoolPropTrue(*item.monomer, expanded) && (!selected_only || isKetBoolPropTrue(*item.monomer, selected));
+            item.movable = item.expanding;
         }
-        if (new_expansions.empty())
+        if (std::none_of(occurrences.begin(), occurrences.end(), [](const Occurrence& item) { return item.expanding; }))
             return;
 
         std::unordered_map<std::string, Geometry> geometries;
         std::unordered_map<std::string, int> indices;
-        std::vector<Occurrence> occurrences(ids.size());
         Graph graph;
         for (size_t i = 0; i < ids.size(); ++i)
         {
             graph.addVertex();
             indices.emplace(ids[i], static_cast<int>(i));
             auto& item = occurrences[i];
-            auto& monomer = *mol.getMonomerById(ids[i]);
-            item.position = monomer.position().value_or(Vec2f(0, 0));
-            if (monomer.monomerType() != KetBaseMonomer::MonomerType::Monomer)
+            if (!item.monomer || (!item.expanding && !isKetBoolPropTrue(*item.monomer, expanded)))
                 continue;
-            item.monomer = &static_cast<KetMonomer&>(monomer);
-            const bool already_expanded = isKetBoolPropTrue(*item.monomer, expanded);
-            item.movable = new_expansions.count(ids[i]) != 0;
             const auto& tmpl = mol.templates().at(item.monomer->templateId());
-            if (!tmpl.atoms().empty() && (item.movable || already_expanded))
-            {
-                auto found = geometries.find(item.monomer->templateId());
-                if (found == geometries.end())
-                    found = geometries.emplace(item.monomer->templateId(), readGeometry(tmpl)).first;
-                item.geometry = &found->second;
-            }
+            if (tmpl.atoms().empty())
+                continue;
+            auto found = geometries.find(item.monomer->templateId());
+            if (found == geometries.end())
+                found = geometries.emplace(item.monomer->templateId(), readGeometry(tmpl)).first;
+            item.geometry = &found->second;
+            if (!item.expanding)
+                item.transform = item.monomer->getTransformation();
         }
 
-        // Keep hydrogen links out of the covalent graph so they cannot create false rings.
-        bool has_external_connections = false;
-        std::vector<std::pair<int, int>> hydrogen_links;
-        for (const auto& connection : mol.connections())
-        {
-            const auto& first = connection.ep1();
-            const auto& second = connection.ep2();
-            const bool first_monomer = hasKetStrProp(first, monomerId), second_monomer = hasKetStrProp(second, monomerId);
-            has_external_connections |= first_monomer != second_monomer;
-            if (!first_monomer || !second_monomer)
-                continue;
-            const bool hydrogen = connection.connectionType() == KetConnectionHydro;
-            if (!hydrogen &&
-                (connection.connectionType() != KetConnectionSingle || !hasKetStrProp(first, attachmentPointId) || !hasKetStrProp(second, attachmentPointId)))
-                continue;
-            int a = indices.at(mol.monomerIdByRef(getKetStrProp(first, monomerId)));
-            int b = indices.at(mol.monomerIdByRef(getKetStrProp(second, monomerId)));
-            if (a == b)
-                continue;
-            if (hydrogen)
-            {
-                hydrogen_links.emplace_back(a, b);
-                continue;
-            }
-            auto& one = occurrences[a];
-            auto& two = occurrences[b];
-            const auto& ap1 = getKetStrProp(first, attachmentPointId);
-            const auto& ap2 = getKetStrProp(second, attachmentPointId);
-            auto preferred = preferredDirection(ap1, ap2);
-            auto direction = preferred.value_or(two.position - one.position);
-            if (!direction.normalize())
-                direction.set(1, 0);
-            auto* port1 = findPort(one, ap1);
-            auto* port2 = findPort(two, ap2);
-            if (port1)
-                one.removed_atoms.insert(port1->leaving_atoms.begin(), port1->leaving_atoms.end());
-            if (port2)
-                two.removed_atoms.insert(port2->leaving_atoms.begin(), port2->leaving_atoms.end());
-            one.neighbors.push_back({b, port1, port2, direction, preferred.has_value()});
-            two.neighbors.push_back({a, port2, port1, direction * -1.f, preferred.has_value()});
-            if (graph.findEdgeIndex(a, b) < 0)
-                graph.addEdge(a, b);
-        }
-
-        // Place movable rings first. Already placed and fixed occurrences then seed the covalent walk.
-        std::vector<bool> placed(ids.size()), ring_position(ids.size()), in_ring(ids.size());
-        for (int c = 0, count = graph.sssrCount(); c < count; ++c)
-        {
-            const auto& cycle = graph.sssrVertices(c);
-            if (cycle.size() < 3)
-                continue;
-            Vec2f center(0, 0);
-            float radius = 0;
-            bool free = true;
-            double step = FULL_TURN_RADIANS / cycle.size();
-            for (int i = cycle.begin(); i != cycle.end(); i = cycle.next(i))
-            {
-                int v = cycle[i];
-                in_ring[v] = true;
-                free &= occurrences[v].movable && !placed[v];
-                center += occurrences[v].position;
-                float dimension = occurrences[v].geometry ? occurrences[v].geometry->dimension : FALLBACK_MONOMER_SPAN;
-                radius = std::max(radius, _2FLOAT(dimension / (2 * std::sin(step / 2))));
-            }
-            if (!free)
-                continue;
-            center.scale(1.f / cycle.size());
-            const bool backbone_ring = placeBackboneRing(cycle, center, occurrences, placed, in_ring);
-            int ordinal = 0;
-            for (int i = cycle.begin(); i != cycle.end(); i = cycle.next(i), ++ordinal)
-            {
-                int v = cycle[i];
-                if (!backbone_ring)
-                    occurrences[v].position = center + Vec2f(_2FLOAT(radius * std::cos(ordinal * step)), _2FLOAT(radius * std::sin(ordinal * step)));
-                placed[v] = ring_position[v] = true;
-            }
-        }
-
-        std::queue<int> pending;
-        for (size_t i = 0; i < ids.size(); ++i)
-        {
-            auto& item = occurrences[i];
-            if (item.displayed.empty())
+        const auto hydrogen_links = readConnections(mol, indices, graph, occurrences);
+        Blocks blocks;
+        placeRings(graph, occurrences, blocks);
+        collectKeptBlocks(occurrences, blocks);
+        for (size_t i = 0; i < occurrences.size(); ++i)
+            if (auto& item = occurrences[i]; item.geometry && item.displayed.empty())
             {
                 if (item.movable)
-                    item.transform = orient(static_cast<int>(i), occurrences, ring_position, in_ring[i]);
-                else if (item.monomer)
-                    item.transform = item.monomer->getTransformation();
-                if (item.geometry)
-                    updateDisplayedPose(item);
+                    item.transform = orient(static_cast<int>(i), occurrences);
+                updateDisplayedPose(item);
             }
-            if (placed[i] || !item.movable)
-            {
-                placed[i] = true;
-                pending.push(static_cast<int>(i));
-            }
-        }
+        for (const auto& members : componentsOf(graph))
+            if (hasExpanding(members, occurrences))
+                ComponentWalk(occurrences, blocks).run(members);
 
-        for (size_t seed = 0; seed < ids.size(); ++seed)
-        {
-            if (pending.empty() && !placed[seed])
-            {
-                placed[seed] = true;
-                pending.push(static_cast<int>(seed));
-            }
-            while (!pending.empty())
-            {
-                int current = pending.front();
-                pending.pop();
-                const auto& item = occurrences[current];
-                for (const auto& edge : item.neighbors)
-                {
-                    if (placed[edge.index])
-                        continue;
-                    auto& next = occurrences[edge.index];
-                    if (edge.directed)
-                    {
-                        // Place attachment atom to attachment atom, not center to center.
-                        auto offset = portOffset(item, edge.port) - portOffset(next, edge.opposite);
-                        float length = LayoutOptions::DEFAULT_BOND_LENGTH;
-                        // Keep the backbone centers in sequence order even when their port offsets oppose the link direction.
-                        if (is_zero(edge.direction.y) && item.movable && !in_ring[current] && !in_ring[edge.index])
-                            length = std::max(length, MIN_BACKBONE_FORWARD_STEP - Vec2f::dot(offset, edge.direction));
-                        next.position = item.position + offset + edge.direction * length;
-                    }
-                    else
-                    {
-                        float du = item.geometry ? item.geometry->dimension : FALLBACK_MONOMER_SPAN;
-                        float dv = next.geometry ? next.geometry->dimension : FALLBACK_MONOMER_SPAN;
-                        next.position = item.position + edge.direction * ((du + dv) * 0.5f);
-                    }
-                    placed[edge.index] = true;
-                    pending.push(edge.index);
-                }
-            }
-        }
-
-        if (!selected_only && !has_external_connections)
+        const bool has_external_connections = std::any_of(mol.connections().begin(), mol.connections().end(), [](const KetConnection& connection) {
+            return hasKetStrProp(connection.ep1(), monomerId) != hasKetStrProp(connection.ep2(), monomerId);
+        });
+        if (!has_external_connections)
         {
             // Join successfully arranged duplexes for packing only, after all ring and strand layout is finished.
-            for (auto [a, b] : placeHydrogenPairedBranches(graph, hydrogen_links, in_ring, occurrences))
+            for (auto [a, b] : placeHydrogenPairedBranches(graph, hydrogen_links, occurrences))
                 graph.addEdge(a, b);
-            separateComponents(graph, occurrences);
+            separateComponents(graph, occurrences, selected_only);
         }
 
         for (auto& item : occurrences)
-            if (item.movable)
-            {
-                setKetBoolProp(*item.monomer, expanded, true);
-                // Convert the centered layout origin back to the KET position for an untransformed template.
-                if (item.centered_without_transform)
-                    item.position -= item.geometry->center;
-                item.monomer->setPosition(item.position);
-                item.monomer->setTransformation(item.transform);
-            }
+            savePose(item);
         mol.updateMolecule();
     }
 } // namespace indigo

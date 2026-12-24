@@ -206,7 +206,7 @@ every PNG test stayed green on the old references. See
 
 ## Monomer expansion
 
-**A22 — Expanded monomer transforms belong to occurrences, not shared templates.**
+**A23 — Expanded monomer transforms belong to occurrences, not shared templates.**
 `core/indigo-core/molecule/src/mm_expand.cpp#indigoExpand` changes the occurrence's pose. Changing
 the template instead silently moves every occurrence that shares it. See
 [modules/monomer-expansion.md](modules/monomer-expansion.md) for layout and serialization details.
