@@ -751,6 +751,63 @@ namespace indigo
         return iko.toString(options, outputFormat.size() ? outputFormat : "ket");
     }
 
+    // The atoms of a molecule with the "selected" flag of a KET.
+    std::vector<int> flaggedAtoms(int molecule)
+    {
+        std::vector<int> atoms;
+        const auto atom_iterator = IndigoObject(_checkResult(indigoIterateAtoms(molecule)));
+        while (const auto atom_id = _checkResult(indigoNext(atom_iterator.id)))
+        {
+            const auto atom = IndigoObject(atom_id);
+            if (_checkResult(indigoIsSelected(atom.id)))
+                atoms.push_back(_checkResult(indigoIndex(atom.id)));
+        }
+        return atoms;
+    }
+
+    // The atoms of the list among the `count` atoms that start at `first`, numbered from it.
+    std::vector<int> atomsOfRange(const std::vector<int>& atoms, int first, int count)
+    {
+        std::vector<int> atoms_of_range;
+        for (const int atom : atoms)
+            if (first <= atom && atom < first + count)
+                atoms_of_range.push_back(atom - first);
+        return atoms_of_range;
+    }
+
+    // The structure itself, or one submolecule for each of its molecules with selected atoms. The "selected" flags of a
+    // KET decide; the list counts only for a structure without them, such as an RXN file, and numbers the atoms of a
+    // reaction across its molecules in order.
+    std::vector<IndigoKetcherObject> selectedParts(const IndigoKetcherObject& iko, const std::vector<int>& selected_atoms)
+    {
+        // An object without a selection to ask for, such as a KET document, is left to the operation, which refuses it.
+        const bool has_flags = indigoHasSelection(iko.id()) > 0;
+        if (!has_flags && selected_atoms.empty())
+            return {iko};
+
+        std::vector<IndigoKetcherObject> parts;
+        const auto add_part = [&parts](const IndigoKetcherObject& molecule, const std::vector<int>& atoms) {
+            if (!atoms.empty())
+                parts.push_back(molecule.substructure(atoms));
+        };
+        if (!iko.is_reaction())
+        {
+            add_part(iko, has_flags ? flaggedAtoms(iko.id()) : selected_atoms);
+            return parts;
+        }
+
+        int first_atom = 0;
+        const auto molecule_iterator = IndigoObject(_checkResult(indigoIterateMolecules(iko.id())));
+        while (const auto molecule_id = _checkResult(indigoNext(molecule_iterator.id)))
+        {
+            const auto molecule = IndigoKetcherObject(molecule_id, IndigoKetcherObject::EKETMolecule);
+            const int atom_count = _checkResult(indigoCountAtoms(molecule_id));
+            add_part(molecule, has_flags ? flaggedAtoms(molecule_id) : atomsOfRange(selected_atoms, first_atom, atom_count));
+            first_atom += atom_count;
+        }
+        return parts;
+    }
+
     // Applies an operation of the C API to the structure, or to the selected atoms when there are any.
     template <typename Operation>
     std::string applyToSelection(const std::string& data, const std::string& outputFormat, const std::map<std::string, std::string>& options,
@@ -758,9 +815,9 @@ namespace indigo
     {
         const IndigoSession session;
         indigoSetOptions(options);
-        auto iko = loadKETObject(data.c_str(), options);
-        const auto& subiko = (selected_atoms.empty()) ? iko : iko.substructure(selected_atoms);
-        _checkResult(operation(subiko.id()));
+        const auto iko = loadKETObject(data.c_str(), options);
+        for (const auto& part : selectedParts(iko, selected_atoms))
+            _checkResult(operation(part.id()));
         return iko.toString(options, outputFormat.size() ? outputFormat : "ket");
     }
 

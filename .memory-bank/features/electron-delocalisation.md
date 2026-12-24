@@ -28,6 +28,11 @@ module has `delocalize(data, outputFormat, options, selected_atoms)` and `locali
 returns the whole structure in the output format. The REST service has `POST /v2/indigo/delocalize` and
 `/v2/indigo/localize`, taking the request of `/clean` with `selected`; an Indigo error is a 400 with the message.
 
+The selection of the WASM module, `clean2d` included, and of the two endpoints is the `selected` flags of the KET, as
+in `calculate`. The list of atoms counts only for a structure without any flag, such as an RXN file, and numbers the
+atoms of a reaction across its molecules in the order of `indigoIterateMolecules`. Ketcher sends both, and its list is
+not in that order: it numbers atoms as they were drawn and writes the KET fragment by fragment.
+
 ## Expected behaviour
 
 Atoms of a pi system:
