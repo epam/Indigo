@@ -1278,6 +1278,71 @@ M  END""",
         self.assertNotIn("charge", untouched["attachmentGroups"][0])
         self.assertEqual(-1, untouched["atoms"][0]["charge"])
 
+    def ring_at(self, x, y=0, selected=False):
+        ring = json.loads(self.cyclopentadienide_in_group)["mol0"]
+        for atom in ring["atoms"]:
+            atom["location"][0] += x
+            atom["location"][1] += y
+            if selected:
+                atom["selected"] = True
+        return ring
+
+    def delocalized_rings(self, struct, selected):
+        """The x of every ring of the answer whose group took the charge"""
+        result = self.post_ket("delocalize", json.dumps(struct), selected)
+        self.assertEqual(200, result.status_code)
+        answer = json.loads(json.loads(result.text)["struct"])
+        return sorted(
+            round(mol["atoms"][0]["location"][0])
+            for name, mol in answer.items()
+            if name.startswith("mol")
+            and mol["attachmentGroups"][0].get("charge") == -1
+        )
+
+    def test_delocalize_ring_selected_in_ketcher(self):
+        first = self.ring_at(0)
+        # A methyl added to the first ring after the second one was drawn:
+        # Ketcher numbers it last and writes it as the sixth atom of mol0, so
+        # its list does not name the atoms of the second ring here.
+        first["atoms"].append({"label": "C", "location": [-1.5, 0.866, 0]})
+        first["bonds"].append({"type": 1, "atoms": [1, 5]})
+        struct = {
+            "root": {"nodes": [{"$ref": "mol0"}, {"$ref": "mol1"}]},
+            "mol0": first,
+            "mol1": self.ring_at(5, selected=True),
+        }
+        self.assertEqual([5], self.delocalized_rings(struct, [5, 6, 7, 8, 9]))
+
+    def test_delocalize_product_selected(self):
+        reactant_x, agent_x, product_x = -8, 0, 8
+        arrow_ends = [{"x": -4, "y": 0, "z": 0}, {"x": 4, "y": 0, "z": 0}]
+        struct = {
+            "root": {
+                "nodes": [
+                    {"$ref": "mol0"},
+                    {"$ref": "mol1"},
+                    {"$ref": "mol2"},
+                    {
+                        "type": "arrow",
+                        "data": {"mode": "open-angle", "pos": arrow_ends},
+                    },
+                ]
+            },
+            "mol0": self.ring_at(reactant_x),
+            "mol1": self.ring_at(product_x, selected=True),
+            "mol2": self.ring_at(agent_x, 3),
+        }
+        # The product is the second molecule of the KET ...
+        self.assertEqual(
+            [product_x], self.delocalized_rings(struct, [5, 6, 7, 8, 9])
+        )
+        # ... and the third one of the reaction, whose order a list without
+        # the marks follows.
+        struct["mol1"] = self.ring_at(product_x)
+        self.assertEqual(
+            [product_x], self.delocalized_rings(struct, [10, 11, 12, 13, 14])
+        )
+
     def test_localize_error(self):
         # Benzene with -1 on its attachment group has no Lewis structure.
         benzene_in_charged_group = json.dumps(

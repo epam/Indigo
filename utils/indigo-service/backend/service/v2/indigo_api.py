@@ -1345,23 +1345,31 @@ def clean():
 
 def selected_parts(md, selected):
     """
-    The structure itself, or the selected atoms of it: a submolecule of the
-    molecule, or one submolecule per molecule of a reaction, with the atoms
-    of the reaction numbered across its molecules in order
+    The structure itself, or one submolecule for each of its molecules with
+    selected atoms. The "selected" flags of a KET decide; the list counts only
+    for a structure without them, such as an RXN file, and numbers the atoms
+    of a reaction across its molecules in order
     """
-    if not selected:
+    has_flags = md.struct.hasSelection()
+    if not has_flags and not selected:
         return [md.struct]
-    if not md.is_rxn:
+    if not has_flags and not md.is_rxn:
         return [md.struct.getSubmolecule(selected)]
     parts = []
     first_atom = 0
-    for m in md.struct.iterateMolecules():
-        atoms = [
-            atom - first_atom
-            for atom in selected
-            if first_atom <= atom < first_atom + m.countAtoms()
-        ]
-        first_atom += m.countAtoms()
+    for m in md.struct.iterateMolecules() if md.is_rxn else [md.struct]:
+        if has_flags:
+            atoms = [
+                atom.index() for atom in m.iterateAtoms() if atom.isSelected()
+            ]
+        else:
+            next_molecule_atom = first_atom + m.countAtoms()
+            atoms = [
+                atom - first_atom
+                for atom in selected
+                if first_atom <= atom < next_molecule_atom
+            ]
+            first_atom = next_molecule_atom
         if atoms:
             parts.append(m.getSubmolecule(atoms))
     return parts
@@ -1400,8 +1408,8 @@ def delocalization_request(name, operation):
 def delocalize():
     """
     Move the charge and the radical of every pi system that lies in one
-    attachment group onto that group and make its bonds aromatic; with
-    "selected", only the pi systems among the selected atoms
+    attachment group onto that group and make its bonds aromatic; with a
+    selection, only the pi systems among the selected atoms
     ---
     tags:
       - indigo
@@ -1427,6 +1435,9 @@ def delocalize():
                 - chemical/x-cml
             selected:
               type: array
+              description: Atom indices, counted across the molecules of a
+                reaction in order; not used when atoms or bonds of the KET
+                are marked "selected", as those marks are the selection then
               items:
                 type: integer
     responses:
@@ -1451,7 +1462,7 @@ def delocalize():
 def localize():
     """
     Put the charge and the radical of every delocalized pi system back onto
-    its atoms with single, double or triple bonds; with "selected", only the
+    its atoms with single, double or triple bonds; with a selection, only the
     pi systems among the selected atoms
     ---
     tags:
@@ -1478,6 +1489,9 @@ def localize():
                 - chemical/x-cml
             selected:
               type: array
+              description: Atom indices, counted across the molecules of a
+                reaction in order; not used when atoms or bonds of the KET
+                are marked "selected", as those marks are the selection then
               items:
                 type: integer
     responses:
