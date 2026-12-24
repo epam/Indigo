@@ -4,6 +4,7 @@
 #include "layout/metalayout.h"
 #include "math/algebra.h"
 #include "molecule/ket_document.h"
+#include "molecule/molecule.h"
 #include "molecule/monomer_commons.h"
 #include "molecule/monomer_footprint.h"
 
