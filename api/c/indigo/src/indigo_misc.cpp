@@ -27,6 +27,7 @@
 #include "molecule/macro_properties_calculator.h"
 #include "molecule/molecule_arom.h"
 #include "molecule/molecule_automorphism_search.h"
+#include "molecule/molecule_delocalizer.h"
 #include "molecule/molecule_hash.h"
 #include "molecule/molecule_ionize.h"
 #include "molecule/molecule_json_saver.h"
@@ -82,6 +83,62 @@ CEXPORT int indigoDearomatize(int object)
         if (IndigoBaseReaction::is(obj))
             return obj.getBaseReaction().dearomatize(arom_options) ? 1 : 0;
         throw IndigoError("Only molecules and reactions can be dearomatized");
+    }
+    INDIGO_END(-1);
+}
+
+namespace
+{
+    // Applies one of the operations of MoleculeDelocalizer to a molecule, a submolecule (its atoms are the
+    // selection) or a reaction, a pathway included, whose molecules are one structure.
+    template <typename OnMolecule, typename OnMolecules>
+    int applyToStructure(IndigoObject& obj, const char* operation, OnMolecule on_molecule, OnMolecules on_molecules)
+    {
+        const auto as_molecule = [operation](BaseMolecule& mol) -> Molecule& {
+            if (mol.isQueryMolecule())
+                throw IndigoError("Query structures cannot be %s", operation);
+            return mol.asMolecule();
+        };
+
+        if (obj.type == IndigoObject::SUBMOLECULE)
+        {
+            IndigoSubmolecule& submol = static_cast<IndigoSubmolecule&>(obj);
+            return on_molecule(as_molecule(submol.getOriginalMolecule()), submol.vertices);
+        }
+        if (IndigoBaseMolecule::is(obj))
+            return on_molecule(as_molecule(obj.getBaseMolecule()), Array<int>());
+        if (IndigoBaseReaction::is(obj))
+        {
+            BaseReaction& rxn = obj.getBaseReaction();
+            std::vector<Molecule*> molecules;
+            for (int i = rxn.begin(); i < rxn.end(); i = rxn.next(i))
+                molecules.push_back(&as_molecule(rxn.getBaseMolecule(i)));
+            return on_molecules(molecules);
+        }
+        throw IndigoError("Only molecules and reactions can be %s", operation);
+    }
+}
+
+CEXPORT int indigoDelocalize(int object)
+{
+    INDIGO_BEGIN
+    {
+        return applyToStructure(
+            self.getObject(object), "delocalized",
+            [](Molecule& mol, const Array<int>& selected_atoms) { return MoleculeDelocalizer::delocalize(mol, selected_atoms); },
+            [](const std::vector<Molecule*>& molecules) { return MoleculeDelocalizer::delocalize(molecules); });
+    }
+    INDIGO_END(-1);
+}
+
+CEXPORT int indigoLocalize(int object)
+{
+    INDIGO_BEGIN
+    {
+        return applyToStructure(
+            self.getObject(object), "localized",
+            [](Molecule& mol, const Array<int>& selected_atoms) { return MoleculeDelocalizer::localize(mol, selected_atoms); },
+            [](const std::vector<Molecule*>& molecules) { return MoleculeDelocalizer::localize(molecules); });
     }
     INDIGO_END(-1);
 }

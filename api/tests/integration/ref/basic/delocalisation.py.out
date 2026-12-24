@@ -1,0 +1,22 @@
+*** Ferrocene, delocalised and localised back ***
+delocalised: 2 group charges: [-1, -1]
+ferrocene-delocalised.ket:SUCCEED
+localised: 2 group charges: [0, 0]
+ferrocene-localised.ket:SUCCEED
+*** Delocalised KET loaded back and localised, as an editor does ***
+localised: 2 group charges: [0, 0]
+ferrocene-localised.ket:SUCCEED
+*** One ring selected ***
+delocalised: 1 group charges: [-1, 0]
+ferrocene-first-ring-delocalised.ket:SUCCEED
+localised: 1 group charges: [0, 0]
+*** One of two delocalised rings selected ***
+localised: 1 group charges: [0, -1]
+*** Nothing to do ***
+delocalised: 0 localised: 0
+*** No Lewis structure ***
+localize: molecule delocalizer: Electron localisation is not possible for this structure.
+group charges: [-1]
+*** A reaction is one structure ***
+localize: molecule delocalizer: Electron localisation is not possible for this structure.
+group charges: [[-1, -1], [-1]]

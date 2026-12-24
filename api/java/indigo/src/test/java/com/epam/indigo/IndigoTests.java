@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class IndigoTests {
@@ -109,5 +110,29 @@ public class IndigoTests {
         group.setRadical(Indigo.DOUBLET);
         assertEquals(-1, group.charge());
         assertEquals(Indigo.DOUBLET, group.radical());
+    }
+
+    @Test
+    @DisplayName("delocalize moves the charge of a ring onto its attachment group, localize puts it back")
+    void testDelocalizeAndLocalize() {
+        Indigo indigo = new Indigo();
+        IndigoObject m = indigo.loadMolecule("[CH-]1C=CC=C1");
+        IndigoObject group = m.addAttachmentGroup(new int[] {0, 1, 2, 3, 4});
+
+        assertEquals(1, m.delocalize());
+        assertEquals(-1, group.charge());
+        assertEquals(1, m.localize());
+        assertEquals(0, group.charge());
+    }
+
+    @Test
+    @DisplayName("localize reports a structure that has no Lewis structure")
+    void testLocalizeError() {
+        Indigo indigo = new Indigo();
+        IndigoObject m = indigo.loadMolecule("c1ccccc1");
+        m.addAttachmentGroup(new int[] {0, 1, 2, 3, 4, 5}).setCharge(-1);
+
+        IndigoException error = assertThrows(IndigoException.class, m::localize);
+        assertTrue(error.getMessage().contains("Electron localisation is not possible for this structure."));
     }
 }

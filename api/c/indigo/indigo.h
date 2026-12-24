@@ -919,6 +919,13 @@ CEXPORT float indigoAlignAtoms(int molecule, int natoms, int* atom_ids, float* d
 CEXPORT int indigoAromatize(int item);
 CEXPORT int indigoDearomatize(int item);
 
+// Move the charge and the radical of every pi system that lies in one attachment group onto that group
+// and make its bonds aromatic (indigoDelocalize), or put them back on the atoms with single, double
+// or triple bonds (indigoLocalize). Accept a molecule, a reaction, or a submolecule, whose atoms are the
+// selection. Return the number of pi systems processed, or -1 on error.
+CEXPORT int indigoDelocalize(int object);
+CEXPORT int indigoLocalize(int object);
+
 CEXPORT int indigoFoldHydrogens(int item);
 CEXPORT int indigoUnfoldHydrogens(int item);
 CEXPORT int indigoFoldUnfoldHydrogens(int item);
