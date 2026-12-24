@@ -1824,6 +1824,33 @@ public class IndigoObject implements Iterator<IndigoObject>, Iterable<IndigoObje
         Indigo.checkResult(this, lib.indigoDearomatize(self));
     }
 
+    /**
+     * Moves the charge and the radical of every pi system that lies in one attachment group onto
+     * that group and makes the bonds of the system aromatic. Applies to a molecule, a reaction or a
+     * submolecule, whose atoms limit the operation.
+     *
+     * @return the number of pi systems delocalized
+     * @throws IndigoException when a pi system has more than one radical atom
+     */
+    public int delocalize() {
+        dispatcher.setSessionID();
+        return Indigo.checkResult(this, lib.indigoDelocalize(self));
+    }
+
+    /**
+     * Puts the charge and the radical of every delocalized pi system back onto its atoms and gives
+     * its bonds single, double or triple orders. Applies to a molecule, a reaction or a submolecule,
+     * whose atoms limit the operation.
+     *
+     * @return the number of pi systems localized
+     * @throws IndigoException when one of the delocalized pi systems cannot be localized; nothing is
+     *     changed then
+     */
+    public int localize() {
+        dispatcher.setSessionID();
+        return Indigo.checkResult(this, lib.indigoLocalize(self));
+    }
+
     public void foldHydrogens() {
         dispatcher.setSessionID();
         Indigo.checkResult(this, lib.indigoFoldHydrogens(self));

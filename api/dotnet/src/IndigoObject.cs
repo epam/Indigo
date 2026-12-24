@@ -1973,6 +1973,30 @@ namespace com.epam.indigo
             dispatcher.checkResult(IndigoLib.indigoDearomatize(self));
         }
 
+        /// <summary>
+        /// Moves the charge and the radical of every pi system that lies in one attachment group onto that group and
+        /// makes the bonds of the system aromatic. A submolecule limits the operation to the pi systems among its atoms.
+        /// </summary>
+        /// <returns>The number of pi systems delocalized.</returns>
+        /// <exception cref="IndigoException">A pi system has more than one radical atom.</exception>
+        public int delocalize()
+        {
+            dispatcher.setSessionID();
+            return dispatcher.checkResult(IndigoLib.indigoDelocalize(self));
+        }
+
+        /// <summary>
+        /// Puts the charge and the radical of every delocalized pi system back onto its atoms and gives its bonds single,
+        /// double or triple orders. A submolecule limits the operation to the pi systems among its atoms.
+        /// </summary>
+        /// <returns>The number of pi systems localized.</returns>
+        /// <exception cref="IndigoException">One of the delocalized pi systems cannot be localized; nothing is changed then.</exception>
+        public int localize()
+        {
+            dispatcher.setSessionID();
+            return dispatcher.checkResult(IndigoLib.indigoLocalize(self));
+        }
+
         public void foldHydrogens()
         {
             dispatcher.setSessionID();

@@ -154,6 +154,7 @@
  BoundingBox="31.78 53.75 97.78 59.50"
  Z="5"
  FillType="None"
+ ArrowheadHead="NoHead"
  ArrowheadTail="Full"
  ArrowheadType="Solid"
  HeadSize="1000"

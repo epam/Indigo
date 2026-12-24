@@ -1137,6 +1137,12 @@ namespace com.epam.indigo
         public static extern int indigoDearomatize(int item);
 
         [DllImport("indigo"), SuppressUnmanagedCodeSecurity]
+        public static extern int indigoDelocalize(int item);
+
+        [DllImport("indigo"), SuppressUnmanagedCodeSecurity]
+        public static extern int indigoLocalize(int item);
+
+        [DllImport("indigo"), SuppressUnmanagedCodeSecurity]
         public static extern int indigoFoldHydrogens(int item);
 
         [DllImport("indigo"), SuppressUnmanagedCodeSecurity]

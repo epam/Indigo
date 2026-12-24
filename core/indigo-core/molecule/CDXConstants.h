@@ -792,7 +792,9 @@ enum CDXArrowType
     kCDXArrowType_Resonance = 4,
     kCDXArrowType_Equilibrium = 8,
     kCDXArrowType_Hollow = 16,
-    kCDXArrowType_RetroSynthetic = 32
+    kCDXArrowType_RetroSynthetic = 32,
+    kCDXArrowType_NoGo = 64,
+    kCDXArrowType_Dipole = 128
 };
 
 enum CDXOrbitalType
@@ -1046,16 +1048,27 @@ enum CDXCharSet
 
 enum CDXArrowheadType
 {
-    kCDXArrowheadType_Solid = 1,
+    kCDXArrowheadType_Unspecified,
+    kCDXArrowheadType_Solid,
     kCDXArrowheadType_Hollow,
     kCDXArrowheadType_Angled
 };
 
 enum CDXArrowheadHead
 {
-    kCDXArrowheadFull = 2,
+    kCDXArrowheadUnspecified,
+    kCDXArrowheadNone,
+    kCDXArrowheadFull,
     kCDXArrowheadHalfLeft,
     kCDXArrowheadHalfRight
+};
+
+enum CDXArrowNoGo
+{
+    kCDXArrowNoGo_Unspecified,
+    kCDXArrowNoGo_None,
+    kCDXArrowNoGo_Cross,
+    kCDXArrowNoGo_Hash
 };
 
 #endif // _H_CDXConstants

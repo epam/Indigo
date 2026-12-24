@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >
+<CDXML BondLength="30">
+<page id="2">
+<graphic id="3" BoundingBox="90 30 30 30" ArrowType="NoGo" GraphicType="Line" HeadSize="1000"/>
+<graphic id="4" BoundingBox="90 60 30 60" ArrowType="Dipole" GraphicType="Line" HeadSize="1000"/>
+</page>
+</CDXML>

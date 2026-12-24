@@ -848,6 +848,10 @@ public interface IndigoLib extends Library {
 
     int indigoDearomatize(int item);
 
+    int indigoDelocalize(int object);
+
+    int indigoLocalize(int object);
+
     int indigoFoldHydrogens(int item);
 
     int indigoUnfoldHydrogens(int item);

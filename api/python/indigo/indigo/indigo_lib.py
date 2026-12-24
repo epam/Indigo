@@ -1046,6 +1046,10 @@ class IndigoLib:
         IndigoLib.lib.indigoAromatize.argtypes = [c_int]
         IndigoLib.lib.indigoDearomatize.restype = c_int
         IndigoLib.lib.indigoDearomatize.argtypes = [c_int]
+        IndigoLib.lib.indigoDelocalize.restype = c_int
+        IndigoLib.lib.indigoDelocalize.argtypes = [c_int]
+        IndigoLib.lib.indigoLocalize.restype = c_int
+        IndigoLib.lib.indigoLocalize.argtypes = [c_int]
         IndigoLib.lib.indigoFoldHydrogens.restype = c_int
         IndigoLib.lib.indigoFoldHydrogens.argtypes = [c_int]
         IndigoLib.lib.indigoUnfoldHydrogens.restype = c_int

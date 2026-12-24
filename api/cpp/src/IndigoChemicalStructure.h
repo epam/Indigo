@@ -32,6 +32,11 @@ namespace indigo_cpp
 
         void dearomatize();
 
+        // Returns the number of pi systems processed; see indigoDelocalize and indigoLocalize.
+        int delocalize();
+
+        int localize();
+
         void layout();
 
         void clean2d();

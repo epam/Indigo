@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >
+<CDXML BondLength="30">
+<page id="2">
+<arrow id="3" Head3D="90 30 0" Tail3D="30 30 0" ArrowheadHead="Full" ArrowheadType="Solid" LineType="Solid" NoGo="None"/>
+<arrow id="4" Head3D="90 60 0" Tail3D="30 60 0" ArrowheadHead="Full" ArrowheadTail="Full" ArrowheadType="Solid" LineType="Solid" NoGo="None"/>
+</page>
+</CDXML>
