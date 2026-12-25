@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <map>
 #include <optional>
@@ -83,7 +84,8 @@ namespace indigo
             std::vector<Vec2f> displayed;
             std::vector<Neighbor> neighbors;
             std::unordered_set<int> removed_atoms;
-            bool expanding = false;
+            // Is asked for a new pose: a monomer to expand, or an expanded one to lay out.
+            bool is_target = false;
             // Gets a new pose. The others keep theirs and may only be shifted, together with their block.
             bool movable = false;
             // Layout uses a centered origin even when an identity transform leaves the displayed copy in template coordinates.
@@ -698,9 +700,9 @@ namespace indigo
             return std::all_of(members.begin(), members.end(), [&](int v) { return occurrences[v].movable; });
         }
 
-        bool hasExpanding(const std::vector<int>& members, const std::vector<Occurrence>& occurrences)
+        bool hasTargets(const std::vector<int>& members, const std::vector<Occurrence>& occurrences)
         {
-            return std::any_of(members.begin(), members.end(), [&](int v) { return occurrences[v].expanding; });
+            return std::any_of(members.begin(), members.end(), [&](int v) { return occurrences[v].is_target; });
         }
 
         // The members of a cycle in the order of its links: the graph lists them in no particular order.
@@ -747,7 +749,7 @@ namespace indigo
             }
             // A closed ring has no room for a longer member, so a ring that gets one is laid out anew as a whole, single branches included.
             for (const auto& cycle : cycles)
-                if (hasExpanding(cycle, occurrences))
+                if (hasTargets(cycle, occurrences))
                     for (int v : cycle)
                     {
                         release(occurrences[v]);
@@ -805,7 +807,8 @@ namespace indigo
                 return item.position + direction * ((spanOf(item) + spanOf(next)) * 0.5f * spacing);
             // Place attachment atom to attachment atom, not center to center.
             const auto offset = portOffset(item, edge.port) - portOffset(next, edge.opposite);
-            float length = LayoutOptions::DEFAULT_BOND_LENGTH * spacing;
+            const bool are_symbols = !item.geometry && !next.geometry;
+            float length = (are_symbols ? LayoutOptions::DEFAULT_MONOMER_BOND_LENGTH : LayoutOptions::DEFAULT_BOND_LENGTH) * spacing;
             // Keep the backbone centers in sequence order even when their port offsets oppose the link direction.
             if (is_zero(direction.y) && item.movable && !item.in_ring && !next.in_ring)
                 length = std::max(length, MIN_BACKBONE_FORWARD_STEP - Vec2f::dot(offset, direction));
@@ -1102,9 +1105,9 @@ namespace indigo
             return *result;
         }
 
-        // Shifts components to the right until they are apart. One without new expansions stays; one that keeps monomers in place, or was
-        // expanded by selection, moves only if it covers another; the rest is packed by bounds.
-        void separateComponents(Graph& graph, std::vector<Occurrence>& occurrences, bool selected_only)
+        // Shifts components to the right until they are apart. One without targets stays; one that keeps monomers in place, or belongs to a
+        // partial arrangement, moves only if it covers another; the rest is packed by bounds.
+        void separateComponents(Graph& graph, std::vector<Occurrence>& occurrences, bool is_partial)
         {
             const auto components = componentsOf(graph);
             if (components.size() < 2)
@@ -1149,10 +1152,10 @@ namespace indigo
             };
             std::vector<Kind> kinds;
             for (const auto& members : components)
-                if (!hasExpanding(members, occurrences))
+                if (!hasTargets(members, occurrences))
                     kinds.push_back(Kind::fixed);
                 else
-                    kinds.push_back(selected_only || !isMovable(members, occurrences) ? Kind::yielding : Kind::free);
+                    kinds.push_back(is_partial || !isMovable(members, occurrences) ? Kind::yielding : Kind::free);
             const bool has_yielding = std::count(kinds.begin(), kinds.end(), Kind::yielding) > 0;
             Drawing settled(occurrences);
             for (auto kind : {Kind::fixed, Kind::yielding, Kind::free})
@@ -1219,119 +1222,167 @@ namespace indigo
 
         void savePose(Occurrence& item)
         {
-            if (item.expanding)
+            if (item.is_target)
                 setKetBoolProp(*item.monomer, expanded, true);
             if (!item.movable && !item.shifted)
                 return;
             item.node->setPosition(drawingOrigin(item));
-            if (item.movable && (item.expanding || item.geometry))
+            if (item.movable && (item.is_target || item.geometry))
                 item.monomer->setTransformation(item.transform);
+        }
+
+        KetMonomer* asMonomer(KetBaseMonomer& node)
+        {
+            return node.monomerType() == KetBaseMonomer::MonomerType::Monomer ? &static_cast<KetMonomer&>(node) : nullptr;
+        }
+
+        // What an arrangement is about besides its targets.
+        enum class Scope
+        {
+            // The caller has chosen the monomers: a component stays in place unless it covers another one.
+            chosen_monomers,
+            // Whatever is new in the drawing; the rest keeps its place and moves only to make room.
+            new_monomers,
+            // The whole drawing: collapsed monomers linked to the targets follow the links as well.
+            whole_drawing
+        };
+
+        // Gives the target monomers, numbered as those of the document, new poses and places. The others keep their poses.
+        void arrange(KetDocument& mol, const std::set<size_t>& targets, Scope scope)
+        {
+            if (targets.empty())
+                return;
+            const auto& ids = mol.monomersIds();
+            std::vector<Occurrence> occurrences(ids.size());
+            std::unordered_map<std::string, Geometry> geometries;
+            std::unordered_map<std::string, int> indices;
+            Graph graph;
+            for (size_t i = 0; i < ids.size(); ++i)
+            {
+                graph.addVertex();
+                indices.emplace(ids[i], static_cast<int>(i));
+                auto& item = occurrences[i];
+                item.node = mol.getMonomerById(ids[i]).get();
+                item.monomer = asMonomer(*item.node);
+                item.position = item.node->position().value_or(Vec2f(0, 0));
+                item.is_target = targets.count(i) > 0;
+                const bool is_expanded = item.monomer && isKetBoolPropTrue(*item.monomer, expanded);
+                item.movable = item.is_target && !is_expanded;
+                if (!item.is_target && !is_expanded)
+                    continue;
+                const auto& tmpl = mol.templates().at(item.monomer->templateId());
+                if (tmpl.atoms().empty())
+                    continue;
+                auto found = geometries.find(item.monomer->templateId());
+                if (found == geometries.end())
+                    found = geometries.emplace(item.monomer->templateId(), readGeometry(tmpl)).first;
+                item.geometry = &found->second;
+                if (is_expanded)
+                    item.transform = item.monomer->getTransformation();
+                if (item.is_target)
+                    release(item);
+            }
+
+            const auto hydrogen_links = readConnections(mol, indices, graph, occurrences);
+            if (scope == Scope::whole_drawing)
+                for (const auto& members : componentsOf(graph))
+                    if (hasTargets(members, occurrences))
+                        for (int v : members)
+                            if (!occurrences[v].geometry)
+                                release(occurrences[v]);
+            Blocks blocks;
+            placeRings(graph, occurrences, blocks);
+            collectKeptBlocks(occurrences, blocks);
+            for (size_t i = 0; i < occurrences.size(); ++i)
+                if (auto& item = occurrences[i]; item.geometry && item.displayed.empty())
+                {
+                    if (item.movable)
+                        item.transform = orient(static_cast<int>(i), occurrences);
+                    updateDisplayedPose(item);
+                }
+            for (const auto& members : componentsOf(graph))
+                if (hasTargets(members, occurrences))
+                    ComponentWalk(occurrences, blocks).run(members);
+
+            const bool has_external_connections = std::any_of(mol.connections().begin(), mol.connections().end(), [](const KetConnection& connection) {
+                return hasKetStrProp(connection.ep1(), monomerId) != hasKetStrProp(connection.ep2(), monomerId);
+            });
+            if (!has_external_connections)
+            {
+                // Join successfully arranged duplexes for packing only, after all ring and strand layout is finished.
+                for (auto [a, b] : placeHydrogenPairedBranches(graph, hydrogen_links, occurrences))
+                    graph.addEdge(a, b);
+                separateComponents(graph, occurrences, scope == Scope::chosen_monomers);
+            }
+
+            for (auto& item : occurrences)
+                savePose(item);
+            mol.updateMolecule();
+        }
+
+        std::vector<int> monomerAtoms(const BaseMolecule& mol)
+        {
+            std::vector<int> result;
+            for (int v : mol.vertices())
+                if (mol.isTemplateAtom(v))
+                    result.push_back(v);
+            return result;
+        }
+
+        // Arranges the monomers of a molecule as those of a document, and draws them in place: objects of the API address atoms by index.
+        void arrangeInMolecule(BaseMolecule& mol, const std::function<void(KetDocument&)>& arrange_document)
+        {
+            const auto atoms = monomerAtoms(mol);
+            KetDocument document(mol);
+            // A document made of a molecule lists the monomers in the order of its atoms.
+            const auto& ids = document.monomersIds();
+            if (ids.size() != atoms.size())
+                throw Exception("monomer layout: the molecule has %d monomers, its document %d", static_cast<int>(atoms.size()), static_cast<int>(ids.size()));
+            arrange_document(document);
+            for (size_t i = 0; i < ids.size(); ++i)
+            {
+                auto& node = *document.getMonomerById(ids[i]);
+                const Vec2f position = node.position().value_or(Vec2f(0, 0));
+                mol.setAtomXyz(atoms[i], position.x, position.y, 0);
+                const auto* monomer = asMonomer(node);
+                if (!monomer || !isKetBoolPropTrue(*monomer, expanded))
+                    continue;
+                mol.setTemplateAtomTransform(atoms[i], monomer->getTransformation());
+                mol.setTemplateAtomDisplayOption(atoms[i], DisplayOption::Expanded);
+            }
         }
     }
 
     void indigoExpand(KetDocument& mol)
     {
         const auto& ids = mol.monomersIds();
-        auto monomer_of = [&](const std::string& id) {
-            auto& node = *mol.getMonomerById(id);
-            return node.monomerType() == KetBaseMonomer::MonomerType::Monomer ? &static_cast<KetMonomer&>(node) : nullptr;
-        };
-        const bool selected_only = std::any_of(ids.begin(), ids.end(), [&](const std::string& id) {
-            const auto* monomer = monomer_of(id);
+        auto is_selected = [&](const std::string& id) {
+            const auto* monomer = asMonomer(*mol.getMonomerById(id));
             return monomer && isKetBoolPropTrue(*monomer, selected);
-        });
-        std::vector<Occurrence> occurrences(ids.size());
+        };
+        const bool selected_only = std::any_of(ids.begin(), ids.end(), is_selected);
+        std::set<size_t> targets;
         for (size_t i = 0; i < ids.size(); ++i)
-        {
-            auto& item = occurrences[i];
-            item.node = mol.getMonomerById(ids[i]).get();
-            item.monomer = monomer_of(ids[i]);
-            item.position = item.node->position().value_or(Vec2f(0, 0));
-            item.expanding = item.monomer && !isKetBoolPropTrue(*item.monomer, expanded) && (!selected_only || isKetBoolPropTrue(*item.monomer, selected));
-            item.movable = item.expanding;
-        }
-        if (std::none_of(occurrences.begin(), occurrences.end(), [](const Occurrence& item) { return item.expanding; }))
-            return;
-
-        std::unordered_map<std::string, Geometry> geometries;
-        std::unordered_map<std::string, int> indices;
-        Graph graph;
-        for (size_t i = 0; i < ids.size(); ++i)
-        {
-            graph.addVertex();
-            indices.emplace(ids[i], static_cast<int>(i));
-            auto& item = occurrences[i];
-            if (!item.monomer || (!item.expanding && !isKetBoolPropTrue(*item.monomer, expanded)))
-                continue;
-            const auto& tmpl = mol.templates().at(item.monomer->templateId());
-            if (tmpl.atoms().empty())
-                continue;
-            auto found = geometries.find(item.monomer->templateId());
-            if (found == geometries.end())
-                found = geometries.emplace(item.monomer->templateId(), readGeometry(tmpl)).first;
-            item.geometry = &found->second;
-            if (!item.expanding)
-                item.transform = item.monomer->getTransformation();
-        }
-
-        const auto hydrogen_links = readConnections(mol, indices, graph, occurrences);
-        Blocks blocks;
-        placeRings(graph, occurrences, blocks);
-        collectKeptBlocks(occurrences, blocks);
-        for (size_t i = 0; i < occurrences.size(); ++i)
-            if (auto& item = occurrences[i]; item.geometry && item.displayed.empty())
-            {
-                if (item.movable)
-                    item.transform = orient(static_cast<int>(i), occurrences);
-                updateDisplayedPose(item);
-            }
-        for (const auto& members : componentsOf(graph))
-            if (hasExpanding(members, occurrences))
-                ComponentWalk(occurrences, blocks).run(members);
-
-        const bool has_external_connections = std::any_of(mol.connections().begin(), mol.connections().end(), [](const KetConnection& connection) {
-            return hasKetStrProp(connection.ep1(), monomerId) != hasKetStrProp(connection.ep2(), monomerId);
-        });
-        if (!has_external_connections)
-        {
-            // Join successfully arranged duplexes for packing only, after all ring and strand layout is finished.
-            for (auto [a, b] : placeHydrogenPairedBranches(graph, hydrogen_links, occurrences))
-                graph.addEdge(a, b);
-            separateComponents(graph, occurrences, selected_only);
-        }
-
-        for (auto& item : occurrences)
-            savePose(item);
-        mol.updateMolecule();
+            if (const auto* monomer = asMonomer(*mol.getMonomerById(ids[i]));
+                monomer && !isKetBoolPropTrue(*monomer, expanded) && (!selected_only || is_selected(ids[i])))
+                targets.insert(i);
+        arrange(mol, targets, selected_only ? Scope::chosen_monomers : Scope::new_monomers);
     }
 
     void indigoExpand(BaseMolecule& mol)
     {
-        std::vector<int> atoms;
-        for (int v : mol.vertices())
-            if (mol.isTemplateAtom(v))
-                atoms.push_back(v);
-        if (atoms.empty())
-            return;
+        if (!monomerAtoms(mol).empty())
+            arrangeInMolecule(mol, [](KetDocument& document) { indigoExpand(document); });
+    }
 
-        KetDocument document(mol);
-        // A document made of a molecule lists the monomers in the order of its atoms.
-        const auto& ids = document.monomersIds();
-        if (ids.size() != atoms.size())
-            throw Exception("monomer expansion: %d monomers in the document of %d", static_cast<int>(ids.size()), static_cast<int>(atoms.size()));
-        indigoExpand(document);
-        for (size_t i = 0; i < ids.size(); ++i)
-        {
-            const auto& node = *document.getMonomerById(ids[i]);
-            const Vec2f position = node.position().value_or(Vec2f(0, 0));
-            mol.setAtomXyz(atoms[i], position.x, position.y, 0);
-            if (node.monomerType() != KetBaseMonomer::MonomerType::Monomer)
-                continue;
-            const auto& monomer = static_cast<const KetMonomer&>(node);
-            if (!isKetBoolPropTrue(monomer, expanded))
-                continue;
-            mol.setTemplateAtomTransform(atoms[i], monomer.getTransformation());
-            mol.setTemplateAtomDisplayOption(atoms[i], DisplayOption::Expanded);
-        }
+    void layoutExpandedMonomers(BaseMolecule& mol, const std::optional<std::set<int>>& atoms)
+    {
+        const auto monomers = monomerAtoms(mol);
+        std::set<size_t> targets;
+        for (size_t i = 0; i < monomers.size(); ++i)
+            if (mol.getTemplateAtomDisplayOption(monomers[i]) == DisplayOption::Expanded && (!atoms || atoms->count(monomers[i])))
+                targets.insert(i);
+        if (!targets.empty())
+            arrangeInMolecule(mol, [&](KetDocument& document) { arrange(document, targets, atoms ? Scope::chosen_monomers : Scope::whole_drawing); });
     }
 } // namespace indigo

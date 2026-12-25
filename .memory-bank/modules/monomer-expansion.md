@@ -5,15 +5,32 @@
 
 ## Responsibility and entry points
 
-The C API entry `api/c/indigo/src/indigo_molecule_operations.cpp#indigoExpandMonomers` uses the KET
-document expansion path, implemented by `core/indigo-core/molecule/src/mm_expand.cpp#indigoExpand`.
-Expansion sets occurrence display flags and lays out rigid fragments; shared templates retain their
-geometry (invariant A23). With nothing new to expand, the operation leaves both the document and its
-molecule unchanged.
+`core/indigo-core/molecule/src/mm_expand.cpp#arrange` lays out expanded monomers as rigid fragments;
+shared templates retain their geometry (invariant A23). Two operations use it:
+
+- **Expansion**, `api/c/indigo/src/indigo_molecule_operations.cpp#indigoExpandMonomers`: sets the
+  display flags of collapsed monomers and gives them poses. Monomers that are expanded already keep
+  theirs, so with nothing new to expand the document and its molecule stay unchanged.
+- **Layout and clean up**, `api/c/indigo/src/indigo_layout.cpp#arrangeAtoms`: the ordinary layout sees
+  a monomer as a point, so `core/indigo-core/molecule/src/mm_expand.cpp#layoutExpandedMonomers` runs
+  after it and lays out the monomers that are expanded already. If only such monomers are to be laid
+  out, the ordinary layout is skipped: it would lose the order of strands and components they have.
+  Smart layout makes no difference to monomers.
+
+Both work on a molecule object too. It is arranged as a KET document made of it, and the drawing goes
+back to the same atoms, because objects of the API address them by index. `layout()` of a KET
+document lays out its molecule only: the JSON of the document keeps its places.
 
 ## What moves
 
+`core/indigo-core/molecule/src/mm_expand.cpp#Scope` tells the cases apart.
+
 - A newly expanded monomer gets a pose and a place. With a selection, only selected monomers expand.
+- Layout of the whole drawing gives every expanded monomer a new pose and place, and collapsed ones
+  linked to them follow the links: the ordinary layout may run a chain to the left, while expanded
+  monomers go to the right. The drawing keeps its center, or each call would move it further. A
+  drawing of expanded monomers only settles by the third call. Next to ordinary molecules or
+  ambiguous monomers it may not: the cleaner, which sees points, and this layout pull in turn.
 - Every other monomer, expanded or collapsed, keeps its pose. It keeps its place too, unless a new
   monomer needs the room: then it is shifted together with everything connected to it that also
   keeps its pose (`core/indigo-core/molecule/src/mm_expand.cpp#collectKeptBlocks`). Pinning such
@@ -71,7 +88,9 @@ The clearance equals the share of the bond length at which
   and with the other order a monomer with both `rotate` and `flip` turns by twice its angle there
   while Indigo sees nothing wrong. To turn a drawing, use
   `core/indigo-core/molecule/transformation.h#turn`: a reflected one turns against its own angle.
-- An identity transform does not center the source template. Wrap new rotations to
+- An identity transform does not center the source template, so the position of such a monomer is the
+  origin of the template and not the center of its drawing. Before an expanded monomer gets a new
+  pose, `core/indigo-core/molecule/src/mm_expand.cpp#release` turns one into the other. Wrap new rotations to
   `[-π, π]` before building displayed geometry, since wrapping a full turn can make the transform
   effectively identity. Preserved poses keep their original rotation.
 - `core/indigo-core/molecule/src/base_molecule_properties.cpp#BaseMolecule::getAtomBoundingBox`
@@ -98,4 +117,7 @@ The core tests in `core/indigo-core/tests/tests/monomer_expansion_direction.cpp`
 attachment geometry, kept occurrences and expansion in steps;
 `core/indigo-core/tests/tests/expanded_monomers_in_molecule.cpp` covers the molecule of a document and
 the box of an expanded monomer. The `api/tests/integration/tests/formats/expand_monomers.py` test covers
-serialized KET output, expansion in steps included.
+serialized KET output, expansion in steps and expansion of molecule objects included;
+`api/tests/integration/tests/layout/expanded_monomers.py` covers layout and clean up.
+`core/indigo-core/tests/tests/monomer_pose.cpp` fixes the order of rotation and reflection with
+literal points.

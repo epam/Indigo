@@ -259,3 +259,89 @@ TEST_F(IndigoCoreTest, ExpansionLeavesAMoleculeWithoutMonomersAsItIs)
     EXPECT_EQ(1, ordinary.vertexCount());
     EXPECT_TRUE(ordinary.hasVertex(1));
 }
+
+class IndigoCoreExpandedLayoutTest : public IndigoCoreExpandedMonomersTest
+{
+protected:
+    // A chain of three monomers on top of each other. The leaving atom puts the center of the template off its origin.
+    void SetUp() override
+    {
+        IndigoCoreExpandedMonomersTest::SetUp();
+        const int index = addTemplate(kMonomerClassAA, "T", "T", 1.f, true);
+        for (int i = 0; i < 3; ++i)
+            addMonomer("T", kMonomerClassAA, {7, 8}, DisplayOption::Expanded, index);
+        link(0, 1);
+        link(1, 2);
+    }
+
+    void expectPlace(const Vec2f& expected, int atom)
+    {
+        EXPECT_NEAR(expected.x, molecule.getAtomXyz(atom).x, 1e-5f) << atom;
+        EXPECT_NEAR(expected.y, molecule.getAtomXyz(atom).y, 1e-5f) << atom;
+    }
+};
+
+TEST_F(IndigoCoreExpandedLayoutTest, LaysOutAChainAnew)
+{
+    molecule.setTemplateAtomTransform(1, Transformation(1.f, Vec2f(3, 3), "vertical"));
+    for (int attempt = 0; attempt < 2; ++attempt)
+    {
+        SCOPED_TRACE(attempt);
+        layoutExpandedMonomers(molecule);
+        // A unit bond inside each monomer, a unit link to the next one.
+        for (int atom : {1, 2})
+            expectPlace(molecule.getAtomXyz(0).projectZ() + Vec2f(2.f * atom, 0), atom);
+        expectPlace({7, 8}, 0);
+        for (int atom : {0, 1, 2})
+            EXPECT_FALSE(molecule.getTemplateAtomTransform(atom).hasTransformation()) << atom;
+    }
+}
+
+TEST_F(IndigoCoreExpandedLayoutTest, LaysOutOnlyTheChosenMonomers)
+{
+    const Transformation pose(1.f);
+    for (int atom : {0, 1, 2})
+        molecule.setTemplateAtomTransform(atom, pose);
+    layoutExpandedMonomers(molecule, std::set<int>{});
+    EXPECT_EQ(pose.rotate, molecule.getTemplateAtomTransform(2).rotate);
+    layoutExpandedMonomers(molecule, std::set<int>{2});
+    for (int atom : {0, 1})
+        EXPECT_EQ(pose.rotate, molecule.getTemplateAtomTransform(atom).rotate) << atom;
+    EXPECT_NE(pose.rotate, molecule.getTemplateAtomTransform(2).rotate);
+    expectPlace({7, 8}, 0);
+}
+
+TEST_F(IndigoCoreExpandedLayoutTest, CollapsedMonomersFollowTheLinks)
+{
+    for (int atom : {1, 2})
+    {
+        molecule.setTemplateAtomDisplayOption(atom, DisplayOption::Contracted);
+        // The chain of the collapsed ones runs to the left.
+        molecule.setAtomXyz(atom, 7 - 1.5f * atom, 8, 0);
+    }
+    layoutExpandedMonomers(molecule);
+    EXPECT_GT(molecule.getAtomXyz(1).x, molecule.getAtomXyz(0).x);
+    expectPlace(molecule.getAtomXyz(1).projectZ() + Vec2f(1.5f, 0), 2);
+    for (int atom : {1, 2})
+        EXPECT_EQ(DisplayOption::Contracted, molecule.getTemplateAtomDisplayOption(atom)) << atom;
+}
+
+TEST_F(IndigoCoreExpandedLayoutTest, CollapsedMonomersNextToTheChosenOnesStayTogether)
+{
+    for (int atom : {1, 2})
+    {
+        molecule.setTemplateAtomDisplayOption(atom, DisplayOption::Contracted);
+        molecule.setAtomXyz(atom, 7 - 1.5f * atom, 8, 0);
+    }
+    layoutExpandedMonomers(molecule, std::set<int>{0});
+    expectPlace(molecule.getAtomXyz(1).projectZ() - Vec2f(1.5f, 0), 2);
+}
+
+TEST_F(IndigoCoreExpandedLayoutTest, LeavesCollapsedMonomersAlone)
+{
+    for (int atom : {0, 1, 2})
+        molecule.setTemplateAtomDisplayOption(atom, DisplayOption::Contracted);
+    layoutExpandedMonomers(molecule);
+    for (int atom : {0, 1, 2})
+        expectPlace({7, 8}, atom);
+}
