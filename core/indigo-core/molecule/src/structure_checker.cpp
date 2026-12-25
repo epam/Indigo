@@ -85,6 +85,21 @@ static void filter_atoms(BaseMolecule& mol, const std::unordered_set<int>& selec
     }
 }
 
+// The attachment groups all of whose atoms are selected. The charge and the radical of a delocalised pi system
+// are those of the group that holds it, so the checks count them only for a group selected whole.
+static std::vector<const AttachmentGroup*> selected_groups(const BaseMolecule& mol, const std::unordered_set<int>& selected_atoms)
+{
+    std::vector<const AttachmentGroup*> groups;
+    const MoleculeAttachmentGroups& all = mol.attachment_groups;
+    for (int idx = all.begin(); idx != all.end(); idx = all.next(idx))
+    {
+        const std::vector<int>& atoms = all.group(idx).atoms();
+        if (std::all_of(atoms.begin(), atoms.end(), [&selected_atoms](int atom) { return selected_atoms.count(atom) > 0; }))
+            groups.push_back(&all.group(idx));
+    }
+    return groups;
+}
+
 static bool isQueryMolecule(BaseMolecule& mol)
 {
     bool r = mol.isQueryMolecule();
@@ -173,8 +188,14 @@ static void check_radical(BaseMolecule& mol, const std::unordered_set<int>& sele
     }
     else
     {
-        FILTER_ATOMS_DEFAULT(StructureChecker::CheckMessageCode::CHECK_MSG_RADICAL,
-                             [](BaseMolecule& mol, int idx) { return mol.getAtomRadical_NoThrow(idx, -1) > 0; });
+        std::unordered_set<int> group_radical_atoms;
+        for (const AttachmentGroup* group : selected_groups(mol, selected_atoms))
+            if (group->radical() > 0)
+                group_radical_atoms.insert(group->atoms().begin(), group->atoms().end());
+
+        FILTER_ATOMS_DEFAULT(StructureChecker::CheckMessageCode::CHECK_MSG_RADICAL, [&group_radical_atoms](BaseMolecule& mol, int idx) {
+            return group_radical_atoms.count(idx) > 0 || mol.getAtomRadical_NoThrow(idx, -1) > 0;
+        });
     }
 }
 static void check_pseudoatom(BaseMolecule& mol, const std::unordered_set<int>& selected_atoms, const std::unordered_set<int>& /*selected_bonds*/,
@@ -401,7 +422,9 @@ static void check_3d_coord(BaseMolecule& mol, const std::unordered_set<int>& sel
 static void check_charge(BaseMolecule& mol, const std::unordered_set<int>& selected_atoms, const std::unordered_set<int>& /*selected_bonds*/,
                          StructureChecker::CheckResult& result)
 {
-    if (std::accumulate(selected_atoms.begin(), selected_atoms.end(), 0, [&mol](int sum, int idx) { return sum + mol.getAtomCharge(idx); }))
+    const auto groups = selected_groups(mol, selected_atoms);
+    const int group_charge = std::accumulate(groups.begin(), groups.end(), 0, [](int sum, const AttachmentGroup* group) { return sum + group->charge(); });
+    if (std::accumulate(selected_atoms.begin(), selected_atoms.end(), group_charge, [&mol](int sum, int idx) { return sum + mol.getAtomCharge(idx); }))
     {
         message(result, StructureChecker::CheckMessageCode::CHECK_MSG_CHARGE);
     }
