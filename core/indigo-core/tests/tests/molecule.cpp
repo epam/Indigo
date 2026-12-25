@@ -337,6 +337,28 @@ TEST_F(IndigoCoreMoleculeTest, dearomatize_query)
     EXPECT_STREQ("C1-C=C-C=C-C=1", sm.c_str());
 }
 
+TEST_F(IndigoCoreMoleculeTest, dearomatizeLeavesADelocalisedSystemAsItIs)
+{
+    // A cyclopentadienide and an allyl anion whose charges have moved to their attachment groups: without the
+    // charge neither has a Kekule structure, so dearomatisation reports that it could not finish and changes
+    // neither the bonds, nor the hydrogens, nor the groups. Localisation is what gives them bonds.
+    Molecule mol;
+    const int ring_group = pi_structures::addDelocalisedCyclopentadienide(mol);
+    const int chain = pi_structures::addAromaticChain(mol, {2, 1, 2});
+    const int chain_group = pi_structures::addChargedGroup(mol, {chain, chain + 1, chain + 2}, -1);
+
+    AromaticityOptions options;
+    EXPECT_FALSE(mol.dearomatize(options));
+
+    for (int bond : mol.edges())
+        EXPECT_EQ(BOND_AROMATIC, mol.getBondOrder(bond)) << "bond " << bond;
+    const std::vector<int> hydrogens = {1, 1, 1, 1, 1, 2, 1, 2};
+    for (int atom : mol.vertices())
+        EXPECT_EQ(hydrogens[atom], mol.getImplicitH(atom)) << "atom " << atom;
+    EXPECT_EQ(-1, mol.attachment_groups.group(ring_group).charge());
+    EXPECT_EQ(-1, mol.attachment_groups.group(chain_group).charge());
+}
+
 TEST_F(IndigoCoreMoleculeTest, dearomatize_smarts)
 {
     QueryMolecule molecule;

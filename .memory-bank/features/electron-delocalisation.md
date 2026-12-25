@@ -4,9 +4,6 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found, delocalised and localised, how the API reaches them, and how a
-     delocalised system is drawn. The formats that cannot hold the charge of a group are not covered yet. -->
-
 ## Problem
 
 Delocalisation moves the charge and the radical of a pi system onto the attachment group that holds it and
@@ -143,6 +140,17 @@ The result is the number of pi systems localised.
 
 A delocalised system elsewhere in Indigo:
 
+- WHEN a delocalised system is dearomatised, saved as Kekule SMILES or given to InChI THEN it is treated as any
+  aromatic system with no Kekule structure: `dearomatize` returns 0 and changes neither its bonds nor its group,
+  the SMILES stays aromatic, and InChI fails with the message of the InChI library. Localising it first is
+  what gives it a Kekule structure.
+- WHEN the structure check adds up the charge or looks for radicals THEN it counts the group of a delocalised
+  system ([haptic-bonds.md](./haptic-bonds.md)).
+- WHEN a delocalised system is saved THEN its atoms carry their hydrogen counts where their degree does not tell
+  them ([valence-and-implicit-hydrogens.md](./valence-and-implicit-hydrogens.md)), so the system reads back with
+  the same hydrogens from KET, MOL V2000 and V3000, CDX, CDXML and SMILES. KET, CDX and CDXML keep the group
+  with its charge and radical, MOL V3000 keeps it only on a haptic bond, and V2000, SMILES, InChI and CML lose
+  it.
 - WHEN a delocalised system is a chain that bends one way at every atom, each bond angle under 165° THEN it is
   drawn with an arc: the second line of a double bond along the whole chain on its concave side, ending where a
   double bond's would, its corners rounded from the middle of one bond to the middle of the next, and its bonds
@@ -194,3 +202,9 @@ A delocalised system elsewhere in Indigo:
   when the atoms have coordinates. A KET or a molfile with coordinates is read back with the configuration they show;
   before saving a SMILES, `standardize()` with `standardize-stereo-from-coordinates` restores it from them.
 - Electronegativity is the Pauling scale; an element without a value comes last.
+- A molecule with a delocalised system has no dative-bond model: the model needs a Kekule structure for the
+  whole molecule (`core/indigo-core/molecule/src/dative_model_calc.cpp#A group that could not be dearomatized`),
+  so the dative bonds of every atom are left to the ordinary valence calculation, and a dative valence error
+  elsewhere in the molecule is not reported.
+- An aromatic nitrogen of a delocalised system with two bonds and no hydrogen, as in an amidinate, reads back
+  from KET, MOL and CDXML without a hydrogen count: its degree tells nothing, and the count is not written.

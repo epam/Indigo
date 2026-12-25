@@ -22,6 +22,7 @@
 #ifndef __pi_structures_h__
 #define __pi_structures_h__
 
+#include <numeric>
 #include <vector>
 
 #include <molecule/elements.h>
@@ -119,6 +120,17 @@ namespace pi_structures
         const int group_idx = addGroup(mol, atoms);
         mol.attachment_groups.group(group_idx).setCharge(charge);
         return group_idx;
+    }
+
+    // A cyclopentadienide delocalised onto its attachment group: CH carbons joined by aromatic bonds, the -1 on
+    // the group. Returns the group, whose atoms are numbered on from the first atom added.
+    inline int addDelocalisedCyclopentadienide(Molecule& mol)
+    {
+        const int ring_size = 5;
+        const int first = addAromaticRing(mol, ring_size);
+        std::vector<int> atoms(ring_size);
+        std::iota(atoms.begin(), atoms.end(), first);
+        return addChargedGroup(mol, atoms, -1);
     }
 }
 

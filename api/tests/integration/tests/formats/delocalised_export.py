@@ -1,7 +1,8 @@
 """
 Export of delocalised pi systems, whose charge and radical sit on their
 attachment groups and whose bonds are aromatic: what each format keeps of the
-groups, and the hydrogen counts read back from it.
+groups, the hydrogen counts read back from it, and what the paths that need a
+Kekule structure and the structure check make of such a system.
 """
 
 # The Java job runs this suite under Jython 2.7, where a bare print() would print
@@ -17,9 +18,16 @@ sys.path.append(
     )
 )
 from common.util import compare_diff  # noqa
-from env_indigo import Indigo, joinPathPy  # noqa
+from env_indigo import (  # noqa
+    Indigo,
+    IndigoException,
+    IndigoInchi,
+    getIndigoExceptionText,
+    joinPathPy,
+)
 
 indigo = Indigo()
+inchi = IndigoInchi(indigo)
 indigo.setOption("json-saving-pretty", True)
 indigo.setOption("json-use-native-precision", True)
 indigo.setOption("json-set-native-precision", 3)
@@ -33,6 +41,9 @@ ref_path = joinPathPy("ref/delocalised/", __file__)
 # bond, the cyclopentadienide rings of the ferrocene do.
 STRUCTURES = ["allyl-anion", "allyl-radical", "ferrocene", "propargyl-anion"]
 
+# What bondOrder() returns for an aromatic bond.
+AROMATIC_BOND_ORDER = 4
+
 
 def groups(mol):
     return [
@@ -43,6 +54,16 @@ def groups(mol):
 
 def hydrogens(mol):
     return [atom.countImplicitHydrogens() for atom in mol.iterateAtoms()]
+
+
+def aromatic_bonds(mol):
+    return len(
+        [
+            1
+            for bond in mol.iterateBonds()
+            if bond.bondOrder() == AROMATIC_BOND_ORDER
+        ]
+    )
 
 
 def describe(label, mol):
@@ -61,6 +82,24 @@ for name in STRUCTURES:
     smiles = mol.smiles()
     print("  SMILES: %s" % smiles)
     describe("from SMILES", indigo.loadMolecule(smiles))
+
+    # Without the charge or the radical of its group the system has no Kekule
+    # structure; localize() is what gives it one.
+    kekule = mol.clone()
+    kekule.dearomatize()
+    print(
+        "  after dearomatize: %d aromatic bonds, SMILES %s"
+        % (aromatic_bonds(kekule), kekule.smiles())
+    )
+    describe("after dearomatize", kekule)
+    try:
+        print("  InChI: %s" % inchi.getInchi(mol))
+    except IndigoException as e:
+        print("  InChI: %s" % getIndigoExceptionText(e))
+    localised = mol.clone()
+    localised.localize()
+    print("  InChI after localize: %s" % inchi.getInchi(localised))
+    print("  check: %s" % indigo.check(mol.json(), "charge;radicals", ""))
 
     molfile = mol.molfile()
     compare_diff(ref_path, name + ".mol", molfile)

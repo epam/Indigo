@@ -2,6 +2,11 @@
   loaded: groups [(-1, 0)], hydrogens [2, 1, 2]
   SMILES: [cH2]:c:[cH2]
   from SMILES: groups [], hydrogens [2, 1, 2]
+  after dearomatize: 2 aromatic bonds, SMILES [cH2]:c:[cH2]
+  after dearomatize: groups [(-1, 0)], hydrogens [2, 1, 2]
+  InChI: inchi-wrapper: Indigo-InChI: InChI generation failed: Atom 'C' has 1 alternating bonds. Code: 3.
+  InChI after localize: InChI=1S/C3H5/c1-3-2/h3H,1-2H2/q-1
+  check: {"charge":"Structure has non-zero charge"}
 allyl-anion.mol:SUCCEED
   from MOL V3000: groups [], hydrogens [2, 1, 2]
   from MOL V2000: groups [], hydrogens [2, 1, 2]
@@ -14,6 +19,11 @@ allyl-anion.cdxml:SUCCEED
   loaded: groups [(0, 102)], hydrogens [2, 1, 2]
   SMILES: [cH2]:c:[cH2]
   from SMILES: groups [], hydrogens [2, 1, 2]
+  after dearomatize: 2 aromatic bonds, SMILES [cH2]:c:[cH2]
+  after dearomatize: groups [(0, 102)], hydrogens [2, 1, 2]
+  InChI: inchi-wrapper: Indigo-InChI: InChI generation failed: Atom 'C' has 1 alternating bonds. Code: 3.
+  InChI after localize: InChI=1S/C3H5/c1-3-2/h3H,1-2H2
+  check: {"radicals":"Structure contains radicals: (0,1,2)"}
 allyl-radical.mol:SUCCEED
   from MOL V3000: groups [], hydrogens [2, 1, 2]
   from MOL V2000: groups [], hydrogens [2, 1, 2]
@@ -26,6 +36,11 @@ allyl-radical.cdxml:SUCCEED
   loaded: groups [(-1, 0), (-1, 0)], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
   SMILES: [Fe+2].c1cccc1.c1cccc1
   from SMILES: groups [], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  after dearomatize: 10 aromatic bonds, SMILES [Fe+2].c1cccc1.c1cccc1
+  after dearomatize: groups [(-1, 0), (-1, 0)], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  InChI: inchi-wrapper: Indigo-InChI: InChI generation failed: Cannot process aromatic bonds. Code: 2.
+  InChI after localize: InChI=1S/2C5H5.Fe/c2*1-2-4-5-3-1;/h2*1-5H;/q2*-1;+2
+  check: {}
 ferrocene.mol:SUCCEED
   from MOL V3000: groups [(-1, 0), (-1, 0)], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
   from MOL V2000: groups [], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
@@ -38,6 +53,11 @@ ferrocene.cdxml:SUCCEED
   loaded: groups [(-1, 0)], hydrogens [2, 0, 1]
   SMILES: [cH2]:[c]:[cH]
   from SMILES: groups [], hydrogens [2, 0, 1]
+  after dearomatize: 2 aromatic bonds, SMILES [cH2]:[c]:[cH]
+  after dearomatize: groups [(-1, 0)], hydrogens [2, 0, 1]
+  InChI: inchi-wrapper: Indigo-InChI: InChI generation failed: Atom 'C' has 1 alternating bonds. Code: 3.
+  InChI after localize: InChI=1S/C3H3/c1-3-2/h1H,2H2/q-1
+  check: {"charge":"Structure has non-zero charge"}
 propargyl-anion.mol:SUCCEED
   from MOL V3000: groups [], hydrogens [2, 0, 1]
   from MOL V2000: groups [], hydrogens [2, 0, 1]
