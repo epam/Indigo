@@ -217,3 +217,45 @@ TEST_F(IndigoCoreDocumentMoleculeTest, ExpansionDropsSequenceNumbersTheDocumentD
     indigoExpand(*document);
     EXPECT_EQ(document->getBaseMolecule().getTemplateAtomSeqid(FIRST_MONOMER + 1), shown->getTemplateAtomSeqid(FIRST_MONOMER));
 }
+
+TEST_F(IndigoCoreDocumentMoleculeTest, MoleculeIsExpandedAsItsDocument)
+{
+    molecule.name.readString("a name", true);
+    molecule.setAtomXyz(FIRST_MONOMER, 0.123456789f, 0, 0);
+    indigoExpand(molecule);
+    indigoExpand(*document);
+    EXPECT_STREQ("a name", molecule.name.ptr());
+    EXPECT_EQ(5, molecule.vertexCount());
+    EXPECT_FLOAT_EQ(1.f, molecule.getAtomXyz(1).x);
+    EXPECT_FLOAT_EQ(5.f, molecule.getAtomXyz(1).y);
+    for (int atom : {FIRST_MONOMER + 1, FIRST_MONOMER + 2})
+    {
+        SCOPED_TRACE(atom);
+        EXPECT_EQ(DisplayOption::Expanded, molecule.getTemplateAtomDisplayOption(atom));
+        const Vec2f expected = shown->getAtomXyz(atom).projectZ() - shown->getAtomXyz(FIRST_MONOMER).projectZ();
+        const Vec2f actual = molecule.getAtomXyz(atom).projectZ() - molecule.getAtomXyz(FIRST_MONOMER).projectZ();
+        EXPECT_NEAR(expected.x, actual.x, 1e-5f);
+        EXPECT_NEAR(expected.y, actual.y, 1e-5f);
+        EXPECT_FLOAT_EQ(shown->getTemplateAtomTransform(atom).rotate, molecule.getTemplateAtomTransform(atom).rotate);
+    }
+}
+
+TEST_F(IndigoCoreDocumentMoleculeTest, MoleculeKeepsPlacesOfMonomersThatStay)
+{
+    molecule.setTemplateAtomDisplayOption(FIRST_MONOMER, DisplayOption::Expanded);
+    molecule.setAtomXyz(FIRST_MONOMER, 0.123456789f, 0, 0);
+    indigoExpand(molecule);
+    EXPECT_EQ(0.123456789f, molecule.getAtomXyz(FIRST_MONOMER).x);
+    EXPECT_NE(3.f, molecule.getAtomXyz(FIRST_MONOMER + 2).x);
+}
+
+TEST_F(IndigoCoreTest, ExpansionLeavesAMoleculeWithoutMonomersAsItIs)
+{
+    Molecule ordinary;
+    ordinary.setAtomXyz(ordinary.addAtom(ELEM_C), 1, 2, 0);
+    ordinary.addAtom(ELEM_O);
+    ordinary.removeAtom(0);
+    indigoExpand(ordinary);
+    EXPECT_EQ(1, ordinary.vertexCount());
+    EXPECT_TRUE(ordinary.hasVertex(1));
+}

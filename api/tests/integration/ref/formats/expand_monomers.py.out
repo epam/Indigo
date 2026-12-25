@@ -26,5 +26,13 @@ expand_monomers/1822-peptide.mol:SUCCEED
 expand_monomers/1822-peptide.mol:SUCCEED
 expand_monomers/sa-mono.mol:SUCCEED
 expand_monomers/sa-mono.mol:SUCCEED
+*** Molecule objects ***
+expand_monomers/molecule_expand_monomers.ket:SUCCEED
+expand_monomers/molecule_rna.ket:SUCCEED
+expand_monomers/molecule_mon_long_id.ket:SUCCEED
+expand_monomers/molecule_mixture.ket:SUCCEED
+expand_monomers/molecule_v3000.ket:SUCCEED
+c1ccccc1
+C1:C:C:C:C:C:1
 *** Not a molecule ***
 core: <reaction> is not a molecule

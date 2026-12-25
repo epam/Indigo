@@ -1304,4 +1304,34 @@ namespace indigo
             savePose(item);
         mol.updateMolecule();
     }
+
+    void indigoExpand(BaseMolecule& mol)
+    {
+        std::vector<int> atoms;
+        for (int v : mol.vertices())
+            if (mol.isTemplateAtom(v))
+                atoms.push_back(v);
+        if (atoms.empty())
+            return;
+
+        KetDocument document(mol);
+        // A document made of a molecule lists the monomers in the order of its atoms.
+        const auto& ids = document.monomersIds();
+        if (ids.size() != atoms.size())
+            throw Exception("monomer expansion: %d monomers in the document of %d", static_cast<int>(ids.size()), static_cast<int>(atoms.size()));
+        indigoExpand(document);
+        for (size_t i = 0; i < ids.size(); ++i)
+        {
+            const auto& node = *document.getMonomerById(ids[i]);
+            const Vec2f position = node.position().value_or(Vec2f(0, 0));
+            mol.setAtomXyz(atoms[i], position.x, position.y, 0);
+            if (node.monomerType() != KetBaseMonomer::MonomerType::Monomer)
+                continue;
+            const auto& monomer = static_cast<const KetMonomer&>(node);
+            if (!isKetBoolPropTrue(monomer, expanded))
+                continue;
+            mol.setTemplateAtomTransform(atoms[i], monomer.getTransformation());
+            mol.setTemplateAtomDisplayOption(atoms[i], DisplayOption::Expanded);
+        }
+    }
 } // namespace indigo

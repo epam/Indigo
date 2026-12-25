@@ -3438,10 +3438,7 @@ CEXPORT int indigoExpandMonomers(int item)
 
         if (IndigoBaseMolecule::is(obj))
         {
-            auto& bmol = obj.getBaseMolecule();
-            KetDocument doc(bmol);
-            indigoExpand(doc);
-            bmol.clone_KeepIndices(doc.getBaseMolecule());
+            indigoExpand(obj.getBaseMolecule());
         }
         else if (IndigoKetDocument::is(obj))
         {

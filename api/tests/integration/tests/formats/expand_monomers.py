@@ -121,6 +121,31 @@ for filename in ["1822-peptide", "macro/sa-mono"]:
     compare_diff(ref, name, document.molfile())
     compare_diff(ref, name, indigo.loadKetDocument(document.json()).molfile())
 
+print("*** Molecule objects ***")
+
+for filename in ["expand_monomers", "expand_monomers/rna", "mon_long_id"]:
+    molecule = indigo.loadMoleculeFromFile(
+        os.path.join(root, filename + ".ket")
+    )
+    molecule.expandMonomers()
+    name = "expand_monomers/molecule_%s.ket" % os.path.basename(filename)
+    compare_diff(ref, name, molecule.json())
+
+mixture = "RNA1{R(A:10+G:30)P.R(C)P}$$$$V2.0"
+molecule = indigo.loadMolecule(indigo.loadHelm(mixture, lib).json())
+molecule.expandMonomers()
+compare_diff(ref, "expand_monomers/molecule_mixture.ket", molecule.json())
+
+preset = indigo.loadHelm("RNA1{R(A)P}$$$$V2.0", lib).molfile()
+from_molfile = indigo.loadMolecule(preset)
+from_molfile.expandMonomers()
+compare_diff(ref, "expand_monomers/molecule_v3000.ket", from_molfile.json())
+
+for loader in [indigo.loadMolecule, indigo.loadQueryMolecule]:
+    benzene = loader("c1ccccc1")
+    benzene.expandMonomers()
+    print(benzene.smiles())
+
 print("*** Not a molecule ***")
 
 try:
