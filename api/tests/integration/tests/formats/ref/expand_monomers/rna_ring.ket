@@ -907,7 +907,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": -1.229168,
+            "rotate": 1.229168,
             "flip": "vertical"
         }
     },
@@ -992,7 +992,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": -1.857487,
+            "rotate": 1.857487,
             "flip": "vertical"
         }
     },
@@ -1077,7 +1077,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": -2.485806,
+            "rotate": 2.485806,
             "flip": "vertical"
         }
     },
@@ -1162,7 +1162,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": -3.114123,
+            "rotate": 3.114123,
             "flip": "vertical"
         }
     },
@@ -1247,7 +1247,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": 2.540743,
+            "rotate": -2.540743,
             "flip": "vertical"
         }
     },
@@ -1332,7 +1332,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": 1.912425,
+            "rotate": -1.912425,
             "flip": "vertical"
         }
     },
@@ -1417,7 +1417,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": 1.284106,
+            "rotate": -1.284106,
             "flip": "vertical"
         }
     },
@@ -1502,7 +1502,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": 0.655788,
+            "rotate": -0.655788,
             "flip": "vertical"
         }
     },
@@ -1587,7 +1587,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": 0.027469,
+            "rotate": -0.027469,
             "flip": "vertical"
         }
     },
@@ -1672,7 +1672,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": -0.600849,
+            "rotate": 0.600849,
             "flip": "vertical"
         }
     },

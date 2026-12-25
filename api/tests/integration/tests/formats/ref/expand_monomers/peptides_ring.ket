@@ -462,7 +462,7 @@
         "alias": "G",
         "templateId": "G___Glycine",
         "transformation": {
-            "rotate": -1.518557,
+            "rotate": 1.518557,
             "flip": "vertical"
         }
     },

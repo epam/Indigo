@@ -120,7 +120,7 @@
         "alias": "A",
         "templateId": "A___Alanine",
         "transformation": {
-            "rotate": -1.570796,
+            "rotate": 1.570796,
             "flip": "vertical"
         }
     },
@@ -135,7 +135,7 @@
         "alias": "C",
         "templateId": "C___Cysteine",
         "transformation": {
-            "rotate": -2.617994,
+            "rotate": 2.617994,
             "flip": "vertical"
         }
     },
@@ -150,7 +150,7 @@
         "alias": "D",
         "templateId": "D___Aspartic acid",
         "transformation": {
-            "rotate": 2.617994,
+            "rotate": -2.617994,
             "flip": "vertical"
         }
     },

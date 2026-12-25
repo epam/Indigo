@@ -261,8 +261,9 @@ namespace indigo
                 if (flip == Transformation::FlipType::none || score > best_score + EPSILON)
                 {
                     best_score = score;
-                    best.rotate = rotation;
+                    best = {};
                     best.flip = flip;
+                    best.turn(rotation);
                 }
             }
             return best;
@@ -465,9 +466,9 @@ namespace indigo
                         float chord_angle = ATAN2(right.y - left.y, right.x - left.x);
                         if (is_zero((right - left).lengthSqr()))
                             chord_angle = ATAN2(-radial.x, radial.y);
-                        parent.transform.rotate = 2 * chord_angle - saved_transform.rotate;
                         parent.transform.flip =
                             saved_transform.flip == Transformation::FlipType::none ? Transformation::FlipType::vertical : Transformation::FlipType::none;
+                        parent.transform.turn(2 * chord_angle);
                         setDisplayedPose(parent, left, r1);
                         anchor = attachmentPoint(parent, edge.port);
                     }
@@ -624,7 +625,7 @@ namespace indigo
                     }
                     Vec2f tangent(outward.y, -outward.x);
                     if (!is_zero(axis.length()))
-                        item.transform.rotate = ATAN2(tangent.y, tangent.x) - ATAN2(axis.y, axis.x);
+                        item.transform.turn(ATAN2(tangent.y, tangent.x) - ATAN2(axis.y, axis.x));
                     updateDisplayedPose(item);
                     item.position = (left + right - portOffset(item, r1) - portOffset(item, r2)) * 0.5f;
                     mean += item.position;
@@ -900,7 +901,7 @@ namespace indigo
                 for (int v : added)
                     start.push_back(_occurrences[v].position);
                 const Vec2f next_start = next.position;
-                const float rotation = next.transform.rotate;
+                const Transformation start_transform = next.transform;
                 // Every place is counted from the start, so a block that comes back is exactly where it was.
                 auto move_to = [&](const Vec2f& position) {
                     const Vec2f shift = position - next_start;
@@ -912,10 +913,11 @@ namespace indigo
                     Vec2f direction = edge.direction;
                     if (turn != 0)
                         direction.rotate(_2FLOAT(turn));
-                    const float rotate = rotation + _2FLOAT(turn);
-                    if (is_single && next.geometry && next.transform.rotate != rotate)
+                    Transformation turned = start_transform;
+                    turned.turn(_2FLOAT(turn));
+                    if (is_single && next.geometry && next.transform.rotate != turned.rotate)
                     {
-                        next.transform.rotate = rotate;
+                        next.transform = turned;
                         updateDisplayedPose(next);
                     }
                     move_to(linkedPosition(item, edge, next, direction, spacing));
@@ -1054,7 +1056,7 @@ namespace indigo
                     {
                         auto& item = occurrences[v];
                         item.position.scale(-1.f);
-                        item.transform.rotate += _2FLOAT(M_PI);
+                        item.transform.turn(_2FLOAT(M_PI));
                         updateDisplayedPose(item);
                     }
                 // Use one translation for the whole strand: align paired R1 atoms on average, then leave a gap between visible bounds.

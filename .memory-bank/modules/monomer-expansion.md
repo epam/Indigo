@@ -64,9 +64,14 @@ The clearance equals the share of the bond length at which
 ## Display, cache, and serialization traps
 
 - `core/indigo-core/molecule/transformation.h#DrawingPlacement` is the one definition of a displayed
-  pose: reflection, then rotation around the center of the template, shift, position. Both
+  pose: rotation around the center of the template, then reflection, shift, position. Both
   `core/indigo-core/molecule/src/base_molecule_properties.cpp#BaseMolecule::applyTransformation` and
-  the layout use it. An identity transform does not center the source template. Wrap new rotations to
+  the layout use it, and `core/indigo-core/molecule/transformation.h#fromAffineMatrix` takes a matrix
+  apart in the same order. The order is part of the KET contract: Ketcher draws a pose the same way,
+  and with the other order a monomer with both `rotate` and `flip` turns by twice its angle there
+  while Indigo sees nothing wrong. To turn a drawing, use
+  `core/indigo-core/molecule/transformation.h#turn`: a reflected one turns against its own angle.
+- An identity transform does not center the source template. Wrap new rotations to
   `[-π, π]` before building displayed geometry, since wrapping a full turn can make the transform
   effectively identity. Preserved poses keep their original rotation.
 - `core/indigo-core/molecule/src/base_molecule_properties.cpp#BaseMolecule::getAtomBoundingBox`

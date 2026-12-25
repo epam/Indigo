@@ -106,7 +106,7 @@
         "alias": "trina1",
         "templateId": "trina1___Tricyclic Nucleoside (TriNA1)",
         "transformation": {
-            "rotate": -0.575200,
+            "rotate": 0.575200,
             "flip": "vertical"
         }
     },
@@ -149,7 +149,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": -0.818623,
+            "rotate": 0.818623,
             "flip": "vertical"
         }
     },

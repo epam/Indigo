@@ -141,7 +141,7 @@
         "alias": "C",
         "templateId": "C___Cysteine",
         "transformation": {
-            "rotate": -1.616734,
+            "rotate": 1.616734,
             "flip": "vertical"
         }
     },
@@ -157,7 +157,7 @@
         "alias": "A",
         "templateId": "A___Alanine",
         "transformation": {
-            "rotate": 3.141593,
+            "rotate": -3.141593,
             "flip": "vertical"
         }
     },
@@ -173,7 +173,7 @@
         "alias": "A",
         "templateId": "A___Alanine",
         "transformation": {
-            "rotate": 1.570796,
+            "rotate": -1.570796,
             "flip": "vertical"
         }
     },
@@ -189,7 +189,7 @@
         "alias": "C",
         "templateId": "C___Cysteine",
         "transformation": {
-            "rotate": 0.523599,
+            "rotate": -0.523599,
             "flip": "vertical"
         }
     },

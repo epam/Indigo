@@ -80,7 +80,7 @@
         "alias": "C",
         "templateId": "C___Cysteine",
         "transformation": {
-            "rotate": -2.094389,
+            "rotate": 2.094389,
             "flip": "vertical"
         }
     },
@@ -95,7 +95,7 @@
         "alias": "W",
         "templateId": "W___Tryptophan",
         "transformation": {
-            "rotate": 3.141593,
+            "rotate": -3.141593,
             "flip": "vertical"
         }
     },
@@ -110,7 +110,7 @@
         "alias": "W",
         "templateId": "W___Tryptophan",
         "transformation": {
-            "rotate": 1.570796,
+            "rotate": -1.570796,
             "flip": "vertical"
         }
     },
@@ -125,7 +125,7 @@
         "alias": "C",
         "templateId": "C___Cysteine",
         "transformation": {
-            "rotate": 0.523592,
+            "rotate": -0.523592,
             "flip": "vertical"
         }
     },

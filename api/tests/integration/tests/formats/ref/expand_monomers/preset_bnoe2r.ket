@@ -145,7 +145,7 @@
         "alias": "R",
         "templateId": "R___Ribose",
         "transformation": {
-            "rotate": 0.228575,
+            "rotate": -0.228575,
             "flip": "vertical"
         }
     },
