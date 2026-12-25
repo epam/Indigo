@@ -628,8 +628,22 @@ IndigoMoleculeSubstructureMatchIter* IndigoMoleculeSubstructureMatcher::iterateQ
     iter->matcher.find_unique_by_edges = embedding_edges_uniqueness;
     iter->matcher.save_for_iteration = for_iteration;
 
-    for (int i = 0; i < _ignored_atoms.size(); i++)
-        iter->matcher.ignoreTargetAtom(mapping->at(_ignored_atoms[i]));
+    if (_ignored_atoms.size() > 0)
+    {
+        // _ignored_atoms holds target indices, but mapping goes from target_prepared to target
+        Array<int> inv_mapping;
+        inv_mapping.clear_resize(target.vertexEnd());
+        inv_mapping.fffill();
+        for (int i = 0; i < mapping->size(); i++)
+            inv_mapping[mapping->at(i)] = i;
+
+        for (int i = 0; i < _ignored_atoms.size(); i++)
+        {
+            int idx = inv_mapping.at(_ignored_atoms[i]);
+            if (idx >= 0)
+                iter->matcher.ignoreTargetAtom(idx);
+        }
+    }
 
     iter->matcher.restore_unfolded_h = false;
     iter->mapping.copy(*mapping);
