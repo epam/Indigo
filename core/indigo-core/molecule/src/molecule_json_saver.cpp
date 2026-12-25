@@ -83,8 +83,8 @@ void printMappings(Array<int>& mapping)
 }
 
 MoleculeJsonSaver::MoleculeJsonSaver(Output& output)
-    : _output(output), _pmol(nullptr), _pqmol(nullptr), add_stereo_desc(false), pretty_json(false), use_native_precision(false), ket_version(KETVersion1),
-      add_reaction_data(false)
+    : _output(output), _pmol(nullptr), _pqmol(nullptr), add_stereo_desc(false), pretty_json(false), use_native_precision(false), native_precision(-1),
+      ket_version(KETVersion1), add_reaction_data(false)
 {
 }
 
@@ -1273,12 +1273,12 @@ void MoleculeJsonSaver::saveAmbiguousMonomerTemplate(TGroup& tg, JsonWriter& wri
         writer.StartObject();
         writer.Key("templateId");
         writer.String(tg.aliases[i].ptr());
-        writer.EndObject();
         if (tg.ratios[i] >= 0)
         {
             writer.Key(num_name);
             saveNativeFloat(writer, tg.ratios[i], native_precision);
         }
+        writer.EndObject();
     }
     writer.EndArray();
     writer.EndObject();
