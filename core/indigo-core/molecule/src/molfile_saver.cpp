@@ -614,10 +614,8 @@ void MolfileSaver::_writeCtab(Output& output, BaseMolecule& mol, bool query)
     {
         for (i = mol.vertexBegin(); i < mol.vertexEnd(); i = mol.vertexNext(i))
         {
-            int atom_number = mol.getAtomNumber(i);
-            int charge = mol.getAtomCharge(i);
-            int hcount = MoleculeSavers::getHCount(mol, i, atom_number, charge);
-            if (Molecule::shouldWriteHCount(mol.asMolecule(), i) && hcount > 0)
+            int hcount = MoleculeSavers::getHCount(mol, i);
+            if (Molecule::shouldWriteHCount(mol.asMolecule(), i) && MoleculeSavers::isHCountWorthWriting(mol.asMolecule(), i, hcount))
             {
                 int sg_idx = mol.sgroups.addSGroup(SGroup::SG_TYPE_DAT);
                 implicit_sgroups_indexes.push_front(sg_idx);
@@ -744,7 +742,7 @@ void MolfileSaver::_writeCtab(Output& output, BaseMolecule& mol, bool query)
 
         if (qmol != 0)
         {
-            int hcount = MoleculeSavers::getHCount(mol, i, atom_number, charge);
+            int hcount = MoleculeSavers::getHCount(mol, i);
             if (hcount > 0)
                 out.printf(" HCOUNT=%d", hcount);
             else if (hcount == 0)
@@ -1557,7 +1555,7 @@ void MolfileSaver::_writeCtab2000(Output& output, BaseMolecule& mol, bool query)
             }
         }
 
-        hydrogens_count = MoleculeSavers::getHCount(mol, i, atom_number, atom_charge);
+        hydrogens_count = MoleculeSavers::getHCount(mol, i);
 
         if (qmol != 0)
         {
@@ -1567,7 +1565,8 @@ void MolfileSaver::_writeCtab2000(Output& output, BaseMolecule& mol, bool query)
                 // molfile stores h+1
                 hydrogens_count++;
         }
-        else if (add_implicit_h && Molecule::shouldWriteHCount(mol.asMolecule(), i) && hydrogens_count > 0)
+        else if (add_implicit_h && Molecule::shouldWriteHCount(mol.asMolecule(), i) &&
+                 MoleculeSavers::isHCountWorthWriting(mol.asMolecule(), i, hydrogens_count))
         {
             int sg_idx;
 

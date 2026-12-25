@@ -1,0 +1,48 @@
+*** allyl-anion ***
+  loaded: groups [(-1, 0)], hydrogens [2, 1, 2]
+  SMILES: [cH2]:c:[cH2]
+  from SMILES: groups [], hydrogens [2, 1, 2]
+allyl-anion.mol:SUCCEED
+  from MOL V3000: groups [], hydrogens [2, 1, 2]
+  from MOL V2000: groups [], hydrogens [2, 1, 2]
+allyl-anion.ket:SUCCEED
+  from KET: groups [(-1, 0)], hydrogens [2, 1, 2]
+allyl-anion.cdxml:SUCCEED
+  from CDXML: groups [(-1, 0)], hydrogens [2, 1, 2]
+  from CDX: groups [(-1, 0)], hydrogens [2, 1, 2]
+*** allyl-radical ***
+  loaded: groups [(0, 102)], hydrogens [2, 1, 2]
+  SMILES: [cH2]:c:[cH2]
+  from SMILES: groups [], hydrogens [2, 1, 2]
+allyl-radical.mol:SUCCEED
+  from MOL V3000: groups [], hydrogens [2, 1, 2]
+  from MOL V2000: groups [], hydrogens [2, 1, 2]
+allyl-radical.ket:SUCCEED
+  from KET: groups [(0, 102)], hydrogens [2, 1, 2]
+allyl-radical.cdxml:SUCCEED
+  from CDXML: groups [(0, 102)], hydrogens [2, 1, 2]
+  from CDX: groups [(0, 102)], hydrogens [2, 1, 2]
+*** ferrocene ***
+  loaded: groups [(-1, 0), (-1, 0)], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  SMILES: [Fe+2].c1cccc1.c1cccc1
+  from SMILES: groups [], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+ferrocene.mol:SUCCEED
+  from MOL V3000: groups [(-1, 0), (-1, 0)], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  from MOL V2000: groups [], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+ferrocene.ket:SUCCEED
+  from KET: groups [(-1, 0), (-1, 0)], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+ferrocene.cdxml:SUCCEED
+  from CDXML: groups [(-1, 0), (-1, 0)], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  from CDX: groups [(-1, 0), (-1, 0)], hydrogens [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+*** propargyl-anion ***
+  loaded: groups [(-1, 0)], hydrogens [2, 0, 1]
+  SMILES: [cH2]:[c]:[cH]
+  from SMILES: groups [], hydrogens [2, 0, 1]
+propargyl-anion.mol:SUCCEED
+  from MOL V3000: groups [], hydrogens [2, 0, 1]
+  from MOL V2000: groups [], hydrogens [2, 0, 1]
+propargyl-anion.ket:SUCCEED
+  from KET: groups [(-1, 0)], hydrogens [2, 0, 1]
+propargyl-anion.cdxml:SUCCEED
+  from CDXML: groups [(-1, 0)], hydrogens [2, 0, 1]
+  from CDX: groups [(-1, 0)], hydrogens [2, 0, 1]

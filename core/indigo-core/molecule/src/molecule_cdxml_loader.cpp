@@ -1477,6 +1477,20 @@ void MoleculeCdxmlLoader::_addAtomsAndBonds(BaseMolecule& mol, const std::vector
             }
         }
     }
+
+    // A zero hydrogen count is read for an aromatic carbon, written where its degree tells another count, as in a
+    // delocalised chain. Whether a carbon is aromatic is known only once its bonds are there.
+    if (_pmol)
+    {
+        for (auto node_idx : atoms)
+        {
+            const auto& node = nodes[node_idx];
+            const auto atom_it = _id_to_atom_idx.find(node.id);
+            if (node.element == ELEM_C && node.hydrogens == 0 && atom_it != _id_to_atom_idx.end() &&
+                _pmol->getAtomAromaticity(atom_it->second) == ATOM_AROMATIC)
+                _pmol->setImplicitH(atom_it->second, 0);
+        }
+    }
 }
 
 void MoleculeCdxmlLoader::_addAttachmentGroups(BaseMolecule& mol)

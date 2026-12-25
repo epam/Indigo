@@ -987,7 +987,7 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
                 writer.Bool(true);
             }
 
-            int hcount = MoleculeSavers::getHCount(mol, i, anum, charge);
+            int hcount = MoleculeSavers::getHCount(mol, i);
             if (hcount == VALUE_UNKNOWN)
                 hcount = 0;
             else
@@ -1013,8 +1013,8 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
             else if (Molecule::shouldWriteHCount(mol.asMolecule(), i))
             {
                 const bool metal = Element::isMetal(anum);
-                const int hcount = metal ? mol.asMolecule().getImplicitH_NoThrow(i, -1) : MoleculeSavers::getHCount(mol, i, anum, charge);
-                if (hcount > 0 || (metal && hcount == 0))
+                const int hcount = metal ? mol.asMolecule().getImplicitH_NoThrow(i, -1) : MoleculeSavers::getHCount(mol, i);
+                if (MoleculeSavers::isHCountWorthWriting(mol.asMolecule(), i, hcount) || (metal && hcount == 0))
                 {
                     writer.Key(KetKeyImplicitHCount);
                     writer.Int(hcount);

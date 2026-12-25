@@ -31,6 +31,7 @@
 
 #include "common.h"
 #include "molecule/elements.h"
+#include "pi_structures.h"
 
 using namespace std;
 using namespace indigo;
@@ -600,4 +601,92 @@ TEST_F(IndigoCoreMoleculeTest, stereoReactionProduct)
     loader.loadMolecule(mol);
     EXPECT_EQ(41, mol.vertexCount());
     EXPECT_EQ(45, mol.edgeCount());
+}
+
+// Whether a saver writes the hydrogen count of an aromatic atom. A reader tells the hydrogens of an aromatic
+// carbon or oxygen whose system has no Kekule structure, as a pi system delocalised onto its attachment
+// group, from its degree alone, so a count the degree does not give has to be written.
+class IndigoCoreAromaticHCountTest : public IndigoCoreTest
+{
+};
+
+TEST_F(IndigoCoreAromaticHCountTest, ringCarbonsGetNoHydrogenCount)
+{
+    Molecule mol;
+    pi_structures::addAromaticRing(mol, 6);
+
+    for (int atom : mol.vertices())
+        EXPECT_FALSE(Molecule::shouldWriteHCount(mol, atom)) << "atom " << atom;
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, endsOfAnAromaticChainGetTheirHydrogenCount)
+{
+    // A delocalised allyl, CH2~CH~CH2: a carbon with a single aromatic bond may carry one or two hydrogens.
+    Molecule mol;
+    pi_structures::addAromaticChain(mol, {2, 1, 2});
+
+    EXPECT_TRUE(Molecule::shouldWriteHCount(mol, 0));
+    EXPECT_FALSE(Molecule::shouldWriteHCount(mol, 1));
+    EXPECT_TRUE(Molecule::shouldWriteHCount(mol, 2));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, carbonWithFewerHydrogensThanItsDegreeGivesGetsItsCount)
+{
+    // A delocalised propargyl, CH~C~CH2: the middle carbon has two aromatic bonds and no hydrogen.
+    Molecule mol;
+    pi_structures::addAromaticChain(mol, {1, 0, 2});
+
+    EXPECT_TRUE(Molecule::shouldWriteHCount(mol, 1));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, aromaticOxygenWithAHydrogenGetsItsCount)
+{
+    // A delocalised enol, CH2~CH~OH.
+    Molecule mol;
+    const int first = pi_structures::addChain(mol, {BOND_AROMATIC});
+    const int oxygen = mol.addAtom(ELEM_O);
+    mol.addBond(first + 1, oxygen, BOND_AROMATIC);
+    mol.setImplicitH(first, 2);
+    mol.setImplicitH(first + 1, 1);
+    mol.setImplicitH(oxygen, 1);
+
+    EXPECT_TRUE(Molecule::shouldWriteHCount(mol, oxygen));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, hydrogenAtomsASaverFoldsAreLeftOutOfTheDegree)
+{
+    // CH~CH~CH2 whose first carbon has one of its two hydrogens drawn as an atom: with that atom folded
+    // into the count, as SMILES does, the carbon is left with a single aromatic bond.
+    Molecule mol;
+    const int first = pi_structures::addChain(mol, {BOND_AROMATIC, BOND_AROMATIC});
+    const int hydrogen = mol.addAtom(ELEM_H);
+    mol.addBond(first, hydrogen, BOND_SINGLE);
+    mol.setImplicitH(first, 1);
+    mol.setImplicitH(first + 1, 1);
+    mol.setImplicitH(first + 2, 2);
+
+    EXPECT_FALSE(Molecule::shouldWriteHCount(mol, first));
+    EXPECT_TRUE(Molecule::shouldWriteHCountEx(mol, first, 1));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, ringCarbonWhoseHydrogenIsDrawnGetsNoCountOnceItIsFolded)
+{
+    Molecule mol;
+    const int first = pi_structures::addAromaticRing(mol, 6);
+    const int hydrogen = mol.addAtom(ELEM_H);
+    mol.addBond(first, hydrogen, BOND_SINGLE);
+    mol.setImplicitH(first, 0);
+
+    EXPECT_FALSE(Molecule::shouldWriteHCountEx(mol, first, 1));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, countThatWasNeverSetIsNotWritten)
+{
+    // An aromatic chain drawn without hydrogen counts: with bad valences ignored, as a saver does, the ends
+    // report a stand-in zero that is no count of theirs.
+    Molecule mol;
+    pi_structures::addChain(mol, {BOND_AROMATIC, BOND_AROMATIC});
+    mol.setIgnoreBadValenceFlag(true);
+
+    EXPECT_FALSE(Molecule::shouldWriteHCount(mol, 0));
 }

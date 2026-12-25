@@ -10845,7 +10845,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 ** searchSim(C12C=CC=CC=1NC=C2CC=O, 0.9, 1, euclid-sub) **
 	11 O O
 	31 c12c3c4c5c6c7c4c4c8c3c3c9c%10c%11c(c13)c1c3c%12c(c%13c6c6c%14c%15c%16c%17c6c7c6c%17c7c%17c(c8c9c8c%17c9c%17c(c8%10)c8c%10c%18c(c1c8%11)c%12c(c%13%14)c%18c%15c(c%17%10)c%16c79)c64)c5c23 c12c3c4c5c6c7c4c4c8c3c3c9c%10c%11c(c13)c1c3c%12c(c%13c6c6c%14c%15c%16c%17c6c7c6c%17c7c%17c(c8c9c8c%17c9c%17c(c8%10)c8c%10c%18c(c1c8%11)c%12c(c%13%14)c%18c%15c(c%17%10)c%16c79)c64)c5c23
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	133 [NH7] [NH7]
 	153 c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8| c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8|
 	189 c1ccc[cH-]1.c1ccc[cH-]1.[Fe+2] c1ccc[cH-]1.c1ccc[cH-]1.[Fe+2]
@@ -12687,7 +12687,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 ** searchSim(C1(C=O)=CNC(C(=O)O)=C1, 0.9, 1, tversky 0.3 0.7) **
 ** searchSim(C1(C=O)=CNC(C(=O)O)=C1, 0.9, 1, euclid-sub) **
 	11 O O
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	133 [NH7] [NH7]
 	153 c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8| c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8|
 	189 c1ccc[cH-]1.c1ccc[cH-]1.[Fe+2] c1ccc[cH-]1.c1ccc[cH-]1.[Fe+2]
@@ -19651,7 +19651,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 ** searchSim(C1(=NN=C(SC)N1)C1=CC=NC=C1, 0.9, 1, tanimoto) **
 ** searchSim(C1(=NN=C(SC)N1)C1=CC=NC=C1, 0.9, 1, tversky 0.3 0.7) **
 ** searchSim(C1(=NN=C(SC)N1)C1=CC=NC=C1, 0.9, 1, euclid-sub) **
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	69 S S
 	133 [NH7] [NH7]
 	135 [La] [La]
@@ -19757,7 +19757,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 ** searchSim(C1(C=C(Cl)C=C(Cl)C=1OCF)C=O, 0.9, 1, euclid-sub) **
 	11 O O
 	17 [Ac] [Ac]
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	94 Cl Cl
 	153 c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8| c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8|
 	176 [O-]c1c[cH-]c([O-])c[cH+]1 [O-]c1c[cH-]c([O-])c[cH+]1
@@ -22281,7 +22281,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 ** searchSim(C1(NC=C(C=O)C=1)CN1CCOCC1, 0.9, 1, tversky 0.3 0.7) **
 ** searchSim(C1(NC=C(C=O)C=1)CN1CCOCC1, 0.9, 1, euclid-sub) **
 	11 O O
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	133 [NH7] [NH7]
 	153 c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8| c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8|
 	171 [Md] [Md]
@@ -22459,7 +22459,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 ** searchSim(C1(C=NC=CC=1CNCOCC)C(O)=O, 0.9, 1, tversky 0.3 0.7) **
 ** searchSim(C1(C=NC=CC=1CNCOCC)C(O)=O, 0.9, 1, euclid-sub) **
 	11 O O
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	133 [NH7] [NH7]
 	153 c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8| c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8|
 	171 [Md] [Md]
@@ -23754,7 +23754,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 ** searchSim(C1(C=CC=CC=1)S(=O)(=O)NCC(=O)O, 0.9, 1, tversky 0.3 0.7) **
 ** searchSim(C1(C=CC=CC=1)S(=O)(=O)NCC(=O)O, 0.9, 1, euclid-sub) **
 	11 O O
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	69 S S
 	80 [H][N+]([H])([H])CC(=O)[O-] [H][N+]([H])([H])CC(=O)[O-]
 	133 [NH7] [NH7]
@@ -24218,7 +24218,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 ** searchSim(C1(/C(=O)NC(=O)S/1)=C\C1=CC=C(F)C=C1, 0.9, 1, euclid-sub) **
 	11 O O
 	29 [CH2]/C=C\C |^1:0| [CH2]/C=C\C |^1:0|
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	69 S S
 	94 Cl Cl
 	109 [Li]O [Li]O
@@ -24431,7 +24431,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 ** searchSim(C1=CC=CC=C1C1=NC2=CC=NN2C=C1, 0.9, 1, tanimoto) **
 ** searchSim(C1=CC=CC=C1C1=NC2=CC=NN2C=C1, 0.9, 1, tversky 0.3 0.7) **
 ** searchSim(C1=CC=CC=C1C1=NC2=CC=NN2C=C1, 0.9, 1, euclid-sub) **
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	133 [NH7] [NH7]
 	153 c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8| c1(cc([CH2])cc([CH2])c1)[CH2] |^1:3,6,8|
 	189 c1ccc[cH-]1.c1ccc[cH-]1.[Fe+2] c1ccc[cH-]1.c1ccc[cH-]1.[Fe+2]
@@ -26616,7 +26616,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 	63 C12OSC3C4(C5OSC6OSC(OS5)C(C(SO3)OS1)(C1SOC3SOC(SO1)C6(C1OSC4OSC(OS1)C23Br)C)Cl)C C12OSC3C4(C5OSC6OSC(OS5)C(C(SO3)OS1)(C1SOC3SOC(SO1)C6(C1OSC4OSC(OS1)C23Br)C)Cl)C
 	1616 C12SOC3SOC(C4(C5OSC6OSC(OS5)C3(C3SOC5SOC(SO3)C6(C)C3SOC(SOC4SO3)C15Cl)Br)C)SO2 C12SOC3SOC(C4(C5OSC6OSC(OS5)C3(C3SOC5SOC(SO3)C6(C)C3SOC(SOC4SO3)C15Cl)Br)C)SO2
 ** searchExact([C]1[C-][C]=[C][C]=1.[C]1[C-][C]=[C][C]=1.[Fe+2], 'NONE') **
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 	189 c1ccc[cH-]1.c1ccc[cH-]1.[Fe+2] c1ccc[cH-]1.c1ccc[cH-]1.[Fe+2]
 	222 [CH]1[CH][CH][CH][CH]1.[CH]1[CH][CH][CH][CH]1.[Fe] |^1:0,1,2,3,4,5,6,7,8,9| [CH]1[CH][CH][CH][CH]1.[CH]1[CH][CH][CH][CH]1.[Fe] |^1:0,1,2,3,4,5,6,7,8,9|
 	238 [C]1([C]([H])[C]([H])[C]([H])[C]1[H])[H].[C]1([C]([H])[C]([H])[C]([H])[C]1[H])[H].[Fe] |^1:0,1,3,5,7,10,11,13,15,17| [C]1([C]([H])[C]([H])[C]([H])[C]1[H])[H].[C]1([C]([H])[C]([H])[C]([H])[C]1[H])[H].[Fe] |^1:0,1,3,5,7,10,11,13,15,17|
@@ -26898,7 +26898,7 @@ Finished indexing 2026 structures. 210 wrong structures excluded
 	63 C12OSC3C4(C5OSC6OSC(OS5)C(C(SO3)OS1)(C1SOC3SOC(SO1)C6(C1OSC4OSC(OS1)C23Br)C)Cl)C C12OSC3C4(C5OSC6OSC(OS5)C(C(SO3)OS1)(C1SOC3SOC(SO1)C6(C1OSC4OSC(OS1)C23Br)C)Cl)C
 	1616 C12SOC3SOC(C4(C5OSC6OSC(OS5)C3(C3SOC5SOC(SO3)C6(C)C3SOC(SOC4SO3)C15Cl)Br)C)SO2 C12SOC3SOC(C4(C5OSC6OSC(OS5)C3(C3SOC5SOC(SO3)C6(C)C3SOC(SOC4SO3)C15Cl)Br)C)SO2
 ** searchExact([C]1[C-][C]=[C][C]=1.[C]1[C-][C]=[C][C]=1.[Fe+2], '') **
-	64 c1ccc[c-]1.c1ccc[c-]1.[Fe+2] c1ccc[c-]1.c1ccc[c-]1.[Fe+2]
+	64 [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2] [c]1[c][c][c][c-]1.[c]1[c][c][c][c-]1.[Fe+2]
 ** searchExact(C(O)(CC[C@H](N)C([O-])=O)=O.[Ag+] |&1:4,r|, '') **
 	65 C(=O)(CC[C@@H](C(=O)[O-])N)O.[Ag+] |&1:4,r| C(=O)(CC[C@@H](C(=O)[O-])N)O.[Ag+] |&1:4,r|
 ** searchExact(C1S23(C[C@]1(C)N)(C[C@@](C2)(C)N)C[C@](C)(N)C3 |&1:3,7,12,r|, '') **

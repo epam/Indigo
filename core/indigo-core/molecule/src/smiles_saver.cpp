@@ -149,9 +149,7 @@ void SmilesSaver::_saveMolecule()
         }
         else
         {
-            int atom_number = _bmol->getAtomNumber(i);
-            int atom_charge = _bmol->getAtomCharge(i);
-            _hcount[i] = MoleculeSavers::getHCount(*_bmol, i, atom_number, atom_charge);
+            _hcount[i] = MoleculeSavers::getHCount(*_bmol, i);
         }
         _hcount_ignored[i] = 0;
 
