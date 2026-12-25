@@ -38,8 +38,19 @@ molecules_path = joinPathPy("molecules/delocalised/", __file__)
 ref_path = joinPathPy("ref/delocalised/", __file__)
 
 # Saved after delocalize(): the allyl and propargyl systems have no haptic
-# bond, the cyclopentadienide rings of the ferrocene do.
-STRUCTURES = ["allyl-anion", "allyl-radical", "ferrocene", "propargyl-anion"]
+# bond, the cyclopentadienide rings of the ferrocene do. The nitrogens of the
+# amidinate and of the pyrrolide have no hydrogen, which their degree does not
+# tell; the middle nitrogen of the diazomethane, held through its C=N bond,
+# keeps the charge its other double bond counts.
+STRUCTURES = [
+    "allyl-anion",
+    "allyl-radical",
+    "amidinate",
+    "diazomethane",
+    "ferrocene",
+    "propargyl-anion",
+    "pyrrolide",
+]
 
 # What bondOrder() returns for an aromatic bond.
 AROMATIC_BOND_ORDER = 4

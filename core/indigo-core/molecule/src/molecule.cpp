@@ -758,8 +758,15 @@ bool Molecule::aromaticHCountDiffersFromDegree(int idx, int ignored_neighbours)
 
     // Only a count that was set is known: what getImplicitH gives for such an atom otherwise is the degree's own
     // guess, or the stand-in of ignore-bad-valence.
-    if (!isImplicitHSet(idx) || getAtomAromaticity(idx) != ATOM_AROMATIC || atom.charge != 0 || (atom.number != ELEM_C && atom.number != ELEM_O) ||
-        getAtomRadical_NoThrow(idx, -1) > 0)
+    if (!isImplicitHSet(idx) || getAtomAromaticity(idx) != ATOM_AROMATIC)
+        return false;
+
+    // The degree tells the count of an uncharged carbon or oxygen without a radical. A reader takes the count of
+    // another element from the Kekule structure of its ring; a system delocalised onto its attachment group has
+    // none, and such a system always lies in a group.
+    const bool is_carbon_or_oxygen = atom.number == ELEM_C || atom.number == ELEM_O;
+    const bool degree_is_all_a_reader_has = is_carbon_or_oxygen ? atom.charge == 0 && getAtomRadical_NoThrow(idx, -1) <= 0 : attachment_groups.holdsAtom(idx);
+    if (!degree_is_all_a_reader_has)
         return false;
 
     return getImplicitH(idx) + ignored_neighbours != _aromaticImplicitHByDegree(idx, ignored_neighbours);

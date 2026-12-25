@@ -702,6 +702,92 @@ TEST_F(IndigoCoreAromaticHCountTest, ringCarbonWhoseHydrogenIsDrawnGetsNoCountOn
     EXPECT_FALSE(Molecule::shouldWriteHCountEx(mol, first, 1));
 }
 
+TEST_F(IndigoCoreAromaticHCountTest, nitrogenOfAGroupWithTwoBondsAndNoHydrogenGetsItsCount)
+{
+    // A delocalised amidinate, CH3-N~CH~N-CH3: the degree does not tell a pyridine-like nitrogen from a
+    // pyrrole-like one, and the system has no Kekule structure to tell it.
+    Molecule mol;
+    const int first_nitrogen = mol.addAtom(ELEM_N);
+    const int carbon = mol.addAtom(ELEM_C);
+    const int second_nitrogen = mol.addAtom(ELEM_N);
+    mol.addBond(first_nitrogen, carbon, BOND_AROMATIC);
+    mol.addBond(carbon, second_nitrogen, BOND_AROMATIC);
+    mol.addBond(first_nitrogen, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.addBond(second_nitrogen, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.setImplicitH(first_nitrogen, 0);
+    mol.setImplicitH(carbon, 1);
+    mol.setImplicitH(second_nitrogen, 0);
+
+    EXPECT_FALSE(mol.aromaticHCountDiffersFromDegree(first_nitrogen));
+    pi_structures::addChargedGroup(mol, {first_nitrogen, carbon, second_nitrogen}, -1);
+    EXPECT_TRUE(mol.aromaticHCountDiffersFromDegree(first_nitrogen));
+    EXPECT_TRUE(mol.aromaticHCountDiffersFromDegree(second_nitrogen));
+    EXPECT_FALSE(mol.aromaticHCountDiffersFromDegree(carbon));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, chargedNitrogenOfAGroupWithTwoBondsGetsItsCount)
+{
+    // Diazomethane bound through its C=N bond, CH2~N(+)=N(-): the nitrogen keeps the charge the other pi system
+    // counts, and a charged nitrogen with two neighbours may carry a hydrogen or none.
+    Molecule mol;
+    const int carbon = mol.addAtom(ELEM_C);
+    const int nitrogen = pi_structures::addCharged(mol, ELEM_N, 1);
+    const int last_nitrogen = pi_structures::addCharged(mol, ELEM_N, -1);
+    mol.addBond(carbon, nitrogen, BOND_AROMATIC);
+    mol.addBond(nitrogen, last_nitrogen, BOND_DOUBLE);
+    mol.setImplicitH(carbon, 2);
+    mol.setImplicitH(nitrogen, 0);
+
+    EXPECT_FALSE(mol.aromaticHCountDiffersFromDegree(nitrogen));
+    pi_structures::addGroup(mol, {carbon, nitrogen});
+    EXPECT_TRUE(mol.aromaticHCountDiffersFromDegree(nitrogen));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, chargedCarbonOfAGroupGetsNoCount)
+{
+    // A cyclopentadienide drawn with its charge on a carbon, in a group: the ring has a Kekule structure, and
+    // the count of a charged carbon is a reader's to work out.
+    Molecule mol;
+    const int first = pi_structures::addAromaticRing(mol, 5);
+    mol.setAtomCharge(first, -1);
+    mol.setImplicitH(first, 1);
+    pi_structures::addGroup(mol, {first, first + 1, first + 2, first + 3, first + 4});
+
+    EXPECT_FALSE(mol.aromaticHCountDiffersFromDegree(first));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, nitrogenOfAGroupWithThreeBondsGetsNoCount)
+{
+    // CH2~CH~N(CH3)2 in a group: a nitrogen with three neighbours has no hydrogen, and the degree tells so.
+    Molecule mol;
+    const int first = pi_structures::addChain(mol, {BOND_AROMATIC});
+    const int nitrogen = mol.addAtom(ELEM_N);
+    mol.addBond(first + 1, nitrogen, BOND_AROMATIC);
+    mol.addBond(nitrogen, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.addBond(nitrogen, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.setImplicitH(first, 2);
+    mol.setImplicitH(first + 1, 1);
+    mol.setImplicitH(nitrogen, 0);
+    pi_structures::addGroup(mol, {first, first + 1, nitrogen});
+
+    EXPECT_FALSE(mol.aromaticHCountDiffersFromDegree(nitrogen));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, sulfurOfAGroupWithOneBondGetsItsCount)
+{
+    // A delocalised thioenolate, S~CH~CH2.
+    Molecule mol;
+    const int sulfur = mol.addAtom(ELEM_S);
+    const int first = pi_structures::addChain(mol, {BOND_AROMATIC});
+    mol.addBond(sulfur, first, BOND_AROMATIC);
+    mol.setImplicitH(sulfur, 0);
+    mol.setImplicitH(first, 1);
+    mol.setImplicitH(first + 1, 2);
+    pi_structures::addChargedGroup(mol, {sulfur, first, first + 1}, -1);
+
+    EXPECT_TRUE(mol.aromaticHCountDiffersFromDegree(sulfur));
+}
+
 TEST_F(IndigoCoreAromaticHCountTest, countThatWasNeverSetIsNotWritten)
 {
     // An aromatic chain drawn without hydrogen counts: with bad valences ignored, as a saver does, the ends

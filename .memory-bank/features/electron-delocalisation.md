@@ -206,5 +206,3 @@ A delocalised system elsewhere in Indigo:
   whole molecule (`core/indigo-core/molecule/src/dative_model_calc.cpp#A group that could not be dearomatized`),
   so the dative bonds of every atom are left to the ordinary valence calculation, and a dative valence error
   elsewhere in the molecule is not reported.
-- An aromatic nitrogen of a delocalised system with two bonds and no hydrogen, as in an amidinate, reads back
-  from KET, MOL and CDXML without a hydrogen count: its degree tells nothing, and the count is not written.

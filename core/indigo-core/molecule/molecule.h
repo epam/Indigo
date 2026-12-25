@@ -152,9 +152,10 @@ namespace indigo
         static bool shouldWriteHCount(Molecule& mol, int idx);
         static bool shouldWriteHCountEx(Molecule& mol, int idx, int h_to_ignore);
 
-        // Whether the set hydrogen count of an uncharged aromatic carbon or oxygen without a radical differs from the
-        // count its degree tells, `ignored_neighbours` of its neighbours left out: a count a saver has to write, as a
-        // reader of an aromatic system without a Kekule structure, such as a delocalised pi system, has only the degree.
+        // Whether the set hydrogen count of an aromatic atom differs from the count its degree tells,
+        // `ignored_neighbours` of its neighbours left out: a count a saver has to write, as a reader of an aromatic
+        // system without a Kekule structure, such as a delocalised pi system, has only the degree. Asked of an uncharged
+        // carbon or oxygen without a radical and of an atom of another element in an attachment group; false otherwise.
         bool aromaticHCountDiffersFromDegree(int idx, int ignored_neighbours = 0);
 
         bool isAromatized();
