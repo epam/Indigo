@@ -715,6 +715,63 @@ int Molecule::getImplicitH_NoThrow(int idx, int fallback)
     }
 }
 
+int Molecule::_aromaticImplicitHByDegree(int idx, int ignored_neighbours)
+{
+    int degree = getVertex(idx).degree() - ignored_neighbours;
+
+    for (int i = 1; i <= attachmentPointCount(); i++)
+    {
+        int aidx;
+
+        for (int j = 0; (aidx = getAttachmentPoint(i, j)) != -1; j++)
+        {
+            if (aidx == idx)
+                degree++;
+        }
+    }
+
+    const _Atom& atom = _atoms[idx];
+    const int radical = (_radicals.size() > idx && _radicals[idx] >= 0) ? _radicals[idx] : 0;
+
+    if (atom.number == ELEM_C && atom.charge == 0)
+    {
+        if (degree == 3)
+            return -Element::radicalElectrons(radical);
+        if (degree == 2)
+            return 1 - Element::radicalElectrons(radical);
+    }
+    else if (atom.number == ELEM_O && atom.charge == 0)
+        return 0;
+    else if (atom.number == ELEM_N && atom.charge == 0 && degree == 3)
+        return 0;
+    else if (atom.number == ELEM_N && atom.charge == 1 && degree == 3)
+        return 0;
+    else if (atom.number == ELEM_S && atom.charge == 0 && degree == 3)
+        return 0;
+
+    return -1;
+}
+
+bool Molecule::aromaticHCountDiffersFromDegree(int idx, int ignored_neighbours)
+{
+    const _Atom& atom = _atoms[idx];
+
+    // Only a count that was set is known: what getImplicitH gives for such an atom otherwise is the degree's own
+    // guess, or the stand-in of ignore-bad-valence.
+    if (!isImplicitHSet(idx) || getAtomAromaticity(idx) != ATOM_AROMATIC)
+        return false;
+
+    // The degree tells the count of an uncharged carbon or oxygen without a radical. A reader takes the count of
+    // another element from the Kekule structure of its ring; a system delocalised onto its attachment group has
+    // none, and such a system always lies in a group.
+    const bool is_carbon_or_oxygen = atom.number == ELEM_C || atom.number == ELEM_O;
+    const bool degree_is_all_a_reader_has = is_carbon_or_oxygen ? atom.charge == 0 && getAtomRadical_NoThrow(idx, -1) <= 0 : attachment_groups.holdsAtom(idx);
+    if (!degree_is_all_a_reader_has)
+        return false;
+
+    return getImplicitH(idx) + ignored_neighbours != _aromaticImplicitHByDegree(idx, ignored_neighbours);
+}
+
 int Molecule::calcImplicitHForConnectivity(int idx, int conn)
 {
     try
@@ -774,37 +831,7 @@ int Molecule::_getImplicitHForConnectivity(int idx, int conn, bool use_cache)
     if (conn < 0)
     {
         if (getAtomAromaticity(idx) == ATOM_AROMATIC)
-        {
-            int degree = getVertex(idx).degree();
-            int i;
-
-            for (i = 1; i <= attachmentPointCount(); i++)
-            {
-                int j = 0, aidx;
-
-                for (j = 0; (aidx = getAttachmentPoint(i, j)) != -1; j++)
-                {
-                    if (aidx == idx)
-                        degree++;
-                }
-            }
-
-            if (atom.number == ELEM_C && atom.charge == 0)
-            {
-                if (degree == 3)
-                    impl_h = -Element::radicalElectrons(radical);
-                else if (degree == 2)
-                    impl_h = 1 - Element::radicalElectrons(radical);
-            }
-            else if (atom.number == ELEM_O && atom.charge == 0)
-                impl_h = 0;
-            else if (atom.number == ELEM_N && atom.charge == 0 && degree == 3)
-                impl_h = 0;
-            else if (atom.number == ELEM_N && atom.charge == 1 && degree == 3)
-                impl_h = 0;
-            else if (atom.number == ELEM_S && atom.charge == 0 && degree == 3)
-                impl_h = 0;
-        }
+            impl_h = _aromaticImplicitHByDegree(idx, 0);
         else
             throw Error("internal: unsure connectivity on an aliphatic atom");
 
@@ -1685,8 +1712,11 @@ bool Molecule::shouldWriteHCountEx(Molecule& mol, int idx, int h_to_ignore)
     // are writing now.
     // In the real world, de-aromatization is complicated and takes time,
     // so we write hydrogen counts on all aromatic atoms, except
-    // uncharged C and O with no radicals, for which we can always tell
-    // the number of hydrogens by the number of bonds.
+    // uncharged C and O with no radicals whose number of hydrogens
+    // follows from their degree. That is all a reader can tell where the
+    // aromatic system has no Kekule structure, as a pi system delocalised
+    // onto its attachment group: the ends of a delocalised allyl get their
+    // count.
     //
     // Also handle some degerate cases with invalid valences like C[c]1(C)ccccc1
     // and store implicit hydrogens for unusual situations
@@ -1711,6 +1741,9 @@ bool Molecule::shouldWriteHCountEx(Molecule& mol, int idx, int h_to_ignore)
             if (min_conn != 2)
                 return true; // Unusual aromatic Oxigen atom
         }
+
+        if (mol.aromaticHCountDiffersFromDegree(idx, h_to_ignore))
+            return true;
     }
 
     // We also should write the H count if it exceeds the normal (lowest valence)

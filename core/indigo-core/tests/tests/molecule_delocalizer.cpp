@@ -71,22 +71,6 @@ protected:
         return "";
     }
 
-    // Aromatic chain of carbons with the given hydrogen counts, the form a delocalised open chain takes.
-    static int addAromaticChain(Molecule& mol, const std::vector<int>& implicit_h)
-    {
-        const int first = addChain(mol, std::vector<int>(implicit_h.size() - 1, BOND_AROMATIC));
-        for (size_t i = 0; i < implicit_h.size(); i++)
-            mol.setImplicitH(first + static_cast<int>(i), implicit_h[i]);
-        return first;
-    }
-
-    static int addChargedGroup(Molecule& mol, const std::vector<int>& atoms, int charge)
-    {
-        const int group_idx = addGroup(mol, atoms);
-        mol.attachment_groups.group(group_idx).setCharge(charge);
-        return group_idx;
-    }
-
     static void expectCharges(Molecule& mol, const std::vector<int>& charges)
     {
         for (size_t atom_idx = 0; atom_idx < charges.size(); atom_idx++)

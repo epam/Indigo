@@ -399,3 +399,19 @@ TEST_F(IndigoCoreAttachmentGroupsTest, GroupHoldingAllAtomsIsTheFirstThatHoldsEv
     EXPECT_EQ(-1, groups_of_atoms.groupHoldingAll({0, 5}));
     EXPECT_EQ(-1, groups_of_atoms.groupHoldingAll({}));
 }
+
+TEST_F(IndigoCoreAttachmentGroupsTest, AtomIsHeldWhileAGroupHoldsIt)
+{
+    Molecule mol;
+    makeRingAndMetal(mol);
+    const int metal = 5;
+    EXPECT_FALSE(mol.attachment_groups.holdsAtom(0));
+
+    const int ring = addRingGroup(mol);
+    EXPECT_TRUE(mol.attachment_groups.holdsAtom(0));
+    EXPECT_TRUE(mol.attachment_groups.holdsAtom(4));
+    EXPECT_FALSE(mol.attachment_groups.holdsAtom(metal));
+
+    mol.removeAttachmentGroup(ring);
+    EXPECT_FALSE(mol.attachment_groups.holdsAtom(0));
+}

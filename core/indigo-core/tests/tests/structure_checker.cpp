@@ -1,5 +1,6 @@
 #include "molecule/structure_checker.h"
 #include "common.h"
+#include "pi_structures.h"
 #include <base_cpp/scanner.h>
 #include <molecule/molecule_auto_loader.h>
 
@@ -80,4 +81,78 @@ TEST_F(IndigoCoreStructureCheckTest, issue731_stereo)
     ASSERT_EQ(result.messages[1].ids[1], 4);
     ASSERT_EQ(result.messages[1].ids[2], 5);
     ASSERT_STREQ(result.messages[1].prefix.c_str(), "R-Group R2");
+}
+
+// A delocalised pi system: its charge and its radical are those of the attachment group that holds it.
+class IndigoCoreStructureCheckGroupTest : public IndigoCoreTest
+{
+protected:
+    static constexpr int IRON_CHARGE = 2;
+
+    // An allyl radical with aromatic bonds whose radical is on its group.
+    static int addDelocalisedAllylRadical(Molecule& mol)
+    {
+        const int first = pi_structures::addAromaticChain(mol, {2, 1, 2});
+        const int group = pi_structures::addGroup(mol, {first, first + 1, first + 2});
+        mol.attachment_groups.group(group).setRadical(RADICAL_DOUBLET);
+        return group;
+    }
+
+    static StructureChecker::CheckResult check(Molecule& mol, const char* types, const std::vector<int>& atoms = {})
+    {
+        StructureChecker checker;
+        return checker.checkMolecule(mol, types, atoms, std::vector<int>{});
+    }
+};
+
+TEST_F(IndigoCoreStructureCheckGroupTest, chargedGroupMakesTheStructureCharged)
+{
+    Molecule mol;
+    pi_structures::addDelocalisedCyclopentadienide(mol);
+
+    const auto result = check(mol, "charge");
+    ASSERT_EQ(1, result.messages.size());
+    EXPECT_EQ(StructureChecker::CheckMessageCode::CHECK_MSG_CHARGE, result.messages[0].code);
+}
+
+TEST_F(IndigoCoreStructureCheckGroupTest, groupChargesBalanceTheAtomCharges)
+{
+    Molecule mol;
+    pi_structures::addCharged(mol, ELEM_Fe, IRON_CHARGE);
+    pi_structures::addDelocalisedCyclopentadienide(mol);
+    pi_structures::addDelocalisedCyclopentadienide(mol);
+
+    EXPECT_TRUE(check(mol, "charge").isEmpty());
+}
+
+TEST_F(IndigoCoreStructureCheckGroupTest, groupChargeCountsOnlyWhenTheWholeGroupIsSelected)
+{
+    Molecule mol;
+    pi_structures::addDelocalisedCyclopentadienide(mol);
+
+    EXPECT_TRUE(check(mol, "charge", {0, 1, 2, 3}).isEmpty());
+    EXPECT_EQ(1, check(mol, "charge", {0, 1, 2, 3, 4}).messages.size());
+}
+
+TEST_F(IndigoCoreStructureCheckGroupTest, radicalOfAGroupIsReportedOnItsAtoms)
+{
+    Molecule mol;
+    addDelocalisedAllylRadical(mol);
+    const int methyl = mol.addAtom(ELEM_C);
+    mol.setAtomRadical(methyl, RADICAL_DOUBLET);
+    pi_structures::addDelocalisedCyclopentadienide(mol);
+
+    const auto result = check(mol, "radicals");
+    ASSERT_EQ(1, result.messages.size());
+    EXPECT_EQ(StructureChecker::CheckMessageCode::CHECK_MSG_RADICAL, result.messages[0].code);
+    EXPECT_EQ((std::vector<int>{0, 1, 2, methyl}), result.messages[0].ids);
+}
+
+TEST_F(IndigoCoreStructureCheckGroupTest, groupRadicalCountsOnlyWhenTheWholeGroupIsSelected)
+{
+    Molecule mol;
+    addDelocalisedAllylRadical(mol);
+
+    EXPECT_TRUE(check(mol, "radicals", {0, 1}).isEmpty());
+    EXPECT_EQ(1, check(mol, "radicals", {0, 1, 2}).messages.size());
 }

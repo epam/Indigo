@@ -152,6 +152,12 @@ namespace indigo
         static bool shouldWriteHCount(Molecule& mol, int idx);
         static bool shouldWriteHCountEx(Molecule& mol, int idx, int h_to_ignore);
 
+        // Whether the set hydrogen count of an aromatic atom differs from the count its degree tells,
+        // `ignored_neighbours` of its neighbours left out: a count a saver has to write, as a reader of an aromatic
+        // system without a Kekule structure, such as a delocalised pi system, has only the degree. Asked of an uncharged
+        // carbon or oxygen without a radical and of an atom of another element in an attachment group; false otherwise.
+        bool aromaticHCountDiffersFromDegree(int idx, int ignored_neighbours = 0);
+
         bool isAromatized();
 
         bool getIgnoreBadValenceFlag();
@@ -220,6 +226,10 @@ namespace indigo
 
     private:
         int _getImplicitHForConnectivity(int idx, int conn, bool use_cache);
+
+        // The hydrogens of an aromatic atom told by its degree alone, R-group attachment points included and
+        // `ignored_neighbours` left out. Negative when the degree does not tell them.
+        int _aromaticImplicitHByDegree(int idx, int ignored_neighbours);
 
         // Dative-bond model of this molecule (ticket #3617), built on the first query and
         // reused until the molecule is edited. Returns nullptr when the model does not

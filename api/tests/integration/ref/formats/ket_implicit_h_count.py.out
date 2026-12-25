@@ -1,0 +1,10 @@
+*** KET implicit hydrogen count of a molecule atom ***
+ring-carbon-h-count-saved.ket:SUCCEED
+ring-carbon-h-count reloaded:
+ring-carbon-h-count-saved.ket:SUCCEED
+ring-carbon-radical-saved.ket:SUCCEED
+ring-carbon-radical reloaded:
+ring-carbon-radical-saved.ket:SUCCEED
+ring-carbon-valence-saved.ket:SUCCEED
+ring-carbon-valence reloaded:
+ring-carbon-valence-saved.ket:SUCCEED

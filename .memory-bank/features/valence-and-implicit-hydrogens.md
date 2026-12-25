@@ -56,6 +56,25 @@ exists.
 validity: loading and validation are separate layers, and the loaders accept structures the checkers
 reject.
 
+**When** a molecule is saved, **then** the hydrogen count of an uncharged aromatic carbon or oxygen
+without a radical is written only where it differs from what the atom's degree tells — one hydrogen
+on a carbon with two bonds, none on a carbon with three or on an oxygen
+(`core/indigo-core/molecule/molecule.h#aromaticHCountDiffersFromDegree`). A reader works the count of
+an aromatic ring out from its Kekule structure; where the aromatic system has none, as a pi system
+delocalised onto its attachment group, the degree is all it has. So the ends of a delocalised allyl
+and the middle carbon of a delocalised propargyl get their count, a zero included: `implicitHCount`
+in KET, an `MRV_IMPLICIT_H` data S-group in MOL V2000 and V3000, a bracket atom in SMILES, and
+`NumHydrogens` in CDX and CDXML, which read a zero back for an aromatic carbon
+(`core/indigo-core/molecule/src/molecule_cdxml_loader.cpp#A zero hydrogen count is read`). An aromatic
+carbon with one bond is always written in brackets in SMILES, as its degree tells nothing.
+
+**When** the aromatic atom is of another element, **then** the same rule holds only for an atom of an
+attachment group, whatever its charge or radical: the degree tells its count where it has three
+neighbours and nothing elsewhere, so a nitrogen with two bonds or a sulfur with one gets its count, a
+zero included, and CDX and CDXML read that zero back. Outside the groups the count of such an atom is
+not written when it is zero: a pyridine nitrogen has none, and a reader takes it from the Kekule
+structure of the ring.
+
 ## Guarantees
 
 - The selected model is a property of the session's options, applied at the point the count is

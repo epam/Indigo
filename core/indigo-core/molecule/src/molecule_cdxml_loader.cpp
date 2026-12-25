@@ -1477,6 +1477,23 @@ void MoleculeCdxmlLoader::_addAtomsAndBonds(BaseMolecule& mol, const std::vector
             }
         }
     }
+
+    // A zero hydrogen count is read for an aromatic carbon and for an aromatic atom of an attachment group: it is
+    // written where the degree tells another count or none, as in a delocalised system. Whether an atom is aromatic
+    // is known only once its bonds are there.
+    if (_pmol)
+    {
+        const AttachmentGroupsOfAtoms groups_of_atoms(_pmol->attachment_groups, _pmol->vertexEnd());
+        for (auto node_idx : atoms)
+        {
+            const auto& node = nodes[node_idx];
+            const auto atom_it = _id_to_atom_idx.find(node.id);
+            if (node.hydrogens != 0 || atom_it == _id_to_atom_idx.end() || _pmol->getAtomAromaticity(atom_it->second) != ATOM_AROMATIC)
+                continue;
+            if (node.element == ELEM_C || groups_of_atoms.groupHoldingAll({atom_it->second}) >= 0)
+                _pmol->setImplicitH(atom_it->second, 0);
+        }
+    }
 }
 
 void MoleculeCdxmlLoader::_addAttachmentGroups(BaseMolecule& mol)
