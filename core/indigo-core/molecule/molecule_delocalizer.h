@@ -38,6 +38,18 @@ namespace indigo
     class DLLEXPORT MoleculeDelocalizer
     {
     public:
+        // Atoms joined by aromatic bonds, with the attachment group that holds all of them, or -1.
+        struct AromaticSystem
+        {
+            std::vector<int> atoms; // ascending
+            std::vector<int> bonds; // ascending
+            int attachment_group = -1;
+        };
+
+        // The systems localize() works on when nothing is selected: atoms joined by aromatic bonds that lie in one
+        // attachment group holding no other such system. Changes nothing.
+        static std::vector<AromaticSystem> delocalizedSystems(Molecule& mol);
+
         // Delocalises each wholly selected pi system (an empty selection selects every atom) that lies in one attachment
         // group holding no other pi system and no radical, and returns how many. Throws, changing nothing, on such a
         // system with more than one radical atom or on a selected atom that does not exist.

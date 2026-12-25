@@ -4,8 +4,8 @@
 > or the lone pairs and empty orbitals of an atom.
 > **Skip when:** the work is about aromaticity of whole rings or about valence alone.
 
-<!-- STUB: covers how pi systems are found, delocalised and localised, and how the API reaches them. The
-     picture and the formats that cannot hold the charge of a group are not covered yet. -->
+<!-- STUB: covers how pi systems are found, delocalised and localised, how the API reaches them, and how a
+     delocalised system is drawn. The formats that cannot hold the charge of a group are not covered yet. -->
 
 ## Problem
 
@@ -32,6 +32,10 @@ The selection of the WASM module, `clean2d` included, and of the two endpoints i
 in `calculate`. The list of atoms counts only for a structure without any flag, such as an RXN file, and numbers the
 atoms of a reaction across its molecules in the order of `indigoIterateMolecules`. Ketcher sends both, and its list is
 not in that order: it numbers atoms as they were drawn and writes the KET fragment by fragment.
+
+Inside the core, `MoleculeDelocalizer::delocalizedSystems`
+(`core/indigo-core/molecule/molecule_delocalizer.h#delocalizedSystems`) lists the systems localisation works on
+when nothing is selected; the renderer draws them from it.
 
 ## Expected behaviour
 
@@ -136,6 +140,24 @@ Localisation, over a selection of atoms in the same way:
   gets a Kekule structure.
 
 The result is the number of pi systems localised.
+
+A delocalised system elsewhere in Indigo:
+
+- WHEN a delocalised system is a chain that bends one way at every atom, each bond angle under 165° THEN it is
+  drawn with an arc: the second line of a double bond along the whole chain on its concave side, ending where a
+  double bond's would, its corners rounded from the middle of one bond to the middle of the next, and its bonds
+  as single lines (`core/render2d/src/render_internal_render.cpp#MoleculeRenderInternal::_delocalisedArc`). A
+  chain that bends both ways or hardly bends keeps the second lines of its aromatic bonds, and a whole ring keeps
+  its circle.
+- WHEN one ring lies on the concave side of every bond of such a chain, and none of them is further from the
+  centre of the ring than 1.3 times its nearest bond, THEN the chain gets instead the part of the circle the whole
+  aromatic ring would get, over its own bonds
+  (`core/render2d/src/render_internal_render.cpp#MoleculeRenderInternal::_drawRingBondArc`). The circle is drawn
+  inside the nearest bond, so in a ring in perspective or a bridged one it would shrink away from the others: there,
+  and when the chain is only partly in a ring, it is drawn as a chain
+  (`core/render2d/src/render_internal.cpp#MoleculeRenderInternal::_ringWithCircleAlong`).
+- The arc of a chain is highlighted when every bond of the chain is, the circle of a ring part bond by bond as a
+  ring's, and the charge and the radical of the group stay clear of both.
 
 ## Guarantees
 

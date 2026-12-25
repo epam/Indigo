@@ -95,16 +95,98 @@ namespace
 
     // The stroke of a circle around `centre`, `half_width` to either side of it, as the strokes of the chords of a
     // regular polygon in it, each `margin` wider all round, added to `outlines`.
-    void addOutlineOfCircle(std::vector<std::vector<Vec2f>>& outlines, const Vec2f& centre, float radius, float half_width, float margin)
+    // The outline of the arc of a circle counterclockwise from `from_angle` to `to_angle`, as `chords` chords.
+    void addOutlineOfArc(std::vector<std::vector<Vec2f>>& outlines, const Vec2f& centre, float radius, double from_angle, double to_angle, int chords,
+                         float half_width, float margin)
     {
-        Vec2f chord_start(centre.x + radius, centre.y);
-        for (int k = 1; k <= CIRCLE_OBSTACLE_CHORDS; ++k)
+        const auto pointAt = [&centre, radius](double angle) {
+            return Vec2f(centre.x + radius * static_cast<float>(std::cos(angle)), centre.y + radius * static_cast<float>(std::sin(angle)));
+        };
+        Vec2f chord_start = pointAt(from_angle);
+        for (int k = 1; k <= chords; ++k)
         {
-            const double angle = 2 * M_PI * k / CIRCLE_OBSTACLE_CHORDS;
-            const Vec2f chord_end(centre.x + radius * static_cast<float>(std::cos(angle)), centre.y + radius * static_cast<float>(std::sin(angle)));
+            const Vec2f chord_end = pointAt(from_angle + (to_angle - from_angle) * k / chords);
             outlines.push_back(outlineOfStroke(chord_start, chord_end, half_width, margin));
             chord_start = chord_end;
         }
+    }
+
+    void addOutlineOfCircle(std::vector<std::vector<Vec2f>>& outlines, const Vec2f& centre, float radius, float half_width, float margin)
+    {
+        addOutlineOfArc(outlines, centre, radius, 0, 2 * M_PI, CIRCLE_OBSTACLE_CHORDS, half_width, margin);
+    }
+
+    // The arc of the circle of a ring over its bond end k runs counterclockwise from `low` to `high`, or, when the
+    // bond spans the angle of pi, from `high` round to `low`.
+    struct RingBondArc
+    {
+        float low, high;
+        bool across_pi;
+    };
+
+    bool isBondOf(const DelocalisedChain& chain, int bond_idx)
+    {
+        return std::find(chain.bonds.begin(), chain.bonds.end(), bond_idx) != chain.bonds.end();
+    }
+
+    RingBondArc ringBondArc(const Ring& ring, int k)
+    {
+        const float a0 = ring.angles[k], a1 = ring.angles[(k + 1) % ring.bondEnds.size()];
+        return {std::min(a0, a1), std::max(a0, a1), fabs(a1 - a0) > M_PI};
+    }
+
+    // The chords each piece of a path is cut into as an obstacle.
+    constexpr int PATH_OBSTACLE_CHORDS_PER_PIECE = 8;
+
+    Vec2f pointOnPiece(const Vec2f& start, const CubicPiece& piece, float t)
+    {
+        const float u = 1 - t;
+        Vec2f point;
+        point.lineCombin2(start, u * u * u, piece.control1, 3 * u * u * t);
+        point.addScaled(piece.control2, 3 * u * t * t);
+        point.addScaled(piece.end, t * t * t);
+        return point;
+    }
+
+    void addOutlineOfPath(std::vector<std::vector<Vec2f>>& outlines, const Vec2f& start, const std::vector<CubicPiece>& pieces, float half_width, float margin)
+    {
+        Vec2f chord_start = start;
+        for (const CubicPiece& piece : pieces)
+        {
+            const Vec2f piece_start = chord_start;
+            for (int k = 1; k <= PATH_OBSTACLE_CHORDS_PER_PIECE; ++k)
+            {
+                const Vec2f chord_end = pointOnPiece(piece_start, piece, static_cast<float>(k) / PATH_OBSTACLE_CHORDS_PER_PIECE);
+                outlines.push_back(outlineOfStroke(chord_start, chord_end, half_width, margin));
+                chord_start = chord_end;
+            }
+        }
+    }
+
+    Vec2f middleOf(const Vec2f& a, const Vec2f& b)
+    {
+        Vec2f middle;
+        middle.lineCombin2(a, 0.5f, b, 0.5f);
+        return middle;
+    }
+
+    CubicPiece straightPiece(const Vec2f& to)
+    {
+        return {to, to, to};
+    }
+
+    // A cubic curve draws the quadratic one pulled by `corner` with its control points two thirds of the way from its
+    // ends to the corner.
+    constexpr float QUADRATIC_CONTROL_SHARE = 2.f / 3;
+
+    // The curve from `from` to `to` that `corner` pulls.
+    CubicPiece roundedPiece(const Vec2f& from, const Vec2f& corner, const Vec2f& to)
+    {
+        CubicPiece piece;
+        piece.control1.lineCombin2(from, 1 - QUADRATIC_CONTROL_SHARE, corner, QUADRATIC_CONTROL_SHARE);
+        piece.control2.lineCombin2(to, 1 - QUADRATIC_CONTROL_SHARE, corner, QUADRATIC_CONTROL_SHARE);
+        piece.end = to;
+        return piece;
     }
 
     // An index that names no obstacle.
@@ -340,23 +422,105 @@ void MoleculeRenderInternal::_renderRings()
     {
         const Ring& ring = _data.rings[i];
         if (ring.aromatic)
-        {
-            float r = AROMATIC_CIRCLE_TO_RING_RADIUS * ring.radius;
             for (int k = 0; k < ring.bondEnds.size(); ++k)
-            {
-                BondEnd& be = _be(ring.bondEnds[k]);
-                if (_edgeIsHighlighted(be.bid))
-                    _cw.setHighlight();
-                float a0 = ring.angles[k], a1 = ring.angles[(k + 1) % ring.bondEnds.size()];
-                if (fabs(a1 - a0) > M_PI)
-                    _cw.drawArc(ring.center, r, std::max(a0, a1), std::min(a0, a1));
-                else
-                    _cw.drawArc(ring.center, r, std::min(a0, a1), std::max(a0, a1));
-                if (_edgeIsHighlighted(be.bid))
-                    _cw.resetHighlight();
-            }
-        }
+                _drawRingBondArc(ring, k);
     }
+}
+
+std::vector<int> MoleculeRenderInternal::_bondEndsOfRingPart(const DelocalisedChain& chain)
+{
+    std::vector<int> bond_ends;
+    const Ring& ring = _data.rings[chain.ring];
+    for (int k = 0; k < ring.bondEnds.size(); ++k)
+        if (isBondOf(chain, _be(ring.bondEnds[k]).bid))
+            bond_ends.push_back(k);
+    return bond_ends;
+}
+
+void MoleculeRenderInternal::_drawRingBondArc(const Ring& ring, int k)
+{
+    const int bond_idx = _be(ring.bondEnds[k]).bid;
+    const float r = AROMATIC_CIRCLE_TO_RING_RADIUS * ring.radius;
+    const RingBondArc arc = ringBondArc(ring, k);
+    if (_edgeIsHighlighted(bond_idx))
+        _cw.setHighlight();
+    if (arc.across_pi)
+        _cw.drawArc(ring.center, r, arc.high, arc.low);
+    else
+        _cw.drawArc(ring.center, r, arc.low, arc.high);
+    if (_edgeIsHighlighted(bond_idx))
+        _cw.resetHighlight();
+}
+
+void MoleculeRenderInternal::_renderDelocalisedArcs()
+{
+    for (const DelocalisedChain& chain : _data.delocalisedChains)
+    {
+        _cw.setSingleSource(CWC_BASE);
+        if (chain.ring >= 0)
+        {
+            // The part of the circle a whole aromatic ring would get.
+            for (int k : _bondEndsOfRingPart(chain))
+                _drawRingBondArc(_data.rings[chain.ring], k);
+            continue;
+        }
+
+        Vec2f start;
+        std::vector<CubicPiece> pieces;
+        _delocalisedArc(chain, start, pieces);
+        const bool highlighted = std::all_of(chain.bonds.begin(), chain.bonds.end(), [this](int bond_idx) { return _edgeIsHighlighted(bond_idx); });
+        if (highlighted)
+            _cw.setHighlight();
+        _cw.drawCubicPath(start, pieces);
+        if (highlighted)
+            _cw.resetHighlight();
+    }
+}
+
+void MoleculeRenderInternal::_delocalisedArc(const DelocalisedChain& chain, Vec2f& start, std::vector<CubicPiece>& pieces)
+{
+    // Where the second line starts, where the lines of each two bonds meet, and where it ends.
+    const float spacing = _doubleBondLineSpacing();
+    std::vector<Vec2f> corners;
+    Vec2f previous_normal;
+    for (size_t k = 0; k < chain.bonds.size(); k++)
+    {
+        const BondDescr& bd = _bd(chain.bonds[k]);
+        const BondEnd& from = _be(bd.getBondEnd(chain.atoms[k]));
+        const BondEnd& to = _be(bd.getBondEnd(chain.atoms[k + 1]));
+        Vec2f normal;
+        normal.scaled(from.lnorm, chain.concave_on_the_right ? 1.f : -1.f);
+        Vec2f shift, begin, end;
+        shift.scaled(normal, spacing);
+        _innerLineOfDoubleBond(from, to, shift, chain.concave_on_the_right, begin, end);
+
+        if (k == 0)
+            corners.push_back(begin);
+        else
+        {
+            // The one point `spacing` away from both bonds on their concave side.
+            Vec2f corner(normal);
+            corner.add(previous_normal);
+            corner.scale(spacing / (1 + Vec2f::dot(normal, previous_normal)));
+            corner.add(_ad(chain.atoms[k]).pos);
+            corners.push_back(corner);
+        }
+        if (k + 1 == chain.bonds.size())
+            corners.push_back(end);
+        previous_normal = normal;
+    }
+
+    start = corners.front();
+    pieces.clear();
+    Vec2f from_middle = middleOf(corners[0], corners[1]);
+    pieces.push_back(straightPiece(from_middle));
+    for (size_t k = 1; k + 1 < corners.size(); k++)
+    {
+        const Vec2f to_middle = middleOf(corners[k], corners[k + 1]);
+        pieces.push_back(roundedPiece(from_middle, corners[k], to_middle));
+        from_middle = to_middle;
+    }
+    pieces.push_back(straightPiece(corners.back()));
 }
 
 void MoleculeRenderInternal::_renderBonds()
@@ -478,6 +642,27 @@ void MoleculeRenderInternal::_prepareAttachmentGroupLabels()
         const Ring& ring = _data.rings[i];
         if (ring.aromatic)
             addOutlineOfCircle(obstacles, ring.center, AROMATIC_CIRCLE_TO_RING_RADIUS * ring.radius, _settings.bondLineWidth / 2, clearance);
+    }
+    // The arc of each delocalised chain (_renderDelocalisedArcs).
+    for (const DelocalisedChain& chain : _data.delocalisedChains)
+    {
+        if (chain.ring >= 0)
+        {
+            const Ring& ring = _data.rings[chain.ring];
+            for (int k : _bondEndsOfRingPart(chain))
+            {
+                const RingBondArc arc = ringBondArc(ring, k);
+                const double from = arc.across_pi ? arc.high : arc.low;
+                const double to = arc.across_pi ? arc.low + 2 * M_PI : arc.high;
+                const int chords = std::max(1, static_cast<int>(std::ceil(CIRCLE_OBSTACLE_CHORDS * (to - from) / (2 * M_PI))));
+                addOutlineOfArc(obstacles, ring.center, AROMATIC_CIRCLE_TO_RING_RADIUS * ring.radius, from, to, chords, _settings.bondLineWidth / 2, clearance);
+            }
+            continue;
+        }
+        Vec2f start;
+        std::vector<CubicPiece> pieces;
+        _delocalisedArc(chain, start, pieces);
+        addOutlineOfPath(obstacles, start, pieces, _settings.bondLineWidth / 2, clearance);
     }
     // Every label item drawn so far - atom labels and their charges, indices, S-group labels. Their boxes already
     // carry that margin (_extendRenderItems); the box an atom keeps of them goes stale when a label is reversed.

@@ -1,0 +1,20 @@
+*** Chains that bend one way get an arc ***
+arcs.svg:SUCCEED
+*** Chains that bend both ways or hardly bend keep their bonds ***
+no-arc.svg:SUCCEED
+*** A ring and parts of rings ***
+rings.svg:SUCCEED
+*** Parts of rings that are not regular polygons ***
+irregular-rings.svg:SUCCEED
+*** A chain only partly in a ring is drawn as a chain ***
+partly-in-a-ring.svg:SUCCEED
+*** The arc on the concave side, whatever the direction ***
+directions.svg:SUCCEED
+*** Highlighted: a chain with all of its bonds, a ring part by bond ***
+highlighted.svg:SUCCEED
+*** Complexes: a ring or a chain on each side of the metal ***
+complexes.svg:SUCCEED
+*** Complexes as PNG ***
+delocalised_arcs/ferrocene.png rendering status: OK
+delocalised_arcs/uranocene.png rendering status: OK
+delocalised_arcs/bis-allyl-nickel.png rendering status: OK

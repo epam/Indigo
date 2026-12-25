@@ -339,6 +339,7 @@ namespace indigo
 
         bool inRing;
         bool aromRing;
+        bool inDelocalisedChain; // drawn as a single line beside the arc of its chain
         bool stereoCare;
         bool centered;
         bool lineOnTheRight;
@@ -374,6 +375,21 @@ namespace indigo
         Ring(const Ring& r);
     };
 
+    // A delocalised pi system that is a chain: bond k joins atoms k and k + 1.
+    struct DelocalisedChain
+    {
+        std::vector<int> atoms;
+        std::vector<int> bonds;
+        bool concave_on_the_right = false; // of its bonds, going from the first atom to the last
+        int ring = -1;                     // in MoleculeRenderData::rings, the ring whose circle the chain is drawn with, or -1
+    };
+
+    // A piece of a path: a cubic Bezier curve from where the path stands to `end`.
+    struct CubicPiece
+    {
+        Vec2f control1, control2, end;
+    };
+
     struct MoleculeRenderData
     {
         MoleculeRenderData();
@@ -390,6 +406,7 @@ namespace indigo
         PtrArray<RenderItemRSiteAttachmentIndex> rSiteAttachmentIndices;
         PtrArray<RenderItemBracket> brackets;
         PtrArray<AttachmentGroupLabel> attachmentGroupLabels;
+        std::vector<DelocalisedChain> delocalisedChains;
         Array<int> aam;
         Array<int> reactingCenters;
         Array<int> inversions;

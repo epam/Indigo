@@ -13,7 +13,6 @@ the radical of a case are set through the API.
 # an empty tuple instead of an empty line.
 from __future__ import print_function
 
-import math
 import os
 import sys
 
@@ -23,7 +22,7 @@ sys.path.append(
     )
 )
 from common.util import compare_diff, isIronPython  # noqa
-from env_indigo import Indigo, IndigoRenderer, joinPathPy  # noqa
+from env_indigo import Indigo, IndigoRenderer, joinPathPy, turnMolecule  # noqa
 
 SUBJECT = "haptic_ligand_charge"
 molecules_path = joinPathPy("molecules/%s/" % SUBJECT, __file__)
@@ -66,21 +65,9 @@ def load(fixture):
 
 
 def turned(fixture, degrees):
-    """The fixture turned counterclockwise about the origin. The coordinates
-    are rounded as in the fixtures, so the sine and cosine of every runtime
-    give the same picture."""
-    molecule = load(fixture)
-    angle = math.radians(degrees)
-    cos, sin = math.cos(angle), math.sin(angle)
-    for atom in molecule.iterateAtoms():
-        xyz = atom.xyz()
-        x, y = float(xyz[0]), float(xyz[1])
-        atom.setXYZ(
-            round(cos * x - sin * y, DECIMALS),
-            round(sin * x + cos * y, DECIMALS),
-            float(xyz[2]),
-        )
-    return molecule
+    """The fixture turned counterclockwise about the origin, the coordinates
+    rounded as in the fixtures."""
+    return turnMolecule(load(fixture), degrees, DECIMALS)
 
 
 def shifted(fixture, dx, dy):

@@ -219,6 +219,7 @@ void BondDescr::clear()
     queryType = -1;
     inRing = false;
     aromRing = false;
+    inDelocalisedChain = false;
     stereoCare = false;
     thickness = 0.0f;
     stereodir = 0;
@@ -281,6 +282,7 @@ void MoleculeRenderData::clear()
     exactChanges.clear();
     sgroups.clear();
     attachmentGroupLabels.clear();
+    delocalisedChains.clear();
 }
 
 CP_DEF(RenderSettings);

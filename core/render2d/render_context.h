@@ -90,6 +90,7 @@ namespace indigo
         void drawCircle(const Vec2f& center, const float r);
         void fillCircle(const Vec2f& center, const float r);
         void drawArc(const Vec2f& center, const float r, const float a0, const float a1);
+        void drawCubicPath(const Vec2f& start, const std::vector<CubicPiece>& pieces);
         void drawPoly(const Array<Vec2f>& v);
         double getFontExtentHeight();
         void setFontSize(double fontSize);

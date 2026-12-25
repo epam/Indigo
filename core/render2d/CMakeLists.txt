@@ -16,11 +16,11 @@ if (EMSCRIPTEN)
 endif()
 
 add_library(${PROJECT_NAME} STATIC ${${PROJECT_NAME}_SOURCES})
-get_target_property(IndigoCore_INCLUDE_DIRECTORIES indigo-core INCLUDE_DIRECTORIES)
 target_include_directories(${PROJECT_NAME}
-        PRIVATE ${IndigoCore_INCLUDE_DIRECTORIES}
         PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/)
-target_link_libraries(${PROJECT_NAME} PUBLIC object_threadsafe)
+target_link_libraries(${PROJECT_NAME}
+        PRIVATE indigo-core
+        PUBLIC object_threadsafe)
 if (RENDER_ENABLE_NOTO_SANS OR RENDER_ENABLE_NOTO_SANS_CJK)
         target_include_directories(${PROJECT_NAME}
         PRIVATE ${CMAKE_SOURCE_DIR}/third_party/googlefonts/)

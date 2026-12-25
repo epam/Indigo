@@ -23,12 +23,14 @@
 #include "layout/sgroup_layout.h"
 #include "layout/sgroup_nesting.h"
 #include "molecule/molecule.h"
+#include "molecule/molecule_delocalizer.h"
 #include "molecule/molecule_sgroups.h"
 #include "molecule/query_molecule.h"
 #include "reaction/query_reaction.h"
 #include "reaction/reaction.h"
 #include "render_context.h"
 #include "render_sgroups.h"
+#include <algorithm>
 #include <regex>
 
 #ifdef _WIN32
@@ -36,6 +38,80 @@
 #endif
 
 using namespace indigo;
+
+namespace
+{
+    // The fewest atoms of a chain that bends, and so the fewest an arc is drawn for.
+    constexpr size_t ARC_MIN_ATOMS = 3;
+    // The widest bond angle at which an arc follows a chain; a straighter chain keeps the second lines of its
+    // aromatic bonds.
+    constexpr double ARC_MAX_BOND_ANGLE = 165;
+    // The furthest a bond may be from the centre of its ring, in distances of the nearest bond, to be drawn with a part
+    // of the circle. The circle stands inside the nearest bond, so a much further one would be out of touch with it.
+    constexpr float RING_ARC_MAX_DISTANCE_RATIO = 1.3f;
+
+    // The bonds of `system` at an atom.
+    std::vector<int> bondsOfSystemAt(BaseMolecule& mol, const MoleculeDelocalizer::AromaticSystem& system, int atom_idx)
+    {
+        std::vector<int> bonds;
+        const Vertex& vertex = mol.getVertex(atom_idx);
+        for (int nei = vertex.neiBegin(); nei != vertex.neiEnd(); nei = vertex.neiNext(nei))
+            if (std::binary_search(system.bonds.begin(), system.bonds.end(), vertex.neiEdge(nei)))
+                bonds.push_back(vertex.neiEdge(nei));
+        return bonds;
+    }
+
+    // The atoms and bonds of a system that is a chain, from its end with the lower index; empty when the system
+    // branches, closes a ring or is too short to bend.
+    DelocalisedChain chainOf(BaseMolecule& mol, const MoleculeDelocalizer::AromaticSystem& system)
+    {
+        if (system.atoms.size() < ARC_MIN_ATOMS || system.bonds.size() + 1 != system.atoms.size())
+            return {};
+
+        int first = -1;
+        for (int atom_idx : system.atoms)
+        {
+            const size_t bond_count = bondsOfSystemAt(mol, system, atom_idx).size();
+            if (bond_count > 2)
+                return {};
+            if (bond_count == 1 && first < 0)
+                first = atom_idx;
+        }
+
+        DelocalisedChain chain;
+        chain.atoms.push_back(first);
+        while (chain.atoms.size() < system.atoms.size())
+        {
+            const int atom_idx = chain.atoms.back();
+            const std::vector<int> bonds = bondsOfSystemAt(mol, system, atom_idx);
+            const int bond_idx = (chain.bonds.empty() || bonds[0] != chain.bonds.back()) ? bonds[0] : bonds[1];
+            chain.bonds.push_back(bond_idx);
+            chain.atoms.push_back(mol.getEdgeEnd(atom_idx, bond_idx));
+        }
+        return chain;
+    }
+
+    // Whether a chain through `points` turns the same way at every inner point, with a bond angle narrower than the
+    // widest one an arc follows.
+    bool bendsOneWay(const std::vector<Vec2f>& points)
+    {
+        static const float max_angle_cos = COS(DEG2RAD(ARC_MAX_BOND_ANGLE));
+        float first_turn = 0;
+        for (size_t k = 1; k + 1 < points.size(); k++)
+        {
+            Vec2f back, ahead;
+            back.diff(points[k - 1], points[k]);
+            ahead.diff(points[k + 1], points[k]);
+            const float turn = Vec2f::cross(back, ahead);
+            if (turn == 0 || (first_turn != 0 && (turn > 0) != (first_turn > 0)))
+                return false;
+            first_turn = turn;
+            if (Vec2f::dot(back, ahead) <= max_angle_cos * back.length() * ahead.length())
+                return false;
+        }
+        return true;
+    }
+}
 
 static bool _isBondWide(const BondDescr& bd)
 {
@@ -246,6 +322,8 @@ void MoleculeRenderInternal::render()
 
     _findRings();
 
+    _findDelocalisedChains();
+
     _determineDoubleBondShift();
 
     _determineStereoGroupsMode();
@@ -275,6 +353,8 @@ void MoleculeRenderInternal::render()
     _renderHapticBonds();
 
     _renderRings();
+
+    _renderDelocalisedArcs();
 
     _renderSGroups();
 
@@ -1034,6 +1114,54 @@ bool MoleculeRenderInternal::_ringHasSelfIntersections(const Ring& ring)
     }
 
     return false;
+}
+
+int MoleculeRenderInternal::_ringWithCircleAlong(const DelocalisedChain& chain)
+{
+    int ring_idx = -1;
+    for (size_t k = 0; k < chain.bonds.size(); k++)
+    {
+        const BondDescr& bd = _bd(chain.bonds[k]);
+        const BondEnd& from = _be(bd.getBondEnd(chain.atoms[k]));
+        const BondEnd& to = _be(bd.getBondEnd(chain.atoms[k + 1]));
+        // The ring on the right of a bond is the one on its left seen from the other end.
+        const int ring_beside = chain.concave_on_the_right ? to.lRing : from.lRing;
+        if (ring_beside < 0 || (k > 0 && ring_beside != ring_idx))
+            return -1;
+        ring_idx = ring_beside;
+
+        const Ring& ring = _data.rings[ring_idx];
+        Vec2f to_ring_centre;
+        to_ring_centre.diff(ring.center, _ad(from.aid).pos);
+        if (fabs(Vec2f::dot(to_ring_centre, from.lnorm)) > RING_ARC_MAX_DISTANCE_RATIO * ring.radius)
+            return -1;
+    }
+    return ring_idx;
+}
+
+void MoleculeRenderInternal::_findDelocalisedChains()
+{
+    if (_mol->isQueryMolecule())
+        return;
+
+    for (const MoleculeDelocalizer::AromaticSystem& system : MoleculeDelocalizer::delocalizedSystems(_mol->asMolecule()))
+    {
+        DelocalisedChain chain = chainOf(*_mol, system);
+        if (chain.atoms.empty())
+            continue;
+
+        std::vector<Vec2f> points;
+        for (int atom_idx : chain.atoms)
+            points.push_back(_ad(atom_idx).pos);
+        if (!bendsOneWay(points))
+            continue;
+        chain.concave_on_the_right = Vec2f::cross(points[0] - points[1], points[2] - points[1]) < 0;
+        chain.ring = _ringWithCircleAlong(chain);
+
+        for (int bond_idx : chain.bonds)
+            _bd(bond_idx).inDelocalisedChain = true;
+        _data.delocalisedChains.push_back(std::move(chain));
+    }
 }
 
 void MoleculeRenderInternal::_findRings()

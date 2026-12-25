@@ -18,7 +18,7 @@ if (NOT EMSCRIPTEN)
     add_library(${PROJECT_NAME} SHARED $<TARGET_OBJECTS:${PROJECT_NAME}-object>)
     target_link_libraries(${PROJECT_NAME}
             PUBLIC indigo
-            PUBLIC render2d
+            PRIVATE render2d
             PRIVATE indigo-core
     )
     if(MSVC)

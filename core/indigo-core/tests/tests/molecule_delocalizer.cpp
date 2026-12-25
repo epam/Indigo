@@ -1267,6 +1267,64 @@ TEST_F(IndigoCoreDelocalizerTest, radicalKeepsItsTypeOnTheAtom)
     }
 }
 
+TEST_F(IndigoCoreDelocalizerTest, delocalizedSystemsAreTheAromaticSystemsInTheirOwnGroup)
+{
+    // A delocalised cyclopentadienide, a benzene in no group and a delocalised allyl anion.
+    Molecule mol;
+    addAromaticRing(mol, 5);
+    const int ring_group = addChargedGroup(mol, {0, 1, 2, 3, 4}, -1);
+    addAromaticRing(mol, 6);
+    const int allyl = addAromaticChain(mol, {2, 1, 2});
+    const int allyl_group = addChargedGroup(mol, {allyl, allyl + 1, allyl + 2}, -1);
+
+    const std::vector<MoleculeDelocalizer::AromaticSystem> systems = MoleculeDelocalizer::delocalizedSystems(mol);
+    ASSERT_EQ(2u, systems.size());
+    EXPECT_EQ((std::vector<int>{0, 1, 2, 3, 4}), systems[0].atoms);
+    EXPECT_EQ((std::vector<int>{0, 1, 2, 3, 4}), systems[0].bonds);
+    EXPECT_EQ(ring_group, systems[0].attachment_group);
+    EXPECT_EQ((std::vector<int>{allyl, allyl + 1, allyl + 2}), systems[1].atoms);
+    EXPECT_EQ((std::vector<int>{mol.findEdgeIndex(allyl, allyl + 1), mol.findEdgeIndex(allyl + 1, allyl + 2)}), systems[1].bonds);
+    EXPECT_EQ(allyl_group, systems[1].attachment_group);
+    EXPECT_EQ(-1, groupOf(mol, allyl_group).charge());
+    expectBondOrders(mol, systems[1].bonds, BOND_AROMATIC);
+}
+
+TEST_F(IndigoCoreDelocalizerTest, aromaticSystemBeyondItsGroupIsNotDelocalized)
+{
+    Molecule mol;
+    addAromaticRing(mol, 5);
+    addChargedGroup(mol, {0, 1, 2, 3}, -1);
+
+    EXPECT_TRUE(MoleculeDelocalizer::delocalizedSystems(mol).empty());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, groupHoldingTwoAromaticSystemsHoldsNoDelocalizedSystem)
+{
+    // Two ethylenes with aromatic bonds, atoms 0-1 and 2-3, in one group.
+    Molecule mol;
+    addAromaticChain(mol, {2, 2});
+    addAromaticChain(mol, {2, 2});
+    addGroup(mol, {0, 1, 2, 3});
+
+    EXPECT_TRUE(MoleculeDelocalizer::delocalizedSystems(mol).empty());
+}
+
+TEST_F(IndigoCoreDelocalizerTest, delocalizedSystemsAreTheOnesDelocalisationMakes)
+{
+    Molecule mol;
+    addCyclopentadienide(mol);
+    const int group = addGroup(mol, {0, 1, 2, 3, 4});
+    EXPECT_TRUE(MoleculeDelocalizer::delocalizedSystems(mol).empty());
+
+    ASSERT_EQ(1, delocalize(mol));
+    const std::vector<MoleculeDelocalizer::AromaticSystem> systems = MoleculeDelocalizer::delocalizedSystems(mol);
+    ASSERT_EQ(1u, systems.size());
+    EXPECT_EQ(group, systems[0].attachment_group);
+
+    ASSERT_EQ(1, localize(mol));
+    EXPECT_TRUE(MoleculeDelocalizer::delocalizedSystems(mol).empty());
+}
+
 TEST_F(IndigoCoreDelocalizerTest, severalMoleculesAreCheckedBeforeAnyIsDelocalised)
 {
     // The first molecule could be delocalised; the second has two radical atoms.

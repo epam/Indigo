@@ -489,7 +489,7 @@ float MoleculeRenderInternal::_doubleBondShiftValue(const BondEnd& be, bool righ
 void MoleculeRenderInternal::_prepareDoubleBondCoords(Vec2f* coord, BondDescr& bd, const BondEnd& be1, const BondEnd& be2, bool allowCentered)
 {
     Vec2f ns, ds;
-    ns.scaled(bd.norm, 2 * _settings.bondSpace + (bd.stereodir == BOND_STEREO_BOLD ? 1 : 0) * _settings.bondLineWidth);
+    ns.scaled(bd.norm, _doubleBondLineSpacing() + (bd.stereodir == BOND_STEREO_BOLD ? 1 : 0) * _settings.bondLineWidth);
 
     if (!(bd.stereodir == BOND_STEREO_BOLD) && ((allowCentered && bd.centered) || bd.cistrans))
     {
@@ -530,28 +530,37 @@ void MoleculeRenderInternal::_prepareDoubleBondCoords(Vec2f* coord, BondDescr& b
         }
 
         Vec2f p0, p1;
-        p0.sum(be1.p, ns);
-        p1.sum(be2.p, ns);
-
-        float cs;
-        if (!_ad(be1.aid).showLabel)
-        {
-            cs = bd.lineOnTheRight ? be1.rcos : be1.lcos;
-            if (fabs(cs) < _settings.cosineTreshold)
-                p0.addScaled(be1.dir, _settings.bondSpace * _ctghalf(cs) * 2);
-        }
-
-        if (!_ad(be2.aid).showLabel)
-        {
-            cs = bd.lineOnTheRight ? be2.lcos : be2.rcos;
-            if (fabs(cs) < _settings.cosineTreshold)
-                p1.addScaled(be2.dir, _settings.bondSpace * _ctghalf(cs) * 2);
-        }
+        _innerLineOfDoubleBond(be1, be2, ns, bd.lineOnTheRight, p0, p1);
 
         coord[0].copy(be1.p);
         coord[1].copy(be2.p);
         coord[2].copy(p0);
         coord[3].copy(p1);
+    }
+}
+
+float MoleculeRenderInternal::_doubleBondLineSpacing() const
+{
+    return 2 * _settings.bondSpace;
+}
+
+void MoleculeRenderInternal::_innerLineOfDoubleBond(const BondEnd& from, const BondEnd& to, const Vec2f& shift, bool on_the_right, Vec2f& begin, Vec2f& end)
+{
+    begin.sum(from.p, shift);
+    end.sum(to.p, shift);
+
+    if (!_ad(from.aid).showLabel)
+    {
+        const float cs = on_the_right ? from.rcos : from.lcos;
+        if (fabs(cs) < _settings.cosineTreshold)
+            begin.addScaled(from.dir, _doubleBondLineSpacing() * _ctghalf(cs));
+    }
+
+    if (!_ad(to.aid).showLabel)
+    {
+        const float cs = on_the_right ? to.lcos : to.rcos;
+        if (fabs(cs) < _settings.cosineTreshold)
+            end.addScaled(to.dir, _doubleBondLineSpacing() * _ctghalf(cs));
     }
 }
 
@@ -669,9 +678,9 @@ void MoleculeRenderInternal::_bondSingleOrDouble(BondDescr& bd, const BondEnd& b
 void MoleculeRenderInternal::_bondAromatic(BondDescr& bd, const BondEnd& be1, const BondEnd& be2)
 {
 
-    if (bd.aromRing)
+    if (bd.aromRing || bd.inDelocalisedChain)
     {
-        // bond is in a ring, draw only a single line
+        // the circle of the ring or the arc of the chain is the second line
         _cw.drawLine(be1.p, be2.p);
         bd.extP = bd.extN = _settings.bondLineWidth / 2;
     }

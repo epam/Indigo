@@ -96,6 +96,11 @@ namespace indigo
         bool _ringHasSelfIntersectionsSimple(const Ring& ring);
         bool _ringHasSelfIntersections(const Ring& ring);
         void _findRings();
+        // The delocalised pi systems drawn with an arc: chains that bend one way at every atom with a bond angle
+        // narrower than the widest one an arc follows.
+        void _findDelocalisedChains();
+        // The ring on the concave side of every bond of the chain, when its circle runs close to them all, or -1.
+        int _ringWithCircleAlong(const DelocalisedChain& chain);
         void _prepareLabels();
         void _rotateHalfCenteredBonds();
         bool _isSingleHighlighted(int aid);
@@ -119,6 +124,14 @@ namespace indigo
         void _renderEmptyRFragment();
         void _renderLabels();
         void _renderRings();
+        // The part of the circle of `ring` over its bond end k.
+        void _drawRingBondArc(const Ring& ring, int k);
+        // The bond ends of its ring, as indices in Ring::bondEnds, over which a chain that is a part of a ring is drawn.
+        std::vector<int> _bondEndsOfRingPart(const DelocalisedChain& chain);
+        void _renderDelocalisedArcs();
+        // The second line of a double bond drawn along the whole chain on its concave side, ending where a double
+        // bond's would, its corners rounded from the middle of one bond to the middle of the next.
+        void _delocalisedArc(const DelocalisedChain& chain, Vec2f& start, std::vector<CubicPiece>& pieces);
         void _renderSGroups();
         void _setHighlightOpt();
         void _resetHighlightOpt();
@@ -201,6 +214,12 @@ namespace indigo
         void _drawReactingCenter(BondDescr& bd, int rc);
         float _doubleBondShiftValue(const BondEnd& be, bool right, bool centered);
         void _prepareDoubleBondCoords(Vec2f* coord, BondDescr& bd, const BondEnd& be1, const BondEnd& be2, bool allowCentered);
+        // How far the second line of a double bond runs from the first.
+        float _doubleBondLineSpacing() const;
+        // The second line of a double bond shifted by `shift` from the bond `from` -> `to`, pulled in at an end without
+        // a label where the neighbour bond on that side meets the bond at a sharp angle; `on_the_right` as
+        // BondDescr::lineOnTheRight, the side of the right neighbour of `from` and of the left one of `to`.
+        void _innerLineOfDoubleBond(const BondEnd& from, const BondEnd& to, const Vec2f& shift, bool on_the_right, Vec2f& begin, Vec2f& end);
         void _drawStereoCareBox(BondDescr& bd, const BondEnd& be1, const BondEnd& be2);
         double _getAdjustmentFactor(const int aid, const int anei, const double acos, const double asin, const double tgb, const double csb, const double snb,
                                     const double len, const double w, double& csg, double& sng);
