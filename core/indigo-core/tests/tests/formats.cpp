@@ -222,7 +222,7 @@ TEST_F(IndigoCoreFormatsTest, smiles_data_sgroups)
     saver.saveMolecule(t_mol);
     ASSERT_EQ(out.size(), 48);
     std::string str{out.ptr(), static_cast<std::size_t>(out.size())};
-    ASSERT_STREQ(str.c_str(), "c1c(N)cccc1 |SgD:3,2,1,0:name:data:like:unit:t:|");
+    ASSERT_STREQ(str.c_str(), "c1c(N)cccc1 |SgD:4,5,6,0:name:data:like:unit:t:|");
 }
 
 TEST_F(IndigoCoreFormatsTest, smiles_data_sgroups_coords)
@@ -253,7 +253,7 @@ TEST_F(IndigoCoreFormatsTest, smiles_data_sgroups_coords)
     saver.saveMolecule(t_mol);
     ASSERT_EQ(out.size(), 27);
     std::string str{out.ptr(), static_cast<std::size_t>(out.size())};
-    ASSERT_STREQ(str.c_str(), "c1ccccc1 |SgD:1,2,0:::::s:|");
+    ASSERT_STREQ(str.c_str(), "c1ccccc1 |SgD:5,4,0:::::s:|");
 }
 
 TEST_F(IndigoCoreFormatsTest, smiles_data_sgroups_short)
@@ -282,7 +282,7 @@ TEST_F(IndigoCoreFormatsTest, smiles_data_sgroups_short)
     saver.saveMolecule(t_mol);
     ASSERT_EQ(out.size(), 31);
     std::string str{out.ptr(), static_cast<std::size_t>(out.size())};
-    ASSERT_STREQ(str.c_str(), "c1ccccc1 |SgD:1,2,0:name:::: :|");
+    ASSERT_STREQ(str.c_str(), "c1ccccc1 |SgD:5,4,0:name:::: :|");
 }
 
 TEST_F(IndigoCoreFormatsTest, smiles_pol_sgroups_conn_and_flip)
@@ -331,7 +331,7 @@ TEST_F(IndigoCoreFormatsTest, smiles_pol_sgroups_bracket)
     saver.saveMolecule(t_mol);
     ASSERT_EQ(out.size(), 31);
     std::string str{out.ptr(), static_cast<std::size_t>(out.size())};
-    ASSERT_STREQ(str.c_str(), "C1CCCCC1 |Sg:n:0,5,4,3,2,1::eu|");
+    ASSERT_STREQ(str.c_str(), "C1CCCCC1 |Sg:n:0,1,2,3,4,5::eu|");
 }
 
 TEST_F(IndigoCoreFormatsTest, smiles_pol_sgroups_gen)
@@ -346,9 +346,9 @@ TEST_F(IndigoCoreFormatsTest, smiles_pol_sgroups_gen)
     ArrayOutput std_out(out);
     SmilesSaver saver(std_out);
     saver.saveMolecule(t_mol);
-    ASSERT_EQ(out.size(), 20);
+    ASSERT_EQ(out.size(), 21);
     std::string str{out.ptr(), static_cast<std::size_t>(out.size())};
-    ASSERT_STREQ(str.c_str(), "CCCC |Sg:gen:0,1,2:|");
+    ASSERT_STREQ(str.c_str(), "CCCC |Sg:gen:0,1,2::|");
 }
 
 TEST_F(IndigoCoreFormatsTest, mol_saver_issue_1200)

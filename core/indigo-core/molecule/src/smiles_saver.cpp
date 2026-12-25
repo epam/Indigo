@@ -23,6 +23,8 @@
 #include "graph/cycle_basis.h"
 #include "graph/dfs_walk.h"
 #include "molecule/canonical_smiles_saver.h"
+#include "molecule/cxsmiles_sgroup_keyword.h"
+#include "molecule/cxsmiles_sgroup_parents.h"
 #include "molecule/elements.h"
 #include "molecule/molecule.h"
 #include "molecule/molecule_rgroups.h"
@@ -723,12 +725,15 @@ void SmilesSaver::_saveMolecule()
         writeHighlightedAtoms();
         writeHighlightedBonds();
         _writeRGroups();
-        _writeSGroups();
+        CxsmilesSGroupParents sgroup_parents(_bmol->sgroups);
+        _writeSGroups(sgroup_parents);
         _writeRingBonds();
         _writeUnsaturated();
         _writeSubstitutionCounts();
         if (_bmol->hasAtropoStereoBonds())
             _writeWedges();
+        // The last field: RDKit refuses a string with another one after it
+        _writeSGroupParents(sgroup_parents);
 
         if (_comma)
             _output.writeChar('|');
@@ -1850,15 +1855,12 @@ void SmilesSaver::_writeSGroupAtoms(const SGroup& sgroup)
     {
         if (i)
             _output.printf(",");
-        _output.printf("%d", sgroup.atoms[i]);
+        _output.printf("%d", _written_atoms_inv[sgroup.atoms[i]]);
     }
 }
 
 static void writeSgEscapedField(Output& output, const char* field)
 {
-    if (field == nullptr)
-        return;
-
     for (const char* c = field; *c != 0; ++c)
     {
         if (strchr(",;:|{}$", *c) != nullptr)
@@ -1868,18 +1870,39 @@ static void writeSgEscapedField(Output& output, const char* field)
     }
 }
 
-void SmilesSaver::_writeSGroups()
+void SmilesSaver::_writeSGroupPattern(const SGroup& sgroup)
+{
+    const bool is_generic_without_pattern = sgroup.sgroup_type == SGroup::SG_TYPE_GEN && sgroup.connectivity == 0;
+    if (!SGroup::typeHasConnectivity(sgroup.sgroup_type) || is_generic_without_pattern)
+        return;
+    switch (sgroup.connectivity)
+    {
+    case SGroup::HEAD_TO_TAIL:
+        _output.writeString("ht");
+        break;
+    case SGroup::HEAD_TO_HEAD:
+        _output.writeString("hh");
+        break;
+    default:
+        _output.writeString("eu");
+        break;
+    }
+}
+
+void SmilesSaver::_writeSGroups(CxsmilesSGroupParents& parents)
 {
     for (int i = _bmol->sgroups.begin(); i != _bmol->sgroups.end(); i = _bmol->sgroups.next(i))
     {
         SGroup& sg = _bmol->sgroups.getSGroup(i);
-        if (!sg.atoms.size() || (sg.sgroup_type != SGroup::SG_TYPE_DAT && sg.sgroup_type != SGroup::SG_TYPE_GEN && sg.sgroup_type != SGroup::SG_TYPE_SRU))
+        const bool is_data = sg.sgroup_type == SGroup::SG_TYPE_DAT;
+        const std::optional<const char*> keyword = CxsmilesSGroupKeyword::keyword(sg);
+        if (sg.atoms.size() == 0 || (!is_data && !keyword.has_value()))
             continue;
+        parents.add(i);
         _startExtension();
-        _output.writeString(sg.sgroup_type == SGroup::SG_TYPE_DAT ? "SgD:" : "Sg:");
-        switch (sg.sgroup_type)
+        if (is_data)
         {
-        case SGroup::SG_TYPE_DAT:
+            _output.writeString("SgD:");
             _writeSGroupAtoms(sg);
             _output.writeChar(':');
             {
@@ -1900,38 +1923,27 @@ void SmilesSaver::_writeSGroups()
                 _output.writeChar(':');
                 // No coords output for now
             }
-            break;
-        case SGroup::SG_TYPE_GEN:
-            _output.writeString("gen:");
-            _writeSGroupAtoms(sg);
-            _output.writeString(":");
-            break;
-        case SGroup::SG_TYPE_SRU: {
-            RepeatingUnit& ru = static_cast<RepeatingUnit&>(sg);
-            _output.writeString("n:");
-            _writeSGroupAtoms(sg);
-            _output.writeChar(':');
-            writeSgEscapedField(_output, ru.label.ptr());
-            _output.writeChar(':');
-            const int connectivity = ru.connectivity;
-            switch (connectivity)
-            {
-            case SGroup::HEAD_TO_TAIL:
-                _output.writeString("ht");
-                break;
-            case SGroup::HEAD_TO_HEAD:
-                _output.writeString("hh");
-                break;
-            default:
-                _output.writeString("eu");
-                break;
-            }
         }
-        break;
-        default:
-            break;
+        else
+        {
+            _output.printf("Sg:%s:", keyword.value());
+            _writeSGroupAtoms(sg);
+            _output.writeChar(':');
+            writeSgEscapedField(_output, DataSGroup::textOf(sg.label));
+            _output.writeChar(':');
+            _writeSGroupPattern(sg);
         }
     }
+}
+
+void SmilesSaver::_writeSGroupParents(const CxsmilesSGroupParents& parents)
+{
+    const std::string field = parents.text();
+    if (field.empty())
+        return;
+    _startExtension();
+    _output.writeString("SgH:");
+    _output.writeString(field.c_str());
 }
 
 void SmilesSaver::_writeRGroups()

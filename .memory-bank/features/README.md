@@ -30,6 +30,8 @@ feature file must stay true across a refactor.
   a removal of atoms or bonds and KET do with a data S-group without atoms
 - [molfile-bracketed-sgroups.md](./molfile-bracketed-sgroups.md) — the repeat pattern, bracket style and label of
   every bracketed S-group type in molfiles: what V2000 and V3000 keep, what is written when the file gives none
+- [cxsmiles-sgroups.md](./cxsmiles-sgroups.md) — S-groups in Extended SMILES: the keyword of each type, how atoms and
+  parents are numbered, which strings fail to load, what a round trip keeps
 - [sgroup-brackets.md](./sgroup-brackets.md) — brackets of polymer S-groups: when they are computed, where
   they stand, what is kept from a file
 - [sgroup-rendering.md](./sgroup-rendering.md) — brackets, hooks, labels and repeat patterns of S-groups in a

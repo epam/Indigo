@@ -23,6 +23,8 @@
 
 #include "base_cpp/scanner.h"
 #include "graph/cycle_basis.h"
+#include "molecule/cxsmiles_sgroup_keyword.h"
+#include "molecule/cxsmiles_sgroup_parents.h"
 #include "molecule/elements.h"
 #include "molecule/molecule.h"
 #include "molecule/molecule_stereocenters.h"
@@ -77,6 +79,8 @@ void SmilesLoader::_readOtherStuff()
     QS_DEF(Array<int>, to_remove);
 
     std::unordered_set<int> _overtly_defined_abs;
+    CxsmilesSGroupParents sgroup_parents(_bmol->sgroups);
+    std::vector<int> sgroups_with_missing_atoms;
 
     to_remove.clear();
 
@@ -683,6 +687,14 @@ void SmilesLoader::_readOtherStuff()
         {
             // SGroup block found
             _scanner.skip(1);
+            if (_scanner.lookNext() == 'H')
+            {
+                _scanner.skip(1);
+                if (_scanner.readChar() != ':')
+                    throw Error("colon expected after 'SgH'");
+                sgroup_parents.read(_scanner);
+                continue;
+            }
             int sg_type = -1;
             // Data S-group - 'SgD:atomic_indexes:field_name:data_value:query_op:unit:tag:(coords)'
             // Optional coordinates in parenthesis if necessary, separated by colon characters.
@@ -709,40 +721,25 @@ void SmilesLoader::_readOtherStuff()
             // bracket - bracket orientation, bracket type followed by the coordinates (4 pair, separated with commas). Bracket orientation
             //     can be s or d (single or double), bracket type can be b,c,r,s for braces, chevrons, round and square, respectively.
             //     The brackets are written between parentheses and separated with semicolons.
+            std::optional<int> sg_subtype;
             if (sg_type == -1)
             {
-                int sg = _scanner.lookNext();
-                constexpr size_t sg_type_max_len = 3;
-                char pchar_sg_type[sg_type_max_len];
-                std::string sg_type_str;
-                if (sg == 'n')
-                {
-                    sg_type = SGroup::SG_TYPE_SRU;
-                    _scanner.skip(1);
-                    if (_scanner.readChar() != ':')
-                        throw Error("colon expected after 'Sg:n'");
-                }
-                else if (sg == 'g')
-                {
-                    _scanner.readCharsFix(sizeof(pchar_sg_type), pchar_sg_type);
-                    sg_type_str = std::string(pchar_sg_type, sizeof(pchar_sg_type));
-                    if (sg_type_str == "gen")
-                    {
-                        if (_scanner.readChar() != ':')
-                            throw Error("colon expected after 'Sg:%s'", sg_type_str.c_str());
-                        sg_type = SGroup::SG_TYPE_GEN;
-                    }
-                    else
-                        throw Error("unexpected 'Sg' %s", sg_type_str.c_str());
-                }
-                else
-                {
-                    throw Error("Unsupported Sg type");
-                }
+                std::string keyword;
+                _scanner.readWord(keyword, ":,|");
+                const std::optional<int> type = CxsmilesSGroupKeyword::sgroupType(keyword.c_str());
+                if (!type.has_value())
+                    throw Error("Unsupported Sg type '%s'", keyword.c_str());
+                if (_scanner.readChar() != ':')
+                    throw Error("colon expected after 'Sg:%s'", keyword.c_str());
+                sg_type = type.value();
+                sg_subtype = CxsmilesSGroupKeyword::sgroupSubtype(keyword.c_str());
             }
 
             int idx = _bmol->sgroups.addSGroup(sg_type);
             auto& sgroup = _bmol->sgroups.getSGroup(idx);
+            sgroup_parents.add(idx);
+            if (sg_subtype.has_value())
+                sgroup.sgroup_subtype = sg_subtype.value();
 
             // add brackets
             Vec2f* p = sgroup.brackets.push();
@@ -752,13 +749,20 @@ void SmilesLoader::_readOtherStuff()
             p[0].set(0, 0);
             p[1].set(0, 0);
 
+            bool has_missing_atoms = false;
             while (isdigit(_scanner.lookNext()))
             {
                 auto atom_idx = _scanner.readUnsigned();
-                sgroup.atoms.push(atom_idx);
+                if (_bmol->hasVertex(atom_idx))
+                    sgroup.atoms.push(atom_idx);
+                else
+                    has_missing_atoms = true;
                 if (_scanner.lookNext() == ',')
                     _scanner.skip(1);
             }
+
+            if (has_missing_atoms)
+                sgroups_with_missing_atoms.push_back(idx);
 
             if (_scanner.lookNext() != ':')
                 continue;
@@ -865,18 +869,16 @@ void SmilesLoader::_readOtherStuff()
                     }
                 }
 
-                // Set fields for SRU S-Group
-                if (sg_type == SGroup::SG_TYPE_SRU)
+                if (subscript.size())
+                    sgroup.label.readString(subscript.ptr(), true);
+                if (SGroup::typeHasConnectivity(sg_type))
                 {
-                    RepeatingUnit& ru = static_cast<RepeatingUnit&>(sgroup);
-                    if (subscript.size())
-                        ru.label.readString(subscript.ptr(), true);
                     if (connectivity == "ht")
-                        ru.connectivity = RepeatingUnit::HEAD_TO_TAIL;
+                        sgroup.connectivity = SGroup::HEAD_TO_TAIL;
                     else if (connectivity == "hh")
-                        ru.connectivity = RepeatingUnit::HEAD_TO_HEAD;
+                        sgroup.connectivity = SGroup::HEAD_TO_HEAD;
                     else if (connectivity == "eu")
-                        ru.connectivity = RepeatingUnit::EITHER;
+                        sgroup.connectivity = SGroup::EITHER;
                 }
 
                 if (_scanner.lookNext() != ':')
@@ -943,11 +945,12 @@ void SmilesLoader::_readOtherStuff()
 
             while (1)
             {
-                if ((_scanner.lookNext() == '_') || (_scanner.lookNext() == 'L'))
-                    label.clear();
-                else if (_scanner.lookNext() == '|')
+                while (_scanner.lookNext() == ',' || isspace(_scanner.lookNext()))
+                    _scanner.skip(1);
+                if (_scanner.lookNext() != '_' && !_scanner.startsWith("LOG"))
                     break;
 
+                label.clear();
                 while (1)
                 {
                     if (_scanner.isEOF())
@@ -980,19 +983,14 @@ void SmilesLoader::_readOtherStuff()
                                 _scanner.readWord(rgdesc, "}");
                                 _scanner.skip(1);
                             }
-                            else if (_scanner.lookNext() == ',')
+                            else if (_scanner.lookNext() == ',' || isspace(_scanner.lookNext()))
                             {
                                 _scanner.skip(1);
                                 continue;
-                            }
-                            else if ((_scanner.lookNext() == '_') || (_scanner.lookNext() == 'L') || (_scanner.lookNext() == '|'))
-                            {
-                                break;
                             }
                             else
                             {
-                                _scanner.skip(1);
-                                continue;
+                                break;
                             }
 
                             if (rgdesc.size() > 0)
@@ -1096,7 +1094,7 @@ void SmilesLoader::_readOtherStuff()
                                         if (_scanner.lookNext() == '.')
                                         {
                                             _scanner.skip(1);
-                                            break;
+                                            continue;
                                         }
                                     }
 
@@ -1176,6 +1174,8 @@ void SmilesLoader::_readOtherStuff()
         }
     }
 
+    sgroup_parents.checkCycles();
+    _bmol->sgroups.removeMovingChildrenToAncestors(sgroups_with_missing_atoms);
     if (to_remove.size() > 0)
         _bmol->removeAtoms(to_remove);
 }

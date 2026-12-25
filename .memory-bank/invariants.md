@@ -181,6 +181,15 @@ several S-groups with a value each, take their line, as `M  SBT` does, with
 same way. `STY`, `SST`, `SPL`, `SLB`, `SAL`, `SBL`, `SDI`, `SBV`, `SDS`, `SPA` and `SAP` still parse
 positionally — a new handler, or a change to one of these, should read the line first.
 
+**A24 — An atom number in the block of Extended SMILES is a place in the string, not a vertex index.**
+Atoms are written in the order of the walk, so the two numbers agree only by luck: a field written with vertex indices
+looks right for a chain drawn from its end, and puts a group or a query feature on other atoms where the walk takes
+another order. Nothing fails on saving or loading. A writer goes over `_written_atoms` or maps through
+`_written_atoms_inv` (`core/indigo-core/molecule/src/smiles_saver.cpp#_writeSGroupAtoms`); S-groups were written with
+vertex indices until Indigo 1.52. Known gap: the query fields `rb`, `u` and `s`
+(`core/indigo-core/molecule/src/smiles_saver.cpp#_writeRingBonds`) still are. A test needs a structure whose atoms are
+written in another order than they are stored, such as aniline with the nitrogen last.
+
 ## S-group brackets
 
 **A12 — A pair of S-group brackets Indigo places has one order and direction: the opening one first, running bottom to

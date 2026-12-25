@@ -1,0 +1,74 @@
+*** Atoms are numbered in the order of the saved string ***
+data-on-nitrogen.smi:SUCCEED
+units-on-chain-numbered-from-third-atom.smi:SUCCEED
+*** Every polymer type is saved: keyword, label, repeat pattern ***
+monomer-on-ethylene-v3000.smi:SUCCEED
+polymer-types-all-fields-v3000.smi:SUCCEED
+polymer-types-repeat-patterns-v3000.smi:SUCCEED
+bracket-usages.smi:SUCCEED
+subtype-on-polymer-types.smi:SUCCEED
+subtype-on-unit-not-on-copolymer-v3000.smi:SUCCEED
+*** Every keyword is loaded ***
+polymer-keywords.smi:SUCCEED
+polymer-keywords-cxsmiles.mol:SUCCEED
+monomer-without-fields.smi:SUCCEED
+monomer-without-fields-cxsmiles.mol:SUCCEED
+graft-head-to-tail.smi:SUCCEED
+graft-head-to-tail-cxsmiles.mol:SUCCEED
+monomer-with-brackets.smi:SUCCEED
+monomer-with-brackets-cxsmiles.mol:SUCCEED
+component-with-repeat-pattern.smi:SUCCEED
+component-with-repeat-pattern-cxsmiles.mol:SUCCEED
+unit-with-unknown-repeat-pattern.smi:SUCCEED
+unit-with-unknown-repeat-pattern-cxsmiles.mol:SUCCEED
+*** Nested groups are saved with their parents ***
+nested-groups.smi:SUCCEED
+formulation-words-v3000.smi:SUCCEED
+data-and-generic-in-unit.smi:SUCCEED
+units-nested-in-multiple-group-v2000.smi:SUCCEED
+generic-in-multiple-in-generic-v3000.smi:SUCCEED
+parent-loop-v3000.smi:SUCCEED
+parent-loop-through-generic-v3000.smi:SUCCEED
+generic-under-cycle-of-parents-v3000.smi:SUCCEED
+data-without-name-in-unit-v3000.smi:SUCCEED
+query-with-nested-groups.smi:SUCCEED
+*** Parents are loaded ***
+generic-in-monomer.smi:SUCCEED
+generic-in-monomer-cxsmiles.mol:SUCCEED
+data-in-monomer.smi:SUCCEED
+data-in-monomer-cxsmiles.mol:SUCCEED
+data-and-generic-on-three-levels.smi:SUCCEED
+data-and-generic-on-three-levels-cxsmiles.mol:SUCCEED
+parents-before-another-field.smi:SUCCEED
+parents-before-another-field-cxsmiles.mol:SUCCEED
+unit-with-two-parents.smi:SUCCEED
+unit-with-two-parents-cxsmiles.mol:SUCCEED
+*** Groups after the fragments of R-groups are loaded ***
+groups-after-rgroups.smi:SUCCEED
+groups-after-rgroups-cxsmiles.mol:SUCCEED
+groups-after-rgroups-without-logic.smi:SUCCEED
+groups-after-rgroups-without-logic-cxsmiles.mol:SUCCEED
+groups-after-ligand-order.smi:SUCCEED
+groups-after-ligand-order-cxsmiles.mol:SUCCEED
+rgroups-separated-by-blanks.smi:SUCCEED
+rgroups-separated-by-blanks-cxsmiles.mol:SUCCEED
+rgroup-logic-without-occurrence.smi:SUCCEED
+rgroup-logic-without-occurrence-cxsmiles.mol:SUCCEED
+rgroup-logic-between-rgroups.smi:SUCCEED
+rgroup-logic-between-rgroups-cxsmiles.mol:SUCCEED
+*** A group with an atom the molecule does not have is skipped ***
+group-with-missing-atom.smi:SUCCEED
+group-with-missing-atom-cxsmiles.mol:SUCCEED
+nested-group-with-missing-atom.smi:SUCCEED
+nested-group-with-missing-atom-cxsmiles.mol:SUCCEED
+*** Rejected strings ***
+rejected-type-unknown.smi: molecule auto loader: SMILES loader: Unsupported Sg type 'abc'
+rejected-type-uppercase.smi: molecule auto loader: SMILES loader: Unsupported Sg type 'MON'
+rejected-type-without-colon.smi: molecule auto loader: SMILES loader: colon expected after 'Sg:mon'
+rejected-parent-unknown.smi: molecule auto loader: SMILES loader: 'SgH' refers to S-group 2, which is not listed before it
+rejected-child-unknown.smi: molecule auto loader: SMILES loader: 'SgH' refers to S-group 5, which is not listed before it
+rejected-parents-before-groups.smi: molecule auto loader: SMILES loader: 'SgH' refers to S-group 1, which is not listed before it
+rejected-parent-cycle.smi: molecule auto loader: SMILES loader: 'SgH' makes an S-group its own ancestor
+rejected-parent-of-itself.smi: molecule auto loader: SMILES loader: 'SgH' makes an S-group its own ancestor
+rejected-parents-without-colon.smi: molecule auto loader: SMILES loader: colon expected after 'SgH'
+rejected-parent-without-children.smi: molecule auto loader: SMILES loader: colon expected after the parent in 'SgH'
