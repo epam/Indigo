@@ -30,7 +30,8 @@ mol = load("nested-brackets-from-file.mol")
 compare_molfile("nested-brackets-from-file", mol)
 
 # Indices 3 to 6, atoms 4 to 7 in the file: the second repeating unit and
-# its `*` ends, a crooked chain
+# its `*` ends, a crooked chain. The first unit gets a new pair on load: the
+# label of its atom reaches the right bracket of the file
 mol = load("brackets-from-file.mol")
 compare_molfile("brackets-from-file", mol)
 mol.getSubmolecule([3, 4, 5, 6]).layout()
@@ -71,6 +72,16 @@ compare_molfile("copolymer-from-ket", mol)
 # An explicit valence past the label table adds nothing to the label box
 mol = load("sru-valence-out-of-range.mol")
 compare_molfile("sru-valence-out-of-range", mol)
+
+print("*** Brackets by the bond length of the file, then of layout() ***")
+mol = load("nested-units-long-bonds.mol")
+compare_molfile("nested-units-long-bonds", mol)
+mol.layout()
+compare_molfile("nested-units-long-bonds-layout", mol)
+
+# Without the atoms that a multiple group repeats, every bond counts
+mol = load("unit-in-multiple-group-without-originals.mol")
+compare_molfile("unit-in-multiple-group-without-originals", mol)
 
 print("*** Zero-length brackets are not written ***")
 indigo.setOption("molfile-saving-mode", "3000")

@@ -38,6 +38,18 @@ std::string SGroupBracketLabel::text(const SGroup& sgroup)
         return "mix";
     case SGroup::SG_TYPE_FOR:
         return "f";
+    case SGroup::SG_TYPE_MON:
+        return "mon";
+    case SGroup::SG_TYPE_MER:
+        return "mer";
+    case SGroup::SG_TYPE_CRO:
+        return "xl";
+    case SGroup::SG_TYPE_MOD:
+        return "mod";
+    case SGroup::SG_TYPE_GRA:
+        return "grf";
+    case SGroup::SG_TYPE_ANY:
+        return "anyp";
     default:
         return "";
     }

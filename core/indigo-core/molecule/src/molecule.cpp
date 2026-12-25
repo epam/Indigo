@@ -1264,6 +1264,31 @@ int Molecule::getAtomRadical(int idx)
     return 0;
 }
 
+Molecule::ValenceKeeper::ValenceKeeper(Molecule& molecule, int atom_idx)
+    : _molecule(molecule), _atom_idx(atom_idx), _implicit_h(_stored(molecule._implicit_h, atom_idx)), _valence(_stored(molecule._valence, atom_idx)),
+      _radical(_stored(molecule._radicals, atom_idx)), _explicit_valence(molecule._atoms[atom_idx].explicit_valence)
+{
+}
+
+Molecule::ValenceKeeper::~ValenceKeeper()
+{
+    _restore(_molecule._implicit_h, _atom_idx, _implicit_h);
+    _restore(_molecule._valence, _atom_idx, _valence);
+    _restore(_molecule._radicals, _atom_idx, _radical);
+    _molecule._atoms[_atom_idx].explicit_valence = _explicit_valence;
+}
+
+int Molecule::ValenceKeeper::_stored(const Array<int>& values, int atom_idx)
+{
+    return atom_idx < values.size() ? values[atom_idx] : -1;
+}
+
+void Molecule::ValenceKeeper::_restore(Array<int>& values, int atom_idx, int value)
+{
+    if (atom_idx < values.size())
+        values[atom_idx] = value;
+}
+
 int Molecule::getStoredRadical(int idx) const
 {
     if (_radicals.size() > idx && _radicals[idx] >= 0)

@@ -19,6 +19,7 @@
 #include "layout/sgroup_nesting.h"
 
 #include <algorithm>
+#include <iterator>
 
 #include "molecule/base_molecule.h"
 
@@ -27,6 +28,7 @@ using namespace indigo;
 SGroupNesting::SGroupNesting(BaseMolecule& molecule) : _molecule(molecule)
 {
     MoleculeSGroups& sgroups = molecule.sgroups;
+    std::vector<int> smallest_first;
     _sortedAtoms.resize(sgroups.end());
     _parents.assign(sgroups.end(), -1);
     _children.resize(sgroups.end());
@@ -44,28 +46,31 @@ SGroupNesting::SGroupNesting(BaseMolecule& molecule) : _molecule(molecule)
         atoms.assign(sgroup.atoms.begin(), sgroup.atoms.end());
         std::sort(atoms.begin(), atoms.end());
         atoms.erase(std::unique(atoms.begin(), atoms.end()), atoms.end());
-        if (!bracketed)
-            continue;
-        _bracketed.push_back(i);
-        for (int atom : atoms)
-            _bracketedByAtom[atom].push_back(i);
+        if (bracketed)
+            smallest_first.push_back(i);
     }
+    std::stable_sort(smallest_first.begin(), smallest_first.end(), [this](int a, int b) { return _sortedAtoms[a].size() < _sortedAtoms[b].size(); });
+    for (int sgroup_idx : smallest_first)
+        for (int atom : _sortedAtoms[sgroup_idx])
+            _bracketedByAtom[atom].push_back(sgroup_idx);
+
     const std::vector<int> stored_parents = sgroups.resolveParents();
     for (int sgroup_idx : _nested)
         _parents[sgroup_idx] = _findParent(sgroup_idx, stored_parents[sgroup_idx]);
-    // Parents read from a file can form a loop: it is cut where it is found
+    _cutLoops();
     for (int sgroup_idx : _nested)
-        if (_depth(sgroup_idx) >= static_cast<int>(_nested.size()))
-            _parents[sgroup_idx] = -1;
-
-    std::vector<int> depths(sgroups.end(), 0);
-    for (int sgroup_idx : _nested)
-    {
-        depths[sgroup_idx] = _depth(sgroup_idx);
         if (_parents[sgroup_idx] >= 0)
             _children[_parents[sgroup_idx]].push_back(sgroup_idx);
+
+    std::vector<int> level_by_level;
+    std::copy_if(_nested.begin(), _nested.end(), std::back_inserter(level_by_level), [this](int sgroup_idx) { return _parents[sgroup_idx] < 0; });
+    for (size_t i = 0; i < level_by_level.size(); ++i)
+    {
+        const std::vector<int>& children = _children[level_by_level[i]];
+        level_by_level.insert(level_by_level.end(), children.begin(), children.end());
     }
-    std::stable_sort(_bracketed.begin(), _bracketed.end(), [&depths](int a, int b) { return depths[a] > depths[b]; });
+    std::copy_if(level_by_level.rbegin(), level_by_level.rend(), std::back_inserter(_bracketed),
+                 [&sgroups](int sgroup_idx) { return isBracketed(sgroups.getSGroup(sgroup_idx).sgroup_type); });
 }
 
 bool SGroupNesting::isBracketed(int sgroup_type)
@@ -110,21 +115,19 @@ int SGroupNesting::_findParent(int sgroup_idx, int stored_parent) const
     if (stored_parent >= 0 && stored_parent != sgroup_idx && isBracketed(sgroups.getSGroup(stored_parent).sgroup_type) && _contains(stored_parent, atoms))
         return stored_parent;
 
-    const auto holding = _bracketedByAtom.find(atoms.front());
-    if (holding == _bracketedByAtom.end())
-        return -1;
-    int smallest = -1;
-    for (int other_idx : holding->second)
+    const std::vector<int>* fewest = nullptr;
+    for (int atom : atoms)
     {
-        const size_t other_size = _sortedAtoms[other_idx].size();
-        if (other_idx == sgroup_idx || other_size <= atoms.size())
-            continue;
-        if (smallest >= 0 && other_size >= _sortedAtoms[smallest].size())
-            continue;
-        if (_contains(other_idx, atoms))
-            smallest = other_idx;
+        const auto holding = _bracketedByAtom.find(atom);
+        if (holding == _bracketedByAtom.end())
+            return -1;
+        if (fewest == nullptr || holding->second.size() < fewest->size())
+            fewest = &holding->second;
     }
-    return smallest;
+    const auto larger =
+        std::upper_bound(fewest->begin(), fewest->end(), atoms.size(), [this](size_t size, int other_idx) { return size < _sortedAtoms[other_idx].size(); });
+    const auto parent = std::find_if(larger, fewest->end(), [this, &atoms](int other_idx) { return _contains(other_idx, atoms); });
+    return parent == fewest->end() ? -1 : *parent;
 }
 
 bool SGroupNesting::_contains(int sgroup_idx, const std::vector<int>& sorted_atoms) const
@@ -135,11 +138,15 @@ bool SGroupNesting::_contains(int sgroup_idx, const std::vector<int>& sorted_ato
     return std::includes(first, last, sorted_atoms.begin(), sorted_atoms.end());
 }
 
-int SGroupNesting::_depth(int sgroup_idx) const
+void SGroupNesting::_cutLoops()
 {
-    const int limit = static_cast<int>(_nested.size());
-    int depth = 0;
-    for (int parent = _parents[sgroup_idx]; parent >= 0 && depth < limit; parent = _parents[parent])
-        depth++;
-    return depth;
+    std::vector<int> walked_from(_parents.size(), -1);
+    for (int sgroup_idx : _nested)
+    {
+        int ancestor = sgroup_idx;
+        for (; ancestor >= 0 && walked_from[ancestor] < 0; ancestor = _parents[ancestor])
+            walked_from[ancestor] = sgroup_idx;
+        if (ancestor >= 0 && walked_from[ancestor] == sgroup_idx)
+            _parents[ancestor] = -1;
+    }
 }

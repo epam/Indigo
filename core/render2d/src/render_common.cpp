@@ -122,6 +122,7 @@ void RenderItemBracket::clear()
     q1.set(0, 0);
     n.set(0, 0);
     width = 0;
+    style = SGroup::BRACKET_STYLE_SQUARE;
 }
 
 void RenderItemRSiteAttachmentIndex::clear()

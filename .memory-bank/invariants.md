@@ -183,18 +183,19 @@ positionally — a new handler, or a change to one of these, should read the lin
 
 ## S-group brackets
 
-**A12 — The two brackets of a bracketed S-group are written in one order and direction: the opening one first,
-running bottom to top, the closing one second, running top to bottom.**
+**A12 — A pair of S-group brackets Indigo places has one order and direction: the opening one first, running bottom to
+top, the closing one second, running top to bottom.**
 Since Indigo 1.51 nothing in Indigo reads that order: the renderer and the CDXML export take the closing bracket by
 position, the rightmost one, and the renderer turns the hooks of every bracket towards the atoms of the group
 (`core/indigo-core/molecule/src/sgroup_brackets.cpp#SGroupBrackets::closing`), so a pair written the other way round
 draws the same and gets its label on the same bracket in CDXML. The order is the convention of the pairs Indigo
 places, for the readers of its files; the one place that places a pair is
-`core/indigo-core/layout/src/sgroup_layout.cpp#setBrackets`. Brackets read from a file stay as they are there, from
-MOL as from the single bracket graphics of CDX and CDXML
-(`core/indigo-core/molecule/src/cdxml_bracketed_group_reader.cpp#_addBrackets`), and every saver writes them in the
-stored order: a file that had its closing bracket first keeps it first. The CDXML writer also turns each bracket on
-its own so that the inside of the group lies on its right, as ChemDraw writes them
+`core/indigo-core/layout/src/sgroup_layout.cpp#setBrackets`. Brackets read from a file keep the order they have there:
+the loaders of MOL, CDX, CDXML and CML replace only those that do not fit their group, since Indigo 1.52
+(`core/indigo-core/layout/sgroup_layout.h#replaceUnfitBrackets`), and the order is not part of that test. Those set
+through the API stay in the order they are set, and every saver writes brackets in the stored order, so a file that had
+its closing bracket first keeps it first. The CDXML writer also turns each bracket on its own so that the inside of the
+group lies on its right, as ChemDraw writes them
 (`core/indigo-core/molecule/src/cdxml_bracketed_group_writer.cpp#_faceInside`).
 
 **A13 — Whatever moves the atoms of a molecule moves its S-group brackets and data values with them.**
@@ -227,7 +228,7 @@ its brackets as wide as they were; and `indigoSetXYZ` moves an atom without eith
 
 **A14 — A zero-length bracket is a placeholder, not a bracket.**
 The KET loader writes a `(0,0)-(0,0)` pair for every group, because the format carries no bracket coordinates,
-and the CXSMILES loader leaves such pairs too, as the CDXML loader does for a group without bracket graphics.
+and the CXSMILES loader leaves such pairs too, as the CDXML loader does for a multiple group and a superatom.
 `SGroup::hasBrackets()` is the test for a group
 (`core/indigo-core/molecule/molecule_sgroups.h#hasBrackets`): one zero-length bracket means the group has none,
 and the layout replaces them. The MOL savers skip each zero-length bracket and keep the real ones next to it

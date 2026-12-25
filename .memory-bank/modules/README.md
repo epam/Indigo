@@ -22,7 +22,7 @@ document that restates the header file saves nothing and should not be written.
 - [bingo-elastic-python.md](./bingo-elastic-python.md) — standalone Python library: API surface,
   fingerprint pre-filter + postprocess pattern, its own test suite
 - [layout-sgroup-brackets.md](./layout-sgroup-brackets.md) — brackets of polymer S-groups: who places them
-  and when, the fixed margins, nesting, the constant-unit and font traps
+  and when, which brackets of a file stay, the unit of the margins, nesting, the font traps
 - [render-sgroups.md](./render-sgroups.md) — `render2d/render_sgroups.*`: one drawer class per S-group type,
   the canvas they draw on, the bracket rules and the label text it shares with the CDXML export, how to add a type
 - [cdxml-sgroups.md](./cdxml-sgroups.md) — bracketed groups of CDX and CDXML: the usage table, the reader and the

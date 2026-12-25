@@ -23,6 +23,7 @@
 #include <tinyxml2.h>
 
 #include "base_cpp/scanner.h"
+#include "layout/sgroup_layout.h"
 #include "molecule/elements.h"
 #include "molecule/molecule.h"
 #include "molecule/molecule_scaffold_detection.h"
@@ -1234,15 +1235,18 @@ void CmlLoader::_loadMoleculeElement(XMLHandle& handle)
             continue;
         _loadSGroupElement(elem, atoms_id, 0);
     }
+    SGroupLayout(*_bmol).replaceUnfitBrackets();
 }
 
 void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::string, int>& atoms_id, int sg_parent)
 {
-    auto getAtomIdx = [&](const char* id) {
+    auto addAtom = [&atoms_id](Array<int>& atoms, const char* id) {
         auto it = atoms_id.find(id);
         if (it == atoms_id.end())
             throw Error("atom id %s cannot be found", id);
-        return it->second;
+        // An attachment point is not among the atoms of the molecule
+        if (it->second >= 0)
+            atoms.push(it->second);
     };
 
     MoleculeSGroups* sgroups = &_bmol->sgroups;
@@ -1303,7 +1307,7 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 while (!strscan.isEOF())
                 {
                     strscan.readWord(id, 0);
-                    dsg->atoms.push(getAtomIdx(id.ptr()));
+                    addAtom(dsg->atoms, id.ptr());
                     strscan.skipSpace();
                 }
             }
@@ -1468,7 +1472,7 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 while (!strscan.isEOF())
                 {
                     strscan.readWord(id, 0);
-                    gen->atoms.push(getAtomIdx(id.ptr()));
+                    addAtom(gen->atoms, id.ptr());
                     strscan.skipSpace();
                 }
             }
@@ -1546,7 +1550,7 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 while (!strscan.isEOF())
                 {
                     strscan.readWord(id, 0);
-                    sru->atoms.push(getAtomIdx(id.ptr()));
+                    addAtom(sru->atoms, id.ptr());
                     strscan.skipSpace();
                 }
             }
@@ -1641,7 +1645,7 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 while (!strscan.isEOF())
                 {
                     strscan.readWord(id, 0);
-                    mul->atoms.push(getAtomIdx(id.ptr()));
+                    addAtom(mul->atoms, id.ptr());
                     strscan.skipSpace();
                 }
             }
@@ -1655,7 +1659,7 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 while (!strscan.isEOF())
                 {
                     strscan.readWord(id, 0);
-                    mul->parent_atoms.push(getAtomIdx(id.ptr()));
+                    addAtom(mul->parent_atoms, id.ptr());
                     strscan.skipSpace();
                 }
             }
@@ -1740,7 +1744,7 @@ void CmlLoader::_loadSGroupElement(XMLElement* elem, std::unordered_map<std::str
                 while (!strscan.isEOF())
                 {
                     strscan.readWord(id, 0);
-                    sup->atoms.push(getAtomIdx(id.ptr()));
+                    addAtom(sup->atoms, id.ptr());
                     strscan.skipSpace();
                 }
             }
