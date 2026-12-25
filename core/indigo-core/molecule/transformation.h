@@ -85,9 +85,10 @@ namespace indigo
             {
                 const double fx = diag[k][0], fy = diag[k][1];
 
+                // The reflection is applied last, so it scales the rows.
                 const double r00 = (a11 * fx) / s;
-                const double r01 = (a12 * fy) / s;
-                const double r10 = (a21 * fx) / s;
+                const double r01 = (a12 * fx) / s;
+                const double r10 = (a21 * fy) / s;
                 const double r11 = (a22 * fy) / s;
 
                 const double c0 = r00 * r00 + r10 * r10;
@@ -124,6 +125,12 @@ namespace indigo
             return true;
         }
 
+        // Turns the drawing counterclockwise. The reflection comes after the rotation, so a reflected drawing turns against its own angle.
+        void turn(float angle)
+        {
+            rotate += flip == FlipType::none ? angle : -angle;
+        }
+
         const bool hasTransformation() const
         {
             return std::fabs(rotate) > EPS_ZERO || std::fabs(shift.x) > EPS_ZERO || std::fabs(shift.y) > EPS_ZERO || flip != FlipType::none;
@@ -133,6 +140,42 @@ namespace indigo
         float scale;
         Vec2f shift;
         FlipType flip;
+    };
+
+    // Moves the points of a template drawing: rotation around its center, reflection about it, shift, and the translation of the center
+    // to `position`. This is the order in which KET gives `rotate` and `flip`. An identity transformation leaves the drawing in its own
+    // coordinates and only translates it.
+    class DrawingPlacement
+    {
+    public:
+        DrawingPlacement(const Transformation& transform, const Vec2f& center, const Vec2f& position) : _flip(transform.flip), _offset(position)
+        {
+            _rotation.identity();
+            if (transform.hasTransformation())
+            {
+                if (transform.rotate != 0)
+                    _rotation.rotationZ(transform.rotate);
+                _rotation.translateLocalInv(center);
+                _offset += transform.shift;
+            }
+        }
+
+        Vec3f place(Vec3f point) const
+        {
+            point.transformPoint(_rotation);
+            if (_flip == Transformation::FlipType::horizontal)
+                point.x = -point.x;
+            else if (_flip == Transformation::FlipType::vertical)
+                point.y = -point.y;
+            point.x += _offset.x;
+            point.y += _offset.y;
+            return point;
+        }
+
+    private:
+        Transformation::FlipType _flip;
+        Transform3f _rotation;
+        Vec2f _offset;
     };
 
 } // namespace indigo

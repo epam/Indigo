@@ -3465,10 +3465,7 @@ CEXPORT int indigoExpandMonomers(int item)
 
         if (IndigoBaseMolecule::is(obj))
         {
-            auto& bmol = obj.getBaseMolecule();
-            KetDocument doc(bmol);
-            indigoExpand(doc);
-            bmol.clone_KeepIndices(doc.getBaseMolecule());
+            indigoExpand(obj.getBaseMolecule());
         }
         else if (IndigoKetDocument::is(obj))
         {
@@ -3480,7 +3477,7 @@ CEXPORT int indigoExpandMonomers(int item)
         }
         return 1;
     }
-    INDIGO_END(0);
+    INDIGO_END(-1);
 }
 
 // [Sapio] FR-48004 Expose expandedMonomersToAtoms to Python API.

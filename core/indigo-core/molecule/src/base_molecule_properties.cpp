@@ -53,8 +53,65 @@ void BaseMolecule::offsetCoordinates(const Vec3f& offset)
     sgroups.transformPositions([&offset](Vec2f& point) { point.add(Vec2f(offset.x, offset.y)); });
 }
 
+bool BaseMolecule::_getExpandedMonomerBoundingBox(int atom_idx, float font_size, LABEL_MODE label_mode, Vec2f& bottom_left, Vec2f& top_right)
+{
+    std::optional<std::reference_wrapper<TGroup>> found;
+    if (const int template_index = getTemplateAtomTemplateIndex(atom_idx); template_index >= 0)
+        found = tgroups.getTGroup(template_index);
+    else
+    {
+        std::unordered_map<std::pair<std::string, std::string>, std::reference_wrapper<TGroup>, pair_hash> templates;
+        getTemplatesMap(templates);
+        found = findTemplateInMap(getTemplateAtom(atom_idx), getTemplateAtomClass(atom_idx), templates);
+    }
+    if (!found)
+        return false;
+    auto& group = found->get();
+    if (group.unresolved || group.ambiguous || !group.fragment)
+        return false;
+
+    auto displayed = group.fragment->applyTransformation(getTemplateAtomTransform(atom_idx), getAtomXyz(atom_idx));
+    std::set<std::string> used_points;
+    for (int i = 0; i < getTemplateAtomAttachmentPointsCount(atom_idx); ++i)
+    {
+        Array<char> point_id;
+        getTemplateAtomAttachmentPointId(atom_idx, i, point_id);
+        used_points.emplace(point_id.ptr());
+    }
+    std::set<int> leaving_atoms;
+    auto& groups = displayed->sgroups;
+    for (int i = groups.begin(); i != groups.end(); i = groups.next(i))
+        if (auto& sgroup = groups.getSGroup(i); sgroup.sgroup_type == SGroup::SG_TYPE_SUP)
+        {
+            const auto& points = static_cast<Superatom&>(sgroup).attachment_points;
+            for (int j = points.begin(); j != points.end(); j = points.next(j))
+                if (points[j].apid.size() > 0 && used_points.count(points[j].apid.ptr()))
+                    leaving_atoms.insert(points[j].lvidx);
+        }
+    bool is_empty = true;
+    for (int v : displayed->vertices())
+    {
+        if (leaving_atoms.count(v))
+            continue;
+        Vec2f atom_bottom_left, atom_top_right;
+        displayed->getAtomBoundingBox(v, font_size, label_mode, atom_bottom_left, atom_top_right);
+        if (is_empty)
+        {
+            bottom_left = atom_bottom_left;
+            top_right = atom_top_right;
+            is_empty = false;
+        }
+        bottom_left.min(atom_bottom_left);
+        top_right.max(atom_top_right);
+    }
+    return !is_empty;
+}
+
 void BaseMolecule::getAtomBoundingBox(int atom_idx, float font_size, LABEL_MODE label_mode, Vec2f& bottom_left, Vec2f& top_right)
 {
+    if (isTemplateAtom(atom_idx) && getTemplateAtomDisplayOption(atom_idx) == DisplayOption::Expanded &&
+        _getExpandedMonomerBoundingBox(atom_idx, font_size, label_mode, bottom_left, top_right))
+        return;
     Vec2f vec = _xyz[atom_idx].projectZ();
     bottom_left = top_right = vec;
     if (font_size <= EPSILON)
@@ -806,81 +863,34 @@ std::unique_ptr<BaseMolecule> BaseMolecule::applyTransformation(const Transforma
 {
     BaseMolecule* result = neu();
     result->clone_KeepIndices(*this);
-    Transform3f matr;
-    matr.identity();
-    if (transform.hasTransformation())
-    {
-        Rect2f bbox;
-        result->getBoundingBox(bbox);
-        if (transform.flip != Transformation::FlipType::none)
-        {
-            // dx = px - cx, px = cx - dx = cx - px + cx = 2*cx - px
-            Vec2f center = bbox.center() * 2.0;
-            if (transform.flip == Transformation::FlipType::horizontal)
-            {
-                for (auto atom_idx : result->vertices())
-                {
-                    Vec3f& p = result->getAtomXyz(atom_idx);
-                    p.x = center.x - p.x;
-                    result->setAtomXyz(atom_idx, p);
-                }
-            }
-            else if (transform.flip == Transformation::FlipType::vertical)
-            {
-                for (auto atom_idx : result->vertices())
-                {
-                    Vec3f& p = result->getAtomXyz(atom_idx);
-                    p.y = center.y - p.y;
-                    result->setAtomXyz(atom_idx, p);
-                }
-            }
-            // Fix bonds - change up to down and vice versa
-            for (int i = 0; i < result->edgeCount(); i++)
-            {
-                switch (result->getBondDirection(i))
-                {
-                case BOND_DOWN:
-                    result->setBondDirection(i, BOND_UP);
-                    break;
-                case BOND_UP:
-                    result->setBondDirection(i, BOND_DOWN);
-                    break;
-                case BOND_DOWN_OR_UNSPECIFIED:
-                    result->setBondDirection(i, BOND_UP_OR_UNSPECIFIED);
-                    break;
-                case BOND_UP_OR_UNSPECIFIED:
-                    result->setBondDirection(i, BOND_DOWN_OR_UNSPECIFIED);
-                    break;
-                default:
-                    break;
-                }
-            }
-        }
-        if (false) // straight transformation
-        {
-            matr.translateInv(bbox.center()); // translate to move bounding center to (0,0)
-            if (transform.rotate != 0)
-            {
-                Transform3f rot;
-                rot.rotateZ(transform.rotate); // rotate around Z axis
-                matr.transform(rot);           // rotate after translation
-            }
-        }
-        else // 2DO: check if this is correct. Also add comment to translateLocal
-        {
-            if (transform.rotate != 0)
-                matr.rotationZ(transform.rotate);
-            matr.translateLocalInv(bbox.center());
-        }
-
-        if (transform.shift.x != 0 || transform.shift.y != 0)
-            matr.translate(transform.shift); // apply shift
-    }
-    matr.translate(position); // translate to move bounding center to position point
+    Rect2f bbox;
+    result->getBoundingBox(bbox);
+    const DrawingPlacement placement(transform, bbox.center(), position);
     for (auto atom_idx : result->vertices())
+        result->setAtomXyz(atom_idx, placement.place(result->getAtomXyz(atom_idx)));
+    if (transform.flip != Transformation::FlipType::none)
     {
-        Vec3f& p = result->getAtomXyz(atom_idx);
-        p.transformPoint(matr);
+        // Fix bonds - change up to down and vice versa
+        for (int i = 0; i < result->edgeCount(); i++)
+        {
+            switch (result->getBondDirection(i))
+            {
+            case BOND_DOWN:
+                result->setBondDirection(i, BOND_UP);
+                break;
+            case BOND_UP:
+                result->setBondDirection(i, BOND_DOWN);
+                break;
+            case BOND_DOWN_OR_UNSPECIFIED:
+                result->setBondDirection(i, BOND_UP_OR_UNSPECIFIED);
+                break;
+            case BOND_UP_OR_UNSPECIFIED:
+                result->setBondDirection(i, BOND_DOWN_OR_UNSPECIFIED);
+                break;
+            default:
+                break;
+            }
+        }
     }
 
     return std::unique_ptr<BaseMolecule>{result};

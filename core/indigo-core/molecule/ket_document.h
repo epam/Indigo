@@ -150,6 +150,8 @@ namespace indigo
         };
 
         BaseMolecule& getBaseMolecule();
+        // Redraws the molecule given out by getBaseMolecule() as the document is drawn now; references to it stay valid.
+        void updateMolecule();
 
         // getBaseMolecule() converts lazily, long after the Indigo session is
         // reachable, so the options have to travel with the document.
@@ -250,6 +252,8 @@ namespace indigo
                                    bool for_idt);
 
     private:
+        std::unique_ptr<Molecule> _toMolecule();
+
         molecules_map _molecules;
         std::vector<std::string> _molecule_refs;
         monomers_map _monomers;

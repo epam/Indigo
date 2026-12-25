@@ -50,7 +50,29 @@
 namespace indigo
 {
     using Mat23 = std::array<std::array<float, 3>, 2>;
-    const float EPSILON = 0.000001f;
+    inline constexpr float EPSILON = 0.000001f;
+
+    constexpr bool is_zero(float value, float epsilon = EPSILON) noexcept
+    {
+        const float abs_val = (value < 0.0f) ? -value : value;
+        return abs_val < epsilon;
+    }
+
+    constexpr bool is_zero(double value, double epsilon = static_cast<double>(EPSILON)) noexcept
+    {
+        const double abs_val = (value < 0.0) ? -value : value;
+        return abs_val < epsilon;
+    }
+
+    constexpr bool is_equal(float a, float b, float epsilon = EPSILON) noexcept
+    {
+        return is_zero(a - b, epsilon);
+    }
+
+    constexpr bool is_equal(double a, double b, double epsilon = static_cast<double>(EPSILON)) noexcept
+    {
+        return is_zero(a - b, epsilon);
+    }
 
     // frac of type 1/n for acos_stable
     const double frac1[25] = {0.,      1.,      1. / 2,  1. / 3,  1. / 4,  1. / 5,  1. / 6,  1. / 7,  1. / 8,  1. / 9,  1. / 10, 1. / 11, 1. / 12,
