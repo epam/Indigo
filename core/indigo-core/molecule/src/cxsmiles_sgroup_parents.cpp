@@ -61,7 +61,7 @@ void CxsmilesSGroupParents::checkCycles() const
 
 std::string CxsmilesSGroupParents::text() const
 {
-    constexpr int NO_NUMBER = -1;
+    static constexpr int NO_NUMBER = -1;
     const int count = static_cast<int>(_sgroup_by_number.size());
     std::vector<int> number_by_sgroup(_sgroups.end(), NO_NUMBER);
     for (int number = 0; number < count; ++number)
