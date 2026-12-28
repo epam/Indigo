@@ -75,6 +75,16 @@ zero included, and CDX and CDXML read that zero back. Outside the groups the cou
 not written when it is zero: a pyridine nitrogen has none, and a reader takes it from the Kekule
 structure of the ring.
 
+**When** an atom loses an aromatic neighbour, by a removal or in a part of a ring, **then** the count that
+was set for it is unknown (`core/indigo-core/molecule/molecule.h#getImplicitHIfSet`). KET, CDX and CDXML leave it
+out, though a saver to KET ignores bad valences and gets a stand-in zero for it; SMILES, MOL and CML refuse such
+a structure.
+
+**When** the hydrogen count of an atom that is not aromatic was set and gives the atom its valence, **then** KET
+writes it as `implicitHCount` where a reader would work out another one: a bare nitrogen reads back as a nitrogen
+and not as ammonia (`core/indigo-core/molecule/src/molecule_json_saver.cpp#hCountGivingValence`). An explicit
+valence that the count does not give is written instead of it.
+
 ## Guarantees
 
 - The selected model is a property of the session's options, applied at the point the count is
