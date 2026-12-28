@@ -19,6 +19,7 @@
 #include "molecule/cxsmiles_sgroup_parents.h"
 
 #include <cctype>
+#include <charconv>
 
 #include "base_cpp/scanner.h"
 #include "molecule/molecule_sgroups.h"
@@ -37,7 +38,7 @@ void CxsmilesSGroupParents::add(int sgroup_idx)
 
 void CxsmilesSGroupParents::read(Scanner& scanner)
 {
-    while (std::isdigit(scanner.lookNext()))
+    do
     {
         const int parent = _readSGroup(scanner);
         if (scanner.lookNext() != ':')
@@ -49,7 +50,7 @@ void CxsmilesSGroupParents::read(Scanner& scanner)
         } while (scanner.lookNext() == '.');
         if (scanner.lookNext() == ',')
             scanner.skip(1);
-    }
+    } while (std::isdigit(scanner.lookNext()));
 }
 
 void CxsmilesSGroupParents::checkCycles() const
@@ -89,9 +90,16 @@ std::string CxsmilesSGroupParents::text() const
 
 int CxsmilesSGroupParents::_readSGroup(Scanner& scanner) const
 {
-    const int number = scanner.readUnsigned();
-    if (number >= static_cast<int>(_sgroup_by_number.size()))
-        throw SmilesLoader::Error("'SgH' refers to S-group %d, which is not listed before it", number);
+    std::string digits;
+    while (std::isdigit(scanner.lookNext()))
+        digits += scanner.readChar();
+    if (digits.empty())
+        throw SmilesLoader::Error("S-group number expected in 'SgH'");
+
+    int number = 0;
+    const std::errc error = std::from_chars(digits.data(), digits.data() + digits.size(), number).ec;
+    if (error != std::errc() || number >= static_cast<int>(_sgroup_by_number.size()))
+        throw SmilesLoader::Error("'SgH' refers to S-group %s, which is not listed before it", digits.c_str());
     return _sgroup_by_number[number];
 }
 

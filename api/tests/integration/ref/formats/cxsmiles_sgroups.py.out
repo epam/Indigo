@@ -61,14 +61,21 @@ group-with-missing-atom.smi:SUCCEED
 group-with-missing-atom-cxsmiles.mol:SUCCEED
 nested-group-with-missing-atom.smi:SUCCEED
 nested-group-with-missing-atom-cxsmiles.mol:SUCCEED
+*** A group with an atom the molecule does not have is not saved ***
+groups-with-missing-atoms-v2000.smi:SUCCEED
 *** Rejected strings ***
 rejected-type-unknown.smi: molecule auto loader: SMILES loader: Unsupported Sg type 'abc'
 rejected-type-uppercase.smi: molecule auto loader: SMILES loader: Unsupported Sg type 'MON'
 rejected-type-without-colon.smi: molecule auto loader: SMILES loader: colon expected after 'Sg:mon'
+rejected-type-with-percent-sign.smi: molecule auto loader: SMILES loader: Unsupported Sg type '100% n'
+rejected-type-in-latin-1.smi: molecule auto loader: SMILES loader: Unsupported Sg type
 rejected-parent-unknown.smi: molecule auto loader: SMILES loader: 'SgH' refers to S-group 2, which is not listed before it
 rejected-child-unknown.smi: molecule auto loader: SMILES loader: 'SgH' refers to S-group 5, which is not listed before it
 rejected-parents-before-groups.smi: molecule auto loader: SMILES loader: 'SgH' refers to S-group 1, which is not listed before it
 rejected-parent-cycle.smi: molecule auto loader: SMILES loader: 'SgH' makes an S-group its own ancestor
 rejected-parent-of-itself.smi: molecule auto loader: SMILES loader: 'SgH' makes an S-group its own ancestor
 rejected-parents-without-colon.smi: molecule auto loader: SMILES loader: colon expected after 'SgH'
+rejected-parents-without-number.smi: molecule auto loader: SMILES loader: S-group number expected in 'SgH'
 rejected-parent-without-children.smi: molecule auto loader: SMILES loader: colon expected after the parent in 'SgH'
+rejected-child-without-number.smi: molecule auto loader: SMILES loader: S-group number expected in 'SgH'
+rejected-parent-above-int.smi: molecule auto loader: SMILES loader: 'SgH' refers to S-group 4294967296, which is not listed before it

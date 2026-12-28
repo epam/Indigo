@@ -48,6 +48,8 @@ Export:
   group 1. It is the last field of the block, because RDKit refuses a string with another field after it.
 - WHEN the parent is not written, as a multiple group is not, THEN the group is put in its nearest ancestor that is.
 - WHEN parents form a loop THEN the groups of the loop and those under it are written without parents.
+- WHEN a group names an atom the molecule does not have, as a data group of a molfile may, THEN the whole group is not
+  written, as such a group is skipped on loading; its children go to its nearest ancestor.
 - WHEN the source does not name a parent THEN none is written, although the atoms of one group may lie inside another: a
   molfile names it in `M  SPL` or `PARENT` only, while KET derives it from the atoms, so the same drawing may come with
   `SgH` from KET and without it from a molfile.
@@ -67,24 +69,27 @@ Import:
   atoms were removed, by folding hydrogens for example. KET refuses such a group ([ket-sgroups.md](./ket-sgroups.md)).
 - WHEN fields follow the fragments of R-groups (`RG:`) THEN they are read, although before Indigo 1.52 they were skipped
   without a warning, and after the logic of the R-groups (`LOG=`) they made the string fail. The groups of a fragment
-  stand in a block of its own, inside the braces, and are numbered there from 0.
+  stand in a block of its own, inside the braces, and are numbered there from 0. So a string that loaded before may fail
+  now, as it does without R-groups: `*CC |$_R1;;$,RG:_R1={C},s:1:2|` still loads as a query, but as a molecule it gives
+  `'s' is allowed only within queries`; `u` and `rb` do the same.
 - WHEN the string cannot be right THEN it does not load:
 
   | String | Error of the SMILES loader |
   | --- | --- |
-  | a keyword outside the table | `Unsupported Sg type 'abc'` |
+  | a keyword outside the table | `Unsupported Sg type 'abc'`; without the keyword if it is not all ASCII |
   | no colon after the keyword | `colon expected after 'Sg:mon'` |
   | `SgH` names a group that is not listed before it | `'SgH' refers to S-group 2, which is not listed before it` |
   | parents that form a loop | `'SgH' makes an S-group its own ancestor` |
   | no colon after `SgH` | `colon expected after 'SgH'` |
   | no colon after a parent in `SgH` | `colon expected after the parent in 'SgH'` |
+  | no number of the first parent or of a child in `SgH` | `S-group number expected in 'SgH'` |
 
 ## Guarantees
 
-- MOL → Extended SMILES → MOL keeps, for every S-group with atoms whose type is in the table: type, copolymer
-  subtype, label, repeat pattern, atoms and the parent, or the nearest ancestor that is written. For a data group it
-  keeps the name, the value, the query operator, the unit, the tag, the atoms and the parent. The same holds for KET
-  but for the label, which KET itself has for a repeating unit only.
+- MOL → Extended SMILES → MOL keeps, for every S-group with atoms, all of them in the molecule, whose type is in the
+  table: type, copolymer subtype, label, repeat pattern, atoms and the parent, or the nearest ancestor that is written.
+  For a data group it keeps the name, the value, the query operator, the unit, the tag, the atoms and the parent. The
+  same holds for KET but for the label, which KET itself has for a repeating unit only.
 
 ## Limitations
 

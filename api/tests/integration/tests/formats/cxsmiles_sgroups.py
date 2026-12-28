@@ -170,18 +170,32 @@ compare_loaded(
     ]
 )
 
+print("*** A group with an atom the molecule does not have is not saved ***")
+compare_smiles(
+    [
+        # a data group on atoms 2 and 99 in a generic one, with a data group in
+        # it, which goes to the generic one; a data group on atom 0
+        "groups-with-missing-atoms-v2000.mol",
+    ]
+)
+
 print("*** Rejected strings ***")
 print_load_errors(
     [
         "rejected-type-unknown.smi",
         "rejected-type-uppercase.smi",
         "rejected-type-without-colon.smi",
+        "rejected-type-with-percent-sign.smi",
+        "rejected-type-in-latin-1.smi",
         "rejected-parent-unknown.smi",
         "rejected-child-unknown.smi",
         "rejected-parents-before-groups.smi",
         "rejected-parent-cycle.smi",
         "rejected-parent-of-itself.smi",
         "rejected-parents-without-colon.smi",
+        "rejected-parents-without-number.smi",
         "rejected-parent-without-children.smi",
+        "rejected-child-without-number.smi",
+        "rejected-parent-above-int.smi",
     ]
 )

@@ -127,6 +127,7 @@ namespace indigo
         void _writeStereogroups();
         void _writeRGroups();
         void _writeSGroups(CxsmilesSGroupParents& parents);
+        bool _hasMissingAtoms(const SGroup& sgroup) const;
         void _writeSGroupAtoms(const SGroup& sgroup);
         void _writeSGroupPattern(const SGroup& sgroup);
         void _writeSGroupParents(const CxsmilesSGroupParents& parents);

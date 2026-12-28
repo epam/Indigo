@@ -16,6 +16,7 @@
  * limitations under the License.
  ***************************************************************************/
 
+#include <algorithm>
 #include <cctype>
 #include <memory>
 #include <regex>
@@ -603,6 +604,11 @@ void SmilesLoader::_readOtherStuff()
             while (isdigit(_scanner.lookNext()))
             {
                 int idx = _scanner.readUnsigned();
+                if (_scanner.lookNext() == ',')
+                    _scanner.skip(1);
+                if (a && !_bmol->hasVertex(idx))
+                    continue;
+
                 if (a)
                 {
                     _bmol->highlightAtom(idx);
@@ -617,9 +623,6 @@ void SmilesLoader::_readOtherStuff()
                     if (_qmol)
                         _qmol->resetBond(idx, QueryMolecule::Bond::und(_qmol->releaseBond(idx), new QueryMolecule::Bond(QueryMolecule::HIGHLIGHTING, true)));
                 }
-
-                if (_scanner.lookNext() == ',')
-                    _scanner.skip(1);
             }
         }
         else if (c == 'r')
@@ -633,17 +636,27 @@ void SmilesLoader::_readOtherStuff()
                     throw Error("colon expected after 'rb' identifier");
                 while (isdigit(_scanner.lookNext()))
                 {
-                    // remove 'x' or 'r' configured ATOM_RING_BONDS
                     int atom_idx = _scanner.readUnsigned();
+                    if (_scanner.readChar() != ':')
+                        throw Error("colon expected after 'rb:n'");
+                    const bool as_drawn = _scanner.lookNext() == '*';
+                    int rbcount = 0;
+                    if (as_drawn)
+                        _scanner.skip(1);
+                    else
+                        rbcount = _scanner.readUnsigned();
+                    if (_scanner.lookNext() == ',')
+                        _scanner.skip(1);
+                    if (!_qmol->hasVertex(atom_idx))
+                        continue;
+
+                    // remove 'x' or 'r' configured ATOM_RING_BONDS
                     QueryMolecule::Atom& atom = _qmol->getAtom(atom_idx);
                     if (atom.hasConstraint(QueryMolecule::ATOM_RING_BONDS))
                         atom.removeConstraints(QueryMolecule::ATOM_RING_BONDS);
 
-                    if (_scanner.readChar() != ':')
-                        throw Error("colon expected after 'rb:n'");
-                    if (_scanner.lookNext() == '*')
+                    if (as_drawn)
                     {
-                        _scanner.skip(1);
                         int rbonds = 0;
                         const Vertex& vertex = _qmol->getVertex(atom_idx);
                         for (int k = vertex.neiBegin(); k != vertex.neiEnd(); k = vertex.neiNext(k))
@@ -655,7 +668,6 @@ void SmilesLoader::_readOtherStuff()
                     }
                     else
                     {
-                        int rbcount = _scanner.readUnsigned();
                         if (rbcount)
                         {
                             _qmol->resetAtom(atom_idx, QueryMolecule::Atom::und(
@@ -666,8 +678,6 @@ void SmilesLoader::_readOtherStuff()
                             _qmol->resetAtom(
                                 atom_idx, QueryMolecule::Atom::und(_qmol->releaseAtom(atom_idx), new QueryMolecule::Atom(QueryMolecule::ATOM_RING_BONDS, 0)));
                     }
-                    if (_scanner.lookNext() == ',')
-                        _scanner.skip(1);
                 }
             }
             else
@@ -728,7 +738,13 @@ void SmilesLoader::_readOtherStuff()
                 _scanner.readWord(keyword, ":,|");
                 const std::optional<int> type = CxsmilesSGroupKeyword::sgroupType(keyword.c_str());
                 if (!type.has_value())
+                {
+                    // the wrappers decode a message as UTF-8, and the limit of its length may cut a character
+                    const bool is_ascii = std::all_of(keyword.begin(), keyword.end(), [](unsigned char symbol) { return symbol < 0x80; });
+                    if (!is_ascii)
+                        throw Error("Unsupported Sg type");
                     throw Error("Unsupported Sg type '%s'", keyword.c_str());
+                }
                 if (_scanner.readChar() != ':')
                     throw Error("colon expected after 'Sg:%s'", keyword.c_str());
                 sg_type = type.value();
@@ -1118,10 +1134,13 @@ void SmilesLoader::_readOtherStuff()
             while (isdigit(_scanner.lookNext()))
             {
                 int atom_idx = _scanner.readUnsigned();
-                _qmol->resetAtom(atom_idx,
-                                 QueryMolecule::Atom::und(_qmol->releaseAtom(atom_idx), new QueryMolecule::Atom(QueryMolecule::ATOM_UNSATURATION, 0)));
                 if (_scanner.lookNext() == ',')
                     _scanner.skip(1);
+                if (!_qmol->hasVertex(atom_idx))
+                    continue;
+
+                _qmol->resetAtom(atom_idx,
+                                 QueryMolecule::Atom::und(_qmol->releaseAtom(atom_idx), new QueryMolecule::Atom(QueryMolecule::ATOM_UNSATURATION, 0)));
             }
         }
         else if (c == 's')
@@ -1146,6 +1165,10 @@ void SmilesLoader::_readOtherStuff()
                     if (!subs)
                         subs = -1;
                 }
+                if (_scanner.lookNext() == ',')
+                    _scanner.skip(1);
+                if (!_qmol->hasVertex(atom_idx))
+                    continue;
 
                 QueryMolecule::Atom& atom = _qmol->getAtom(atom_idx);
                 // remove what was set with 'D'
@@ -1168,8 +1191,6 @@ void SmilesLoader::_readOtherStuff()
                                      QueryMolecule::Atom::und(_qmol->releaseAtom(atom_idx), new QueryMolecule::Atom(QueryMolecule::ATOM_SUBSTITUENTS, subs)));
                     break;
                 }
-                if (_scanner.lookNext() == ',')
-                    _scanner.skip(1);
             }
         }
     }

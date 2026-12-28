@@ -592,7 +592,7 @@ void MoleculeAutoLoader::_loadMolecule(BaseMolecule& mol, MonomerTemplateLibrary
 
             if (err_buf.size() > 0)
             {
-                throw Error(err_buf.ptr());
+                throw Error("%s", err_buf.ptr());
             }
         }
     }

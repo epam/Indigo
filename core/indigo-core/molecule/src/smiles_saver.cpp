@@ -1700,10 +1700,10 @@ void SmilesSaver::_writeUnsaturated()
     bool is_first = true;
     if (_qmol)
     {
-        for (auto i : _bmol->vertices())
+        for (int i = 0; i < _written_atoms.size(); ++i)
         {
             int unsat = 0;
-            if (_qmol->getAtom(i).sureValue(QueryMolecule::ATOM_UNSATURATION, unsat))
+            if (_qmol->getAtom(_written_atoms[i]).sureValue(QueryMolecule::ATOM_UNSATURATION, unsat))
             {
                 if (is_first)
                 {
@@ -1724,10 +1724,10 @@ void SmilesSaver::_writeSubstitutionCounts()
     bool is_first = true;
     if (_qmol)
     {
-        for (auto i : _bmol->vertices())
+        for (int i = 0; i < _written_atoms.size(); ++i)
         {
             int subst = 0;
-            if (MoleculeSavers::getSubstitutionCountFlagValue(*_qmol, i, subst))
+            if (MoleculeSavers::getSubstitutionCountFlagValue(*_qmol, _written_atoms[i], subst))
             {
                 if (is_first)
                 {
@@ -1825,10 +1825,10 @@ void SmilesSaver::_writeRingBonds()
     bool is_first = true;
     if (_qmol)
     {
-        for (auto i : _qmol->vertices())
+        for (int i = 0; i < _written_atoms.size(); ++i)
         {
             int rbc = 0;
-            if (MoleculeSavers::getRingBondCountFlagValue(_qmol->asQueryMolecule(), i, rbc))
+            if (MoleculeSavers::getRingBondCountFlagValue(_qmol->asQueryMolecule(), _written_atoms[i], rbc))
             {
                 if (is_first)
                 {
@@ -1847,6 +1847,14 @@ void SmilesSaver::_writeRingBonds()
             }
         }
     }
+}
+
+bool SmilesSaver::_hasMissingAtoms(const SGroup& sgroup) const
+{
+    for (int i = 0; i < sgroup.atoms.size(); ++i)
+        if (!_bmol->hasVertex(sgroup.atoms[i]))
+            return true;
+    return false;
 }
 
 void SmilesSaver::_writeSGroupAtoms(const SGroup& sgroup)
@@ -1896,7 +1904,7 @@ void SmilesSaver::_writeSGroups(CxsmilesSGroupParents& parents)
         SGroup& sg = _bmol->sgroups.getSGroup(i);
         const bool is_data = sg.sgroup_type == SGroup::SG_TYPE_DAT;
         const std::optional<const char*> keyword = CxsmilesSGroupKeyword::keyword(sg);
-        if (sg.atoms.size() == 0 || (!is_data && !keyword.has_value()))
+        if (sg.atoms.size() == 0 || _hasMissingAtoms(sg) || (!is_data && !keyword.has_value()))
             continue;
         parents.add(i);
         _startExtension();
