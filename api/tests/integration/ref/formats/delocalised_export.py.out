@@ -49,6 +49,57 @@ amidinate.ket:SUCCEED
 amidinate.cdxml:SUCCEED
   from CDXML: groups [(-1, 0)], hydrogens [3, 0, 0, 3, 0, 3]
   from CDX: groups [(-1, 0)], hydrogens [3, 0, 0, 3, 0, 3]
+*** bis-pyrrolide-iron ***
+  loaded: groups [(-1, 0), (-1, 0)], hydrogens [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+  SMILES: [Fe+2].[n]1cccc1.[n]1cccc1
+  from SMILES: groups [], hydrogens [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+  after dearomatize: 10 aromatic bonds, SMILES [Fe+2].[n]1cccc1.[n]1cccc1
+  after dearomatize: groups [(-1, 0), (-1, 0)], hydrogens [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+  InChI: inchi-wrapper: Indigo-InChI: InChI generation failed: Cannot process aromatic bonds. Code: 2.
+  InChI after localize: InChI=1S/2C4H4N.Fe/c2*1-2-4-5-3-1;/h2*1-4H;/q2*-1;+2
+  check: {}
+bis-pyrrolide-iron.mol:SUCCEED
+  from MOL V3000: groups [(-1, 0), (-1, 0)], hydrogens [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+  from MOL V2000: groups [], hydrogens [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+bis-pyrrolide-iron.ket:SUCCEED
+  from KET: groups [(-1, 0), (-1, 0)], hydrogens [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+bis-pyrrolide-iron.cdxml:SUCCEED
+  from CDXML: groups [(-1, 0), (-1, 0)], hydrogens [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+  from CDX: groups [(-1, 0), (-1, 0)], hydrogens [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+*** cyclohexenyl ***
+  loaded: groups [(-1, 0)], hydrogens [0, 1, 1, 2, 2, 2, 1]
+  SMILES: [Pd].c1:cCCCc:1
+  from SMILES: groups [], hydrogens [0, 1, 1, 2, 2, 2, 1]
+  after dearomatize: 2 aromatic bonds, SMILES [Pd].c1:cCCCc:1
+  after dearomatize: groups [(-1, 0)], hydrogens [0, 1, 1, 2, 2, 2, 1]
+  InChI: inchi-wrapper: Indigo-InChI: InChI generation failed: Atom 'C' has 1 alternating bonds. Code: 3.
+  InChI after localize: InChI=1S/C6H9.Pd/c1-2-4-6-5-3-1;/h1-3H,4-6H2;/q-1;
+  check: {"charge":"Structure has non-zero charge"}
+cyclohexenyl.mol:SUCCEED
+  from MOL V3000: groups [(-1, 0)], hydrogens [0, 1, 1, 2, 2, 2, 1]
+  from MOL V2000: groups [], hydrogens [0, 1, 1, 2, 2, 2, 1]
+cyclohexenyl.ket:SUCCEED
+  from KET: groups [(-1, 0)], hydrogens [0, 1, 1, 2, 2, 2, 1]
+cyclohexenyl.cdxml:SUCCEED
+  from CDXML: groups [(-1, 0)], hydrogens [0, 1, 1, 2, 2, 2, 1]
+  from CDX: groups [(-1, 0)], hydrogens [0, 1, 1, 2, 2, 2, 1]
+*** cyclooctadiene-nickel ***
+  loaded: groups [(0, 0), (0, 0), (0, 0), (0, 0)], hydrogens [0, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2]
+  SMILES: [Ni].c1CCc:cCCc:1.c1CCc:cCCc:1
+  from SMILES: groups [], hydrogens [0, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1]
+  after dearomatize: 0 aromatic bonds, SMILES [Ni].C1CCC=CCCC=1.C1CCC=CCCC=1
+  after dearomatize: groups [(0, 0), (0, 0), (0, 0), (0, 0)], hydrogens [0, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2]
+  InChI: InChI=1S/2C8H12.Ni/c2*1-2-4-6-8-7-5-3-1;/h2*1-2,7-8H,3-6H2;/b2*2-1-,8-7-;
+  InChI after localize: InChI=1S/2C8H12.Ni/c2*1-2-4-6-8-7-5-3-1;/h2*1-2,7-8H,3-6H2;/b2*2-1-,8-7-;
+  check: {}
+cyclooctadiene-nickel.mol:SUCCEED
+  from MOL V3000: groups [(0, 0), (0, 0), (0, 0), (0, 0)], hydrogens [0, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2]
+  from MOL V2000: groups [], hydrogens [0, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2]
+cyclooctadiene-nickel.ket:SUCCEED
+  from KET: groups [(0, 0), (0, 0), (0, 0), (0, 0)], hydrogens [0, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2]
+cyclooctadiene-nickel.cdxml:SUCCEED
+  from CDXML: groups [(0, 0), (0, 0), (0, 0), (0, 0)], hydrogens [0, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2]
+  from CDX: groups [(0, 0), (0, 0), (0, 0), (0, 0)], hydrogens [0, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2]
 *** diazomethane ***
   loaded: groups [(0, 0)], hydrogens [0, 0, 2]
   SMILES: [N-]=[n+]:[cH2]

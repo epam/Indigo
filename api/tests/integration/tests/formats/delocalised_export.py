@@ -41,11 +41,15 @@ ref_path = joinPathPy("ref/delocalised/", __file__)
 # bond, the cyclopentadienide rings of the ferrocene do. The nitrogens of the
 # amidinate and of the pyrrolide have no hydrogen, which their degree does not
 # tell; the middle nitrogen of the diazomethane, held through its C=N bond,
-# keeps the charge its other double bond counts.
+# keeps the charge its other double bond counts. The systems of the cyclohexenyl
+# and of the cyclooctadiene are parts of a ring.
 STRUCTURES = [
     "allyl-anion",
     "allyl-radical",
     "amidinate",
+    "bis-pyrrolide-iron",
+    "cyclohexenyl",
+    "cyclooctadiene-nickel",
     "diazomethane",
     "ferrocene",
     "propargyl-anion",

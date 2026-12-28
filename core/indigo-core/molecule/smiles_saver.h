@@ -19,6 +19,8 @@
 #ifndef __smiles_saver__
 #define __smiles_saver__
 
+#include <vector>
+
 #include "base_cpp/array.h"
 #include "base_cpp/exception.h"
 #include "base_cpp/list.h"
@@ -134,6 +136,7 @@ namespace indigo
         void _writeWedges();
         void _writeBondDirs(const std::string& tag, const std::vector<std::pair<int, int>>& bonds);
 
+        void _findBondsOutsideAromaticRings();
         bool _shouldWriteAromaticBond(int bond_idx);
         void _startExtension();
 
@@ -167,6 +170,9 @@ namespace indigo
         TL_CP_DECL(Array<int>, _attachment_cycle_numbers);
         TL_CP_DECL(Array<int>, _aromatic_bonds);
         TL_CP_DECL(Array<int>, _ignored_vertices);
+
+        // Ring bonds between two aromatic atoms that no ring of aromatic atoms holds, by bond index.
+        std::vector<bool> _outside_aromatic_rings;
 
         // Some cis-trans bonds are considered "complicated", they are either:
         // 1.   Ring bonds, which can not be saved with slash notation (conflicts are

@@ -182,6 +182,9 @@ void SmilesSaver::_saveMolecule()
         }
     }
 
+    if (_mol != 0)
+        _findBondsOutsideAromaticRings();
+
     DfsWalk walk(*_bmol);
 
     walk.ignored_vertices = _ignored_vertices.ptr();
@@ -733,6 +736,39 @@ void SmilesSaver::_saveMolecule()
     }
 }
 
+void SmilesSaver::_findBondsOutsideAromaticRings()
+{
+    _outside_aromatic_rings.assign(_bmol->edgeEnd(), false);
+
+    // Such a bond lies in a ring that leaves the aromatic atoms somewhere.
+    bool ring_leaves_aromatic_atoms = false;
+    for (int i = _bmol->edgeBegin(); i != _bmol->edgeEnd() && !ring_leaves_aromatic_atoms; i = _bmol->edgeNext(i))
+    {
+        const Edge& edge = _bmol->getEdge(i);
+        ring_leaves_aromatic_atoms = _atoms[edge.beg].aromatic != _atoms[edge.end].aromatic && _bmol->getBondTopology(i) == TOPOLOGY_RING;
+    }
+    if (!ring_leaves_aromatic_atoms)
+        return;
+
+    Array<int> aromatic_atoms;
+    for (int i = _bmol->vertexBegin(); i != _bmol->vertexEnd(); i = _bmol->vertexNext(i))
+        if (_atoms[i].aromatic)
+            aromatic_atoms.push(i);
+
+    Graph aromatic_part;
+    Array<int> mapping;
+    aromatic_part.makeSubgraph(*_bmol, aromatic_atoms, &mapping);
+
+    for (int i = _bmol->edgeBegin(); i != _bmol->edgeEnd(); i = _bmol->edgeNext(i))
+    {
+        const Edge& edge = _bmol->getEdge(i);
+        if (!_atoms[edge.beg].aromatic || !_atoms[edge.end].aromatic || _bmol->getBondTopology(i) != TOPOLOGY_RING)
+            continue;
+        const int part_edge = aromatic_part.findEdgeIndex(mapping[edge.beg], mapping[edge.end]);
+        _outside_aromatic_rings[i] = aromatic_part.getEdgeTopology(part_edge) != TOPOLOGY_RING;
+    }
+}
+
 bool SmilesSaver::_shouldWriteAromaticBond(int e_idx)
 {
     const Edge& edge = _bmol->getEdge(e_idx);
@@ -746,7 +782,8 @@ bool SmilesSaver::_shouldWriteAromaticBond(int e_idx)
     if (_bmol->getBondTopology(e_idx) != TOPOLOGY_RING)
         return true;
 
-    return false;
+    // A reader takes a ring bond without a symbol as aromatic only in a ring of aromatic atoms.
+    return _outside_aromatic_rings[e_idx];
 }
 
 void SmilesSaver::_writeCycleNumber(int n) const
