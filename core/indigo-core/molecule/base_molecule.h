@@ -865,6 +865,8 @@ namespace indigo
         void _collectSuparatomAttachmentPoints(Superatom& sa, std::unordered_map<int, std::string>& ap_ids_map);
         static bool _findAffineTransform(BaseMolecule& src, BaseMolecule& dst, Mat23& M, const int* mapping);
 
+        // The box of the drawn template without the atoms that leave at used attachment points. False if there is no template to draw.
+        bool _getExpandedMonomerBoundingBox(int atom_idx, float font_size, LABEL_MODE label_mode, Vec2f& bottom_left, Vec2f& top_right);
         void _processMonomerAttachmentPoints(int monomer_id, BaseMolecule& result, BaseMolecule& monomer_mol, std::map<int, std::pair<int, int>>& attached_atom,
                                              Array<int>& atoms_to_remove);
         void _connectMonomerToNeighbors(int monomer_id, BaseMolecule& result, BaseMolecule& monomer_mol, const Array<int>& atom_map,

@@ -1064,13 +1064,15 @@ TEST_F(IndigoCoreFormatsTest, expand_monomers)
     // Just compare the coordinates of the expanded molecules
     ASSERT_EQ(expanded_mol->vertexCount(), expanded_doc_mol->vertexCount());
     constexpr float epsilon = 0.000001f;
-    for (int i = 0; i < expanded_mol->vertexCount(); i++)
+    int j = expanded_doc_mol->vertexBegin();
+    for (int i : expanded_mol->vertices())
     {
         const Vec3f& v1 = expanded_mol->getAtomXyz(i);
-        Vec3f& v2 = expanded_doc_mol->getAtomXyz(i);
-        ASSERT_TRUE(std::fabs(v1.x - v2.x) < epsilon);
-        ASSERT_TRUE(std::fabs(v1.y - v2.y) < epsilon);
-        ASSERT_TRUE(std::fabs(v1.z - v2.z) < epsilon);
+        const Vec3f& v2 = expanded_doc_mol->getAtomXyz(j);
+        ASSERT_NEAR(v1.x, v2.x, epsilon) << "Atom " << i;
+        ASSERT_NEAR(v1.y, v2.y, epsilon) << "Atom " << i;
+        ASSERT_NEAR(v1.z, v2.z, epsilon) << "Atom " << i;
+        j = expanded_doc_mol->vertexNext(j);
     }
 }
 

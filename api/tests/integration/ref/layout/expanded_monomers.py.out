@@ -1,0 +1,37 @@
+*** layout of expanded monomers ***
+expanded_monomers/layout_preset.ket:SUCCEED
+same structure: True
+same drawing again: True
+expanded_monomers/layout_duplex.ket:SUCCEED
+same structure: True
+same drawing again: True
+expanded_monomers/layout_ring.ket:SUCCEED
+same structure: True
+same drawing again: True
+expanded_monomers/layout_selected.ket:SUCCEED
+same structure: True
+same drawing again: True
+expanded_monomers/layout_some_collapsed.ket:SUCCEED
+same structure: True
+same drawing again: True
+*** clean2d of expanded monomers ***
+expanded_monomers/clean2d_preset.ket:SUCCEED
+same structure: True
+same drawing again: True
+expanded_monomers/clean2d_duplex.ket:SUCCEED
+same structure: True
+same drawing again: True
+expanded_monomers/clean2d_ring.ket:SUCCEED
+same structure: True
+same drawing again: True
+expanded_monomers/clean2d_selected.ket:SUCCEED
+same structure: True
+same drawing again: True
+expanded_monomers/clean2d_some_collapsed.ket:SUCCEED
+same structure: True
+same drawing again: True
+*** Part of a molecule ***
+expanded_monomers/layout_selected_part.ket:SUCCEED
+expanded_monomers/clean2d_selected_part.ket:SUCCEED
+*** Smart layout ***
+expanded_monomers/layout_preset.ket:SUCCEED

@@ -32,6 +32,8 @@ document that restates the header file saves nothing and should not be written.
   and its line and single-atom cases, what a whole-molecule move leaves to it
 - [atom-labels.md](./atom-labels.md) — the side of an atom's implicit hydrogens: the one class that decides
   it, the drawn label and the core's estimate of its box, what must not be merged with label alignment
+- [monomer-expansion.md](./monomer-expansion.md) — occurrence transforms, attachment-based layout,
+  rings and paired strands, and KET cache and serialization constraints
 
 ## Not yet written
 
