@@ -56,7 +56,7 @@ TEST(IndigoCoreMonomerPoseTest, TurnsAReflectedDrawingTheSameWay)
 TEST(IndigoCoreMonomerPoseTest, ReadsAReflectedPoseFromAMatrix)
 {
     // (x, y) goes to (0.6x - 0.8y, -0.8x - 0.6y): a turn by atan2(0.8, 0.6), then y changes its sign.
-    const Mat23 matrix{{{0.6, -0.8, 1.0}, {-0.8, -0.6, 2.0}}};
+    const Mat23 matrix{{{0.6f, -0.8f, 1.f}, {-0.8f, -0.6f, 2.f}}};
     Transformation pose;
     ASSERT_TRUE(pose.fromAffineMatrix(matrix));
     EXPECT_EQ(Transformation::FlipType::vertical, pose.flip);

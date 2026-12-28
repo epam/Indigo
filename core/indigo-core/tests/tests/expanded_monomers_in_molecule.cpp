@@ -185,7 +185,9 @@ TEST_F(IndigoCoreDocumentMoleculeTest, ExpansionKeepsWedgesOfAtomsThatDidNotMove
 
 TEST_F(IndigoCoreDocumentMoleculeTest, ExpansionDrawsBracketsAsTheDocumentHasThem)
 {
+    // The size of the brackets follows the bond lengths, and expansion changes those.
     const auto fresh = std::make_unique<KetDocument>(molecule);
+    indigoExpand(*fresh);
     auto& original = fresh->getBaseMolecule().sgroups;
     ASSERT_EQ(1, original.getSGroupCount());
     auto& brackets = shown->sgroups.getSGroup(0).brackets;
