@@ -15,8 +15,8 @@ M  SDD   1     0.0000    0.0000    DA    ALL  1       1
 M  SED   1 of the molecule
 M  SAL   2  1   2
 M  SBL   2  2   1   2
-M  SDI   2  4    1.2600   -0.5800    1.2600    0.8600
-M  SDI   2  4    2.0200    0.8600    2.0200   -0.5800
+M  SDI   2  4    1.1400   -0.8700    1.1400    1.2900
+M  SDI   2  4    2.2800    1.2900    2.2800   -0.8700
 M  SAL   3  1   1
 M  SDT   3 purity                                                               
 M  SDD   3     0.0000    0.0000    DA    ALL  1       1  

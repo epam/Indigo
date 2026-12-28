@@ -47,14 +47,15 @@ namespace indigo
     private:
         int _findParent(int sgroup_idx, int stored_parent) const;
         bool _contains(int sgroup_idx, const std::vector<int>& sorted_atoms) const;
-        int _depth(int sgroup_idx) const;
+        // Parents read from a file can form a loop
+        void _cutLoops();
 
         BaseMolecule& _molecule;
         std::vector<int> _nested;
         std::vector<int> _bracketed;
         std::vector<std::vector<int>> _sortedAtoms;
-        // By the atom, not indexed: a group can name an atom outside the structure, which the layout reports only when it
-        // measures the atoms
+        // The groups that hold an atom, the smaller ones first. Not indexed: a group can name an atom outside the
+        // structure, which the layout reports only when it measures the atoms
         std::unordered_map<int, std::vector<int>> _bracketedByAtom;
         std::vector<int> _parents;
         std::vector<std::vector<int>> _children;

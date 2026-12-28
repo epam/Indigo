@@ -26,6 +26,8 @@
 #include "molecule/monomer_commons.h"
 #include "reaction/reaction_json_saver.h"
 
+#include <cstring>
+
 #ifdef _MSC_VER
 #pragma warning(push, 4)
 #endif
@@ -151,26 +153,92 @@ void KetDocument::setOptions(const LoaderOptions& opts)
     _cached_molecule.reset(); // a stale conversion would keep the old model
 }
 
+std::unique_ptr<Molecule> KetDocument::_toMolecule()
+{
+    // save to ket
+    std::string json;
+    StringOutput out(json);
+    KetDocumentJsonSaver saver(out);
+    saver.saveKetDocument(*this);
+    // load molecule from ket
+    rapidjson::Document data;
+    std::ignore = data.Parse(json.c_str());
+    MoleculeJsonLoader loader(data);
+    loader.setOptions(_options);
+    loader.stereochemistry_options.ignore_errors = true;
+    loader.ignore_noncritical_query_features = true;
+    auto molecule = std::make_unique<Molecule>();
+    loader.loadMolecule(*molecule);
+    return molecule;
+}
+
 BaseMolecule& KetDocument::getBaseMolecule()
 {
     if (!_cached_molecule)
-    {
-        // save to ket
-        std::string json;
-        StringOutput out(json);
-        KetDocumentJsonSaver saver(out);
-        saver.saveKetDocument(*this);
-        // load molecule from ket
-        rapidjson::Document data;
-        std::ignore = data.Parse(json.c_str());
-        MoleculeJsonLoader loader(data);
-        loader.setOptions(_options);
-        loader.stereochemistry_options.ignore_errors = true;
-        loader.ignore_noncritical_query_features = true;
-        _cached_molecule = std::make_unique<Molecule>();
-        loader.loadMolecule(*_cached_molecule);
-    }
+        _cached_molecule = _toMolecule();
     return *_cached_molecule;
+}
+
+void KetDocument::updateMolecule()
+{
+    if (!_cached_molecule)
+        return;
+
+    // Objects given out before address atoms and bonds of this molecule by index, so it takes the new drawing in place. A conversion gives
+    // the atoms of one document the same indices every time.
+    const auto drawn = _toMolecule();
+    auto& molecule = *_cached_molecule;
+    // The index of an atom removed through the API is free, or belongs to an atom added later.
+    auto is_same_atom = [&](int v) {
+        if (!molecule.hasVertex(v) || molecule.isTemplateAtom(v) != drawn->isTemplateAtom(v))
+            return false;
+        return drawn->isTemplateAtom(v) ? strcmp(molecule.getTemplateAtom(v), drawn->getTemplateAtom(v)) == 0
+                                        : molecule.getAtomNumber(v) == drawn->getAtomNumber(v);
+    };
+    std::set<int> moved;
+    for (int v : drawn->vertices())
+    {
+        if (!is_same_atom(v))
+            continue;
+        const auto& position = drawn->getAtomXyz(v);
+        if (!is_zero(Vec3f::distSqr(position, molecule.getAtomXyz(v))))
+        {
+            molecule.setAtomXyz(v, position);
+            moved.insert(v);
+        }
+        if (drawn->isTemplateAtom(v))
+        {
+            molecule.setTemplateAtomTransform(v, drawn->getTemplateAtomTransform(v));
+            molecule.setTemplateAtomDisplayOption(v, drawn->getTemplateAtomDisplayOption(v));
+            // The molfile saver numbers a sequence once and keeps the numbers in the molecule, and expansion changes the numbering.
+            molecule.setTemplateAtomSeqid(v, drawn->getTemplateAtomSeqid(v));
+        }
+    }
+    // A wedge is right only for the coordinates it was drawn for.
+    for (int e : drawn->edges())
+    {
+        const Edge& edge = drawn->getEdge(e);
+        if (!moved.count(edge.beg) && !moved.count(edge.end))
+            continue;
+        if (!molecule.hasEdge(e) || !is_same_atom(edge.beg) || !is_same_atom(edge.end))
+            continue;
+        const Edge& shown = molecule.getEdge(e);
+        if (shown.beg == edge.end && shown.end == edge.beg)
+            molecule.swapEdgeEnds(e);
+        else if (shown.beg != edge.beg || shown.end != edge.end)
+            continue;
+        molecule.setBondDirection(e, drawn->getBondDirection(e));
+    }
+    for (int i = drawn->sgroups.begin(); i != drawn->sgroups.end(); i = drawn->sgroups.next(i))
+    {
+        auto& source = drawn->sgroups.getSGroup(i);
+        if (!molecule.sgroups.hasSGroup(i) || molecule.sgroups.getSGroup(i).sgroup_type != source.sgroup_type)
+            continue;
+        auto& target = molecule.sgroups.getSGroup(i);
+        target.brackets.copy(source.brackets);
+        if (source.sgroup_type == SGroup::SG_TYPE_DAT)
+            static_cast<DataSGroup&>(target).display_pos = static_cast<DataSGroup&>(source).display_pos;
+    }
 }
 
 KetConnection& KetDocument::addConnection(const std::string& conn_type, KetConnectionEndPoint ep1, KetConnectionEndPoint ep2)

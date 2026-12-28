@@ -20,18 +20,21 @@ it runs the same layout class on the renderer's private copy of the molecule.
 Two classes in `core/render2d/render_sgroups.h`, used by `MoleculeRenderInternal::_initSGroups` only, and two in
 the core that the drawers call:
 
-- `SGroupRenderer::create(sgroup)` gives the drawer of a type, `nullptr` for a type that is not drawn (MON,
-  MER, CRO, MOD, GRA, ANY). `draw(sgroup, frame, canvas)` adds the items of the group; `frameForChildren` is
-  what a relative data value without atoms of its own is drawn from, passed down the tree of groups.
-- `SGroupCanvas`: what a drawer may know and do. Atom positions and label boxes on the page, the
-  structure-to-page transform, the line width, and adding a bracket or a measured text to the group being
-  drawn. It is a friend of `MoleculeRenderInternal` and calls its transform and its text bookkeeping, so
-  neither exists twice.
+- `SGroupRenderer::create(sgroup)` gives the drawer of a type, `nullptr` only for a value that is no S-group type:
+  since Indigo 1.52 every type has a drawer. `draw(sgroup, frame, canvas)` adds the items of the group;
+  `frameForChildren` is what a relative data value without atoms of its own is drawn from, passed down the tree of
+  groups.
+- `SGroupCanvas`: what a drawer may know and do. Atom positions and label boxes on the page, whether two atoms are
+  bonded, the structure-to-page transform, the line width, and adding a bracket or a measured text to the group being
+  drawn. It is a friend of `MoleculeRenderInternal` and calls its transform and its text bookkeeping, so neither
+  exists twice.
 - `SGroupBrackets` (`core/indigo-core/molecule/sgroup_brackets.h`): the rules read off brackets already on the
   page: the closing bracket, the lower and the upper end, the side of the hooks, the gap of a pair.
 - `SGroupBracketLabel::text(sgroup)` (`core/indigo-core/molecule/sgroup_bracket_label.h`): the label of a
-  repeating unit, a copolymer, a component, a mixture and a formulation; `BracketedGroupRenderer`, the base of the
-  drawers of these five types, returns it from `_label`. `SGroupRenderer` itself does not: invariant A21.
+  polymer S-group, a component, a mixture and a formulation, empty for the other types; `BracketedGroupRenderer`, the
+  base of the drawers of these eleven types, returns it from `_label`. `SGroupRenderer` itself does not: invariant
+  A21. `PatternedGroupRenderer` between them adds the repeat pattern for the types that have one: all but the monomer,
+  the component, the mixture and the formulation.
 
 To draw a type differently: a subclass that overrides what differs (`_brackets`, `_hookLength`, `_labelOffset`,
 `_placeLabel`, `_label`, `_repeatPattern`, `frameForChildren`, or `draw` itself as `DataSGroupRenderer` does)
@@ -65,6 +68,14 @@ change did not touch.
   (`_lacksBracketPair`): its single bracket is cleared on the copy first. A generic group is bracketed in this
   sense (`SGroupNesting::isBracketed`), so it gets the layout's pair here too; `GenericGroupRenderer` falls back to
   its own pair around the atoms only when the layout places none.
+- **The bracket style is a shape, not a type.** `SGroupRenderer::draw` hands `brk_style` to `SGroupCanvas::addBracket`,
+  and `RenderContext::drawBracket` chooses the path (`core/render2d/src/render_context.cpp#_roundBracketPath`,
+  `core/render2d/src/render_context.cpp#_curlyBracketPath`); no drawer looks at it. Both shapes are Bezier curves in the
+  frame of the bracket (`core/render2d/src/render_context.cpp#BracketFrame`), computed with `sqrt` only, so a picture
+  does not depend on the elementary functions of a platform (invariant A10). The depth of a shape is the hook, capped at
+  half the bracket: a deeper arc would be longer than the square bracket. `SHIFT_OUTWARDS` moves a shape out by half its
+  depth, so a round or a curly bracket reaches past the line that everything placed by `SGroupBrackets` is measured
+  from.
 - **A text item is placed by its top left corner** (`bbp`), after `setTextItemSize` has measured it:
   `SGroupCanvas::addText` measures, the caller places. Anything anchored at the bottom needs `bbsz.y`, so it
   cannot be placed before the measurement.
@@ -85,7 +96,18 @@ change did not touch.
   references of such pictures are a little smaller now (`sa-mono` in the rendering tests).
 - **A relative data value with no origin is not drawn.** Before the change it was added with a NaN position;
   now `DataSGroupRenderer::draw` returns before adding it.
-- **Nor is an attached data value with neither atoms nor bonds** (since Indigo 1.52): it has no atom to stand next
+- **An attached value stands at the middle of its bond only where it fits** (since Indigo 1.52,
+  `core/render2d/src/render_sgroups.cpp#_placeOnBond`): two bonded atoms, a text box whose diagonal is no longer than
+  the bond, and `GAP_TO_ATOM` to the boxes of both atoms (`core/render2d/src/render_sgroups.cpp#SGroupCanvas::atomBox`:
+  the label, or the point of an atom without one). The length matters apart from the labels: on a vertical or slanted
+  bond a long value touches no label and still runs over the bonds around.
+- **On a steep bond the value stands to the right of the middle, not on it.** The line of a steep bond runs along the
+  upright strokes of the text and hides them; the line of a flatter one crosses them, and the value is centred on it.
+  Steep is a slope above `core/render2d/render_sgroups.h#STEEP_BOND_SLOPE`, about 50 degrees from the horizontal. The
+  text box is moved right until it would be `GAP_TO_ATOM` clear of a triple bond
+  (`core/render2d/src/render_sgroups.cpp#SGroupCanvas::tripleBondHalfWidth`), so from a single bond it stands farther.
+  The gap to the atoms is tested after the move, and the length of the value before it.
+- **An attached value with neither atoms nor bonds is not drawn** (since Indigo 1.52): it has no atom to stand next
   to, and `DataSGroupRenderer::draw` returns first. Data of the whole molecule, and the groups without atoms or bonds
   that go with it, are skipped earlier, in `MoleculeRenderInternal::_initSGroups`, which still draws a group with
   atoms or bonds under them (invariant A22).

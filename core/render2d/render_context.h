@@ -195,7 +195,10 @@ namespace indigo
         void moveTo(const Vec2f& v);
         void moveToRel(float x, float y);
         void moveToRel(const Vec2f& v);
+        void curveTo(const Vec2f& control1, const Vec2f& control2, const Vec2f& end);
         void arc(cairo_t* cr, double xc, double yc, double radius, double angle1, double angle2);
+        void _roundBracketPath(const RenderItemBracket& bracket);
+        void _curlyBracketPath(const RenderItemBracket& bracket);
 
         int _width;
         int _height;

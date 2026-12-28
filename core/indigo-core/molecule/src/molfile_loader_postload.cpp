@@ -353,7 +353,7 @@ void MolfileLoader::_postLoad()
         _haptic_star_groups.clear();
     }
 
-    SGroupLayout(*_bmol).update();
+    SGroupLayout(*_bmol).replaceUnfitBrackets();
 
     // fix layout
     // if (templates_to_remove.size() && _bmol->countComponents())

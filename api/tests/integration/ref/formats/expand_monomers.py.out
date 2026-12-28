@@ -1,3 +1,38 @@
 *** Expand monomers ***
 expand_monomers.ket:SUCCEED
 expand_monomers_no_selection.ket:SUCCEED
+expand_monomers/monomer_group_templates.ket:SUCCEED
+expand_monomers/peptides_ring.ket:SUCCEED
+expand_monomers/rna.ket:SUCCEED
+expand_monomers/rna_double.ket:SUCCEED
+expand_monomers/rna_ring.ket:SUCCEED
+*** Expand monomers in steps ***
+expand_monomers/steps_peptide.ket:SUCCEED
+expand_monomers/steps_peptide.ket:SUCCEED
+expand_monomers/steps_peptide_selected.ket:SUCCEED
+expand_monomers/steps_rna_ring.ket:SUCCEED
+expand_monomers/steps_disulfide.ket:SUCCEED
+expand_monomers/steps_duplex.ket:SUCCEED
+*** Presets with a crowded sugar ***
+expand_monomers/preset_UNA.ket:SUCCEED
+expand_monomers/preset_bnoe2r.ket:SUCCEED
+expand_monomers/preset_moe3an.ket:SUCCEED
+expand_monomers/preset_trina1.ket:SUCCEED
+*** Rings of mixed links ***
+expand_monomers/ring_disulfide_bulky.ket:SUCCEED
+expand_monomers/ring_head_to_head.ket:SUCCEED
+*** Molecule of an expanded document ***
+expand_monomers/1822-peptide.mol:SUCCEED
+expand_monomers/1822-peptide.mol:SUCCEED
+expand_monomers/sa-mono.mol:SUCCEED
+expand_monomers/sa-mono.mol:SUCCEED
+*** Molecule objects ***
+expand_monomers/molecule_expand_monomers.ket:SUCCEED
+expand_monomers/molecule_rna.ket:SUCCEED
+expand_monomers/molecule_mon_long_id.ket:SUCCEED
+expand_monomers/molecule_mixture.ket:SUCCEED
+expand_monomers/molecule_v3000.ket:SUCCEED
+c1ccccc1
+C1:C:C:C:C:C:1
+*** Not a molecule ***
+core: <reaction> is not a molecule

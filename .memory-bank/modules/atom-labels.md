@@ -82,6 +82,13 @@ class.
   width of the symbol and on rounding, and each fix of one case moved another. A singlet and a triplet stand
   above the symbol. The class counts the top as taken by any radical; when the dot moves to the right, a bond
   holds the top anyway.
+- **The estimate leaves no hydrogens, valence or radical stored in the molecule.** Their getters store what they
+  calculate, and a stored count is what every later question is answered from. The estimate asks for the valence first,
+  which stores a count by the ordinary valence model, and the rule for dative bonds is then never asked: before, a
+  loader that measured labels to place brackets gave the donor of a dative bond hydrogens it does not have, in the
+  formula and the SMILES too, without an error. `getAtomBoundingBox` puts back what the atom had stored
+  (`core/indigo-core/molecule/molecule.h#ValenceKeeper`) and drops what it calculated even where that is right: a
+  stored valence outlives a later change of the charge. Any other call of these getters still stores its value.
 - **A reaction layout measures labels only with a font size**: `_font_size < EPSILON` takes a fixed margin
   around the atom centres instead. A test of the reaction layout that does not set `render-font-size` does not
   see the hydrogens at all.

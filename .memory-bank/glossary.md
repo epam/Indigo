@@ -8,7 +8,7 @@
 | AAM | Atom-to-atom mapping between reactants and products | `reaction/`, `indigoAutomap` |
 | Aromatize / Dearomatize | Convert between aromatic bond typing and alternating single/double bonds | `molecule/molecule_arom*.h` |
 | Bingo | The chemistry cartridge: molecular indexing and search inside a database | `bingo/` |
-| Bracketed S-group | In the layout (`SGroupNesting::isBracketed`): an SRU, COP, COM, MIX, FOR, GEN, MON, MER, CRO, MOD, GRA or ANY group, which gets a pair of brackets around its atoms. The renderer places the layout's pair on its copy for any of the twelve that lacks one; the first five are drawn by `BracketedGroupRenderer` and written to CDX and CDXML as `bracketedgroup`, a generic group has a drawer of its own, and the last six are not drawn | `layout/sgroup_nesting.cpp`, render2d |
+| Bracketed S-group | In the layout (`SGroupNesting::isBracketed`): an SRU, COP, COM, MIX, FOR, GEN, MON, MER, CRO, MOD, GRA or ANY group, which gets a pair of brackets around its atoms. The renderer places the layout's pair on its copy for any of the twelve that lacks one; the first five are written to CDX and CDXML as `bracketedgroup`; a generic group has a drawer of its own, the other eleven are drawn by subclasses of `BracketedGroupRenderer` | `layout/sgroup_nesting.cpp`, render2d |
 | BILN | Line notation for biopolymers | `molecule/idt_alias.h`, KET aliases |
 | CIP | Cahn–Ingold–Prelog stereo descriptors (R/S, E/Z) | `molecule/molecule_cip_calculator.h` |
 | Crossing bond | A bond with one atom inside an S-group and the other outside; a bracket may cross it | `molecule/molecule_sgroups.h` (`xbonds`), S-group loaders |

@@ -4511,6 +4511,19 @@ M  END
         # check
         self.assertEqual(result_json, ref_json)
 
+    def test_expand_without_monomers(self):
+        headers, data = self.get_headers(
+            {
+                "struct": "c1ccccc1",
+                "output_format": "chemical/x-daylight-smiles",
+            }
+        )
+        result = requests.post(
+            self.url_prefix + "/expand", headers=headers, data=data
+        )
+        self.assertEqual(200, result.status_code)
+        self.assertEqual("c1ccccc1", json.loads(result.text)["struct"])
+
     def test_monomer_library(self):
         with open(
             os.path.join(

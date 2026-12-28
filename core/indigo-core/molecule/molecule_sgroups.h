@@ -403,6 +403,10 @@ namespace indigo
 
         Nullable<Vec3f> display_position;
 
+        // Where a picture shows the label of the contracted superatom: the stored position, or the middle of the atoms bonded
+        // outside the superatom, or that of all its atoms
+        Vec3f labelPosition(BaseMolecule& molecule) const;
+
     private:
         Superatom(const Superatom&);
         void _reset();

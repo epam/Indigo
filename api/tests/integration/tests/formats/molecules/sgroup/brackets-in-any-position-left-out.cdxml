@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000">
+    <page id="1">
+        <fragment id="101">
+            <n id="102" p="100.00 100.00"/>
+            <n id="103" p="125.98 85.00"/>
+            <n id="104" p="151.96 100.00"/>
+            <n id="105" p="177.94 85.00"/>
+            <b id="106" B="102" E="103"/>
+            <b id="107" B="103" E="104"/>
+            <b id="108" B="104" E="105"/>
+        </fragment>
+        <fragment id="116">
+            <n id="117" p="100.00 220.00"/>
+            <n id="118" p="125.98 205.00"/>
+            <n id="119" p="151.96 220.00"/>
+            <n id="120" p="177.94 205.00"/>
+            <b id="121" B="117" E="118"/>
+            <b id="122" B="118" E="119"/>
+            <b id="123" B="119" E="120"/>
+        </fragment>
+        <fragment id="131">
+            <n id="132" p="125.98 340.00"/>
+            <n id="133" p="100.00 355.00"/>
+            <n id="134" p="151.96 355.00"/>
+            <n id="135" p="125.98 310.00"/>
+            <b id="136" B="132" E="133"/>
+            <b id="137" B="132" E="134"/>
+            <b id="138" B="132" E="135"/>
+        </fragment>
+        <fragment id="149">
+            <n id="150" p="280.00 100.00"/>
+            <n id="151" p="305.98 85.00"/>
+            <n id="152" p="331.96 100.00"/>
+            <n id="153" p="357.94 85.00"/>
+            <b id="154" B="150" E="151"/>
+            <b id="155" B="151" E="152"/>
+            <b id="156" B="152" E="153"/>
+        </fragment>
+        <fragment id="161">
+            <n id="162" p="280.00 220.00"/>
+            <n id="163" p="305.98 205.00"/>
+            <n id="164" p="331.96 220.00"/>
+            <n id="165" p="357.94 205.00"/>
+            <b id="166" B="162" E="163"/>
+            <b id="167" B="163" E="164"/>
+            <b id="168" B="164" E="165"/>
+        </fragment>
+        <fragment id="173">
+            <n id="174" p="280.00 340.00"/>
+            <n id="175" p="305.98 325.00"/>
+            <n id="176" p="331.96 340.00"/>
+            <n id="177" p="357.94 325.00"/>
+            <n id="178" p="383.92 340.00"/>
+            <n id="179" p="409.90 325.00"/>
+            <b id="180" B="174" E="175"/>
+            <b id="181" B="175" E="176"/>
+            <b id="182" B="176" E="177"/>
+            <b id="183" B="177" E="178"/>
+            <b id="184" B="178" E="179"/>
+        </fragment>
+        <bracketedgroup id="111" BracketedObjectIDs="103 104" BracketUsage="SRU" SRULabel="n">
+            <bracketattachment id="112">
+                <crossingbond id="113" BondID="106" InnerAtomID="103"/>
+            </bracketattachment>
+            <bracketattachment id="114">
+                <crossingbond id="115" BondID="108" InnerAtomID="104"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="126" BracketedObjectIDs="118 119" BracketUsage="CopolymerRandom">
+            <bracketattachment id="127">
+                <crossingbond id="128" BondID="121" InnerAtomID="118"/>
+            </bracketattachment>
+            <bracketattachment id="129">
+                <crossingbond id="130" BondID="123" InnerAtomID="119"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="142" BracketedObjectIDs="132" BracketUsage="SRU" SRULabel="m">
+            <bracketattachment id="143">
+                <crossingbond id="144" BondID="136" InnerAtomID="132"/>
+            </bracketattachment>
+            <bracketattachment id="145">
+                <crossingbond id="146" BondID="137" InnerAtomID="132"/>
+            </bracketattachment>
+            <bracketattachment id="147">
+                <crossingbond id="148" BondID="138" InnerAtomID="132"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="158" BracketedObjectIDs="151 152" BracketUsage="Component" ComponentOrder="2">
+            <bracketattachment id="159">
+                <crossingbond id="160" BondID="154" InnerAtomID="151"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="170" BracketedObjectIDs="163 164" BracketUsage="MixtureUnordered">
+            <bracketattachment id="171">
+                <crossingbond id="172" BondID="166" InnerAtomID="163"/>
+            </bracketattachment>
+        </bracketedgroup>
+        <bracketedgroup id="194" BracketedObjectIDs="175 176 177 178" BracketUsage="Copolymer">
+            <bracketattachment id="195">
+                <crossingbond id="196" BondID="180" InnerAtomID="175"/>
+            </bracketattachment>
+            <bracketattachment id="197">
+                <crossingbond id="198" BondID="184" InnerAtomID="178"/>
+            </bracketattachment>
+            <bracketedgroup id="187" BracketedObjectIDs="176 177" BracketUsage="SRU" SRULabel="n">
+                <bracketattachment id="188">
+                    <crossingbond id="189" BondID="181" InnerAtomID="176"/>
+                </bracketattachment>
+                <bracketattachment id="190">
+                    <crossingbond id="191" BondID="183" InnerAtomID="177"/>
+                </bracketattachment>
+            </bracketedgroup>
+        </bracketedgroup>
+    </page>
+</CDXML>

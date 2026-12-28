@@ -22,6 +22,7 @@ EXPLICIT_HYDROGEN = "unit-with-an-explicit-hydrogen"
 # None of its atoms carries a hydrogen: only the missing brackets give it a pair
 WITHOUT_BRACKETS = "generic-group-from-cxsmiles"
 MIRROR_AXIS = "groups-on-a-mirror-axis"
+LONG_BONDS = "nested-units-long-bonds"
 # The first three atoms turned by 90 degrees around the first one
 TURNED = [0.0, 0.0, 0.0, -0.5, 0.866, 0.0, 0.0, 1.732, 0.0]
 # The first three atoms shifted by 3 along x
@@ -30,6 +31,8 @@ SHIFTED = [3.0, 0.0, 0.0, 3.866, 0.5, 0.0, 4.732, 0.0, 0.0]
 UPSIDE_DOWN = [0.0, 0.0, 0.0, 0.866, -0.5, 0.0, 1.732, 0.0, 0.0]
 # The four atoms mirrored across the axis x = 0
 MIRRORED = [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -0.866, 1.5, 0.0, -1.866, 1.5, 0.0]
+# The first three atoms, 1.5 apart, turned by 90 degrees around the first one
+TURNED_LONG = [0.15, 0.15, 0.0, -0.6, 1.449, 0.0, 0.15, 2.7481, 0.0]
 
 
 def load(source, extension=".mol"):
@@ -121,3 +124,31 @@ compare_molfile(WITHOUT_BRACKETS, "normalized", mol)
 mol = load(WITHOUT_BRACKETS, ".smi")
 mol.alignAtoms([0, 1, 2], TURNED)
 compare_molfile(WITHOUT_BRACKETS, "aligned", mol)
+
+print("*** Brackets are measured by the bond length of the structure ***")
+mol = load(LONG_BONDS)
+mol.unfoldHydrogens()
+compare_molfile(LONG_BONDS, "unfolded", mol)
+
+mol.normalize("")
+compare_molfile(LONG_BONDS, "unfolded-normalized", mol)
+
+mol = load(LONG_BONDS)
+mol.unfoldHydrogens()
+mol.foldHydrogens()
+compare_molfile(LONG_BONDS, "unfolded-folded", mol)
+
+mol = load(LONG_BONDS)
+mol.alignAtoms([0, 1, 2], TURNED_LONG)
+compare_molfile(LONG_BONDS, "aligned", mol)
+
+# A group made through the API has no brackets: cdxml() places them
+mol = load(LONG_BONDS)
+for sgroup in mol.iterateSGroups():
+    sgroup.remove()
+unit = indigo.loadSmarts("CO")
+match = indigo.substructureMatcher(mol).match(unit)
+mol.createSGroup("SRU", match, "n")
+compare_diff(
+    ref_path, "sgroups/%s-created-unit.cdxml" % LONG_BONDS, mol.cdxml()
+)

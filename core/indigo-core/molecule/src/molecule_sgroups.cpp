@@ -20,16 +20,19 @@
 #include "base_cpp/tlscont.h"
 
 #include "base_cpp/tree.h"
+#include "molecule/base_molecule.h"
 #include "molecule/molecule_sgroups.h"
 #include "molecule/molfile_commons.h"
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <functional>
 #include <iterator>
 #include <optional>
+#include <set>
 #include <string_view>
 #include <typeindex>
 #include <unordered_map>
@@ -447,6 +450,32 @@ Superatom::Superatom()
 
 Superatom::~Superatom()
 {
+}
+
+Vec3f Superatom::labelPosition(BaseMolecule& molecule) const
+{
+    const Vec3f stored = display_position.value_or(Vec3f(0, 0, 0));
+    if (std::abs(stored.x) > EPSILON || std::abs(stored.y) > EPSILON || std::abs(stored.z) > EPSILON)
+        return stored;
+
+    const std::set<int> own(atoms.begin(), atoms.end());
+    const auto is_bonded_outside = [&molecule, &own](int atom) {
+        const Vertex& vertex = molecule.getVertex(atom);
+        for (int i = vertex.neiBegin(); i != vertex.neiEnd(); i = vertex.neiNext(i))
+            if (own.count(vertex.neiVertex(i)) == 0)
+                return true;
+        return false;
+    };
+    std::vector<int> around;
+    std::copy_if(atoms.begin(), atoms.end(), std::back_inserter(around), is_bonded_outside);
+    if (around.empty())
+        around.assign(atoms.begin(), atoms.end());
+
+    Vec3f middle;
+    for (int atom : around)
+        middle.add(molecule.getAtomXyz(atom));
+    middle.scale(1.f / static_cast<float>(around.size()));
+    return middle;
 }
 
 RepeatingUnit::RepeatingUnit()

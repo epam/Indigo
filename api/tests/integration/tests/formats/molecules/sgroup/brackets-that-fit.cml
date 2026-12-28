@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cml>
+    <molecule title="brackets-that-fit">
+        <atomArray>
+            <atom id="a0" elementType="C" x2="0" y2="0.1"/>
+            <atom id="a1" elementType="C" x2="0.866" y2="0.6"/>
+            <atom id="a2" elementType="C" x2="1.732" y2="0.1"/>
+            <atom id="a3" elementType="C" x2="2.598" y2="0.6"/>
+            <atom id="a4" elementType="C" x2="0" y2="-3.9"/>
+            <atom id="a5" elementType="C" x2="0.866" y2="-3.4"/>
+            <atom id="a6" elementType="C" x2="1.732" y2="-3.9"/>
+            <atom id="a7" elementType="C" x2="2.598" y2="-3.4"/>
+            <atom id="a8" elementType="C" x2="6" y2="0.1"/>
+            <atom id="a9" elementType="C" x2="6.866" y2="0.6"/>
+            <atom id="a10" elementType="C" x2="7.732" y2="0.1"/>
+            <atom id="a11" elementType="C" x2="8.598" y2="0.6"/>
+            <atom id="a12" elementType="C" x2="9.464" y2="0.1"/>
+            <atom id="a13" elementType="C" x2="10.33" y2="0.6"/>
+        </atomArray>
+        <bondArray>
+            <bond atomRefs2="a0 a1" order="1"/>
+            <bond atomRefs2="a1 a2" order="1"/>
+            <bond atomRefs2="a2 a3" order="1"/>
+            <bond atomRefs2="a4 a5" order="1"/>
+            <bond atomRefs2="a5 a6" order="1"/>
+            <bond atomRefs2="a6 a7" order="1"/>
+            <bond atomRefs2="a8 a9" order="1"/>
+            <bond atomRefs2="a9 a10" order="1"/>
+            <bond atomRefs2="a10 a11" order="1"/>
+            <bond atomRefs2="a11 a12" order="1"/>
+            <bond atomRefs2="a12 a13" order="1"/>
+        </bondArray>
+        <molecule id="sg1" atomRefs="a1 a2" role="SruSgroup" title="n" connect="ht">
+            <MBracket type="SQUARE">
+                <MPoint x="0.433" y="-0.4"/>
+                <MPoint x="0.433" y="1.1"/>
+                <MPoint x="2.165" y="1.1"/>
+                <MPoint x="2.165" y="-0.4"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg2" atomRefs="a5 a6" role="SruSgroup" title="k" connect="ht">
+            <MBracket type="SQUARE">
+                <MPoint x="2.165" y="-2.9"/>
+                <MPoint x="2.165" y="-4.4"/>
+                <MPoint x="0.433" y="-4.4"/>
+                <MPoint x="0.433" y="-2.9"/>
+            </MBracket>
+        </molecule>
+        <molecule id="sg3" atomRefs="a9 a10 a11 a12" role="GenericSgroup">
+            <MBracket type="SQUARE">
+                <MPoint x="6.3" y="-0.8"/>
+                <MPoint x="6.3" y="1.5"/>
+                <MPoint x="10.03" y="1.5"/>
+                <MPoint x="10.03" y="-0.8"/>
+            </MBracket>
+            <molecule id="sg4" atomRefs="a9 a10" role="SruSgroup" title="n" connect="ht">
+                <MBracket type="SQUARE">
+                    <MPoint x="6.55" y="-0.4"/>
+                    <MPoint x="6.55" y="1.1"/>
+                    <MPoint x="8.1" y="1.1"/>
+                    <MPoint x="8.1" y="-0.4"/>
+                </MBracket>
+            </molecule>
+            <molecule id="sg5" atomRefs="a11 a12" role="SruSgroup" title="m" connect="ht">
+                <MBracket type="SQUARE">
+                    <MPoint x="8.23" y="-0.4"/>
+                    <MPoint x="8.23" y="1.1"/>
+                    <MPoint x="9.78" y="1.1"/>
+                    <MPoint x="9.78" y="-0.4"/>
+                </MBracket>
+            </molecule>
+        </molecule>
+    </molecule>
+</cml>

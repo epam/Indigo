@@ -751,23 +751,7 @@ void MoleculeRenderInternal::_prepareSGroups(bool collapseAtLeastOneSuperatom)
                 if (sgroup.sgroup_type == SGroup::SG_TYPE_SUP)
                 {
                     const Superatom& group = (Superatom&)sgroup;
-                    Vec3f displayPosition = group.display_position.value_or(Vec3f(0, 0, 0));
-                    bool useDisplayPosition = false;
-                    if (fabs(displayPosition.x) > EPSILON || fabs(displayPosition.y) > EPSILON || fabs(displayPosition.z) > EPSILON)
-                    {
-                        useDisplayPosition = true;
-                    }
-
-                    Vec3f centre;
-                    if (!useDisplayPosition)
-                    {
-                        for (int j = 0; j < group.atoms.size(); ++j)
-                        {
-                            int atomID = group.atoms[j];
-                            centre.add(mol.getAtomXyz(atomID));
-                        }
-                        centre.scale(1.0f / group.atoms.size());
-                    }
+                    const Vec3f labelPosition = group.labelPosition(mol);
                     int superAtomID = -1;
                     const char* label = DataSGroup::textOf(group.label);
 
@@ -787,8 +771,6 @@ void MoleculeRenderInternal::_prepareSGroups(bool collapseAtLeastOneSuperatom)
                     {
                         groupAtoms.insert(group.atoms[j]);
                     }
-                    Vec3f pos;
-                    int posCnt = 0;
                     while (mol.sgroups.hasSGroup(i) && group.atoms.size() > 0)
                     {
                         int atomID = group.atoms[0];
@@ -798,11 +780,6 @@ void MoleculeRenderInternal::_prepareSGroups(bool collapseAtLeastOneSuperatom)
                             int neighboringAtomID = v.neiVertex(j);
                             if (!groupAtoms.find(neighboringAtomID))
                             {
-                                if (!useDisplayPosition)
-                                {
-                                    pos.add(mol.getAtomXyz(atomID));
-                                    posCnt++;
-                                }
                                 int neighboringBondID = v.neiEdge(j), bondID = -1;
                                 if (mol.findEdgeIndex(neighboringAtomID, superAtomID) < 0)
                                 {
@@ -840,22 +817,7 @@ void MoleculeRenderInternal::_prepareSGroups(bool collapseAtLeastOneSuperatom)
                         mol.removeAtom(atomID);
                     }
 
-                    if (useDisplayPosition)
-                    {
-                        mol.setAtomXyz(superAtomID, displayPosition.x, displayPosition.y, displayPosition.z);
-                    }
-                    else
-                    {
-                        if (posCnt == 0)
-                        {
-                            pos.copy(centre);
-                        }
-                        else
-                        {
-                            pos.scale(1.f / posCnt);
-                        }
-                        mol.setAtomXyz(superAtomID, pos.x, pos.y, pos.z);
-                    }
+                    mol.setAtomXyz(superAtomID, labelPosition.x, labelPosition.y, labelPosition.z);
                 }
             }
         }

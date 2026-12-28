@@ -21,6 +21,7 @@
 
 #include <map>
 #include <optional>
+#include <set>
 #include <vector>
 
 #include "layout/metalayout.h"
@@ -39,10 +40,10 @@ namespace indigo
     class SGroup;
     class SGroupNesting;
 
-    // Keeps what is drawn on S-groups in place when the atoms move. Two vertical brackets stand around a group: a margin
-    // outside the boxes of its atom labels, a space outside the brackets of the groups nested in it, whichever reaches
-    // further. The value of a data S-group moves the way its atoms moved, or, for an absolute value of a group without
-    // atoms, the way the atoms of its parent moved.
+    // Keeps what is drawn on S-groups in place when the atoms move. The two vertical brackets it places stand a margin
+    // outside the boxes of the atom labels of the group and a space outside the brackets of the groups nested in it,
+    // whichever reaches further. The value of a data S-group moves the way its atoms moved, or, for an absolute value of
+    // a group without atoms, the way the atoms of its parent moved.
     class DLLEXPORT SGroupLayout
     {
     public:
@@ -54,9 +55,13 @@ namespace indigo
         static constexpr float DEFAULT_FONT_SIZE =
             LayoutOptions::DEFAULT_FONT_SIZE_PX / LayoutOptions::DEFAULT_BOND_LENGTH_PX * LayoutOptions::DEFAULT_BOND_LENGTH;
 
-        // font_size and bond_length are in the units of the coordinates of the molecule
-        explicit SGroupLayout(BaseMolecule& molecule, float font_size = DEFAULT_FONT_SIZE, LABEL_MODE label_mode = LABEL_MODE_TERMINAL_HETERO,
-                              float bond_length = LayoutOptions::DEFAULT_BOND_LENGTH);
+        // Measures by the length of the bonds and by labels of the default size at that length
+        explicit SGroupLayout(BaseMolecule& molecule);
+        // font_size and bond_length are in the units of the coordinates of the molecule. With std::nullopt the bond length is
+        // the mean one at the moment the brackets are placed, the copies in multiple groups left out, and font_size is the
+        // size of labels at DEFAULT_BOND_LENGTH
+        SGroupLayout(BaseMolecule& molecule, float font_size, LABEL_MODE label_mode = LABEL_MODE_TERMINAL_HETERO,
+                     std::optional<float> bond_length = LayoutOptions::DEFAULT_BOND_LENGTH);
         static float labelFontSizeInAngstroms(const LayoutOptions& options);
 
         // Places brackets for the groups that have none, for those whose atoms moved since construction and for those
@@ -69,20 +74,41 @@ namespace indigo
         // whole-molecule move that turned, mirrored or scaled the brackets it carried.
         void placeBracketsAnew();
 
+        // For a structure just loaded: places a pair for every bracketed group with atoms that has no brackets or whose
+        // brackets do not fit it, and moves no value. A pair fits when both brackets are vertical, stand at the height of the
+        // atoms, one on each side of them and of the brackets nested in the group, and cross no label of its atoms. The atoms
+        // of a contracted superatom count as one point, where a picture shows its label.
+        void replaceUnfitBrackets();
+
         // Replaces the brackets of the group with a pair on the left and right sides of the box.
         static void setBrackets(SGroup& sgroup, const Rect2f& box);
 
     private:
-        void _placeBrackets(bool every_group);
+        // In heights of the bracket
+        static constexpr float SLANT_TOLERANCE = 0.01f;
+
+        enum class Placing
+        {
+            NEEDED,
+            UNFIT,
+            ALL
+        };
+
+        void _placeBrackets(Placing placing);
         void _moveValues();
         void _moveValue(DataSGroup& value, const SGroup& reference) const;
 
         static bool _isBracketedWithAtoms(const SGroup& sgroup);
         bool _needsBrackets(int sgroup_idx) const;
+        bool _hasFittingBrackets(const SGroupNesting& nesting, const std::map<int, int>& contracted, int sgroup_idx) const;
         bool _hasMoved(const SGroup& sgroup) const;
         bool _hasGainedAtoms(const SGroup& sgroup) const;
         bool _hasLostAtoms(int sgroup_idx) const;
         static bool _standApart(const Vec2f& first, const Vec2f& second);
+        float _meanBondLength() const;
+        std::set<int> _copiesInMultipleGroups() const;
+        std::map<int, int> _contractedSuperatomsByAtom() const;
+        std::map<int, Vec2f> _labelPositionsByAtom(const SGroup& sgroup, const std::map<int, int>& contracted) const;
         Vec2f _position(int atom) const;
         std::optional<Vec2f> _initialPosition(int atom) const;
 
@@ -92,7 +118,9 @@ namespace indigo
         bool _allAtomsAtOnePoint() const;
         Rect2f _bracketsBox(const SGroupNesting& nesting, int sgroup_idx) const;
         Rect2f _atomsBox(const SGroup& sgroup) const;
+        Rect2f _atomBox(int atom) const;
 
+        static bool _isVertical(const SGroup& sgroup, int bracket_idx);
         static std::optional<Rect2f> _spannedByBrackets(const SGroup& sgroup);
         static Rect2f _enlarged(const Rect2f& box, float horizontal, float vertical);
 
@@ -104,6 +132,7 @@ namespace indigo
         float _fontSize;
         LABEL_MODE _labelMode;
         float _bondLength;
+        bool _measuresByBonds;
     };
 } // namespace indigo
 

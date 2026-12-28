@@ -21,6 +21,7 @@ sgroups/formulation-without-brackets.svg:SUCCEED
 sgroups/gen-sup-zero-next-to-real.svg:SUCCEED
 sgroups/mixture-without-brackets.svg:SUCCEED
 sgroups/nested-brackets-from-file.svg:SUCCEED
+sgroups/nested-units-long-bonds.svg:SUCCEED
 sgroups/rgroup-fragment-sru.svg:SUCCEED
 sgroups/sru-without-brackets.svg:SUCCEED
 sgroups/ticket-nested-copolymer.svg:SUCCEED
@@ -33,11 +34,7 @@ sgroups/sru-reaction.svg:SUCCEED
 sgroups/copolymer-alt.svg:SUCCEED
 sgroups/copolymer-ran.svg:SUCCEED
 sgroups/copolymer-without-subtype.svg:SUCCEED
-sgroups/sru-brackets-horizontal.svg:SUCCEED
 sgroups/sru-brackets-swapped.svg:SUCCEED
-sgroups/sru-one-bracket.svg:SUCCEED
-sgroups/sru-rotated-30.svg:SUCCEED
-sgroups/sru-three-brackets.svg:SUCCEED
 sgroups/sru-without-scn.svg:SUCCEED
 sgroups/sru-cxsmiles.svg:SUCCEED
 *** Placed brackets follow the drawn bond and the drawn font ***
@@ -51,6 +48,8 @@ sgroups/mul-single-atom.svg:SUCCEED
 sgroups/gen-sup-tall-without-brackets.svg:SUCCEED
 *** Atom and bond ids stay those of the molecule ***
 sgroups/sru-ids-after-atom-removal.svg:SUCCEED
+*** The label of an abbreviation in a query is inside its brackets ***
+sgroups/abbreviation-with-two-bonds-at-one-end.svg:SUCCEED
 *** A multiple group keeps its brackets and its multiplier ***
 sgroups/multiple-group.svg:SUCCEED
 *** A multiple group without brackets gets the renderer's pair ***

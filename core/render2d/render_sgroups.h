@@ -31,8 +31,8 @@ namespace indigo
     class MoleculeRenderInternal;
     class SGroup;
 
-    // What a drawer of S-groups gets from the drawing of the molecule: where the atoms are on the page, and a place
-    // for brackets and text. The items added belong to the S-group being drawn.
+    // What a drawer of S-groups gets from the drawing of the molecule: where the atoms are on the page and which of
+    // them are bonded, and a place for brackets and text. The items added belong to the S-group being drawn.
     class SGroupCanvas
     {
     public:
@@ -41,12 +41,14 @@ namespace indigo
         Vec2f atomPosition(int atom) const;
         Rect2f atomBox(int atom) const;
         Vec2f atomsCentre(const Array<int>& atoms) const;
+        bool joinedByBond(int atom1, int atom2) const;
         std::optional<Rect2f> positionsBox(const Array<int>& atoms) const;
         Vec2f toDrawing(const Vec2f& point) const;
         Vec2f toDrawingOffset(const Vec2f& offset) const;
         float lineWidth() const;
+        float tripleBondHalfWidth() const;
 
-        void addBracket(const BracketLine& bracket, const Vec2f& hook_direction, float hook_length);
+        void addBracket(const BracketLine& bracket, const Vec2f& hook_direction, float hook_length, int style);
         void hideBrackets();
         // Measured, not placed: the caller sets bbp, the top left corner
         TextItem& addText(const std::string& text, FONT_SIZE font_size, RenderItem::TYPE type);
@@ -69,7 +71,7 @@ namespace indigo
         // The hooks of a narrow pair leave a third of the gap free
         static constexpr float LONGEST_HOOK_SHARE_OF_GAP = 1.0f / 3.0f;
 
-        // nullptr for a type that is not drawn
+        // nullptr for a value that is no S-group type
         static std::unique_ptr<SGroupRenderer> create(const SGroup& sgroup);
         virtual ~SGroupRenderer() = default;
 
@@ -100,19 +102,20 @@ namespace indigo
         std::string _label(const SGroup& sgroup) const override;
     };
 
-    class RepeatingUnitRenderer : public BracketedGroupRenderer
+    class PatternedGroupRenderer : public BracketedGroupRenderer
     {
-    public:
-        std::optional<Rect2f> frameForChildren(const SGroup& sgroup, const std::optional<Rect2f>& frame, const SGroupCanvas& canvas) const override;
-
     protected:
         std::string _repeatPattern(const SGroup& sgroup) const override;
     };
 
-    class CopolymerRenderer : public BracketedGroupRenderer
+    class RepeatingUnitRenderer : public PatternedGroupRenderer
     {
-    protected:
-        std::string _repeatPattern(const SGroup& sgroup) const override;
+    public:
+        std::optional<Rect2f> frameForChildren(const SGroup& sgroup, const std::optional<Rect2f>& frame, const SGroupCanvas& canvas) const override;
+    };
+
+    class CopolymerRenderer : public PatternedGroupRenderer
+    {
     };
 
     class ComponentRenderer : public BracketedGroupRenderer
@@ -124,6 +127,30 @@ namespace indigo
     };
 
     class FormulationRenderer : public BracketedGroupRenderer
+    {
+    };
+
+    class MonomerRenderer : public BracketedGroupRenderer
+    {
+    };
+
+    class MerRenderer : public PatternedGroupRenderer
+    {
+    };
+
+    class CrosslinkRenderer : public PatternedGroupRenderer
+    {
+    };
+
+    class ModificationRenderer : public PatternedGroupRenderer
+    {
+    };
+
+    class GraftRenderer : public PatternedGroupRenderer
+    {
+    };
+
+    class AnyPolymerRenderer : public PatternedGroupRenderer
     {
     };
 
@@ -167,6 +194,14 @@ namespace indigo
     public:
         void draw(const SGroup& sgroup, const std::optional<Rect2f>& frame, SGroupCanvas& canvas) const override;
         std::optional<Rect2f> frameForChildren(const SGroup& sgroup, const std::optional<Rect2f>& frame, const SGroupCanvas& canvas) const override;
+
+    private:
+        // In line widths
+        static constexpr float GAP_TO_ATOM = 2.0f;
+        // About 50 degrees, between the 45 and the 54 of regular rings
+        static constexpr float STEEP_BOND_SLOPE = 1.2f;
+
+        static bool _placeOnBond(TextItem& value, const Array<int>& atoms, const SGroupCanvas& canvas);
     };
 } // namespace indigo
 

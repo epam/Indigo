@@ -22,7 +22,7 @@ document that restates the header file saves nothing and should not be written.
 - [bingo-elastic-python.md](./bingo-elastic-python.md) — standalone Python library: API surface,
   fingerprint pre-filter + postprocess pattern, its own test suite
 - [layout-sgroup-brackets.md](./layout-sgroup-brackets.md) — brackets of polymer S-groups: who places them
-  and when, the fixed margins, nesting, the constant-unit and font traps
+  and when, which brackets of a file stay, the unit of the margins, nesting, the font traps
 - [render-sgroups.md](./render-sgroups.md) — `render2d/render_sgroups.*`: one drawer class per S-group type,
   the canvas they draw on, the bracket rules and the label text it shares with the CDXML export, how to add a type
 - [cdxml-sgroups.md](./cdxml-sgroups.md) — bracketed groups of CDX and CDXML: the usage table, the reader and the
@@ -32,6 +32,8 @@ document that restates the header file saves nothing and should not be written.
   and its line and single-atom cases, what a whole-molecule move leaves to it
 - [atom-labels.md](./atom-labels.md) — the side of an atom's implicit hydrogens: the one class that decides
   it, the drawn label and the core's estimate of its box, what must not be merged with label alignment
+- [monomer-expansion.md](./monomer-expansion.md) — occurrence transforms, attachment-based layout,
+  rings and paired strands, and KET cache and serialization constraints
 
 ## Not yet written
 

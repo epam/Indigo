@@ -1,6 +1,8 @@
 # S-groups are drawn by one renderer class per type over a shared default
 
 **Date:** 2026-11-10 · **Status:** Accepted · **Since:** Indigo 1.51
+**Superseded by:** [bracket-margins-by-mean-bond-length.md](./bracket-margins-by-mean-bond-length.md), for the unit a
+loader measures by; the rest stands
 
 ## Context
 

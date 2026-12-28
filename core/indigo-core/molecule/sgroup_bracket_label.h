@@ -27,8 +27,7 @@ namespace indigo
 {
     class SGroup;
 
-    // The text that stands at the closing bracket of a repeating unit, a copolymer, a component, a mixture and
-    // a formulation
+    // The text that stands at the closing bracket of a polymer S-group, a component, a mixture and a formulation
     class DLLEXPORT SGroupBracketLabel
     {
     public:

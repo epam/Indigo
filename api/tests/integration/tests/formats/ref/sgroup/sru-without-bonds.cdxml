@@ -49,10 +49,10 @@
             <b id="25" B="13" E="11" Order="2"/>
             <b id="26" B="11" E="12"/>
         </fragment>
-        <graphic id="27" BoundingBox="170.249985 143.461533 170.249985 21.570833" GraphicType="Bracket" BracketType="Square"/>
-        <graphic id="28" BoundingBox="266.231293 21.570833 266.231293 143.461533" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
+        <graphic id="27" BoundingBox="167.246719 152.471405 167.246719 12.560964" GraphicType="Bracket" BracketType="Square"/>
+        <graphic id="28" BoundingBox="269.234558 12.560964 269.234558 152.471405" GraphicType="Bracket" BracketType="Square" BracketUsage="SRU" PolymerRepeatPattern="HeadToTail">
             <objecttag TagType="String" Name="bracketusage" Value="n">
-                <t p="269.981293 145.661530">
+                <t p="272.984558 154.671402">
                     <s font="3" size="7.5" color="0">n</s>
                 </t>
             </objecttag>

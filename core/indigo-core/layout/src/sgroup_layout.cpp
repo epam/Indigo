@@ -26,8 +26,13 @@
 
 using namespace indigo;
 
-SGroupLayout::SGroupLayout(BaseMolecule& molecule, float font_size, LABEL_MODE label_mode, float bond_length)
-    : _molecule(molecule), _fontSize(font_size), _labelMode(label_mode), _bondLength(bond_length)
+SGroupLayout::SGroupLayout(BaseMolecule& molecule) : SGroupLayout(molecule, DEFAULT_FONT_SIZE, LABEL_MODE_TERMINAL_HETERO, std::nullopt)
+{
+}
+
+SGroupLayout::SGroupLayout(BaseMolecule& molecule, float font_size, LABEL_MODE label_mode, std::optional<float> bond_length)
+    : _molecule(molecule), _fontSize(font_size), _labelMode(label_mode), _bondLength(bond_length.value_or(LayoutOptions::DEFAULT_BOND_LENGTH)),
+      _measuresByBonds(!bond_length.has_value())
 {
     MoleculeSGroups& sgroups = molecule.sgroups;
     bool has_bracketed = false;
@@ -60,23 +65,28 @@ float SGroupLayout::labelFontSizeInAngstroms(const LayoutOptions& options)
 
 void SGroupLayout::update()
 {
-    _placeBrackets(false);
+    _placeBrackets(Placing::NEEDED);
     _moveValues();
 }
 
 void SGroupLayout::placeBracketsAnew()
 {
-    _placeBrackets(true);
+    _placeBrackets(Placing::ALL);
 }
 
-void SGroupLayout::_placeBrackets(bool every_group)
+void SGroupLayout::replaceUnfitBrackets()
+{
+    _placeBrackets(Placing::UNFIT);
+}
+
+void SGroupLayout::_placeBrackets(Placing placing)
 {
     MoleculeSGroups& sgroups = _molecule.sgroups;
     std::vector<bool> to_place(sgroups.end(), false);
     bool any_to_place = false;
     for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
     {
-        if (every_group ? _isBracketedWithAtoms(sgroups.getSGroup(i)) : _needsBrackets(i))
+        if (placing == Placing::NEEDED ? _needsBrackets(i) : _isBracketedWithAtoms(sgroups.getSGroup(i)))
         {
             to_place[i] = true;
             any_to_place = true;
@@ -84,10 +94,20 @@ void SGroupLayout::_placeBrackets(bool every_group)
     }
     if (!any_to_place || _allAtomsAtOnePoint())
         return;
+    if (_measuresByBonds)
+    {
+        const float mean_length = _meanBondLength();
+        _fontSize *= mean_length / _bondLength;
+        _bondLength = mean_length;
+    }
     const SGroupNesting nesting(_molecule);
+    const std::map<int, int> contracted = placing == Placing::UNFIT ? _contractedSuperatomsByAtom() : std::map<int, int>();
     for (int sgroup_idx : nesting.bracketedDeepestFirst())
-        if (to_place[sgroup_idx])
-            setBrackets(sgroups.getSGroup(sgroup_idx), _bracketsBox(nesting, sgroup_idx));
+    {
+        if (!to_place[sgroup_idx] || (placing == Placing::UNFIT && _hasFittingBrackets(nesting, contracted, sgroup_idx)))
+            continue;
+        setBrackets(sgroups.getSGroup(sgroup_idx), _bracketsBox(nesting, sgroup_idx));
+    }
 }
 
 void SGroupLayout::_moveValues()
@@ -131,6 +151,45 @@ bool SGroupLayout::_needsBrackets(int sgroup_idx) const
     return !sgroup.hasBrackets() || _hasMoved(sgroup) || _hasGainedAtoms(sgroup) || _hasLostAtoms(sgroup_idx);
 }
 
+bool SGroupLayout::_hasFittingBrackets(const SGroupNesting& nesting, const std::map<int, int>& contracted, int sgroup_idx) const
+{
+    const SGroup& sgroup = _molecule.sgroups.getSGroup(sgroup_idx);
+    if (sgroup.brackets.size() != 2 || !sgroup.hasBrackets() || !_isVertical(sgroup, 0) || !_isVertical(sgroup, 1))
+        return false;
+
+    const Rect2f first(sgroup.brackets[0][0], sgroup.brackets[0][1]);
+    const Rect2f second(sgroup.brackets[1][0], sgroup.brackets[1][1]);
+    const std::map<int, Vec2f> label_positions = _labelPositionsByAtom(sgroup, contracted);
+    const auto drawn_point = [this, &label_positions](int atom) {
+        const auto label_position = label_positions.find(atom);
+        const Vec2f position = label_position != label_positions.end() ? label_position->second : _position(atom);
+        return Rect2f(position, position);
+    };
+    Rect2f atoms = drawn_point(sgroup.atoms[0]);
+    for (int atom : sgroup.atoms)
+    {
+        atoms.extend(drawn_point(atom));
+        if (label_positions.count(atom) > 0)
+            continue;
+        const Rect2f label = _atomBox(atom);
+        if (label.intersects(first) || label.intersects(second))
+            return false;
+    }
+
+    const auto at_atoms_height = [&atoms](const Rect2f& bracket) { return bracket.bottom() <= atoms.top() && atoms.bottom() <= bracket.top(); };
+    const Rect2f pair(first, second);
+    const auto stands_around = [&pair](const Rect2f& box) { return pair.left() < box.left() && box.right() < pair.right(); };
+    if (!at_atoms_height(first) || !at_atoms_height(second) || !stands_around(atoms))
+        return false;
+    for (int child_idx : nesting.children(sgroup_idx))
+    {
+        const std::optional<Rect2f> child_brackets = _spannedByBrackets(_molecule.sgroups.getSGroup(child_idx));
+        if (child_brackets.has_value() && !stands_around(*child_brackets))
+            return false;
+    }
+    return true;
+}
+
 bool SGroupLayout::_hasMoved(const SGroup& sgroup) const
 {
     for (int atom : sgroup.atoms)
@@ -155,6 +214,80 @@ bool SGroupLayout::_hasLostAtoms(int sgroup_idx) const
 bool SGroupLayout::_standApart(const Vec2f& first, const Vec2f& second)
 {
     return Vec2f::distSqr(first, second) > EPSILON;
+}
+
+float SGroupLayout::_meanBondLength() const
+{
+    const std::set<int> copies = _copiesInMultipleGroups();
+    double sum = 0;
+    int count = 0;
+    for (int i = _molecule.edgeBegin(); i != _molecule.edgeEnd(); i = _molecule.edgeNext(i))
+    {
+        const Edge& edge = _molecule.getEdge(i);
+        if (copies.count(edge.beg) > 0 || copies.count(edge.end) > 0)
+            continue;
+        sum += Vec2f::dist(_position(edge.beg), _position(edge.end));
+        ++count;
+    }
+    const float mean = count > 0 ? static_cast<float>(sum / count) : 0.f;
+    return mean > EPSILON ? mean : LayoutOptions::DEFAULT_BOND_LENGTH;
+}
+
+// The copies lie on the atoms they repeat: a bond that joins two repeats has no length or runs back across the unit
+std::set<int> SGroupLayout::_copiesInMultipleGroups() const
+{
+    std::set<int> copies;
+    MoleculeSGroups& sgroups = _molecule.sgroups;
+    for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
+    {
+        if (sgroups.getSGroup(i).sgroup_type != SGroup::SG_TYPE_MUL)
+            continue;
+        const MultipleGroup& group = static_cast<const MultipleGroup&>(sgroups.getSGroup(i));
+        const std::set<int> repeated(group.parent_atoms.begin(), group.parent_atoms.end());
+        // A file can leave out which atoms are repeated
+        if (repeated.empty())
+            continue;
+        for (int atom : group.atoms)
+            if (repeated.count(atom) == 0)
+                copies.insert(atom);
+    }
+    return copies;
+}
+
+std::map<int, int> SGroupLayout::_contractedSuperatomsByAtom() const
+{
+    std::map<int, int> contracted;
+    MoleculeSGroups& sgroups = _molecule.sgroups;
+    for (int i = sgroups.begin(); i != sgroups.end(); i = sgroups.next(i))
+    {
+        const SGroup& sgroup = sgroups.getSGroup(i);
+        if (sgroup.sgroup_type != SGroup::SG_TYPE_SUP || sgroup.contracted.value_or(DisplayOption::Undefined) == DisplayOption::Expanded)
+            continue;
+        for (int atom : sgroup.atoms)
+            contracted.emplace(atom, i);
+    }
+    return contracted;
+}
+
+// Only for the superatoms the group holds whole: a group inside a superatom is drawn when it is expanded
+std::map<int, Vec2f> SGroupLayout::_labelPositionsByAtom(const SGroup& sgroup, const std::map<int, int>& contracted) const
+{
+    std::map<int, std::set<int>> held;
+    for (int atom : sgroup.atoms)
+        if (const auto superatom = contracted.find(atom); superatom != contracted.end())
+            held[superatom->second].insert(atom);
+
+    std::map<int, Vec2f> positions;
+    for (const auto& [superatom_idx, atoms] : held)
+    {
+        const Superatom& superatom = static_cast<const Superatom&>(_molecule.sgroups.getSGroup(superatom_idx));
+        if (static_cast<int>(atoms.size()) < superatom.atoms.size())
+            continue;
+        const Vec2f position = superatom.labelPosition(_molecule).projectZ();
+        for (int atom : atoms)
+            positions.emplace(atom, position);
+    }
+    return positions;
 }
 
 Vec2f SGroupLayout::_position(int atom) const
@@ -226,15 +359,23 @@ Rect2f SGroupLayout::_bracketsBox(const SGroupNesting& nesting, int sgroup_idx) 
 
 Rect2f SGroupLayout::_atomsBox(const SGroup& sgroup) const
 {
-    const auto atom_box = [this](int atom) {
-        Vec2f bottom_left, top_right;
-        _molecule.getAtomBoundingBox(atom, _fontSize, _labelMode, bottom_left, top_right);
-        return Rect2f(bottom_left, top_right);
-    };
-    Rect2f box = atom_box(sgroup.atoms[0]);
+    Rect2f box = _atomBox(sgroup.atoms[0]);
     for (int atom : sgroup.atoms)
-        box.extend(atom_box(atom));
+        box.extend(_atomBox(atom));
     return box;
+}
+
+Rect2f SGroupLayout::_atomBox(int atom) const
+{
+    Vec2f bottom_left, top_right;
+    _molecule.getAtomBoundingBox(atom, _fontSize, _labelMode, bottom_left, top_right);
+    return Rect2f(bottom_left, top_right);
+}
+
+bool SGroupLayout::_isVertical(const SGroup& sgroup, int bracket_idx)
+{
+    const Vec2f* bracket = sgroup.brackets[bracket_idx];
+    return std::abs(bracket[1].x - bracket[0].x) <= SLANT_TOLERANCE * std::abs(bracket[1].y - bracket[0].y);
 }
 
 std::optional<Rect2f> SGroupLayout::_spannedByBrackets(const SGroup& sgroup)
@@ -252,8 +393,8 @@ Rect2f SGroupLayout::_enlarged(const Rect2f& box, float horizontal, float vertic
     return Rect2f(Vec2f(box.left() - horizontal, box.bottom() - vertical), Vec2f(box.right() + horizontal, box.top() + vertical));
 }
 
-// The order and direction of the files Indigo writes: the opening bracket runs up and comes first, the closing one
-// runs down. The renderer depends on neither: it finds the closing bracket by position
+// The opening bracket comes first and runs up, the closing one runs down. The renderer depends on neither: it finds
+// the closing bracket by position
 void SGroupLayout::setBrackets(SGroup& sgroup, const Rect2f& box)
 {
     sgroup.brackets.clear();

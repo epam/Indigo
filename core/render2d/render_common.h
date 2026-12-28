@@ -200,6 +200,8 @@ namespace indigo
         void clear();
         Vec2f p0, p1, q0, q1, n;
         float width;
+        // One of SGroup::BRACKET_STYLE_*
+        int style;
     };
 
     struct RenderItemAttachmentPoint : public RenderItem

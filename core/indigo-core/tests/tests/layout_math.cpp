@@ -143,3 +143,18 @@ TEST(LayoutMath, TiltAnglesOfTabulatedDirections)
         EXPECT_NEAR(direction.full_turn_tilt, vector.tiltAngle2(), TOLERANCE);
     }
 }
+
+TEST(LayoutMath, ZeroAndEqualityLeaveOutTheToleranceItself)
+{
+    static_assert(is_zero(0.f) && is_zero(0.), "usable in constant expressions");
+    EXPECT_TRUE(is_zero(EPSILON / 2));
+    EXPECT_TRUE(is_zero(-EPSILON / 2));
+    EXPECT_FALSE(is_zero(EPSILON));
+    EXPECT_FALSE(is_zero(-EPSILON));
+    EXPECT_TRUE(is_zero(0.4, 0.5));
+    EXPECT_FALSE(is_zero(0.5, 0.5));
+    EXPECT_TRUE(is_equal(1.f, 1.f));
+    EXPECT_TRUE(is_equal(2.4, 2., 0.5));
+    EXPECT_FALSE(is_equal(2.5, 2., 0.5));
+    EXPECT_FALSE(is_zero(std::nanf("")));
+}

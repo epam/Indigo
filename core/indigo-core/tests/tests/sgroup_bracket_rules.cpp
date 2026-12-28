@@ -138,6 +138,16 @@ TEST_F(IndigoCoreSGroupBracketRulesTest, Label_OfAComponentAMixtureAndAFormulati
     EXPECT_EQ("f", SGroupBracketLabel::text(addGroup(SGroup::SG_TYPE_FOR)));
 }
 
+TEST_F(IndigoCoreSGroupBracketRulesTest, Label_OfAMonomerAMerACrosslinkAModificationAGraftAndAnyPolymer)
+{
+    EXPECT_EQ("mon", SGroupBracketLabel::text(addGroup(SGroup::SG_TYPE_MON)));
+    EXPECT_EQ("mer", SGroupBracketLabel::text(addGroup(SGroup::SG_TYPE_MER)));
+    EXPECT_EQ("xl", SGroupBracketLabel::text(addGroup(SGroup::SG_TYPE_CRO)));
+    EXPECT_EQ("mod", SGroupBracketLabel::text(addGroup(SGroup::SG_TYPE_MOD)));
+    EXPECT_EQ("grf", SGroupBracketLabel::text(addGroup(SGroup::SG_TYPE_GRA)));
+    EXPECT_EQ("anyp", SGroupBracketLabel::text(addGroup(SGroup::SG_TYPE_ANY)));
+}
+
 TEST_F(IndigoCoreSGroupBracketRulesTest, Label_OfAnotherType_IsEmpty)
 {
     EXPECT_EQ("", SGroupBracketLabel::text(addGroup(SGroup::SG_TYPE_GEN)));

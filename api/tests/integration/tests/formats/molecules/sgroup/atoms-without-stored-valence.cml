@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cml>
+    <molecule title="atoms-without-stored-valence">
+        <atomArray>
+            <atom id="a0" elementType="C" x2="0.000" y2="0.0"/>
+            <atom id="a1" elementType="N" x2="0.866" y2="0.5"/>
+            <atom id="a2" elementType="C" x2="1.732" y2="0.0"/>
+            <atom id="a3" elementType="C" x2="3.732" y2="0.0" hydrogenCount="0"/>
+        </atomArray>
+        <bondArray>
+            <bond atomRefs2="a0 a1" order="1"/>
+            <bond atomRefs2="a1 a2" order="1"/>
+        </bondArray>
+        <molecule id="sg0" atomRefs="a0 a1 a2 a3" role="GenericSgroup"/>
+    </molecule>
+</cml>

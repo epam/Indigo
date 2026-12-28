@@ -143,10 +143,7 @@ void CdxmlBracketedGroupReader::_addBrackets(SGroup& sgroup, const CdxmlBracket&
 {
     const std::vector<const CdxmlBracketGraphic*> graphics = _graphics(group);
     if (graphics.empty())
-    {
-        _addBracketPlaceholders(sgroup);
         return;
-    }
 
     for (const CdxmlBracketGraphic* graphic : graphics)
     {
@@ -160,16 +157,6 @@ void CdxmlBracketedGroupReader::_addBrackets(SGroup& sgroup, const CdxmlBracket&
         }
     }
     sgroup.brk_style = _style(*graphics.front());
-}
-
-void CdxmlBracketedGroupReader::_addBracketPlaceholders(SGroup& sgroup)
-{
-    for (int i = 0; i < 2; ++i)
-    {
-        Vec2f* bracket = sgroup.brackets.push();
-        bracket[0].set(0, 0);
-        bracket[1].set(0, 0);
-    }
 }
 
 void CdxmlBracketedGroupReader::_setProperties(SGroup& sgroup, const CdxmlBracket& group) const
