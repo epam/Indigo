@@ -90,7 +90,7 @@
                     4.515568256378174,
                     0.0
                 ],
-                "explicitValence": 3
+                "implicitHCount": 3
             }
         ],
         "bonds": []
@@ -105,8 +105,7 @@
                     4.565669059753418,
                     0.0
                 ],
-                "implicitHCount": 2,
-                "explicitValence": 2
+                "implicitHCount": 2
             }
         ],
         "bonds": []

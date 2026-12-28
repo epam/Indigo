@@ -34,6 +34,7 @@
 #include <molecule/smiles_loader.h>
 
 #include "common.h"
+#include "pi_structures.h"
 
 using namespace indigo;
 
@@ -356,6 +357,26 @@ TEST_F(IndigoCoreDativeValenceIntegrationTest, valence_error_is_visible_to_no_th
     loadAcceptingFluorine(mol);
 
     EXPECT_EQ(-1, mol.getAtomValence_NoThrow(0, -1));
+}
+
+// The model is built on the Kekule structure, and a pi system delocalised onto its attachment group has none
+// without the group's charge. The model then declines for the whole molecule, and the valence calculation
+// without it is left in charge of every atom with a dative bond: a fluorine accepting from an iron is no
+// longer reported.
+TEST_F(IndigoCoreDativeValenceIntegrationTest, delocalised_system_leaves_the_molecule_without_the_model)
+{
+    Molecule mol;
+    const int fluorine = mol.addAtom(ELEM_F);
+    const int iron = mol.addAtom(ELEM_Fe);
+    mol.addBond(iron, fluorine, _BOND_COORDINATION); // the iron donates
+    ASSERT_EQ(-1, mol.getAtomValence_NoThrow(fluorine, -1));
+
+    pi_structures::addDelocalisedCyclopentadienide(mol);
+
+    EXPECT_NE(-1, mol.getAtomValence_NoThrow(fluorine, -1));
+    DativeModel model(mol);
+    DativeModel::AtomResult result;
+    EXPECT_FALSE(model.compute(fluorine, result));
 }
 
 // Requirement 9 was dropped from the specification, so no contract governs the

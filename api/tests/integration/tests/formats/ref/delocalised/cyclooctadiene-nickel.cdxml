@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">
+<CDXML BondLength="30.000000" LabelFont="3" CaptionFont="4">
+    <fonttable id="1">
+        <font id="2" charset="utf-8" name="Arial"/>
+        <font id="3" charset="utf-8" name="Times New Roman"/>
+    </fonttable>
+    <colortable>
+        <color r="1" g="1" b="1"/>
+        <color r="0" g="0" b="0"/>
+        <color r="1" g="0" b="0"/>
+        <color r="1" g="1" b="0"/>
+        <color r="0" g="1" b="0"/>
+        <color r="0" g="1" b="1"/>
+        <color r="0" g="0" b="1"/>
+        <color r="1" g="0" b="1"/>
+        <color r="0.5" g="0.5" b="0.5"/>
+    </colortable>
+    <page HeightPages="1" WidthPages="1" BoundingBox="364.589996 317.729980 448.409973 149.669998">
+        <fragment id="4">
+            <n id="5" Element="28" NumHydrogens="0" p="30.780001 50.400009">
+                <t p="30.780001 50.400009" LabelJustification="Left">
+                    <s font="3" size="10" face="96">Ni</s>
+                </t>
+            </n>
+            <n id="6" p="39.179993 -0.000000"/>
+            <n id="7" p="11.459999 11.490011"/>
+            <n id="8" p="0.000000 39.210007"/>
+            <n id="9" p="11.459999 66.900002"/>
+            <n id="10" p="39.179993 78.390015"/>
+            <n id="11" p="66.900017 66.900002"/>
+            <n id="12" p="66.900017 11.490011"/>
+            <n id="13" p="78.389999 39.210007"/>
+            <n id="14" p="44.639999 89.670013"/>
+            <n id="15" p="16.920004 101.160004"/>
+            <n id="16" p="5.429993 128.850021"/>
+            <n id="17" p="16.920004 156.570007"/>
+            <n id="18" p="44.639999 168.059998"/>
+            <n id="19" p="72.359993 156.570007"/>
+            <n id="20" p="72.359993 101.160004"/>
+            <n id="21" p="83.819992 128.850021"/>
+            <n id="38" NodeType="MultiAttachment" Attachments="6 7" p="25.319996 5.745006"/>
+            <n id="39" NodeType="MultiAttachment" Attachments="10 11" p="53.039989 72.645004"/>
+            <n id="40" NodeType="MultiAttachment" Attachments="14 15" p="30.780001 95.415016"/>
+            <n id="41" NodeType="MultiAttachment" Attachments="18 19" p="58.499992 162.315002"/>
+            <b id="42" B="5" E="40"/>
+            <b id="43" B="5" E="41"/>
+            <b id="44" B="5" E="38"/>
+            <b id="45" B="5" E="39"/>
+            <b id="22" B="6" E="7" Order="1.5" Display="Dash" Display2="Dash"/>
+            <b id="23" B="7" E="8"/>
+            <b id="24" B="8" E="9"/>
+            <b id="25" B="9" E="10"/>
+            <b id="26" B="10" E="11" Order="1.5" Display="Dash" Display2="Dash"/>
+            <b id="27" B="12" E="6"/>
+            <b id="28" B="11" E="13"/>
+            <b id="29" B="13" E="12"/>
+            <b id="30" B="14" E="15" Order="1.5" Display="Dash" Display2="Dash"/>
+            <b id="31" B="15" E="16"/>
+            <b id="32" B="16" E="17"/>
+            <b id="33" B="17" E="18"/>
+            <b id="34" B="18" E="19" Order="1.5" Display="Dash" Display2="Dash"/>
+            <b id="35" B="20" E="14"/>
+            <b id="36" B="21" E="20"/>
+            <b id="37" B="19" E="21"/>
+        </fragment>
+    </page>
+</CDXML>

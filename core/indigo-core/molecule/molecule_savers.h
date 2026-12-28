@@ -32,7 +32,12 @@ namespace indigo
     class MoleculeSavers
     {
     public:
-        static int getHCount(BaseMolecule& mol, int index, int atom_number, int atom_charge);
+        static int getHCount(BaseMolecule& mol, int index);
+
+        // Whether a saver that leaves a zero hydrogen count out writes this one: a positive count, or a zero that a
+        // reader would not get from the degree of an aromatic atom.
+        static bool isHCountWorthWriting(Molecule& mol, int index, int hcount);
+
         static bool getRingBondCountFlagValue(QueryMolecule& qmol, int idx, int& value);
         static bool getSubstitutionCountFlagValue(QueryMolecule& qmol, int idx, int& value);
     };

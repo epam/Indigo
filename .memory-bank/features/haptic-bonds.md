@@ -133,6 +133,12 @@ bond refers to joins nothing. The answer comes from
 `countComponents()`, which SMILES, InChI and substructure search keep using — so a complex is one
 component and still prints as dot-separated SMILES.
 
+**When** the structure checker adds up the net charge or looks for radicals, **then** a group all of
+whose atoms are checked counts with its charge, and its radical is reported on its atoms; a group cut
+by the selection counts with neither
+(`core/indigo-core/molecule/src/structure_checker.cpp#selected_groups`). A neutral ferrocene whose
+cyclopentadienide charges sit on the groups is neutral.
+
 ## Guarantees
 
 - **An attachment group is not a vertex of the molecular graph.** It never appears in
@@ -160,9 +166,6 @@ component and still prints as dot-separated SMILES.
   needs mode `3000`.
 - **A group that no haptic bond refers to is not written to V3000** — there is no record to hang it
   on — and its charge goes with it. KET and CDXML keep such a group.
-- **The net charge the structure checker reports counts atoms only**
-  (`core/indigo-core/molecule/src/structure_checker.cpp#check_charge`): a neutral complex whose
-  ligand charges sit on the groups is reported as charged.
 - The charge of a group is not range-checked, as an atom's is not: V3000 writes whatever it holds,
   and binary CDX keeps one byte of it.
 - Binary serialization does not carry attachment groups.

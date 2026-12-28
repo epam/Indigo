@@ -24,14 +24,19 @@
 
 using namespace indigo;
 
-int MoleculeSavers::getHCount(BaseMolecule& mol, int index, int atom_number, int atom_charge)
+bool MoleculeSavers::isHCountWorthWriting(Molecule& mol, int index, int hcount)
+{
+    return hcount > 0 || (hcount == 0 && mol.aromaticHCountDiffersFromDegree(index));
+}
+
+int MoleculeSavers::getHCount(BaseMolecule& mol, int index)
 {
     int hydrogens_count = -1;
     if (!mol.isRSite(index) && !mol.isPseudoAtom(index) && !mol.isTemplateAtom(index))
     {
         if (!mol.isQueryMolecule())
         {
-            if (mol.getAtomAromaticity(index) == ATOM_AROMATIC && ((atom_number != ELEM_C && atom_number != ELEM_O) || atom_charge != 0))
+            if (mol.getAtomAromaticity(index) == ATOM_AROMATIC && Molecule::shouldWriteHCount(mol.asMolecule(), index))
                 hydrogens_count = mol.asMolecule().getImplicitH_NoThrow(index, -1);
         }
         else

@@ -19,6 +19,7 @@
 #include <cstring>
 #include <iomanip>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -724,6 +725,23 @@ void MoleculeJsonSaver::writePos(JsonWriter& writer, const Vec3f& pos)
     writer.EndObject();
 }
 
+// The set hydrogen count of an atom whose valence comes from that count alone. The valence model
+// marks such a valence explicit for some elements only; for the others a reader would work out its
+// own count. The count is what was set, and the valence follows from it on load.
+static std::optional<int> hCountGivingValence(Molecule& mol, int idx, int explicit_valence)
+{
+    const int h_count = mol.getImplicitHIfSet(idx);
+    if (h_count < 0)
+        return std::nullopt;
+    const int connectivity = mol.getAtomConnectivity_noImplH(idx); // negative for an aromatic atom
+    if (connectivity < 0)
+        return std::nullopt;
+    if (explicit_valence == connectivity + h_count)
+        return h_count;
+    const bool reader_works_out_another = explicit_valence < 0 && Molecule::shouldWriteHCount(mol, idx) && mol.getAtomRadical_NoThrow(idx, -1) <= 0;
+    return reader_works_out_another ? std::make_optional(h_count) : std::nullopt;
+}
+
 void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
 {
     QS_DEF(Array<char>, buf);
@@ -886,6 +904,7 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
 
         int charge = mol.getAtomCharge(i);
         int evalence = mol.getExplicitValence(i);
+        const std::optional<int> valence_h_count = _pmol ? hCountGivingValence(mol.asMolecule(), i, evalence) : std::nullopt;
         int mapping = mol.reaction_atom_mapping[i];
         int inv_ret = mol.reaction_atom_inversion[i];
         bool ecflag = mol.reaction_atom_exact_change[i];
@@ -969,7 +988,7 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
                 writer.Bool(true);
             }
 
-            int hcount = MoleculeSavers::getHCount(mol, i, anum, charge);
+            int hcount = MoleculeSavers::getHCount(mol, i);
             if (hcount == VALUE_UNKNOWN)
                 hcount = 0;
             else
@@ -981,19 +1000,24 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
             }
             if (query_atom_type >= 0 && query_atom_properties.count(QueryMolecule::ATOM_IMPLICIT_H) > 0)
             {
-                writer.Key("implicitHCount");
+                writer.Key(KetKeyImplicitHCount);
                 writer.Int(query_atom_properties[QueryMolecule::ATOM_IMPLICIT_H]->value_min);
             }
         }
         else if (_pmol)
         {
-            if (Molecule::shouldWriteHCount(mol.asMolecule(), i))
+            if (valence_h_count)
+            {
+                writer.Key(KetKeyImplicitHCount);
+                writer.Int(*valence_h_count);
+            }
+            else if (Molecule::shouldWriteHCount(mol.asMolecule(), i))
             {
                 const bool metal = Element::isMetal(anum);
-                const int hcount = metal ? mol.asMolecule().getImplicitH_NoThrow(i, -1) : MoleculeSavers::getHCount(mol, i, anum, charge);
-                if (hcount > 0 || (metal && hcount == 0))
+                const int hcount = metal ? mol.asMolecule().getImplicitH_NoThrow(i, -1) : MoleculeSavers::getHCount(mol, i);
+                if (MoleculeSavers::isHCountWorthWriting(mol.asMolecule(), i, hcount) || (metal && hcount == 0))
                 {
-                    writer.Key("implicitHCount");
+                    writer.Key(KetKeyImplicitHCount);
                     writer.Int(hcount);
                 }
             }
@@ -1012,9 +1036,9 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
         }
 
         // int total_bond_count = 0;
-        if (evalence > 0)
+        if (evalence > 0 && !valence_h_count)
         {
-            writer.Key("explicitValence");
+            writer.Key(KetKeyExplicitValence);
             writer.Int(evalence);
         }
 

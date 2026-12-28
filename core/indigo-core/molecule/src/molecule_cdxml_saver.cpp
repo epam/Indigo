@@ -702,7 +702,10 @@ void MoleculeCdxmlSaver::addNodeToFragment(BaseMolecule& mol, XMLElement* fragme
             node->SetAttribute("Radical", radical_str);
         }
 
-        if ((atom_number != ELEM_C) && (atom_number != ELEM_H))
+        // A reader works out the hydrogens of a carbon itself, except those of an aromatic carbon whose system has no
+        // Kekule structure, which it can tell only from the degree.
+        const bool carbon_needs_hydrogens = atom_number == ELEM_C && !mol.isQueryMolecule() && mol.asMolecule().aromaticHCountDiffersFromDegree(atom_idx);
+        if (((atom_number != ELEM_C) && (atom_number != ELEM_H)) || carbon_needs_hydrogens)
         {
             try
             {

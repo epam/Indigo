@@ -1,0 +1,19 @@
+*** ring-without-atom ***
+ring-without-atom.ket:SUCCEED
+ring-without-atom.cdxml:SUCCEED
+  CDX atoms: 6
+  smiles: element: cannot calculate implicit hydrogens on aromatic C, charge 0, degree 1, 0 radical electrons
+  molfile: element: cannot calculate implicit hydrogens on aromatic C, charge 0, degree 1, 0 radical electrons
+  cml: element: cannot calculate implicit hydrogens on aromatic C, charge 0, degree 1, 0 radical electrons
+*** part-of-ring ***
+part-of-ring.ket:SUCCEED
+part-of-ring.cdxml:SUCCEED
+  CDX atoms: 3
+  smiles: element: cannot calculate implicit hydrogens on aromatic C, charge 0, degree 1, 0 radical electrons
+  molfile: element: cannot calculate implicit hydrogens on aromatic C, charge 0, degree 1, 0 radical electrons
+  cml: element: cannot calculate implicit hydrogens on aromatic C, charge 0, degree 1, 0 radical electrons
+*** phenyl-without-hydrogen ***
+phenyl-without-hydrogen.cdxml:SUCCEED
+  loaded: C6 H5
+  from CDXML: C6 H5
+  from CDX: C6 H5

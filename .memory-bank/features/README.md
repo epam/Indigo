@@ -40,7 +40,7 @@ feature file must stay true across a refactor.
   hydrogens are drawn on, where a radical and a charge stand next to them, and what that does to brackets
 - [electron-delocalisation.md](./electron-delocalisation.md) — pi systems: which atoms take part, how their
   electrons are counted, what is reported for each system, how a system is delocalised onto its attachment group
-  and how it is localised back
+  and localised back, what the saved formats keep of it and how it is drawn
 
 ## Worth writing next
 

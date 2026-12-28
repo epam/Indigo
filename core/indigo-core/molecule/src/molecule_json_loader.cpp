@@ -548,8 +548,8 @@ void MoleculeJsonLoader::parseAtoms(const rapidjson::Value& atoms, BaseMolecule&
 
         if (a.HasMember(KetKeyCharge))
             charge = a[KetKeyCharge].GetInt();
-        if (a.HasMember("explicitValence"))
-            valence = a["explicitValence"].GetInt();
+        if (a.HasMember(KetKeyExplicitValence))
+            valence = a[KetKeyExplicitValence].GetInt();
         if (a.HasMember(KetKeyRadical))
             radical = a[KetKeyRadical].GetInt();
 
@@ -646,15 +646,15 @@ void MoleculeJsonLoader::parseAtoms(const rapidjson::Value& atoms, BaseMolecule&
             hcounts[atom_idx] = a["hCount"].GetInt();
         }
 
-        if (a.HasMember("implicitHCount"))
+        if (a.HasMember(KetKeyImplicitHCount))
         {
             if (_pmol)
-                _pmol->setImplicitH(atom_idx, a["implicitHCount"].GetInt());
+                _pmol->setImplicitH(atom_idx, a[KetKeyImplicitHCount].GetInt());
             else
             {
-                int count = a["implicitHCount"].GetInt();
+                int count = a[KetKeyImplicitHCount].GetInt();
                 if (count < 0)
-                    throw Error("Wrong value for implicitHCount: %d", count);
+                    throw Error("Wrong value for %s: %d", KetKeyImplicitHCount, count);
                 _pqmol->resetAtom(atom_idx,
                                   QueryMolecule::Atom::und(_pqmol->releaseAtom(atom_idx), new QueryMolecule::Atom(QueryMolecule::ATOM_IMPLICIT_H, count)));
             }

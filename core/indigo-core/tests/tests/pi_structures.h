@@ -22,6 +22,7 @@
 #ifndef __pi_structures_h__
 #define __pi_structures_h__
 
+#include <numeric>
 #include <vector>
 
 #include <molecule/elements.h>
@@ -64,6 +65,15 @@ namespace pi_structures
         return atoms.front();
     }
 
+    // Carbons joined in a chain by aromatic bonds, with implicit_h[i] hydrogens on atom i.
+    inline int addAromaticChain(Molecule& mol, const std::vector<int>& implicit_h)
+    {
+        const int first = addChain(mol, std::vector<int>(implicit_h.size() - 1, indigo::BOND_AROMATIC));
+        for (size_t i = 0; i < implicit_h.size(); i++)
+            mol.setImplicitH(first + static_cast<int>(i), implicit_h[i]);
+        return first;
+    }
+
     // CH carbons joined in a ring by aromatic bonds.
     inline int addAromaticRing(Molecule& mol, int size)
     {
@@ -103,6 +113,24 @@ namespace pi_structures
         const int group_idx = mol.attachment_groups.addGroup();
         mol.attachment_groups.group(group_idx).setAtoms(atoms);
         return group_idx;
+    }
+
+    inline int addChargedGroup(Molecule& mol, const std::vector<int>& atoms, int charge)
+    {
+        const int group_idx = addGroup(mol, atoms);
+        mol.attachment_groups.group(group_idx).setCharge(charge);
+        return group_idx;
+    }
+
+    // A cyclopentadienide delocalised onto its attachment group: CH carbons joined by aromatic bonds, the -1 on
+    // the group. Returns the group, whose atoms are numbered on from the first atom added.
+    inline int addDelocalisedCyclopentadienide(Molecule& mol)
+    {
+        const int ring_size = 5;
+        const int first = addAromaticRing(mol, ring_size);
+        std::vector<int> atoms(ring_size);
+        std::iota(atoms.begin(), atoms.end(), first);
+        return addChargedGroup(mol, atoms, -1);
     }
 }
 

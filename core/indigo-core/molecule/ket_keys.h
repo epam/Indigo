@@ -65,6 +65,11 @@ namespace indigo
     inline constexpr const char* KetKeyCharge = "charge";
     inline constexpr const char* KetKeyRadical = "radical";
 
+    // On an atom. KetKeyImplicitHCount is a constraint on a query molecule and the
+    // hydrogen count itself on any other.
+    inline constexpr const char* KetKeyExplicitValence = "explicitValence";
+    inline constexpr const char* KetKeyImplicitHCount = "implicitHCount";
+
     // S-groups of a molecule node. An S-group uses the generic KetKeyType, KetKeyId and
     // KetKeyAtoms above; its type is a name of the S-group type table, spelled exactly.
     inline constexpr const char* KetKeySGroups = "sgroups";

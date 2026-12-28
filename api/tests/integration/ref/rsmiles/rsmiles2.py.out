@@ -132,10 +132,10 @@ CNC1=C(C=CC=C1SC)C1CCCCC=1>>CNC1C(=CC=CC=1C1=CCCCC1=O)SC
 [CH3:1]/[CH:3]=[CH:4]\[CH3:2]>>[CH3:1][CH2:3][CH2:4][CH3:2]
 *** 44 ***
 Nc:c>>[N+](#N)c:c
-c:cN>>c:c[N+]#N
+[cH2]:cN>>[cH2]:c[N+]#N
 *** 45 ***
 Nc:c>>[N+](#N)c:c
-c:cN>>c:c[N+]#N
+[cH2]:cN>>[cH2]:c[N+]#N
 *** 46 ***
 [CH3:1]/[CH:2]=[C:3](\[H:5])/[CH3:4]>>[CH2:1]=[CH:2][C@:3]([C@@H](C)O[H])([CH3:4])[H:5] |&1:7,8|
 [CH3:1]/[CH:3]=[CH:4]/[CH3:2]>>[CH3:2][C@@H:4]([CH:3]=[CH2:1])[C@H](C)O |&1:5,8|

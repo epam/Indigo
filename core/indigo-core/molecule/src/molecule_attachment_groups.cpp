@@ -160,6 +160,14 @@ int MoleculeAttachmentGroups::groupCount() const
     return _groups.size();
 }
 
+bool MoleculeAttachmentGroups::holdsAtom(int atom_idx) const
+{
+    for (int group_idx = begin(); group_idx != end(); group_idx = next(group_idx))
+        if (group(group_idx).hasAtom(atom_idx))
+            return true;
+    return false;
+}
+
 void MoleculeAttachmentGroups::removeGroup(int idx)
 {
     _checkGroup(idx);

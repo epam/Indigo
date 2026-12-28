@@ -162,6 +162,10 @@ namespace indigo
         bool hasGroup(int idx) const;
         int groupCount() const;
 
+        // Whether any group holds the atom. Reads every group: a caller asking about many atoms takes an
+        // AttachmentGroupsOfAtoms once instead.
+        bool holdsAtom(int atom_idx) const;
+
     private:
         friend class BaseMolecule;
         // Indices of the other groups are unaffected — callers hold group indices

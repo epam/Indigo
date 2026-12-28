@@ -325,7 +325,7 @@ void CmlSaver::_addMoleculeElement(XMLElement* elem, BaseMolecule& mol, bool que
                 if (qmol->getAtom(i).sureValue(QueryMolecule::ATOM_UNSATURATION, unsat))
                     qout.printf("u1;");
 
-                int hcount = MoleculeSavers::getHCount(mol, i, atom_number, charge);
+                int hcount = MoleculeSavers::getHCount(mol, i);
 
                 if (hcount > 0)
                     qout.printf("H%d", hcount);
