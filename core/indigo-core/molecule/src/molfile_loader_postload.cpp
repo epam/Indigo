@@ -118,7 +118,7 @@ void MolfileLoader::_postLoad()
         {
             DataSGroup& dsg = static_cast<DataSGroup&>(sgroup);
             const int parent_idx = dsg.parent_idx.value_or(-1);
-            if (parent_idx > -1 && std::string(dsg.name.ptr()) == "SMMX:class")
+            if (parent_idx > -1 && std::string(DataSGroup::textOf(dsg.name)) == "SMMX:class")
             {
                 SGroup& parent_sgroup = _bmol->sgroups.getSGroup(parent_idx);
                 if (parent_sgroup.sgroup_type == SGroup::SG_TYPE_SUP)

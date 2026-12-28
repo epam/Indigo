@@ -15,6 +15,7 @@
 | CMF | Indigo's compact binary molecule format, used as the stored form in Bingo | `molecule/cmf_*.h` |
 | CTfile | The BIOVIA family of formats: MOL, SDF, RXN, RDF | loaders/savers, `documentation/` |
 | Deconvolution | Splitting a set of structures into a scaffold plus R-group substituents | `indigo-deco`, R-group code |
+| Extended SMILES (CXSMILES) | A SMILES string followed by ChemAxon's block between two bars, which holds what SMILES cannot say: S-groups, radicals, stereo groups, R-groups | `molecule/src/smiles_saver.cpp`, `molecule/src/smiles_loader_parsers.cpp` |
 | Fingerprint | Bit vector summarising substructures, used as a search pre-filter | `molecule/molecule_fingerprint.h` |
 | HELM | Notation for macromolecules (peptides, nucleotides) | KET / monomer code |
 | InChI | IUPAC canonical identifier, produced by the bundled third-party library | `molecule/inchi_*.h` |

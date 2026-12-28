@@ -1,0 +1,13 @@
+*** Ring bonds, unsaturation, substitution stay on their atoms ***
+fields-on-aniline.smi:SUCCEED
+fields-on-aniline-loaded-back.sma:SUCCEED
+fields-on-aniline-with-rgroup.smi:SUCCEED
+fields-on-aniline-with-rgroup-loaded-back.sma:SUCCEED
+*** Atoms are numbered in the saved string, not in the query ***
+fields-after-removed-component.smi:SUCCEED
+*** The number of an atom the query does not have is skipped ***
+fields-on-missing-atoms.smi:SUCCEED
+*** The fields of a query are rejected in a molecule ***
+rejected-ring-bonds-in-molecule: molecule auto loader: SMILES loader: 'rb' is allowed only within queries
+rejected-unsaturation-in-molecule: molecule auto loader: SMILES loader: 'u' is allowed only within queries
+rejected-substitution-in-molecule: molecule auto loader: SMILES loader: 's' is allowed only within queries

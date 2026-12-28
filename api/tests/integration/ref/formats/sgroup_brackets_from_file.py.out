@@ -41,15 +41,15 @@ attachment-points-in-groups.mol:SUCCEED
 *** The donor of a dative bond keeps its hydrogens ***
 dative-bond-left-out-v3000.mol
 C3 H4 Fe N2
-[C]1([Fe])NC=CN1 |Sg:gen:0,1,2,3,4,5:|
+[C]1([Fe])NC=CN1 |Sg:gen:0,5,4,3,2,1::|
 dative-bond-v3000.mol
 C3 H4 Fe N2
-[C]1([Fe])NC=CN1 |Sg:gen:0,1,2,3,4,5:|
+[C]1([Fe])NC=CN1 |Sg:gen:0,5,4,3,2,1::|
 dative-bond.cdxml
 (C3 H4 Fe N2)n
-[C]1([Fe])NC=CN1 |Sg:n:0,1,2,3,4,5:n:ht|
+[C]1([Fe])NC=CN1 |Sg:n:0,5,4,3,2,1:n:ht|
 *** The measured labels leave no valence in the atoms ***
 4
 4
-C[NH2+]C.[CH3+] |Sg:gen:0,1,2,3:|
+C[NH2+]C.[CH3+] |Sg:gen:0,1,2,3::|
 atoms-without-stored-valence.mol:SUCCEED

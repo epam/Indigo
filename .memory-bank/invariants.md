@@ -20,7 +20,9 @@ returning an error to Python/Java/.NET.
 Integration tests (`api/tests/integration/`) assert on error strings, and the wrappers surface them
 verbatim to users. Rewording an existing `throw Error(...)` is an API change: it needs the same
 scrutiny as a signature change, and the reference outputs must be regenerated deliberately, never
-"to make the suite green".
+"to make the suite green". The first argument of an exception is a format: a text that may hold a part of the input goes
+through `"%s"`, since a `%` in it otherwise cuts the message, puts a random value into it or ends the process
+(`core/indigo-core/molecule/src/molecule_auto_loader.cpp#throw Error("%s", err_buf.ptr())`).
 
 **A3 — Loading a structure is not the same as validating it.**
 The loaders accept structures the checkers reject, on purpose. Do not "fix" a checker complaint by
@@ -180,6 +182,20 @@ several S-groups with a value each, take their line, as `M  SBT` does, with
 `core/indigo-core/molecule/src/molfile_loader_v2000.cpp#_readSGroupEntryLine`, which checks every index the
 same way. `STY`, `SST`, `SPL`, `SLB`, `SAL`, `SBL`, `SDI`, `SBV`, `SDS`, `SPA` and `SAP` still parse
 positionally — a new handler, or a change to one of these, should read the line first.
+
+**A24 — An atom number in the block of Extended SMILES is a place in the string, not a vertex index.**
+Atoms are written in the order of the walk, so the two numbers agree only by luck: a field written with vertex indices
+looks right for a chain drawn from its end, and puts a group or a query feature on other atoms where the walk takes
+another order. Nothing fails on saving or loading. A writer goes over `_written_atoms` or maps through
+`_written_atoms_inv` (`core/indigo-core/molecule/src/smiles_saver.cpp#_writeSGroupAtoms`); S-groups and the query
+fields `rb`, `u` and `s` were written with vertex indices until Indigo 1.52. The atoms of an S-group are checked before
+they are mapped (`core/indigo-core/molecule/src/smiles_saver.cpp#_hasMissingAtoms`): a data group, a superatom or a
+multiple group of a molfile may name an atom the molecule does not have, and where `INDIGO_UNCHECKED_ACCESS` is
+defined, as in the release WASM builds, it may turn into another atom instead of an error. On loading, a number of a
+missing atom is skipped in `rb`, `u`, `s` and `ha`, and with its whole group in `Sg` and `SgD`: strings written before
+Indigo 1.52 have such numbers, in all of these but `ha`, where atoms were removed before saving. A wrong number that
+some atom has cannot be told from a right one, so the condition of such a string comes back on that atom. A test needs
+a structure whose atoms are written in another order than they are stored, such as aniline with the nitrogen last.
 
 ## S-group brackets
 

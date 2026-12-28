@@ -38,6 +38,7 @@ namespace indigo
 
     class Output;
     class BaseMolecule;
+    class CxsmilesSGroupParents;
     class QueryMolecule;
     class Molecule;
 
@@ -127,8 +128,11 @@ namespace indigo
         bool _updateSideBonds(int bond_idx);
         void _writeStereogroups();
         void _writeRGroups();
-        void _writeSGroups();
+        void _writeSGroups(CxsmilesSGroupParents& parents);
+        bool _hasMissingAtoms(const SGroup& sgroup) const;
         void _writeSGroupAtoms(const SGroup& sgroup);
+        void _writeSGroupPattern(const SGroup& sgroup);
+        void _writeSGroupParents(const CxsmilesSGroupParents& parents);
 
         void _writeRingBonds();
         void _writeUnsaturated();
