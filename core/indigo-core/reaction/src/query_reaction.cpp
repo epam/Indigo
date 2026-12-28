@@ -199,20 +199,6 @@ bool QueryReaction::aromatize(const AromaticityOptions& options)
     return arom_found;
 }
 
-void QueryReaction::_clone(BaseReaction& other, int index, int i, PtrArray<Array<int>>* mol_mappings)
-{
-    BaseMolecule& rmol = other.getBaseMolecule(i);
-    // for query
-    getExactChangeArray(index).resize(other.asQueryReaction().getExactChangeArray(i).size());
-    if (getExactChangeArray(index).size() > 0)
-    {
-        for (int j = rmol.vertexBegin(); j < rmol.vertexEnd(); j = rmol.vertexNext(j))
-        {
-            getExactChangeArray(index).at(j) = other.asQueryReaction().getExactChange(i, mol_mappings->at(i)[j]);
-        }
-    }
-}
-
 QueryReaction& QueryReaction::asQueryReaction()
 {
     return *this;

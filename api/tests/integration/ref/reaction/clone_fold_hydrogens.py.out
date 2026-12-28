@@ -1,0 +1,13 @@
+*** Clone of a reaction after foldHydrogens ***
+1505-hydrogen-first-query.rxn:SUCCEED
+1505-hydrogen-first-query.rxn clone equals source: SUCCEED
+1505-hydrogen-first-plain.rxn:SUCCEED
+1505-hydrogen-first-plain.rxn clone equals source: SUCCEED
+1505-hydrogens-in-middle-query.rxn:SUCCEED
+1505-hydrogens-in-middle-query.rxn clone equals source: SUCCEED
+1505-hydrogens-in-middle-plain.rxn:SUCCEED
+1505-hydrogens-in-middle-plain.rxn clone equals source: SUCCEED
+1505-exact-change-after-hydrogen-query.rxn:SUCCEED
+1505-exact-change-after-hydrogen-query.rxn clone equals source: SUCCEED
+1505-exact-change-after-hydrogen-plain.rxn:SUCCEED
+1505-exact-change-after-hydrogen-plain.rxn clone equals source: SUCCEED
