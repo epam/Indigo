@@ -415,3 +415,15 @@ TEST_F(IndigoCoreAttachmentGroupsTest, AtomIsHeldWhileAGroupHoldsIt)
     mol.removeAttachmentGroup(ring);
     EXPECT_FALSE(mol.attachment_groups.holdsAtom(0));
 }
+
+TEST_F(IndigoCoreAttachmentGroupsTest, AtomIsHeldByALaterGroup)
+{
+    Molecule mol;
+    makeRingAndMetal(mol);
+    addRingGroup(mol);
+    const int later_atom = mol.addAtom(ELEM_N);
+    EXPECT_FALSE(mol.attachment_groups.holdsAtom(later_atom));
+
+    mol.attachment_groups.group(mol.attachment_groups.addGroup()).setAtoms({later_atom});
+    EXPECT_TRUE(mol.attachment_groups.holdsAtom(later_atom));
+}

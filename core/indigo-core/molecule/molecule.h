@@ -71,6 +71,8 @@ namespace indigo
 
         void setImplicitH(int idx, int impl_h) override;
         bool isImplicitHSet(int idx);
+        // The hydrogen count that was set, or -1: also once a removed neighbour has made it unknown.
+        int getImplicitHIfSet(int idx);
 
         // Set bond order method.
         // If keep_connectivity is false then connectivity to bond ends

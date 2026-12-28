@@ -362,6 +362,11 @@ bool Molecule::isImplicitHSet(int idx)
     return _atoms[idx].explicit_impl_h;
 }
 
+int Molecule::getImplicitHIfSet(int idx)
+{
+    return isImplicitHSet(idx) && _implicit_h.size() > idx ? _implicit_h[idx] : -1;
+}
+
 void Molecule::setPseudoAtom(int idx, const char* text)
 {
     _atoms[idx].number = ELEM_PSEUDO;
@@ -758,7 +763,8 @@ bool Molecule::aromaticHCountDiffersFromDegree(int idx, int ignored_neighbours)
 
     // Only a count that was set is known: what getImplicitH gives for such an atom otherwise is the degree's own
     // guess, or the stand-in of ignore-bad-valence.
-    if (!isImplicitHSet(idx) || getAtomAromaticity(idx) != ATOM_AROMATIC)
+    const int h_count = getImplicitHIfSet(idx);
+    if (h_count < 0 || getAtomAromaticity(idx) != ATOM_AROMATIC)
         return false;
 
     // The degree tells the count of an uncharged carbon or oxygen without a radical. A reader takes the count of
@@ -769,7 +775,7 @@ bool Molecule::aromaticHCountDiffersFromDegree(int idx, int ignored_neighbours)
     if (!degree_is_all_a_reader_has)
         return false;
 
-    return getImplicitH(idx) + ignored_neighbours != _aromaticImplicitHByDegree(idx, ignored_neighbours);
+    return h_count + ignored_neighbours != _aromaticImplicitHByDegree(idx, ignored_neighbours);
 }
 
 int Molecule::calcImplicitHForConnectivity(int idx, int conn)
@@ -837,8 +843,9 @@ int Molecule::_getImplicitHForConnectivity(int idx, int conn, bool use_cache)
 
         if (impl_h < 0)
         {
+            // The stand-in is not stored: it would pass for the count that was set for the atom.
             if (_ignore_bad_valence)
-                impl_h = 0;
+                return 0;
             else
                 throw Element::Error("cannot calculate implicit hydrogens on aromatic %s, charge %d, degree %d, %d radical electrons",
                                      Element::toString(atom.number), atom.charge, getVertex(idx).degree(), Element::radicalElectrons(radical));

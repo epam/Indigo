@@ -798,3 +798,37 @@ TEST_F(IndigoCoreAromaticHCountTest, countThatWasNeverSetIsNotWritten)
 
     EXPECT_FALSE(Molecule::shouldWriteHCount(mol, 0));
 }
+
+TEST_F(IndigoCoreAromaticHCountTest, countIsUnknownOnceAnAromaticNeighbourIsRemoved)
+{
+    Molecule mol;
+    pi_structures::addAromaticRing(mol, 6);
+    ASSERT_EQ(1, mol.getImplicitHIfSet(0));
+    mol.removeAtom(5);
+
+    EXPECT_EQ(-1, mol.getImplicitHIfSet(0));
+    EXPECT_EQ(1, mol.getImplicitHIfSet(1));
+    EXPECT_FALSE(mol.aromaticHCountDiffersFromDegree(0));
+
+    // A saver ignores bad valences: the stand-in zero it gets does not become a count of the atom.
+    mol.setIgnoreBadValenceFlag(true);
+    EXPECT_EQ(0, mol.getImplicitH(0));
+    EXPECT_EQ(-1, mol.getImplicitHIfSet(0));
+    EXPECT_FALSE(mol.aromaticHCountDiffersFromDegree(0));
+}
+
+TEST_F(IndigoCoreAromaticHCountTest, countIsUnknownInAPartOfARing)
+{
+    Molecule ring;
+    pi_structures::addAromaticRing(ring, 6);
+    Array<int> part_atoms;
+    for (int atom : {0, 1, 2})
+        part_atoms.push(atom);
+    Molecule part;
+    Array<int> mapping;
+    part.makeSubmolecule(ring, part_atoms, &mapping);
+
+    EXPECT_EQ(-1, part.getImplicitHIfSet(mapping[0]));
+    EXPECT_EQ(1, part.getImplicitHIfSet(mapping[1]));
+    EXPECT_FALSE(part.aromaticHCountDiffersFromDegree(mapping[0]));
+}
