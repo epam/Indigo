@@ -8,3 +8,14 @@ ring-carbon-radical-saved.ket:SUCCEED
 ring-carbon-valence-saved.ket:SUCCEED
 ring-carbon-valence reloaded:
 ring-carbon-valence-saved.ket:SUCCEED
+ring-carbon-valence-against-h-count-saved.ket:SUCCEED
+ring-carbon-valence-against-h-count reloaded:
+ring-carbon-valence-against-h-count-saved.ket:SUCCEED
+bare-atoms-saved.ket:SUCCEED
+bare atoms: C Al B N P Si
+bare atoms reloaded: C Al B N P Si
+benzene atom without hydrogen: C6 H5
+aromatized and reloaded: C6 H5
+dearomatized and reloaded: C6 H5
+r-sites-and-pseudoatoms-saved.ket:SUCCEED
+r-sites-reaction-saved.ket:SUCCEED

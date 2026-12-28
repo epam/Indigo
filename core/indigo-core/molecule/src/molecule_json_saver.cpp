@@ -725,20 +725,21 @@ void MoleculeJsonSaver::writePos(JsonWriter& writer, const Vec3f& pos)
     writer.EndObject();
 }
 
-// The hydrogen count of an atom whose valence comes from that count alone. A count the valence
-// model does not expect makes the valence unusual, and the valence is then marked explicit. The
-// count is what was set, and the valence follows from it on load.
+// The set hydrogen count of an atom whose valence comes from that count alone. The valence model
+// marks such a valence explicit for some elements only; for the others a reader would work out its
+// own count. The count is what was set, and the valence follows from it on load.
 static std::optional<int> hCountGivingValence(Molecule& mol, int idx, int explicit_valence)
 {
-    if (!mol.isImplicitHSet(idx))
-        return std::nullopt;
-    const int h_count = mol.getImplicitH_NoThrow(idx, -1);
+    const int h_count = mol.getImplicitHIfSet(idx);
     if (h_count < 0)
         return std::nullopt;
     const int connectivity = mol.getAtomConnectivity_noImplH(idx); // negative for an aromatic atom
-    if (connectivity < 0 || explicit_valence != connectivity + h_count)
+    if (connectivity < 0)
         return std::nullopt;
-    return h_count;
+    if (explicit_valence == connectivity + h_count)
+        return h_count;
+    const bool reader_works_out_another = explicit_valence < 0 && Molecule::shouldWriteHCount(mol, idx) && mol.getAtomRadical_NoThrow(idx, -1) <= 0;
+    return reader_works_out_another ? std::make_optional(h_count) : std::nullopt;
 }
 
 void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
