@@ -1,0 +1,38 @@
+*** foldHydrogens: atom indices start at 1 ***
+1:O 2:C 3:C
+ignore [], query O: 1
+ignore [], query C: 2
+ignore [], query [H]O: 1
+ignore [], query CC: 1
+ignore [1], query O: 0
+ignore [1], query C: 2
+ignore [1], query [H]O: 0
+ignore [1], query CC: 1
+ignore [2], query O: 1
+ignore [2], query C: 1
+ignore [2], query [H]O: 1
+ignore [2], query CC: 0
+ignore [3], query O: 1
+ignore [3], query C: 1
+ignore [3], query [H]O: 1
+ignore [3], query CC: 0
+ignore [1, 3], query O: 0
+ignore [1, 3], query C: 1
+ignore [1, 3], query [H]O: 0
+ignore [1, 3], query CC: 0
+ignore [2], match C: [3]
+ignore [3], match C: [2]
+*** removeAtoms: gap in the middle ***
+0:O 2:C 3:C
+ignore [], query O: 1
+ignore [], query C: 2
+ignore [], query CC: 1
+ignore [0], query O: 0
+ignore [0], query C: 2
+ignore [0], query CC: 1
+ignore [2], query O: 1
+ignore [2], query C: 1
+ignore [2], query CC: 0
+ignore [3], query O: 1
+ignore [3], query C: 1
+ignore [3], query CC: 0
