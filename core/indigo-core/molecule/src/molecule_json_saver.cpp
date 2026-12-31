@@ -1035,8 +1035,7 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
             writer.Int(charge);
         }
 
-        // int total_bond_count = 0;
-        if (evalence > 0 && !valence_h_count)
+        if (evalence >= 0 && !valence_h_count)
         {
             writer.Key(KetKeyExplicitValence);
             writer.Int(evalence);

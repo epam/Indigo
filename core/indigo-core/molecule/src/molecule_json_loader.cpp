@@ -390,7 +390,7 @@ int MoleculeJsonLoader::addAtomToMoleculeQuery(const char* label, int element, i
     if (charge != 0)
         atom.reset(QueryMolecule::Atom::und(atom.release(), new QueryMolecule::Atom(QueryMolecule::ATOM_CHARGE, charge)));
 
-    if (valence > 0)
+    if (valence >= 0)
         atom.reset(QueryMolecule::Atom::und(atom.release(), new QueryMolecule::Atom(QueryMolecule::ATOM_TOTAL_BOND_ORDER, valence)));
 
     if (isotope != 0)

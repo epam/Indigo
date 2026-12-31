@@ -75,6 +75,9 @@ zero included, and CDX and CDXML read that zero back. Outside the groups the cou
 not written when it is zero: a pyridine nitrogen has none, and a reader takes it from the Kekule
 structure of the ring.
 
+**When** the explicit valence of an atom is zero, **then** KET writes `explicitValence` as for any other valence: without
+it a bare metal of a registered reaction reads back as a hydride.
+
 **When** an atom loses an aromatic neighbour, by a removal or in a part of a ring, **then** the count that
 was set for it is unknown (`core/indigo-core/molecule/molecule.h#getImplicitHIfSet`). KET, CDX and CDXML leave it
 out, though a saver to KET ignores bad valences and gets a stand-in zero for it; SMILES, MOL and CML refuse such

@@ -469,12 +469,10 @@ void MolfileLoader::_readCtab3000()
                 }
                 else if (strcmp(prop, "VAL") == 0)
                 {
-                    int valence = strscan.readInt1();
-
-                    if (valence == -1)
-                        valence = 0;
-
-                    _bmol->setExplicitValence(i, valence);
+                    // Zero is the default, no explicit valence; a valence of zero is -1.
+                    const int valence = strscan.readInt1();
+                    if (valence != 0)
+                        _bmol->setExplicitValence(i, valence == -1 ? 0 : valence);
                 }
                 else if (strcmp(prop, "HCOUNT") == 0)
                 {

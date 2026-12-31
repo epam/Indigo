@@ -1689,6 +1689,8 @@ void Molecule::invalidateHCounters()
     _implicit_h.clear();
     _total_h.clear();
     _connectivity.clear();
+    for (const int i : vertices())
+        _atoms[i].explicit_impl_h = false;
 }
 
 void Molecule::checkForConsistency(Molecule& mol)

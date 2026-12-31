@@ -1,0 +1,19 @@
+*** KET of an atom with an explicit valence of zero ***
+ring carbon: element: explicit valence 0 specified on C, but 2 bonds are drawn
+ring-carbon-saved.ket:SUCCEED
+ring carbon reloaded: element: explicit valence 0 specified on C, but 2 bonds are drawn
+ring carbon with explicit hydrogens:
+ring-carbon-saved.ket:SUCCEED
+ring-carbon-query-saved.ket:SUCCEED
+ring carbon of a query reloaded:
+ring-carbon-query-saved.ket:SUCCEED
+bare-metals-saved.ket:SUCCEED
+bare metal reloaded: H3 In
+bare metal reloaded: In
+bare metal reloaded: Ga
+bare-metals-from-ket-2000.rxn:SUCCEED
+bare-metals-from-ket-3000.rxn:SUCCEED
+default-and-zero-saved.ket:SUCCEED
+VAL=0 and VAL=-1: ['4', '0']
+unusual-valences-cleared.ket:SUCCEED
+unusual valences cleared: P.CC(C)(C)(C)C.S

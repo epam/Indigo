@@ -1321,14 +1321,19 @@ void MoleculeStandardizer::_neutralizeBondedZwitterions(QueryMolecule& /*mol*/)
 
 void MoleculeStandardizer::_clearUnusualValence(Molecule& mol)
 {
+    bool is_cleared = false;
     for (auto i : mol.vertices())
     {
         if (mol.getExplicitValence(i) > 0)
         {
-            mol.setExplicitValence(i, 0);
-            mol.invalidateHCounters();
+            mol.resetExplicitValence(i);
+            is_cleared = true;
         }
     }
+
+    // The valence of an atom still to come may follow from its hydrogen count.
+    if (is_cleared)
+        mol.invalidateHCounters();
 }
 
 void MoleculeStandardizer::_clearUnusualValence(QueryMolecule& mol)
