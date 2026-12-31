@@ -7,10 +7,28 @@ ring-carbon-saved.ket:SUCCEED
 ring-carbon-query-saved.ket:SUCCEED
 ring carbon of a query reloaded:
 ring-carbon-query-saved.ket:SUCCEED
+valence mode: default
 bare-metals-saved.ket:SUCCEED
 bare metal reloaded: H3 In
 bare metal reloaded: In
 bare metal reloaded: Ga
+bare metal reloaded: Li
+bare-metals-from-ket-2000.rxn:SUCCEED
+bare-metals-from-ket-3000.rxn:SUCCEED
+valence mode: biovia-2009
+bare-metals-saved.ket:SUCCEED
+bare metal reloaded: H3 In
+bare metal reloaded: In
+bare metal reloaded: Ga
+bare metal reloaded: Li
+bare-metals-from-ket-2000.rxn:SUCCEED
+bare-metals-from-ket-3000.rxn:SUCCEED
+valence mode: biovia-2017
+bare-metals-saved.ket:SUCCEED
+bare metal reloaded: In
+bare metal reloaded: In
+bare metal reloaded: Ga
+bare metal reloaded: Li
 bare-metals-from-ket-2000.rxn:SUCCEED
 bare-metals-from-ket-3000.rxn:SUCCEED
 default-and-zero-saved.ket:SUCCEED

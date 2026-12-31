@@ -11,9 +11,20 @@
                 "$ref": "mol2"
             },
             {
+                "$ref": "mol3"
+            },
+            {
                 "type": "plus",
                 "location": [
                     23.537,
+                    -9.175,
+                    0.0
+                ]
+            },
+            {
+                "type": "plus",
+                "location": [
+                    25.537,
                     -9.175,
                     0.0
                 ]
@@ -74,6 +85,21 @@
                 "label": "Ga",
                 "location": [
                     24.537,
+                    -9.175,
+                    0.0
+                ],
+                "explicitValence": 0
+            }
+        ],
+        "bonds": []
+    },
+    "mol3": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Li",
+                "location": [
+                    26.537,
                     -9.175,
                     0.0
                 ],

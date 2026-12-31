@@ -52,18 +52,22 @@ print("ring carbon of a query reloaded:")
 compare_diff(ref_path, "ring-carbon-query-saved.ket", query.json())
 
 # Bare metals of a reaction, VAL=-1 in V3000 and 15 in V2000: they must not turn
-# into hydrides on the way through KET.
-rxn = indigo.loadReactionFromFile(os.path.join(root, "bare-metals.rxn"))
-saved = rxn.json()
-compare_diff(ref_path, "bare-metals-saved.ket", saved)
-rxn = indigo.loadReaction(saved)
-for mol in rxn.iterateMolecules():
-    print("bare metal reloaded: %s" % mol.grossFormula())
-for version in ("2000", "3000"):
-    indigo.setOption("molfile-saving-mode", version)
-    compare_diff(
-        ref_path, "bare-metals-from-ket-%s.rxn" % version, rxn.rxnfile()
-    )
+# into hydrides on the way through KET, whatever the valence mode is.
+for mode in ("default", "biovia-2009", "biovia-2017"):
+    indigo.setOption("valence-mode", mode)
+    print("valence mode: %s" % mode)
+    rxn = indigo.loadReactionFromFile(os.path.join(root, "bare-metals.rxn"))
+    saved = rxn.json()
+    compare_diff(ref_path, "bare-metals-saved.ket", saved)
+    rxn = indigo.loadReaction(saved)
+    for mol in rxn.iterateMolecules():
+        print("bare metal reloaded: %s" % mol.grossFormula())
+    for version in ("2000", "3000"):
+        indigo.setOption("molfile-saving-mode", version)
+        compare_diff(
+            ref_path, "bare-metals-from-ket-%s.rxn" % version, rxn.rxnfile()
+        )
+indigo.setOption("valence-mode", "default")
 
 # In V3000 the valence of zero is VAL=-1, and VAL=0 is no valence at all.
 mol = indigo.loadMoleculeFromFile(os.path.join(root, "default-and-zero.mol"))
