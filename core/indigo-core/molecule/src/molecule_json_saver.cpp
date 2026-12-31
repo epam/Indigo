@@ -725,10 +725,11 @@ void MoleculeJsonSaver::writePos(JsonWriter& writer, const Vec3f& pos)
     writer.EndObject();
 }
 
-// The set hydrogen count of an atom whose valence comes from that count alone. The valence model
-// marks such a valence explicit for some elements only; for the others a reader would work out its
-// own count. The count is what was set, and the valence follows from it on load.
-static std::optional<int> hCountGivingValence(Molecule& mol, int idx, int explicit_valence)
+// The set hydrogen count of an atom that is not aromatic, where KET has to get it. A valence of the source is written
+// itself, with the count next to it only if it gives another one. The valence that follows from the count alone is not
+// written: the count is what was set. Where the valence model finds no valence to write, the count is needed if a reader
+// would work out another one.
+static std::optional<int> hCountOfAliphaticAtom(Molecule& mol, int idx, int explicit_valence)
 {
     const int h_count = mol.getImplicitHIfSet(idx);
     if (h_count < 0)
@@ -736,10 +737,17 @@ static std::optional<int> hCountGivingValence(Molecule& mol, int idx, int explic
     const int connectivity = mol.getAtomConnectivity_noImplH(idx); // negative for an aromatic atom
     if (connectivity < 0)
         return std::nullopt;
-    if (explicit_valence == connectivity + h_count)
-        return h_count;
-    const bool reader_works_out_another = explicit_valence < 0 && Molecule::shouldWriteHCount(mol, idx) && mol.getAtomRadical_NoThrow(idx, -1) <= 0;
-    return reader_works_out_another ? std::make_optional(h_count) : std::nullopt;
+
+    const bool valence_gives_count = explicit_valence == connectivity + h_count;
+    const bool has_radical = mol.getAtomRadical_NoThrow(idx, -1) > 0;
+    bool count_is_needed;
+    if (mol.getGivenValence(idx) >= 0)
+        count_is_needed = !valence_gives_count;
+    else if (valence_gives_count)
+        count_is_needed = true;
+    else
+        count_is_needed = explicit_valence < 0 && !has_radical && Molecule::shouldWriteHCount(mol, idx);
+    return count_is_needed ? std::make_optional(h_count) : std::nullopt;
 }
 
 void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
@@ -904,7 +912,7 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
 
         int charge = mol.getAtomCharge(i);
         int evalence = mol.getExplicitValence(i);
-        const std::optional<int> valence_h_count = _pmol ? hCountGivingValence(mol.asMolecule(), i, evalence) : std::nullopt;
+        const std::optional<int> h_count = _pmol ? hCountOfAliphaticAtom(mol.asMolecule(), i, evalence) : std::nullopt;
         int mapping = mol.reaction_atom_mapping[i];
         int inv_ret = mol.reaction_atom_inversion[i];
         bool ecflag = mol.reaction_atom_exact_change[i];
@@ -1006,10 +1014,10 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
         }
         else if (_pmol)
         {
-            if (valence_h_count)
+            if (h_count)
             {
                 writer.Key(KetKeyImplicitHCount);
-                writer.Int(*valence_h_count);
+                writer.Int(*h_count);
             }
             else if (Molecule::shouldWriteHCount(mol.asMolecule(), i))
             {
@@ -1034,7 +1042,8 @@ void MoleculeJsonSaver::saveAtoms(BaseMolecule& mol, JsonWriter& writer)
             writer.Int(charge);
         }
 
-        if (evalence >= 0 && !valence_h_count)
+        const bool valence_is_given = _pmol && mol.asMolecule().getGivenValence(i) >= 0;
+        if (evalence >= 0 && (!h_count || valence_is_given))
         {
             writer.Key(KetKeyExplicitValence);
             writer.Int(evalence);

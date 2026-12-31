@@ -1,0 +1,34 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Na",
+                "location": [
+                    0,
+                    0,
+                    0
+                ],
+                "explicitValence": 1,
+                "implicitHCount": 0
+            },
+            {
+                "label": "C",
+                "location": [
+                    6,
+                    0,
+                    0
+                ],
+                "explicitValence": 5,
+                "implicitHCount": 3
+            }
+        ]
+    }
+}

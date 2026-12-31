@@ -85,8 +85,12 @@ a structure.
 
 **When** the hydrogen count of an atom that is not aromatic was set and gives the atom its valence, **then** KET
 writes it as `implicitHCount` where a reader would work out another one: a bare nitrogen reads back as a nitrogen
-and not as ammonia (`core/indigo-core/molecule/src/molecule_json_saver.cpp#hCountGivingValence`). An explicit
-valence that the count does not give is written instead of it.
+and not as ammonia (`core/indigo-core/molecule/src/molecule_json_saver.cpp#hCountOfAliphaticAtom`). A valence
+that the source gives is written itself, and the count next to it only where the two disagree: a CML atom has both.
+
+**When** an unusual valence follows from the hydrogen count that was set, **then** it is explicit too
+(`core/indigo-core/molecule/molecule.h#isExplicitValenceSet`), so an explicit valence is no proof that the source had
+one. Whoever has to tell the two apart asks `core/indigo-core/molecule/molecule.h#getGivenValence`.
 
 **When** no hydrogen count was set for an atom that is not aromatic, **then** KET gets none, whatever its bonds: a
 metal with more bonds than its valence allows keeps its bad valence, which `checkmolecule` reports, and does not come

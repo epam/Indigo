@@ -142,6 +142,8 @@ void Molecule::_mergeWithSubmolecule(BaseMolecule& bmol, const Array<int>& verti
             _valence.expandFill(newidx + 1, -1);
             if (nei_mapped)
                 _valence[newidx] = mol._valence[vertices[i]];
+            else
+                _atoms[newidx].explicit_valence = ExplicitValence::NONE;
         }
         if (mol._implicit_h.size() > vertices[i])
         {
@@ -229,7 +231,7 @@ void Molecule::_validateVertexConnectivity(int idx, bool validate)
             _total_h[idx] = -1;
         if (_valence.size() > idx)
         {
-            _atoms[idx].explicit_valence = false;
+            _atoms[idx].explicit_valence = ExplicitValence::NONE;
             _valence[idx] = -1;
         }
         if (_radicals.size() > idx && _radicals[idx] <= 0)
@@ -242,8 +244,12 @@ void Molecule::_validateVertexConnectivity(int idx, bool validate)
 
 void Molecule::_invalidateVertexCache(int idx)
 {
-    if (!isExplicitValenceSet(idx) && _valence.size() > idx)
-        _valence[idx] = -1;
+    if (_atoms[idx].explicit_valence != ExplicitValence::GIVEN)
+    {
+        _atoms[idx].explicit_valence = ExplicitValence::NONE;
+        if (_valence.size() > idx)
+            _valence[idx] = -1;
+    }
     if (!isImplicitHSet(idx) && _implicit_h.size() > idx)
         _implicit_h[idx] = -1;
     if (_total_h.size() > idx)
@@ -322,7 +328,7 @@ void Molecule::setExplicitValence(int idx, int valence)
 {
     _valence.expandFill(idx + 1, -1);
     _valence[idx] = valence;
-    _atoms[idx].explicit_valence = true;
+    _atoms[idx].explicit_valence = ExplicitValence::GIVEN;
     _invalidateVertexCache(idx);
     updateEditRevision();
 }
@@ -331,14 +337,19 @@ void Molecule::resetExplicitValence(int idx)
 {
     if (_valence.size() > idx)
         _valence[idx] = -1;
-    _atoms[idx].explicit_valence = false;
+    _atoms[idx].explicit_valence = ExplicitValence::NONE;
     _invalidateVertexCache(idx);
     updateEditRevision();
 }
 
 bool Molecule::isExplicitValenceSet(int idx)
 {
-    return _atoms[idx].explicit_valence;
+    return _atoms[idx].explicit_valence != ExplicitValence::NONE;
+}
+
+int Molecule::getGivenValence(int idx)
+{
+    return _atoms[idx].explicit_valence == ExplicitValence::GIVEN && _valence.size() > idx ? _valence[idx] : -1;
 }
 
 void Molecule::setValence(int idx, int valence)
@@ -853,7 +864,7 @@ int Molecule::_getImplicitHForConnectivity(int idx, int conn, bool use_cache)
     }
     else
     {
-        if (atom.explicit_valence)
+        if (isExplicitValenceSet(idx))
         {
             // Explicit valence means that the molecule was converted from Molfile.
             // Conventions are that if we have explicit valence, we discard radical
@@ -1265,7 +1276,7 @@ int Molecule::getAtomValence(int idx)
     _valence[idx] = valence;
 
     if (unusual_valence)
-        _atoms[idx].explicit_valence = true;
+        _atoms[idx].explicit_valence = ExplicitValence::FROM_H_COUNT;
 
     return valence;
 }
@@ -1394,7 +1405,7 @@ int Molecule::getBondTopology(int idx)
 
 int Molecule::getExplicitValence(int idx)
 {
-    if (_atoms[idx].explicit_valence)
+    if (isExplicitValenceSet(idx))
         return _valence[idx];
 
     if (_atoms[idx].number == ELEM_PSEUDO || _atoms[idx].number == ELEM_RSITE || _atoms[idx].number == ELEM_TEMPLATE)
@@ -1410,7 +1421,7 @@ int Molecule::getExplicitValence(int idx)
         return -1;
     }
 
-    if (_atoms[idx].explicit_valence)
+    if (isExplicitValenceSet(idx))
         return _valence[idx];
 
     return -1;

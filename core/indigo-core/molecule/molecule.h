@@ -68,6 +68,9 @@ namespace indigo
         void setExplicitValence(int idx, int valence) override;
         void resetExplicitValence(int idx);
         bool isExplicitValenceSet(int idx);
+        // The explicit valence that was given to the atom, or -1: not one that follows from a set hydrogen count, and
+        // not once a removed neighbour has made it unknown.
+        int getGivenValence(int idx);
 
         void setImplicitH(int idx, int impl_h) override;
         bool isImplicitHSet(int idx);
@@ -180,6 +183,14 @@ namespace indigo
 
         bool isPossibleFischerProjection(const char* options);
 
+        // Where the explicit valence of an atom comes from; NONE is the zero of a new atom.
+        enum class ExplicitValence
+        {
+            NONE,
+            GIVEN,
+            FROM_H_COUNT
+        };
+
         // The getters of valence, hydrogens and radical store what they calculate. This puts back what the atom had stored
         // before, so that measuring an atom leaves the molecule as it was
         class ValenceKeeper
@@ -199,14 +210,14 @@ namespace indigo
             const int _implicit_h;
             const int _valence;
             const int _radical;
-            const bool _explicit_valence;
+            const ExplicitValence _explicit_valence;
         };
 
     protected:
         struct _Atom
         {
             int number;
-            bool explicit_valence;
+            ExplicitValence explicit_valence;
             bool explicit_impl_h;
             int isotope;
             int charge;
