@@ -15,7 +15,9 @@ print("*** Explicit hydrogens leave the valence of an atom as it was set ***")
 root = joinPathPy("molecules/hydrogens_keep_valence/", __file__)
 ref_path = joinPathPy("ref/hydrogens_keep_valence/", __file__)
 
-# The last three have a hydrogen count: they get it back, and no radical for it.
+# The atoms with a charge or a radical get their hydrogens back as a count: a reader may
+# take the charge and the radical off a valence. The last three have a hydrogen count:
+# they get it back, and no radical for it.
 STRUCTURES = (
     "unusual-valences.ket",
     "carbon-valence-6.mol",
@@ -27,6 +29,8 @@ STRUCTURES = (
     "fluorine-valence-8.smarts",
     "carbons-and-any-atom.ket",
     "reaction.ket",
+    "sulfur-five-hydrogens.smi",
+    "charged-and-radical-atoms.smi",
     "carbon-with-hydrogen-count.ket",
     "fewer-hydrogens.ket",
     "valence-against-hydrogen-count.ket",

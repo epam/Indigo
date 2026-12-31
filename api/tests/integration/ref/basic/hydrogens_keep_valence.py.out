@@ -69,6 +69,21 @@ reaction.ket, default options
   Ge: 5 H, explicitValence 5
 reaction-ket-folded.ket:SUCCEED
 reaction-ket-folded.ket:SUCCEED
+sulfur-five-hydrogens.smi, default options
+  S: 5 H, radical 2
+sulfur-five-hydrogens-smi-folded.ket:SUCCEED
+sulfur-five-hydrogens-smi-folded.ket:SUCCEED
+charged-and-radical-atoms.smi, default options
+  P: 4 H, radical 2
+  Si: 5 H
+  P: 6 H
+  Sn: 3 H
+  S: 4 H
+  P: 5 H, implicitHCount 0
+  S: 3 H, explicitValence 4
+  C: 3 H
+charged-and-radical-atoms-smi-folded.ket:SUCCEED
+charged-and-radical-atoms-smi-folded.ket:SUCCEED
 carbon-with-hydrogen-count.ket, default options
   C: 9 H, implicitHCount 0
 carbon-with-hydrogen-count-ket-folded.ket:SUCCEED
@@ -155,6 +170,21 @@ reaction.ket, options of Ketcher
   Ge: 5 H, explicitValence 5
 reaction-ket-folded.ket:SUCCEED
 reaction-ket-folded.ket:SUCCEED
+sulfur-five-hydrogens.smi, options of Ketcher
+  S: 5 H, radical 2
+sulfur-five-hydrogens-smi-folded.ket:SUCCEED
+sulfur-five-hydrogens-smi-folded.ket:SUCCEED
+charged-and-radical-atoms.smi, options of Ketcher
+  P: 4 H, radical 2
+  Si: 5 H
+  P: 6 H
+  Sn: 3 H
+  S: 4 H
+  P: 5 H, implicitHCount 0
+  S: 3 H, explicitValence 4
+  C: 3 H
+charged-and-radical-atoms-smi-folded.ket:SUCCEED
+charged-and-radical-atoms-smi-folded.ket:SUCCEED
 carbon-with-hydrogen-count.ket, options of Ketcher
   C: 9 H, implicitHCount 0
 carbon-with-hydrogen-count-ket-folded.ket:SUCCEED

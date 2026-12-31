@@ -725,14 +725,16 @@ void MoleculeJsonSaver::writePos(JsonWriter& writer, const Vec3f& pos)
     writer.EndObject();
 }
 
-// The set hydrogen count of an atom that is not aromatic, where a valence does not stand for it in KET. A valence of the
-// source is written itself, with the count next to it only if it gives another one. The valence that follows from the
-// count alone stands for it, unless the count is a property of the atom, the valence is zero, or a charge or a radical
-// leaves readers to differ on the hydrogens the valence gives. Where the valence model finds none to write, the count is
-// needed if a reader would work out another one.
+// The hydrogen count of an atom that is not aromatic, set or left by the hydrogens that were removed from it, where a
+// valence does not stand for it in KET. A valence of the source is written itself, with the count next to it only if it
+// gives another one. The valence that follows from the count alone stands for it, unless the count is a property of the
+// atom, the valence is zero, or a charge or a radical leaves readers to differ on the hydrogens the valence gives. Where
+// the valence model finds none to write, the count is needed if a reader would work out another one.
 static std::optional<int> hCountOfAliphaticAtom(Molecule& mol, int idx, int explicit_valence)
 {
-    const int h_count = mol.getImplicitHIfSet(idx);
+    const bool valence_is_given = mol.getGivenValence(idx) >= 0;
+    const bool valence_follows_from_count = explicit_valence >= 0 && !valence_is_given;
+    const int h_count = valence_follows_from_count ? mol.getImplicitH_NoThrow(idx, -1) : mol.getImplicitHIfSet(idx);
     if (h_count < 0)
         return std::nullopt;
     const int connectivity = mol.getAtomConnectivity_noImplH(idx); // negative for an aromatic atom
@@ -742,7 +744,7 @@ static std::optional<int> hCountOfAliphaticAtom(Molecule& mol, int idx, int expl
     const bool valence_gives_count = explicit_valence == connectivity + h_count;
     const bool has_radical = mol.getAtomRadical_NoThrow(idx, -1) > 0;
     bool count_is_needed;
-    if (mol.getGivenValence(idx) >= 0)
+    if (valence_is_given)
         count_is_needed = !valence_gives_count;
     else if (valence_gives_count)
         count_is_needed = explicit_valence == 0 || mol.isImplicitHProperty(idx) || mol.getAtomCharge(idx) != 0 || has_radical;

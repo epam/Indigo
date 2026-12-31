@@ -92,6 +92,9 @@ read from a KET or set through the API
 (`core/indigo-core/molecule/src/molecule_json_saver.cpp#hCountOfAliphaticAtom`). A valence that the source gives is
 written itself, and the count next to it only where the two disagree: a CML atom has both.
 
+**When** explicit hydrogens are removed from an atom and leave it with an unusual valence, **then** KET treats their number
+as a count that was set: an atom with a charge or a radical gets `implicitHCount`, any other the valence.
+
 **When** an unusual valence follows from the hydrogen count that was set, **then** it is explicit too
 (`core/indigo-core/molecule/molecule.h#isExplicitValenceSet`), so an explicit valence is no proof that the source had
 one. Whoever has to tell the two apart asks `core/indigo-core/molecule/molecule.h#getGivenValence`.
