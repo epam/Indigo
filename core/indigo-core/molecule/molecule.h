@@ -76,6 +76,11 @@ namespace indigo
         bool isImplicitHSet(int idx);
         // The hydrogen count that was set, or -1: also once a removed neighbour has made it unknown.
         int getImplicitHIfSet(int idx);
+        // Sets the count as a property of the atom, as the implicit hydrogen count of KET is one: where a reader would
+        // work out another count, KET gets it as a count, also when it has changed since, as with explicit hydrogens.
+        // For a count set by setImplicitH KET gets the valence that follows from it.
+        void setImplicitHProperty(int idx, int impl_h);
+        bool isImplicitHProperty(int idx);
 
         // Set bond order method.
         // If keep_connectivity is false then connectivity to bond ends
@@ -219,6 +224,7 @@ namespace indigo
             int number;
             ExplicitValence explicit_valence;
             bool explicit_impl_h;
+            bool impl_h_property;
             int isotope;
             int charge;
             int pseudoatom_value_idx; // if number == ELEM_PSEUDO, this is the corresponding

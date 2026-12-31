@@ -368,6 +368,17 @@ void Molecule::setImplicitH(int idx, int impl_h)
     updateEditRevision();
 }
 
+void Molecule::setImplicitHProperty(int idx, int impl_h)
+{
+    setImplicitH(idx, impl_h);
+    _atoms[idx].impl_h_property = true;
+}
+
+bool Molecule::isImplicitHProperty(int idx)
+{
+    return _atoms[idx].impl_h_property;
+}
+
 bool Molecule::isImplicitHSet(int idx)
 {
     return _atoms[idx].explicit_impl_h;

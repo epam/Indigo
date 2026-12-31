@@ -987,3 +987,30 @@ TEST_F(IndigoCoreExplicitValenceTest, unfoldedHydrogensMakeNoRadical)
     EXPECT_EQ(0, mol.getAtomRadical(atom));
     EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(radical));
 }
+
+TEST_F(IndigoCoreMoleculeTest, hydrogenCountIsAPropertyOnlyWhenItWasSetAsOne)
+{
+    constexpr int H_COUNT = 5;
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setImplicitH(atom, H_COUNT);
+    EXPECT_FALSE(mol.isImplicitHProperty(atom));
+
+    mol.setImplicitHProperty(atom, H_COUNT);
+    EXPECT_EQ(H_COUNT, mol.getImplicitHIfSet(atom));
+    EXPECT_TRUE(mol.isImplicitHProperty(atom));
+
+    Molecule copy;
+    Array<int> mapping;
+    copy.clone(mol, &mapping);
+    EXPECT_TRUE(copy.isImplicitHProperty(mapping[atom]));
+
+    // Hydrogens that are drawn leave the property with the atom: folded, they are its count again.
+    mol.unfoldHydrogens(nullptr);
+    ASSERT_EQ(H_COUNT, mol.getVertex(atom).degree());
+    EXPECT_TRUE(mol.isImplicitHProperty(atom));
+
+    mol.removeAtom(atom);
+    ASSERT_EQ(atom, mol.addAtom(ELEM_C));
+    EXPECT_FALSE(mol.isImplicitHProperty(atom));
+}

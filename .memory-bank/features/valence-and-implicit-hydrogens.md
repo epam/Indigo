@@ -83,10 +83,14 @@ was set for it is unknown (`core/indigo-core/molecule/molecule.h#getImplicitHIfS
 out, though a saver to KET ignores bad valences and gets a stand-in zero for it; SMILES, MOL and CML refuse such
 a structure.
 
-**When** the hydrogen count of an atom that is not aromatic was set and gives the atom its valence, **then** KET
-writes it as `implicitHCount` where a reader would work out another one: a bare nitrogen reads back as a nitrogen
-and not as ammonia (`core/indigo-core/molecule/src/molecule_json_saver.cpp#hCountOfAliphaticAtom`). A valence
-that the source gives is written itself, and the count next to it only where the two disagree: a CML atom has both.
+**When** the hydrogen count of an atom that is not aromatic was set and a reader would work out another one, **then** KET
+gets `explicitValence`, the valence that follows from the count: Ketcher shows `implicitHCount` as a label of its own next
+to the atom, and TlH3 of a CDXML has valence 3 there. `implicitHCount` is written instead where a valence does not stand
+for the count: for a bare atom, so that a nitrogen reads back as a nitrogen and not as ammonia, for an atom with a charge
+or a radical, which Ketcher takes off the valence and Indigo does not, and for a count that is a property of the atom,
+read from a KET or set through the API
+(`core/indigo-core/molecule/src/molecule_json_saver.cpp#hCountOfAliphaticAtom`). A valence that the source gives is
+written itself, and the count next to it only where the two disagree: a CML atom has both.
 
 **When** an unusual valence follows from the hydrogen count that was set, **then** it is explicit too
 (`core/indigo-core/molecule/molecule.h#isExplicitValenceSet`), so an explicit valence is no proof that the source had

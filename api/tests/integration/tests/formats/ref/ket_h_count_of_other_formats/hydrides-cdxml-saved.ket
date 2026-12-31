@@ -1,0 +1,60 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            },
+            {
+                "$ref": "mol1"
+            },
+            {
+                "$ref": "mol2"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Tl",
+                "location": [
+                    0.000,
+                    -0.000,
+                    0.000
+                ],
+                "explicitValence": 3
+            }
+        ],
+        "bonds": []
+    },
+    "mol1": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Dy",
+                "location": [
+                    2.000,
+                    -0.000,
+                    0.000
+                ],
+                "explicitValence": 2
+            }
+        ],
+        "bonds": []
+    },
+    "mol2": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Na",
+                "location": [
+                    4.000,
+                    -0.000,
+                    0.000
+                ],
+                "implicitHCount": 0
+            }
+        ],
+        "bonds": []
+    }
+}

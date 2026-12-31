@@ -2882,7 +2882,7 @@ CEXPORT int indigoSetImplicitHCount(int atom, int impl_h)
     {
         IndigoAtom& ia = IndigoAtom::cast(self.getObject(atom));
 
-        ia.mol.asMolecule().setImplicitH(ia.idx, impl_h);
+        ia.mol.asMolecule().setImplicitHProperty(ia.idx, impl_h);
         return 1;
     }
     INDIGO_END(-1);

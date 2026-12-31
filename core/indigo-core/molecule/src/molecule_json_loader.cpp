@@ -649,7 +649,7 @@ void MoleculeJsonLoader::parseAtoms(const rapidjson::Value& atoms, BaseMolecule&
         if (a.HasMember(KetKeyImplicitHCount))
         {
             if (_pmol)
-                _pmol->setImplicitH(atom_idx, a[KetKeyImplicitHCount].GetInt());
+                _pmol->setImplicitHProperty(atom_idx, a[KetKeyImplicitHCount].GetInt());
             else
             {
                 int count = a[KetKeyImplicitHCount].GetInt();

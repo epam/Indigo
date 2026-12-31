@@ -725,10 +725,11 @@ void MoleculeJsonSaver::writePos(JsonWriter& writer, const Vec3f& pos)
     writer.EndObject();
 }
 
-// The set hydrogen count of an atom that is not aromatic, where KET has to get it. A valence of the source is written
-// itself, with the count next to it only if it gives another one. The valence that follows from the count alone is not
-// written: the count is what was set. Where the valence model finds no valence to write, the count is needed if a reader
-// would work out another one.
+// The set hydrogen count of an atom that is not aromatic, where a valence does not stand for it in KET. A valence of the
+// source is written itself, with the count next to it only if it gives another one. The valence that follows from the
+// count alone stands for it, unless the count is a property of the atom, the valence is zero, or a charge or a radical
+// leaves readers to differ on the hydrogens the valence gives. Where the valence model finds none to write, the count is
+// needed if a reader would work out another one.
 static std::optional<int> hCountOfAliphaticAtom(Molecule& mol, int idx, int explicit_valence)
 {
     const int h_count = mol.getImplicitHIfSet(idx);
@@ -744,7 +745,7 @@ static std::optional<int> hCountOfAliphaticAtom(Molecule& mol, int idx, int expl
     if (mol.getGivenValence(idx) >= 0)
         count_is_needed = !valence_gives_count;
     else if (valence_gives_count)
-        count_is_needed = true;
+        count_is_needed = explicit_valence == 0 || mol.isImplicitHProperty(idx) || mol.getAtomCharge(idx) != 0 || has_radical;
     else
         count_is_needed = explicit_valence < 0 && !has_radical && Molecule::shouldWriteHCount(mol, idx);
     return count_is_needed ? std::make_optional(h_count) : std::nullopt;
