@@ -88,6 +88,10 @@ writes it as `implicitHCount` where a reader would work out another one: a bare 
 and not as ammonia (`core/indigo-core/molecule/src/molecule_json_saver.cpp#hCountGivingValence`). An explicit
 valence that the count does not give is written instead of it.
 
+**When** no hydrogen count was set for an atom that is not aromatic, **then** KET gets none, whatever its bonds: a
+metal with more bonds than its valence allows keeps its bad valence, which `checkmolecule` reports, and does not come
+back as a metal without hydrogens.
+
 ## Guarantees
 
 - The selected model is a property of the session's options, applied at the point the count is

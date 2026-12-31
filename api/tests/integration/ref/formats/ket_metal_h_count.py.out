@@ -1,0 +1,20 @@
+*** KET hydrogen count of a metal that has none in the source ***
+potassium-two-bonds-saved.ket:SUCCEED
+potassium-two-bonds-from-ket-2000.mol:SUCCEED
+potassium-two-bonds-from-ket-3000.mol:SUCCEED
+metals-two-bonds-saved.ket:SUCCEED
+metals-two-bonds-from-ket-2000.mol:SUCCEED
+metals-two-bonds-from-ket-3000.mol:SUCCEED
+potassium-cation-three-bonds-saved.ket:SUCCEED
+potassium-cation-three-bonds-from-ket-2000.mol:SUCCEED
+potassium-cation-three-bonds-from-ket-3000.mol:SUCCEED
+metals-with-valence-saved.ket:SUCCEED
+metals-with-valence-from-ket-2000.mol:SUCCEED
+metals-with-valence-from-ket-3000.mol:SUCCEED
+K after layout: explicitValence None, implicitHCount None
+check: {"valence":"Structure contains atoms with unusual valence: (0)"}
+check after aromatize: {"valence":"Structure contains atoms with unusual valence: (0)"}
+check after dearomatize: {"valence":"Structure contains atoms with unusual valence: (0)"}
+check after layout: {"valence":"Structure contains atoms with unusual valence: (0)"}
+check after clean2d: {"valence":"Structure contains atoms with unusual valence: (0)"}
+check after calculate CIP: {"valence":"Structure contains atoms with unusual valence: (0)"}
