@@ -1,0 +1,18 @@
+*** KET of the hydrogen counts of other formats ***
+hydrides-cdxml-saved.ket:SUCCEED
+hydrides.cdxml reloaded:
+hydrides-cdxml-saved.ket:SUCCEED
+formula: Dy H5 Na Tl, reloaded: Dy H5 Na Tl
+hydrides-cml-saved.ket:SUCCEED
+hydrides.cml reloaded:
+hydrides-cml-saved.ket:SUCCEED
+formula: Dy H5 In Tl, reloaded: Dy H5 In Tl
+bracket-atoms-smi-saved.ket:SUCCEED
+bracket-atoms.smi reloaded:
+bracket-atoms-smi-saved.ket:SUCCEED
+formula: C9 H38 Dy In P S Tl, reloaded: C9 H38 Dy In P S Tl
+charged-atoms-smi-saved.ket:SUCCEED
+charged-atoms.smi reloaded:
+charged-atoms-smi-saved.ket:SUCCEED
+formula: C H11 Fe, reloaded: C H11 Fe
+count-of-the-api-saved.ket:SUCCEED

@@ -832,3 +832,185 @@ TEST_F(IndigoCoreAromaticHCountTest, countIsUnknownInAPartOfARing)
     EXPECT_EQ(1, part.getImplicitHIfSet(mapping[1]));
     EXPECT_FALSE(part.aromaticHCountDiffersFromDegree(mapping[0]));
 }
+
+class IndigoCoreExplicitValenceTest : public IndigoCoreTest
+{
+protected:
+    static constexpr int VALENCE = 5;
+    static constexpr int UNKNOWN = -1;
+};
+
+TEST_F(IndigoCoreExplicitValenceTest, givenValenceIsKnownUntilItIsReset)
+{
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    EXPECT_EQ(UNKNOWN, mol.getGivenValence(atom));
+
+    mol.setExplicitValence(atom, VALENCE);
+    EXPECT_EQ(VALENCE, mol.getGivenValence(atom));
+
+    mol.resetExplicitValence(atom);
+    EXPECT_EQ(UNKNOWN, mol.getGivenValence(atom));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, valenceOfTheHydrogenCountIsExplicitButNotGiven)
+{
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setImplicitH(atom, VALENCE);
+
+    ASSERT_EQ(VALENCE, mol.getExplicitValence(atom));
+    EXPECT_TRUE(mol.isExplicitValenceSet(atom));
+    EXPECT_EQ(UNKNOWN, mol.getGivenValence(atom));
+
+    mol.setExplicitValence(atom, VALENCE);
+    EXPECT_EQ(VALENCE, mol.getGivenValence(atom));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, givenValenceIsUnknownOnceTheAtomGetsABond)
+{
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setExplicitValence(atom, VALENCE);
+    mol.addBond(atom, mol.addAtom(ELEM_C), BOND_SINGLE);
+
+    EXPECT_EQ(UNKNOWN, mol.getGivenValence(atom));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, copyKeepsTheGivenValenceAndAPartWithoutANeighbourDoesNot)
+{
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.addBond(atom, mol.addAtom(ELEM_C), BOND_SINGLE);
+    mol.setExplicitValence(atom, VALENCE);
+    const int counted = mol.addAtom(ELEM_C);
+    mol.setImplicitH(counted, VALENCE);
+    ASSERT_EQ(VALENCE, mol.getExplicitValence(counted));
+
+    Molecule copy;
+    Array<int> mapping;
+    copy.clone(mol, &mapping);
+    EXPECT_EQ(VALENCE, copy.getGivenValence(mapping[atom]));
+    EXPECT_EQ(VALENCE, copy.getExplicitValence(mapping[counted]));
+    EXPECT_EQ(UNKNOWN, copy.getGivenValence(mapping[counted]));
+
+    Array<int> part_atoms;
+    part_atoms.push(atom);
+    Molecule part;
+    part.makeSubmolecule(mol, part_atoms, &mapping);
+    EXPECT_EQ(UNKNOWN, part.getGivenValence(mapping[atom]));
+    // The valence that the part works out is not a given one.
+    ASSERT_EQ(4, part.getAtomValence(mapping[atom]));
+    EXPECT_EQ(UNKNOWN, part.getGivenValence(mapping[atom]));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, valenceOfTheHydrogenCountFollowsANewCount)
+{
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setImplicitH(atom, VALENCE);
+    ASSERT_EQ(VALENCE, mol.getExplicitValence(atom));
+
+    mol.setImplicitH(atom, VALENCE + 1);
+    EXPECT_EQ(VALENCE + 1, mol.getExplicitValence(atom));
+
+    mol.setExplicitValence(atom, VALENCE);
+    mol.setImplicitH(atom, VALENCE + 1);
+    EXPECT_EQ(VALENCE, mol.getExplicitValence(atom));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, atomInTheSlotOfARemovedOneHasNoValence)
+{
+    Molecule mol;
+    const int removed = mol.addAtom(ELEM_C);
+    mol.setExplicitValence(removed, VALENCE);
+    mol.removeAtom(removed);
+    const int added = mol.addAtom(ELEM_C);
+
+    ASSERT_EQ(removed, added);
+    EXPECT_EQ(UNKNOWN, mol.getGivenValence(added));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, measuringAnAtomPutsTheOriginOfItsValenceBack)
+{
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setExplicitValence(atom, VALENCE);
+    {
+        const Molecule::ValenceKeeper keeper(mol, atom);
+        mol.resetExplicitValence(atom);
+        ASSERT_EQ(UNKNOWN, mol.getGivenValence(atom));
+    }
+
+    EXPECT_EQ(VALENCE, mol.getGivenValence(atom));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, unfoldedHydrogensLeaveTheGivenValence)
+{
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setExplicitValence(atom, VALENCE);
+    mol.unfoldHydrogens(nullptr);
+
+    ASSERT_EQ(VALENCE, mol.getVertex(atom).degree());
+    EXPECT_EQ(VALENCE, mol.getGivenValence(atom));
+    EXPECT_EQ(0, mol.getImplicitH(atom));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, unfoldedHydrogensGiveNoValenceToAnAtomWithoutOne)
+{
+    Molecule mol;
+    const int plain = mol.addAtom(ELEM_C);
+    const int counted = mol.addAtom(ELEM_C);
+    mol.setImplicitH(counted, VALENCE);
+    mol.unfoldHydrogens(nullptr);
+
+    ASSERT_EQ(4, mol.getVertex(plain).degree());
+    ASSERT_EQ(VALENCE, mol.getVertex(counted).degree());
+    EXPECT_EQ(UNKNOWN, mol.getGivenValence(plain));
+    EXPECT_EQ(UNKNOWN, mol.getGivenValence(counted));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, unfoldedHydrogensMakeNoRadical)
+{
+    constexpr int H_COUNT = 3;
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setAtomRadical(atom, 0);
+    mol.setImplicitH(atom, H_COUNT);
+    const int radical = mol.addAtom(ELEM_C);
+    mol.setAtomRadical(radical, RADICAL_DOUBLET);
+    mol.setImplicitH(radical, H_COUNT);
+    mol.unfoldHydrogens(nullptr);
+
+    ASSERT_EQ(H_COUNT, mol.getVertex(atom).degree());
+    EXPECT_EQ(0, mol.getAtomRadical(atom));
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(radical));
+}
+
+TEST_F(IndigoCoreMoleculeTest, hydrogenCountIsAPropertyOnlyWhenItWasSetAsOne)
+{
+    constexpr int H_COUNT = 5;
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setImplicitH(atom, H_COUNT);
+    EXPECT_FALSE(mol.isImplicitHProperty(atom));
+
+    mol.setImplicitHProperty(atom, H_COUNT);
+    EXPECT_EQ(H_COUNT, mol.getImplicitHIfSet(atom));
+    EXPECT_TRUE(mol.isImplicitHProperty(atom));
+
+    Molecule copy;
+    Array<int> mapping;
+    copy.clone(mol, &mapping);
+    EXPECT_TRUE(copy.isImplicitHProperty(mapping[atom]));
+
+    // Hydrogens that are drawn leave the property with the atom: folded, they are its count again.
+    mol.unfoldHydrogens(nullptr);
+    ASSERT_EQ(H_COUNT, mol.getVertex(atom).degree());
+    EXPECT_TRUE(mol.isImplicitHProperty(atom));
+
+    mol.removeAtom(atom);
+    ASSERT_EQ(atom, mol.addAtom(ELEM_C));
+    EXPECT_FALSE(mol.isImplicitHProperty(atom));
+}

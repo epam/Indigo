@@ -1,0 +1,196 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            },
+            {
+                "$ref": "mol1"
+            },
+            {
+                "$ref": "mol2"
+            },
+            {
+                "$ref": "mol3"
+            },
+            {
+                "$ref": "mol4"
+            },
+            {
+                "$ref": "mol5"
+            },
+            {
+                "$ref": "mol6"
+            },
+            {
+                "$ref": "mol7"
+            },
+            {
+                "$ref": "mol8"
+            }
+        ],
+        "connections": [],
+        "templates": []
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Li",
+                "location": [
+                    10.40395166454934,
+                    -8.71634008590606,
+                    0
+                ]
+            }
+        ],
+        "stereoFlagPosition": {
+            "x": 10.40395166454934,
+            "y": 7.71634008590606,
+            "z": 0
+        }
+    },
+    "mol1": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Ge",
+                "location": [
+                    18.682761673728105,
+                    -8.864236185739003,
+                    0
+                ]
+            }
+        ],
+        "stereoFlagPosition": {
+            "x": 18.682761673728105,
+            "y": 7.864236185739003,
+            "z": 0
+        }
+    },
+    "mol2": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "In",
+                "location": [
+                    15.650737129835644,
+                    -8.87679012540018,
+                    0
+                ]
+            }
+        ]
+    },
+    "mol3": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Sb",
+                "location": [
+                    21.316498652186695,
+                    -8.95218320456369,
+                    0
+                ],
+                "explicitValence": 5
+            }
+        ],
+        "stereoFlagPosition": {
+            "x": 21.316498652186695,
+            "y": 7.95218320456369,
+            "z": 0
+        }
+    },
+    "mol4": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Cr",
+                "location": [
+                    24.034718849346287,
+                    -8.939531148845138,
+                    0
+                ],
+                "explicitValence": 6
+            }
+        ],
+        "stereoFlagPosition": {
+            "x": 24.034718849346287,
+            "y": 7.939531148845138,
+            "z": 0
+        }
+    },
+    "mol5": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Mg",
+                "location": [
+                    27.280358118429653,
+                    -8.992042081808577,
+                    0
+                ],
+                "explicitValence": 7
+            }
+        ],
+        "stereoFlagPosition": {
+            "x": 27.280358118429653,
+            "y": 7.992042081808577,
+            "z": 0
+        }
+    },
+    "mol6": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "He",
+                "location": [
+                    8.324958804780326,
+                    -8.682274472148519,
+                    0
+                ]
+            }
+        ],
+        "stereoFlagPosition": {
+            "x": 8.324958804780326,
+            "y": 7.682274472148519,
+            "z": 0
+        }
+    },
+    "mol7": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "Ru",
+                "location": [
+                    31.725975694743685,
+                    -9.017649133657445,
+                    0
+                ],
+                "explicitValence": 8
+            }
+        ],
+        "stereoFlagPosition": {
+            "x": 31.725975694743685,
+            "y": 8.017649133657445,
+            "z": 0
+        }
+    },
+    "mol8": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "S",
+                "location": [
+                    13.722691786821551,
+                    -8.692388299532746,
+                    0
+                ]
+            }
+        ],
+        "stereoFlagPosition": {
+            "x": 13.722691786821551,
+            "y": 7.692388299532746,
+            "z": 0
+        }
+    }
+}

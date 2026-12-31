@@ -75,15 +75,38 @@ zero included, and CDX and CDXML read that zero back. Outside the groups the cou
 not written when it is zero: a pyridine nitrogen has none, and a reader takes it from the Kekule
 structure of the ring.
 
+**When** the explicit valence of an atom is zero, **then** KET writes `explicitValence` as for any other valence: without
+it a bare metal of a registered reaction reads back as a hydride.
+
 **When** an atom loses an aromatic neighbour, by a removal or in a part of a ring, **then** the count that
 was set for it is unknown (`core/indigo-core/molecule/molecule.h#getImplicitHIfSet`). KET, CDX and CDXML leave it
 out, though a saver to KET ignores bad valences and gets a stand-in zero for it; SMILES, MOL and CML refuse such
 a structure.
 
-**When** the hydrogen count of an atom that is not aromatic was set and gives the atom its valence, **then** KET
-writes it as `implicitHCount` where a reader would work out another one: a bare nitrogen reads back as a nitrogen
-and not as ammonia (`core/indigo-core/molecule/src/molecule_json_saver.cpp#hCountGivingValence`). An explicit
-valence that the count does not give is written instead of it.
+**When** the hydrogen count of an atom that is not aromatic was set and a reader would work out another one, **then** KET
+gets `explicitValence`, the valence that follows from the count: Ketcher shows `implicitHCount` as a label of its own next
+to the atom, and TlH3 of a CDXML has valence 3 there. `implicitHCount` is written instead where a valence does not stand
+for the count: for a bare atom, so that a nitrogen reads back as a nitrogen and not as ammonia, for an atom with a charge
+or a radical, which Ketcher takes off the valence and Indigo does not, and for a count that is a property of the atom,
+read from a KET or set through the API
+(`core/indigo-core/molecule/src/molecule_json_saver.cpp#hCountOfAliphaticAtom`). A valence that the source gives is
+written itself, and the count next to it only where the two disagree: a CML atom has both.
+
+**When** explicit hydrogens are removed from an atom and leave it with an unusual valence, **then** KET treats their number
+as a count that was set: an atom with a charge or a radical gets `implicitHCount`, any other the valence.
+
+**When** an unusual valence follows from the hydrogen count that was set, **then** it is explicit too
+(`core/indigo-core/molecule/molecule.h#isExplicitValenceSet`), so an explicit valence is no proof that the source had
+one. Whoever has to tell the two apart asks `core/indigo-core/molecule/molecule.h#getGivenValence`.
+
+**When** the hydrogens of an atom are made explicit and then implicit again, **then** the atom keeps the valence it was
+given. A new bond clears the valence, so whoever adds hydrogen atoms puts it back
+(`core/indigo-core/molecule/src/base_molecule_properties.cpp#BaseMolecule::unfoldHydrogens`). An atom whose hydrogen
+count was set gets the count back in the same way, and one that was no radical does not become one.
+
+**When** no hydrogen count was set for an atom that is not aromatic, **then** KET gets none, whatever its bonds: a
+metal with more bonds than its valence allows keeps its bad valence, which `checkmolecule` reports, and does not come
+back as a metal without hydrogens.
 
 ## Guarantees
 

@@ -1,0 +1,13 @@
+*** KET of an atom with a valence and a hydrogen count in the source ***
+valence-and-h-count-cml-saved.ket:SUCCEED
+valence-and-h-count.cml reloaded:
+valence-and-h-count-cml-saved.ket:SUCCEED
+formula: C3 H17 Dy Tl, reloaded: C3 H17 Dy Tl
+valence-and-h-count-ket-saved.ket:SUCCEED
+valence-and-h-count.ket reloaded:
+valence-and-h-count-ket-saved.ket:SUCCEED
+formula: Dy H10 Ru, reloaded: Dy H10 Ru
+valence-against-h-count-ket-saved.ket:SUCCEED
+valence-against-h-count.ket reloaded:
+valence-against-h-count-ket-saved.ket:SUCCEED
+formula: C H3 Na, reloaded: C H3 Na

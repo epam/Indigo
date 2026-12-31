@@ -1,0 +1,203 @@
+*** Explicit hydrogens leave the valence of an atom as it was set ***
+unusual-valences.ket, default options
+  C: 5 H, explicitValence 5
+  C: 5 H, explicitValence 5
+  C: 5 H, explicitValence 5
+  N: 5 H, explicitValence 5
+  O: 3 H, explicitValence 3
+  S: 8 H, explicitValence 8
+  C: 4 H, explicitValence 4
+  C: 4 H
+unusual-valences-ket-folded.ket:SUCCEED
+unusual-valences-ket-folded.ket:SUCCEED
+carbon-valence-6.mol, default options
+  C: 6 H, explicitValence 6
+carbon-valence-6-mol-folded.ket:SUCCEED
+carbon-valence-6-mol-folded.ket:SUCCEED
+isolated-atoms.ket, default options
+  Li: 1 H
+  Ge: 4 H
+  In: 3 H
+  Sb: 5 H, explicitValence 5
+  Cr: 6 H, explicitValence 6
+  Mg: 7 H, explicitValence 7
+  He: 0 H
+  Ru: 8 H, explicitValence 8
+  S: 2 H
+isolated-atoms-ket-folded.ket:SUCCEED
+isolated-atoms-ket-folded.ket:SUCCEED
+selected-ring-carbon.ket, default options
+  C: 1 H, explicitValence 3
+  C: 0 H
+  C: 0 H
+  C: 0 H
+  C: 0 H
+  C: 0 H
+selected-ring-carbon-ket-folded.ket:SUCCEED
+selected-ring-carbon-ket-folded.ket:SUCCEED
+selected-ring-germanium.ket, default options
+  Ge: 3 H, explicitValence 5
+  C: 0 H
+  C: 0 H
+  C: 0 H
+  C: 0 H
+  C: 0 H
+selected-ring-germanium-ket-folded.ket:SUCCEED
+selected-ring-germanium-ket-folded.ket:SUCCEED
+selected-sulfur.ket, default options
+  S: 7 H, explicitValence 7
+selected-sulfur-ket-folded.ket:SUCCEED
+selected-sulfur-ket-folded.ket:SUCCEED
+sulfur-valence-5.smarts, default options
+  S: 5 H, explicitValence 5
+sulfur-valence-5-smarts-folded.ket:SUCCEED
+sulfur-valence-5-smarts-folded.ket:SUCCEED
+fluorine-valence-8.smarts, default options
+  C: 1 H
+  F: 2 H, explicitValence 8
+  C: 1 H
+fluorine-valence-8-smarts-folded.ket:SUCCEED
+fluorine-valence-8-smarts-folded.ket:SUCCEED
+carbons-and-any-atom.ket, default options
+  C: 5 H, explicitValence 5
+  C: 0 H, explicitValence 0
+  A: 0 H
+carbons-and-any-atom-ket-folded.ket:SUCCEED
+carbons-and-any-atom-ket-folded.ket:SUCCEED
+reaction.ket, default options
+  C: 5 H, explicitValence 5
+  Ge: 5 H, explicitValence 5
+reaction-ket-folded.ket:SUCCEED
+reaction-ket-folded.ket:SUCCEED
+sulfur-five-hydrogens.smi, default options
+  S: 5 H, radical 2
+sulfur-five-hydrogens-smi-folded.ket:SUCCEED
+sulfur-five-hydrogens-smi-folded.ket:SUCCEED
+charged-and-radical-atoms.smi, default options
+  P: 4 H, radical 2
+  Si: 5 H
+  P: 6 H
+  Sn: 3 H
+  S: 4 H
+  P: 5 H, implicitHCount 0
+  S: 3 H, explicitValence 4
+  C: 3 H
+charged-and-radical-atoms-smi-folded.ket:SUCCEED
+charged-and-radical-atoms-smi-folded.ket:SUCCEED
+carbon-with-hydrogen-count.ket, default options
+  C: 9 H, implicitHCount 0
+carbon-with-hydrogen-count-ket-folded.ket:SUCCEED
+carbon-with-hydrogen-count-ket-folded.ket:SUCCEED
+fewer-hydrogens.ket, default options
+  C: 3 H, implicitHCount 0
+  C: 2 H, implicitHCount 0
+  C: 1 H, implicitHCount 0
+  N: 2 H, implicitHCount 0
+  O: 1 H, implicitHCount 0
+fewer-hydrogens-ket-folded.ket:SUCCEED
+fewer-hydrogens-ket-folded.ket:SUCCEED
+valence-against-hydrogen-count.ket, default options
+  C: 3 H, explicitValence 5, implicitHCount 0
+valence-against-hydrogen-count-ket-folded.ket:SUCCEED
+valence-against-hydrogen-count-ket-folded.ket:SUCCEED
+unusual-valences.ket, options of Ketcher
+  C: 5 H, explicitValence 5
+  C: 5 H, explicitValence 5
+  C: 5 H, explicitValence 5
+  N: 5 H, explicitValence 5
+  O: 3 H, explicitValence 3
+  S: 8 H, explicitValence 8
+  C: 4 H, explicitValence 4
+  C: 4 H
+unusual-valences-ket-folded.ket:SUCCEED
+unusual-valences-ket-folded.ket:SUCCEED
+carbon-valence-6.mol, options of Ketcher
+  C: 6 H, explicitValence 6
+carbon-valence-6-mol-folded.ket:SUCCEED
+carbon-valence-6-mol-folded.ket:SUCCEED
+isolated-atoms.ket, options of Ketcher
+  Li: 1 H
+  Ge: 4 H
+  In: 3 H
+  Sb: 5 H, explicitValence 5
+  Cr: 6 H, explicitValence 6
+  Mg: 7 H, explicitValence 7
+  He: 0 H
+  Ru: 8 H, explicitValence 8
+  S: 2 H
+isolated-atoms-ket-folded.ket:SUCCEED
+isolated-atoms-ket-folded.ket:SUCCEED
+selected-ring-carbon.ket, options of Ketcher
+  C: 1 H, explicitValence 3
+  C: 0 H
+  C: 0 H
+  C: 0 H
+  C: 0 H
+  C: 0 H
+selected-ring-carbon-ket-folded.ket:SUCCEED
+selected-ring-carbon-ket-folded.ket:SUCCEED
+selected-ring-germanium.ket, options of Ketcher
+  Ge: 3 H, explicitValence 5
+  C: 0 H
+  C: 0 H
+  C: 0 H
+  C: 0 H
+  C: 0 H
+selected-ring-germanium-ket-folded.ket:SUCCEED
+selected-ring-germanium-ket-folded.ket:SUCCEED
+selected-sulfur.ket, options of Ketcher
+  S: 7 H, explicitValence 7
+selected-sulfur-ket-folded.ket:SUCCEED
+selected-sulfur-ket-folded.ket:SUCCEED
+sulfur-valence-5.smarts, options of Ketcher
+  S: 5 H, explicitValence 5
+sulfur-valence-5-smarts-folded.ket:SUCCEED
+sulfur-valence-5-smarts-folded.ket:SUCCEED
+fluorine-valence-8.smarts, options of Ketcher
+  C: 1 H
+  F: 2 H, explicitValence 8
+  C: 1 H
+fluorine-valence-8-smarts-folded.ket:SUCCEED
+fluorine-valence-8-smarts-folded.ket:SUCCEED
+carbons-and-any-atom.ket, options of Ketcher
+  C: 5 H, explicitValence 5
+  C: 0 H, explicitValence 0
+  A: 0 H
+carbons-and-any-atom-ket-folded.ket:SUCCEED
+carbons-and-any-atom-ket-folded.ket:SUCCEED
+reaction.ket, options of Ketcher
+  C: 5 H, explicitValence 5
+  Ge: 5 H, explicitValence 5
+reaction-ket-folded.ket:SUCCEED
+reaction-ket-folded.ket:SUCCEED
+sulfur-five-hydrogens.smi, options of Ketcher
+  S: 5 H, radical 2
+sulfur-five-hydrogens-smi-folded.ket:SUCCEED
+sulfur-five-hydrogens-smi-folded.ket:SUCCEED
+charged-and-radical-atoms.smi, options of Ketcher
+  P: 4 H, radical 2
+  Si: 5 H
+  P: 6 H
+  Sn: 3 H
+  S: 4 H
+  P: 5 H, implicitHCount 0
+  S: 3 H, explicitValence 4
+  C: 3 H
+charged-and-radical-atoms-smi-folded.ket:SUCCEED
+charged-and-radical-atoms-smi-folded.ket:SUCCEED
+carbon-with-hydrogen-count.ket, options of Ketcher
+  C: 9 H, implicitHCount 0
+carbon-with-hydrogen-count-ket-folded.ket:SUCCEED
+carbon-with-hydrogen-count-ket-folded.ket:SUCCEED
+fewer-hydrogens.ket, options of Ketcher
+  C: 3 H, implicitHCount 0
+  C: 2 H, implicitHCount 0
+  C: 1 H, implicitHCount 0
+  N: 2 H, implicitHCount 0
+  O: 1 H, implicitHCount 0
+fewer-hydrogens-ket-folded.ket:SUCCEED
+fewer-hydrogens-ket-folded.ket:SUCCEED
+valence-against-hydrogen-count.ket, options of Ketcher
+  C: 3 H, explicitValence 5, implicitHCount 0
+valence-against-hydrogen-count-ket-folded.ket:SUCCEED
+valence-against-hydrogen-count-ket-folded.ket:SUCCEED
