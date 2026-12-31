@@ -944,3 +944,46 @@ TEST_F(IndigoCoreExplicitValenceTest, measuringAnAtomPutsTheOriginOfItsValenceBa
 
     EXPECT_EQ(VALENCE, mol.getGivenValence(atom));
 }
+
+TEST_F(IndigoCoreExplicitValenceTest, unfoldedHydrogensLeaveTheGivenValence)
+{
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setExplicitValence(atom, VALENCE);
+    mol.unfoldHydrogens(nullptr);
+
+    ASSERT_EQ(VALENCE, mol.getVertex(atom).degree());
+    EXPECT_EQ(VALENCE, mol.getGivenValence(atom));
+    EXPECT_EQ(0, mol.getImplicitH(atom));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, unfoldedHydrogensGiveNoValenceToAnAtomWithoutOne)
+{
+    Molecule mol;
+    const int plain = mol.addAtom(ELEM_C);
+    const int counted = mol.addAtom(ELEM_C);
+    mol.setImplicitH(counted, VALENCE);
+    mol.unfoldHydrogens(nullptr);
+
+    ASSERT_EQ(4, mol.getVertex(plain).degree());
+    ASSERT_EQ(VALENCE, mol.getVertex(counted).degree());
+    EXPECT_EQ(UNKNOWN, mol.getGivenValence(plain));
+    EXPECT_EQ(UNKNOWN, mol.getGivenValence(counted));
+}
+
+TEST_F(IndigoCoreExplicitValenceTest, unfoldedHydrogensMakeNoRadical)
+{
+    constexpr int H_COUNT = 3;
+    Molecule mol;
+    const int atom = mol.addAtom(ELEM_C);
+    mol.setAtomRadical(atom, 0);
+    mol.setImplicitH(atom, H_COUNT);
+    const int radical = mol.addAtom(ELEM_C);
+    mol.setAtomRadical(radical, RADICAL_DOUBLET);
+    mol.setImplicitH(radical, H_COUNT);
+    mol.unfoldHydrogens(nullptr);
+
+    ASSERT_EQ(H_COUNT, mol.getVertex(atom).degree());
+    EXPECT_EQ(0, mol.getAtomRadical(atom));
+    EXPECT_EQ(RADICAL_DOUBLET, mol.getAtomRadical(radical));
+}

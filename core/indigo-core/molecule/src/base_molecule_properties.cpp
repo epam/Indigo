@@ -460,6 +460,10 @@ void BaseMolecule::unfoldHydrogens(Array<int>* markers_out, int max_h_cnt, bool 
             if (impl_h == 0)
                 continue;
 
+            // The bonds to the new hydrogens clear the valence of the atom, and that it is no radical.
+            const int given_valence = isQueryMolecule() ? -1 : asMolecule().getGivenValence(i);
+            const int radical = isQueryMolecule() ? -1 : getAtomRadical_NoThrow(i, -1);
+
             int h_cnt;
             if ((max_h_cnt == -1) || (max_h_cnt > impl_h))
                 h_cnt = impl_h;
@@ -490,6 +494,10 @@ void BaseMolecule::unfoldHydrogens(Array<int>* markers_out, int max_h_cnt, bool 
                 registerUnfoldedHydrogenQueryComponent(i, new_h_idx);
             }
 
+            if (radical >= 0)
+                asMolecule().setAtomRadical(i, radical);
+            if (given_valence >= 0)
+                setExplicitValence(i, given_valence);
             setImplicitH(i, impl_h - h_cnt);
         }
     }

@@ -1,0 +1,30 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "S",
+                "selected": true,
+                "location": [
+                    19.127,
+                    -7.494,
+                    0.000
+                ],
+                "explicitValence": 7
+            }
+        ],
+        "bonds": [],
+        "stereoFlagPosition": {
+            "x": 19.127,
+            "y": 6.494,
+            "z": 0.000
+        }
+    }
+}

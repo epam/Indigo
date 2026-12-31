@@ -1,0 +1,96 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            },
+            {
+                "$ref": "mol1"
+            },
+            {
+                "$ref": "mol2"
+            },
+            {
+                "$ref": "mol3"
+            },
+            {
+                "$ref": "mol4"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.000,
+                    0.000,
+                    0.000
+                ],
+                "implicitHCount": 3
+            }
+        ],
+        "bonds": []
+    },
+    "mol1": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    6.000,
+                    0.000,
+                    0.000
+                ],
+                "implicitHCount": 2
+            }
+        ],
+        "bonds": []
+    },
+    "mol2": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    12.000,
+                    0.000,
+                    0.000
+                ],
+                "implicitHCount": 1
+            }
+        ],
+        "bonds": []
+    },
+    "mol3": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "N",
+                "location": [
+                    18.000,
+                    0.000,
+                    0.000
+                ],
+                "implicitHCount": 2
+            }
+        ],
+        "bonds": []
+    },
+    "mol4": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "O",
+                "location": [
+                    24.000,
+                    0.000,
+                    0.000
+                ],
+                "implicitHCount": 1
+            }
+        ],
+        "bonds": []
+    }
+}

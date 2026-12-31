@@ -1,0 +1,25 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0.000,
+                    0.000,
+                    0.000
+                ],
+                "implicitHCount": 3,
+                "explicitValence": 5
+            }
+        ],
+        "bonds": []
+    }
+}

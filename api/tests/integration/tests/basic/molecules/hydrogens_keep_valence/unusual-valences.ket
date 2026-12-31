@@ -1,0 +1,89 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0,
+                    0,
+                    0
+                ],
+                "explicitValence": 5
+            },
+            {
+                "label": "C",
+                "location": [
+                    6,
+                    0,
+                    0
+                ],
+                "charge": 1,
+                "explicitValence": 5
+            },
+            {
+                "label": "C",
+                "location": [
+                    12,
+                    0,
+                    0
+                ],
+                "charge": -1,
+                "explicitValence": 5
+            },
+            {
+                "label": "N",
+                "location": [
+                    18,
+                    0,
+                    0
+                ],
+                "charge": 1,
+                "explicitValence": 5
+            },
+            {
+                "label": "O",
+                "location": [
+                    24,
+                    0,
+                    0
+                ],
+                "charge": -1,
+                "explicitValence": 3
+            },
+            {
+                "label": "S",
+                "location": [
+                    30,
+                    0,
+                    0
+                ],
+                "explicitValence": 8
+            },
+            {
+                "label": "C",
+                "location": [
+                    36,
+                    0,
+                    0
+                ],
+                "explicitValence": 4
+            },
+            {
+                "label": "C",
+                "location": [
+                    42,
+                    0,
+                    0
+                ]
+            }
+        ]
+    }
+}

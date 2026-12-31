@@ -1,0 +1,59 @@
+{
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            }
+        ]
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    0,
+                    0,
+                    0
+                ],
+                "implicitHCount": 3
+            },
+            {
+                "label": "C",
+                "location": [
+                    6,
+                    0,
+                    0
+                ],
+                "implicitHCount": 2
+            },
+            {
+                "label": "C",
+                "location": [
+                    12,
+                    0,
+                    0
+                ],
+                "implicitHCount": 1
+            },
+            {
+                "label": "N",
+                "location": [
+                    18,
+                    0,
+                    0
+                ],
+                "implicitHCount": 2
+            },
+            {
+                "label": "O",
+                "location": [
+                    24,
+                    0,
+                    0
+                ],
+                "implicitHCount": 1
+            }
+        ]
+    }
+}

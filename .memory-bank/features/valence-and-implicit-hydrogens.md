@@ -92,6 +92,11 @@ that the source gives is written itself, and the count next to it only where the
 (`core/indigo-core/molecule/molecule.h#isExplicitValenceSet`), so an explicit valence is no proof that the source had
 one. Whoever has to tell the two apart asks `core/indigo-core/molecule/molecule.h#getGivenValence`.
 
+**When** the hydrogens of an atom are made explicit and then implicit again, **then** the atom keeps the valence it was
+given. A new bond clears the valence, so whoever adds hydrogen atoms puts it back
+(`core/indigo-core/molecule/src/base_molecule_properties.cpp#BaseMolecule::unfoldHydrogens`). An atom whose hydrogen
+count was set gets the count back in the same way, and one that was no radical does not become one.
+
 **When** no hydrogen count was set for an atom that is not aromatic, **then** KET gets none, whatever its bonds: a
 metal with more bonds than its valence allows keeps its bad valence, which `checkmolecule` reports, and does not come
 back as a metal without hydrogens.
