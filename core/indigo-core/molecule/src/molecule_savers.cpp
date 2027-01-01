@@ -100,6 +100,11 @@ bool MoleculeSavers::getSubstitutionCountFlagValue(QueryMolecule& qmol, int idx,
         }
         // Some data stored as min=value, max=100(e.g. MOL format)
         auto subst_node = atom.sureConstraint(QueryMolecule::ATOM_SUBSTITUENTS);
+        if (subst_node != nullptr && subst_node->value_min > 0 && subst_node->value_max == QueryMolecule::MAX_ATOM_VALUE)
+        {
+            value = subst_node->value_min;
+            return true;
+        }
         if (subst_node != nullptr)
             return subst_node->value_min;
     }

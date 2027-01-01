@@ -1,0 +1,17 @@
+*** 4110 substitution count 6 and above ***
+*** subst_count_6_v2000 ***
+subst_count_6_v2000.ket:SUCCEED
+subst_count_6_v2000_to_2000.mol:SUCCEED
+subst_count_6_v2000_to_3000.mol:SUCCEED
+*** subst_count_6_v3000 ***
+subst_count_6_v3000.ket:SUCCEED
+subst_count_6_v3000_to_2000.mol:SUCCEED
+subst_count_6_v3000_to_3000.mol:SUCCEED
+*** subst_count_v2000 ***
+subst_count_v2000.ket:SUCCEED
+subst_count_v2000_to_2000.mol:SUCCEED
+subst_count_v2000_to_3000.mol:SUCCEED
+*** subst_count_v3000 ***
+subst_count_v3000.ket:SUCCEED
+subst_count_v3000_to_2000.mol:SUCCEED
+subst_count_v3000_to_3000.mol:SUCCEED
